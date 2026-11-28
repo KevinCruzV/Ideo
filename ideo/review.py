@@ -272,7 +272,7 @@ def _part_findings(part: dict, n: int, out: list, lang: str = "fr") -> None:
                 out.append((2, *_line("compteur-tardif", _scene_where(n, i),
                                       f"le chiffre du compteur n'apparaît qu'au mot {at + 1} sur {total}, le cadre reste vide jusque-là",
                                       "Ancre « to » sur un des premiers mots du « say »")))
-        if kind == "shape-diagram" and props.get("shape") == "bar" and not props.get("unit"):
+        if kind == "shape-diagram" and not props.get("unit"):
             out.append((2, *_line("barres-sans-unite", _scene_where(n, i), "un diagramme en barres sans unité",
                                  "Ajoute « unit » (par exemple « Md$ » ou « % ») pour que les valeurs aient un sens")))
         if kind in ("fact-chips", "stack-list", "icon-grid") and _bare_names(scene):

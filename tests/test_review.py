@@ -75,8 +75,9 @@ def test_bar_diagram_without_unit(job):
     assert only(bar, job, "unité")
     with_unit = plan_of(scene(kind="shape-diagram", props={"values": [1, 2], "shape": "bar", "unit": "%"}))
     assert not only(with_unit, job, "unité")
-    circle = plan_of(scene(kind="shape-diagram", props={"values": [1, 2], "shape": "circle"}))
-    assert not only(circle, job, "unité")
+    shapeless = plan_of(scene(kind="shape-diagram", props={"values": [1, 2]}))
+    assert only(shapeless, job, "unité")
+    assert not only(plan_of(scene(kind="shape-diagram", props={"values": [1, 2], "unit": "Md$"})), job, "unité")
 
 
 @pytest.mark.parametrize("word", ["morts", "victimes", "attentat", "décès"])

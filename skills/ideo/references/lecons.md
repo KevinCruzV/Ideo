@@ -23,7 +23,7 @@ Une règle par ligne, au format `- [AAAA-MM-JJ] règle`. Le skill relit ces leç
 - [2026-11-26] (auto:ia-majuscules) N'écris pas de mot en majuscules dans un say, sauf un sigle courant (OTAN, BRICS, ONU).
 - [2026-11-26] (auto:liste-nue) N'écris jamais une liste de simples noms : ajoute un chiffre ou un détail à chaque entrée, ou prends un dessin.
 - [2026-11-26] (auto:premier-element-tardif) Ancre le premier item sur un mot du début du say, ou ajoute un kicker ou un picto.
-- [2026-11-26] Ne prends une scène body que pour parler du corps (posture, organe, santé) ; pour des métiers ou des tâches, prends une liste de tâches (fact-chips, stack-list) ou des pictos.
+- [2026-11-26] Ne prends une scène body que pour parler du corps (posture, organe, santé) ; pour des métiers ou des tâches, prends une liste de tâches (fact-chips, stack-list) ou une photo, un chiffre ou une citation.
 - [2026-11-26] Ne prends un object-state (balance, bocal, écran) que si la scène parle vraiment de cet objet, jamais un téléphone pour une comparaison ; sinon une liste ou un picto précis, pour varier les vidéos.
 - [2026-11-26] Nomme et explique tout avant de t’en servir : « signer un contrat d’enregistrement », pas « il ne peut pas signer » ; « achat compensatoire » expliqué en quelques mots, pas « achat inutile ».
 - [2026-11-26] Titre de couverture choc (« X ou Y, qui … le plus ? »), jamais plat ; l’accroche le reprend tel quel, le title peut le raccourcir à 40 caractères ; en biographie, le sous-titre est choc.
