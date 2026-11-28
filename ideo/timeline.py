@@ -24,6 +24,8 @@ CLOSERS = "»”\"')]"
 BEAT_GAP = round(2.5 * FPS)
 BEAT_MARGIN = 20
 FINAL_PUNCT = (".", "!", "?", "…", ";", ":")
+CARD_MAX = 45
+CARD_SHARE = 0.45
 APOSTROPHES = re.compile("['’‘ʼ`´]")
 
 
@@ -298,6 +300,17 @@ def _shows_photo(segment: dict) -> bool:
     return segment.get("type") == "person-card" and isinstance(props.get("photo"), str)
 
 
+def card_length(duration: int) -> int:
+    return min(CARD_MAX, math.floor(duration * CARD_SHARE + 0.5))
+
+
+def click_start(segment: dict) -> int:
+    kicker = segment.get("props", {}).get("kicker")
+    if segment.get("break") is not True or not isinstance(kicker, str) or not kicker.strip():
+        return segment["from"]
+    return segment["from"] + card_length(max(1, segment["to"] - segment["from"]))
+
+
 def _first_variant(title: str, kind: str) -> int:
     digest = hashlib.sha256(f"{kind}:{title}".encode("utf-8")).hexdigest()
     return int(digest[:8], 16) % VARIANTS
@@ -402,7 +415,7 @@ def _build(job: Path, n: int, total: int) -> Path:
     for segment in segments:
         if _shows_photo(segment):
             gap = clic.TENSION_GAP if segment.get("tension") else clic.BURST_GAP
-            segment["clicks"] = clic.click_frames(segment["from"], segment["to"], gap)
+            segment["clicks"] = clic.click_frames(click_start(segment), segment["to"], gap)
     clic.write_shutter(out_dir / "clic.wav")
 
     timeline = {

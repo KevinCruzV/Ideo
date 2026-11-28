@@ -501,3 +501,40 @@ def test_a_missing_illustration_leaves_the_props_without_image(tmp_path):
 
 def test_illustrations_get_no_clicks():
     assert not timeline._shows_photo({"kind": "scene", "type": "illustration", "props": {"image": "illus-a.png"}})
+
+
+def test_the_card_length_follows_the_renderer_rounding():
+    assert timeline.card_length(200) == 45
+    assert timeline.card_length(10) == 5
+    assert timeline.card_length(50) == 23
+    assert timeline.card_length(1) == 0
+
+
+def test_the_card_constants_match_the_renderer():
+    source = (common.REPO_ROOT / "render" / "src" / "chrome" / "ChapterCard.tsx").read_text(encoding="utf-8")
+    assert f"export const CARD_MAX = {timeline.CARD_MAX};" in source
+    assert f"export const CARD_SHARE = {timeline.CARD_SHARE};" in source
+
+
+def test_clicks_start_after_the_act_card():
+    segment = {"kind": "scene", "type": "image", "from": 100, "to": 300, "break": True, "props": {"kicker": "Acte 2 : la fuite", "image": "photo-img-x.jpg"}}
+    assert timeline.click_start(segment) == 145
+    assert timeline.click_start({**segment, "from": 100, "to": 110}) == 105
+    assert timeline.click_start({**segment, "props": {"kicker": "   ", "image": "photo-img-x.jpg"}}) == 100
+    assert timeline.click_start({**segment, "props": {"image": "photo-img-x.jpg"}}) == 100
+    no_break = {k: v for k, v in segment.items() if k != "break"}
+    assert timeline.click_start(no_break) == 100
+    assert timeline.click_start({**segment, "break": "oui"}) == 100
+
+
+def test_a_photo_scene_that_opens_an_act_clicks_after_its_card(job_with_offsets, monkeypatch):
+    plan = common.load_json(job_with_offsets / "plan.json")
+    scene = plan["parts"][0]["scenes"][1]
+    scene["break"] = True
+    scene["props"] = {**scene.get("props", {}), "kicker": "Acte 2 : la fuite"}
+    common.save_json(job_with_offsets / "plan.json", plan)
+    monkeypatch.setattr(timeline, "_shows_photo", lambda segment: segment.get("kind") == "scene")
+    segs = [s for s in build(job_with_offsets)["segments"] if s["kind"] == "scene"]
+    opened = segs[1]
+    assert opened["clicks"][0] == opened["from"] + timeline.card_length(opened["to"] - opened["from"])
+    assert segs[0]["clicks"][0] == segs[0]["from"]
