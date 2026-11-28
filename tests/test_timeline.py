@@ -664,3 +664,11 @@ def test_le_fond_arrive_dans_les_props_de_la_timeline(job_with_offsets):
     assert "backdrop" not in found["illustration"]
     saved = common.load_json(job_with_offsets / "plan.json")["parts"][0]["scenes"]
     assert all("backdrop" not in s["props"] for s in saved)
+
+
+def test_une_reconstitution_passe_avant_un_dessin_au_trait():
+    trait = {"type": "illustration", "props": {"image": "t.png", "style": "trait"}}
+    argile = {"type": "illustration", "props": {"image": "a.png", "style": "argile"}}
+    scenes = [trait, text("counter"), text("stamp"), text("quote"), argile]
+    assert timeline._backdrops(scenes)[1] == "a.png"
+    assert timeline._backdrops([trait, text("counter")]) == [None, "t.png"]

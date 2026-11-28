@@ -307,9 +307,10 @@ def _nearest(pictures: list[str | None], i: int) -> str | None:
 
 
 def _backdrops(scenes: list[dict]) -> list[str | None]:
+    clay = [_picture_of(scene, ("illustration",)) if scene.get("props", {}).get("style") != "trait" else None for scene in scenes]
     drawn = [_picture_of(scene, ("illustration",)) for scene in scenes]
     shot = [_picture_of(scene, ("image", "artwork")) for scene in scenes]
-    return [_nearest(drawn, i) or _nearest(shot, i) if scene.get("type") in BACKDROP_TYPES else None
+    return [_nearest(clay, i) or _nearest(drawn, i) or _nearest(shot, i) if scene.get("type") in BACKDROP_TYPES else None
             for i, scene in enumerate(scenes)]
 
 
