@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { textWidth } from "../text/fit";
 import { BRAND_WIDE, layout } from "../theme";
-import { ILLUSTRATION_DRIFT, FALLBACK_W, fallbackTextSize, illustrationView, reconLabel, RECON_LABEL, TAG_BOTTOM, TAG_TOP, TEXT_SIZE_MAX } from "./Illustration";
+import { ILLUSTRATION_DRIFT, FALLBACK_W, fallbackTextSize, illustrationView, reconLabel, RECON_LABEL, imageTreatment, TAG_BOTTOM, TAG_TOP, TEXT_SIZE_MAX } from "./Illustration";
 
 describe("scène illustration", () => {
   test("avec une image elle s'affiche, sans image elle devient du texte", () => {
@@ -35,5 +35,12 @@ describe("texte de repli d'une illustration ratée", () => {
 describe("mouvement des illustrations", () => {
   test("même mouvement que la photo, à moitié d'amplitude", () => {
     expect(ILLUSTRATION_DRIFT).toBe(0.5);
+  });
+});
+
+describe("traitement des dessins au trait", () => {
+  test("le trait se fond dans le fond de la vidéo", () => {
+    expect(imageTreatment("trait")).toEqual({ filter: "grayscale(1) contrast(1.1)", mixBlendMode: "screen" });
+    expect(imageTreatment("argile")).toEqual({});
   });
 });

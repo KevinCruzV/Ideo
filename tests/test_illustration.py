@@ -1,4 +1,5 @@
 import json
+import shutil
 import subprocess
 
 import pytest
@@ -102,6 +103,7 @@ def test_generate_two_attempts_then_none(tmp_path, home, monkeypatch):
 
 
 def test_generate_success_writes_file(tmp_path, home, monkeypatch):
+    monkeypatch.setattr(illustration, "_measure", lambda path: None)
     def ok(cmd, **kwargs):
         cmd = [str(c) for c in cmd]
         out = cmd[cmd.index("--output") + 1]
@@ -116,6 +118,7 @@ def test_generate_success_writes_file(tmp_path, home, monkeypatch):
 
 
 def test_generate_second_attempt_succeeds(tmp_path, home, monkeypatch):
+    monkeypatch.setattr(illustration, "_measure", lambda path: None)
     state = {"n": 0}
 
     def flaky(cmd, **kwargs):
@@ -174,3 +177,82 @@ def test_setup_with_a_missing_model_says_downloaded(home, monkeypatch):
     message = illustration.setup()
     assert calls == ["le téléchargement du modèle d'images"]
     assert message.startswith("moteur d'images installé et modèle téléchargé")
+
+
+def _fake_png_run(monkeypatch, ffmpeg_calls, stats):
+    def run(cmd, **kwargs):
+        cmd = [str(c) for c in cmd]
+        if "--output" in cmd:
+            with open(cmd[cmd.index("--output") + 1], "wb") as f:
+                f.write(b"orig")
+            return subprocess.CompletedProcess(cmd, 0)
+        ffmpeg_calls.append(cmd)
+        if "negate" in cmd:
+            with open(cmd[-1], "wb") as f:
+                f.write(b"inverted")
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+        return subprocess.CompletedProcess(cmd, stats[0], "", stats[1])
+
+    monkeypatch.setattr(subprocess, "run", run)
+    monkeypatch.setattr(shutil, "which", lambda name: "/usr/bin/ffmpeg")
+
+
+def test_key_depends_on_style_text(monkeypatch):
+    before = illustration.key("a cat", "trait")
+    monkeypatch.setitem(illustration.STYLES, "trait", illustration.STYLES["trait"] + " more")
+    assert illustration.key("a cat", "trait") != before
+
+
+def test_trait_style_text():
+    assert illustration.STYLES["trait"] == (
+        "sober documentary storyboard sketch, thin warm off-white chalk lines on a deep navy black background, "
+        "minimal, editorial, muted, a single small warm orange light as the only color accent, generous dark empty space, "
+        "no shading, no gradients, no text, no letters, no numbers"
+    )
+
+
+def test_bright_trait_image_is_inverted(tmp_path, home, monkeypatch):
+    calls = []
+    _fake_png_run(monkeypatch, calls, (0, "lavfi.signalstats.YAVG=200.0\n"))
+    path = illustration.generate(tmp_path, "a room", "trait", 1)
+    assert path.read_bytes() == b"inverted"
+    assert any("negate" in c for c in calls)
+    assert not list(path.parent.glob("*.tmp*"))
+
+
+def test_dark_trait_image_is_kept(tmp_path, home, monkeypatch):
+    calls = []
+    _fake_png_run(monkeypatch, calls, (0, "lavfi.signalstats.YAVG=20.0\n"))
+    path = illustration.generate(tmp_path, "a room", "trait", 1)
+    assert path.read_bytes() == b"orig"
+    assert not any("negate" in c for c in calls)
+
+
+def test_threshold_is_forty_five_percent(tmp_path, home, monkeypatch):
+    calls = []
+    _fake_png_run(monkeypatch, calls, (0, "lavfi.signalstats.YAVG=114.0\n"))
+    assert illustration.generate(tmp_path, "a room", "trait", 1).read_bytes() == b"orig"
+    _fake_png_run(monkeypatch, calls, (0, "lavfi.signalstats.YAVG=116.0\n"))
+    assert illustration.generate(tmp_path, "another", "trait", 1).read_bytes() == b"inverted"
+
+
+def test_measure_failure_keeps_image(tmp_path, home, monkeypatch):
+    calls = []
+    _fake_png_run(monkeypatch, calls, (1, ""))
+    path = illustration.generate(tmp_path, "a room", "trait", 1)
+    assert path.read_bytes() == b"orig"
+
+
+def test_missing_ffmpeg_keeps_image(tmp_path, home, monkeypatch):
+    calls = []
+    _fake_png_run(monkeypatch, calls, (0, "lavfi.signalstats.YAVG=250.0\n"))
+    monkeypatch.setattr(shutil, "which", lambda name: None)
+    assert illustration.generate(tmp_path, "a room", "trait", 1).read_bytes() == b"orig"
+
+
+def test_clay_image_is_never_measured(tmp_path, home, monkeypatch):
+    calls = []
+    _fake_png_run(monkeypatch, calls, (0, "lavfi.signalstats.YAVG=250.0\n"))
+    path = illustration.generate(tmp_path, "a room", "argile", 1)
+    assert path.read_bytes() == b"orig"
+    assert calls == []

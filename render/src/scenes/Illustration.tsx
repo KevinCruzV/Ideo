@@ -25,6 +25,9 @@ export const illustrationView = (props: Record<string, unknown>): "image" | "tex
 
 export const reconLabel = (style: string): string | null => (style === "argile" ? RECON_LABEL : null);
 
+export const imageTreatment = (style: string): React.CSSProperties =>
+  style === "trait" ? { filter: "grayscale(1) contrast(1.1)", mixBlendMode: "screen" } : {};
+
 export const Illustration: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const image = photoSource(props.image);
   const tag = str(props.tag).slice(0, 28);
@@ -63,7 +66,7 @@ export const Illustration: React.FC<SceneProps> = ({ props, items, from, to }) =
     <AbsoluteFill style={{ background: DOCU.bg, overflow: "hidden" }}>
       <Img
         src={staticFile(image)}
-        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", transform: `translateX(${motion.x * 100}%) scale(${motion.scale})` }}
+        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", transform: `translateX(${motion.x * 100}%) scale(${motion.scale})`, ...imageTreatment(str(props.style)) }}
       />
       <AbsoluteFill style={{ background: bottomGradient(55) }} />
       <Grain />
