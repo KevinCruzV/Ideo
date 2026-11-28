@@ -15,7 +15,6 @@ import { SceneFrame } from "./scenes/SceneFrame";
 import { Timeline } from "./types";
 
 export const Short: React.FC<Timeline> = (timeline) => {
-  const count = timeline.segments.length;
   return (
     <AbsoluteFill>
       <Background />
@@ -31,7 +30,7 @@ export const Short: React.FC<Timeline> = (timeline) => {
           <Sequence key={`${segment.kind}-${i}`} from={segment.from} durationInFrames={duration} layout="none">
               <SegmentAudioContext.Provider value={segment.audio && Array.isArray(segment.audio.levels) ? { kind: segment.audio.kind, start: segment.audio.from - segment.from, levels: segment.audio.levels } : null}>
               <BeatsContext.Provider value={beats}>
-              <SceneFrame props={props} duration={duration} last={i === count - 1} cuts={cuts} type={segment.kind === "scene" ? segment.type : undefined}>
+              <SceneFrame props={props} duration={duration} cuts={cuts} type={segment.kind === "scene" ? segment.type : undefined}>
                 <Scene props={props} items={segment.type === "object-state" ? cleanItems(segment.items) : earlyItems(cleanItems(segment.items), segment.from)} from={segment.from} to={segment.to} />
               </SceneFrame>
               </BeatsContext.Provider>

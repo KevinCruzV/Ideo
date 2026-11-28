@@ -1,8 +1,13 @@
 import { describe, expect, test } from "vitest";
 import { layout, visibleStageTop } from "../theme";
+import * as sceneFrame from "./SceneFrame";
 import { BLEED_KICKER_SHIFT, BLEED_TYPES, frameScale } from "./SceneFrame";
 
 describe("cadre de scène", () => {
+  test("les coupes sont franches, sans fondu de sortie", () => {
+    expect("EXIT_FRAMES" in sceneFrame).toBe(false);
+  });
+
   test("les scènes plein cadre ne sont pas réduites", () => {
     expect(frameScale("image")).toBe(1);
     expect(frameScale("artwork")).toBe(1);
