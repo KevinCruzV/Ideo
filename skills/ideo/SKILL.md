@@ -19,7 +19,7 @@ Ce skill tourne sur Opus, avec un abonnement limité : vise au moins 5 vidéos p
 1. Si l'URL contient `'` ou `"`, ne lance rien et demande un lien YouTube propre. Sinon, lance en arrière-plan (`run_in_background`) :
    `cd ~/Desktop/ideo && .venv/bin/python -m ideo prepare '<URL>'`
    Pendant ce temps, lis le guide puis les leçons : `<dossier de ce skill>/references/plan-guide.md` et `.../references/lecons.md`. Une leçon qui contredit le guide gagne.
-2. À la fin, la ligne `OK prepare : <JOB> (...)` donne le dossier JOB. Recopie en une phrase son `Coût estimé`. Si elle dit `contenu long`, précise que tu feras une seule vidéo de 5 minutes au plus (guide, section 2). Puis lis `JOB/transcript_compact.md` comme l'indique la parenthèse après `Transcription :` : un seul Read, ou un Read par `offset` listé, dans l'ordre, avec la même `limit`.
+2. À la fin, la ligne `OK prepare : <JOB> (...)` donne le dossier JOB. Recopie en une phrase son `Coût estimé` et note sa partie `Illustrations :` (`possibles` ou `impossibles`). Si elle dit `contenu long`, précise que tu feras une seule vidéo de 5 minutes au plus (guide, section 2). Puis lis `JOB/transcript_compact.md` comme l'indique la parenthèse après `Transcription :` : un seul Read, ou un Read par `offset` listé, dans l'ordre, avec la même `limit`.
    Personne historique connue (jamais un fait divers ni une personne privée) : lance une fois par personne `cd ~/Desktop/ideo && .venv/bin/python -m ideo photo JOB "<nom>"`. `OK photo : aucune photo libre` : pas de `photo` sur ses cartes ; sinon mets `"photo": true` sur ses `person-card`, et dans une biographie présente-la une seule fois, pas une carte par acte. Œuvre d'art citée : même commande avec son titre ; scène `artwork` seulement si l'image est trouvée. Lieux, objets, événements à montrer en vrai : une seule commande pour toutes les recherches, `cd ~/Desktop/ideo && .venv/bin/python -m ideo image JOB "<recherche en anglais>" "<autre>"` (guide, section 5, Photos).
 3. Pose la ou les questions avant d'écrire le plan, en un seul appel AskUserQuestion. La ligne `Illustrations :` de `OK prepare` décide du nombre de questions : `possibles` donne deux questions, `impossibles` n'en donne qu'une et tu n'en parles pas.
    - Musique, à chaque vidéo :
@@ -28,9 +28,8 @@ Ce skill tourne sur Opus, avec un abonnement limité : vise au moins 5 vidéos p
      - Un type : `cd ~/Desktop/ideo && .venv/bin/python -m ideo musique-lien "<type en anglais>"`, puis demande : « Écoute <lien>, clique sur Téléchargement gratuit sur le morceau qui te plaît, puis réponds C'est bon. » (options « C'est bon » et « Aucune musique »), puis `cd ~/Desktop/ideo && .venv/bin/python -m ideo musique JOB --dernier` (ou `aucune`). En cas d'erreur, repose la question une fois.
    La musique est mixée sous la voix : ne propose pas de changer son niveau.
    - Illustrations (seulement si `possibles`) : « Avec ou sans illustrations ? », options « Avec (Recommandé) » et « Sans ».
-   Ne montre pas le plan.
 4. Écris `JOB/plan.json` en un seul Write, en suivant le guide (anti-plagiat et filtre anti-slop compris). Ne charge pas de skill antislop : ses règles sont dans le guide et `check` les vérifie. Réponse « Sans », ou illustrations `impossibles` : aucune scène `illustration` dans le plan. Réponse « Avec » : suis les règles d'illustration du guide.
-5. Lance `cd ~/Desktop/ideo && .venv/bin/python -m ideo check JOB` (pas en arrière-plan).
+5. Lance `cd ~/Desktop/ideo && .venv/bin/python -m ideo check JOB` (pas en arrière-plan). Ne montre pas le plan.
    - `ERREUR check : ...` : corrige seulement ce qui est nommé, avec Edit, puis relance. 4 lancements au plus ; si ça échoue encore, montre les lignes d'erreur et arrête-toi.
    - Texte copié (`recopie la vidéo d'origine mot pour mot`, `reprend des suites de 5 mots`) ou tics d'IA : réécris avec tes mots tous les `say`, `hook` et `question` qui ont ce défaut, pas seulement ceux nommés.
    - `RELIRE : <endroit> : <constat>` : ce ne sont pas des erreurs. Corrige-les toutes d'un coup, sauf si la correction rendait le plan faux, puis relance check. Deux passages de correction au plus, puis continue. Quand tu réécris un `say`, garde ses `items` ancrés sur des mots qui existent encore, le dernier dans la dernière phrase.
@@ -58,7 +57,8 @@ Ne lance jamais `finale` de toi-même. Après `finale`, une correction du texte 
 
 1. Si tu ne connais pas JOB, demande l'URL ou le dossier. Lance `cd ~/Desktop/ideo && .venv/bin/python -m ideo deepen JOB` ; la ligne `OK deepen : nouveau job <NOUVEAU>` donne le nouveau dossier.
 2. Si la transcription n'est plus dans la conversation, lis `NOUVEAU/transcript_compact.md` une fois (même découpage qu'à l'étape 2 ; `cd ~/Desktop/ideo && .venv/bin/python -m ideo cost NOUVEAU` si tu ne l'as plus). Relis le guide seulement s'il n'est plus dans la conversation.
-3. Écris `NOUVEAU/plan.json` en un seul Write : une seule vidéo sur ce point, plus détaillée, avec une nouvelle accroche. Garde le choix des illustrations de la vidéo d'origine.
+3. `deepen` ne copie ni la musique ni le choix des illustrations : refais l'étape 3 avec NOUVEAU (la musique, et les illustrations seulement si le `OK prepare` d'origine disait `possibles`), ou, si les réponses d'origine sont dans la conversation, réutilise-les en lançant la commande `musique NOUVEAU ...` correspondante sans reposer la question.
+4. Écris `NOUVEAU/plan.json` en un seul Write : une seule vidéo sur ce point, plus détaillée, avec une nouvelle accroche.
 4. Reprends les étapes 5 à 7 avec NOUVEAU.
 
 ## Reprendre un job
