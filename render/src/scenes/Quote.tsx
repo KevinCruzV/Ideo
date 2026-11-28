@@ -19,22 +19,26 @@ export const quoteView = (speaker: string): QuoteView => {
   return clean === "" || DOCUMENT_START.test(clean) ? "enregistrement" : "temoin";
 };
 
-export const QUOTE_SIZE = 64;
-export const RECORD_SIZE = 60;
-export const QUOTE_MIN = 40;
-export const QUOTE_WAVE_W = 760;
-export const QUOTE_WAVE_H = 90;
-export const QUOTE_MARK_SIZE = 220;
-export const SHEET_SIZE = 300;
-export const TAG_SIZE = 40;
-const QUOTE_TOP = 150;
-const RECORD_TOP = 100;
+export const QUOTE_SIZE = 84;
+export const RECORD_SIZE = 79;
+export const QUOTE_MIN = 44;
+export const QUOTE_WAVE_W = Math.min(1000, SAFE_W);
+export const QUOTE_WAVE_H = 100;
+export const QUOTE_MARK_SIZE = 290;
+export const SHEET_SIZES = [395, 340, 290, 240, 190] as const;
+export const TAG_SIZE = 53;
+export const BLOCK_BOTTOM = 1000;
+const MARK_H = Math.round(QUOTE_MARK_SIZE * 0.62);
+const RECORD_LINE_H = 60;
+const TAG_H = 92;
+const GAP = 40;
+const QUOTE_TOP = 140;
+const RECORD_TOP = 80;
 const GLYPH_EM = 0.5;
 const LINE_HEIGHT = 1.25;
 const WAVE_BAR_COUNT = 64;
 const WAVE_FLOOR = 0.08;
-const WAVE_BAR_W = 6;
-const TEXT_ROOM = { temoin: 340, enregistrement: 225, document: 420 } as const;
+const WAVE_BAR_W = 8;
 
 export const quoteLayout = (view: QuoteView = "temoin"): { left: number; width: number; top: number } => ({
   left: SAFE_L,
@@ -42,15 +46,25 @@ export const quoteLayout = (view: QuoteView = "temoin"): { left: number; width: 
   top: view === "temoin" ? QUOTE_TOP : RECORD_TOP,
 });
 
-export const quoteSize = (view: QuoteView, text: string, sheet = true): number => {
-  const base = view === "temoin" ? QUOTE_SIZE : RECORD_SIZE;
-  const room = view === "temoin" ? TEXT_ROOM.temoin : sheet ? TEXT_ROOM.enregistrement : TEXT_ROOM.document;
-  for (let size = base; size > QUOTE_MIN; size -= 2) {
-    const lines = Math.ceil((text.length * GLYPH_EM * size) / SAFE_W);
-    if (lines * size * LINE_HEIGHT <= room) return size;
-  }
-  return QUOTE_MIN;
+export const quoteHeight = (view: QuoteView, text: string, size: number, sheet: number): number => {
+  const lines = Math.ceil((text.length * GLYPH_EM * size) / SAFE_W);
+  const head = view === "temoin" ? MARK_H : RECORD_LINE_H + (sheet > 0 ? GAP + sheet : 0);
+  return head + GAP + lines * size * LINE_HEIGHT + GAP + QUOTE_WAVE_H + GAP + TAG_H;
 };
+
+export const quoteFit = (view: QuoteView, text: string, hasSheet = true): { size: number; sheet: number } => {
+  const base = view === "temoin" ? QUOTE_SIZE : RECORD_SIZE;
+  const sheets = view === "enregistrement" && hasSheet ? SHEET_SIZES : [0];
+  const top = quoteLayout(view).top;
+  for (const sheet of sheets) {
+    for (let size = base; size >= QUOTE_MIN; size -= 2) {
+      if (top + quoteHeight(view, text, size, sheet) <= BLOCK_BOTTOM) return { size, sheet };
+    }
+  }
+  return { size: QUOTE_MIN, sheet: sheets[sheets.length - 1] };
+};
+
+export const quoteSize = (view: QuoteView, text: string, sheet = true): number => quoteFit(view, text, sheet).size;
 
 export const quoteBars = (levels: number[], frame: number): { heights: number[]; played: number } => {
   const length = Math.max(1, levels.length);
@@ -85,7 +99,7 @@ const Tag: React.FC<{ text: string }> = ({ text }) => (
     style={{
       background: DOCU.accent,
       color: DOCU.ink,
-      padding: "12px 22px 14px",
+      padding: "16px 29px 18px",
       fontFamily: fonts.text,
       fontWeight: 700,
       fontSize: TAG_SIZE,
@@ -97,8 +111,8 @@ const Tag: React.FC<{ text: string }> = ({ text }) => (
 );
 
 const RecordLine: React.FC<{ text: string; dot: boolean }> = ({ text, dot }) => (
-  <div style={{ display: "flex", alignItems: "center", gap: 14, fontFamily: fonts.text, fontWeight: 500, fontSize: 38, color: DOCU.mute }}>
-    {dot ? <div style={{ width: 18, height: 18, borderRadius: 9, background: DOCU.accent }} /> : null}
+  <div style={{ display: "flex", alignItems: "center", gap: 18, fontFamily: fonts.text, fontWeight: 500, fontSize: 50, lineHeight: 1.2, color: DOCU.mute }}>
+    {dot ? <div style={{ width: 24, height: 24, borderRadius: 12, background: DOCU.accent }} /> : null}
     <span>{text}</span>
   </div>
 );
@@ -113,7 +127,7 @@ export const Quote: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const speakerAt = items.some((i) => i.el === "speaker") ? enterFor("speaker", items, from, to) : textAt + 10;
   const audio = useSegmentAudio();
   const { left, width, top } = quoteLayout(view);
-  const size = quoteSize(view, text, anonymous);
+  const { size, sheet } = quoteFit(view, text, anonymous);
   const shown = record ? `« ${text} »` : text;
   const tag = anonymous ? "Témoin anonyme" : speaker;
   return (
@@ -135,8 +149,8 @@ export const Quote: React.FC<SceneProps> = ({ props, items, from, to }) => {
           <>
             <RecordLine text={anonymous ? "Enregistrement" : speaker} dot={anonymous} />
             {anonymous ? (
-              <div style={{ marginTop: 28, width: SHEET_SIZE, height: SHEET_SIZE, border: `4px solid ${DOCU.accent}`, boxSizing: "border-box" }}>
-                <JohnDoe width={SHEET_SIZE - 8} height={SHEET_SIZE - 8} plate="" />
+              <div style={{ marginTop: GAP, width: sheet, height: sheet, border: `5px solid ${DOCU.accent}`, boxSizing: "border-box" }}>
+                <JohnDoe width={sheet - 10} height={sheet - 10} plate="" />
               </div>
             ) : null}
           </>
@@ -145,15 +159,15 @@ export const Quote: React.FC<SceneProps> = ({ props, items, from, to }) => {
             «
           </div>
         )}
-        <Fade at={textAt} style={{ width, marginTop: record ? 34 : 36 }}>
+        <Fade at={textAt} style={{ width, marginTop: GAP }}>
           <div style={{ fontFamily: fonts.text, fontWeight: 500, fontSize: size, lineHeight: LINE_HEIGHT, color: DOCU.ink }}>{shown}</div>
         </Fade>
         {audio ? (
-          <Fade at={textAt} style={{ marginTop: 40 }}>
+          <Fade at={textAt} style={{ marginTop: GAP }}>
             <QuoteWave levels={audio.levels} start={audio.start} />
           </Fade>
         ) : null}
-        <Fade at={speakerAt} style={{ marginTop: 40 }}>
+        <Fade at={speakerAt} style={{ marginTop: GAP }}>
           <Tag text={tag} />
         </Fade>
       </div>

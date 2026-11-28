@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { quoteBars, quoteLayout, quoteSize, quoteView, QUOTE_WAVE_W } from "./Quote";
+import { BLOCK_BOTTOM, quoteBars, quoteFit, quoteHeight, quoteLayout, quoteSize, quoteView, QUOTE_WAVE_W } from "./Quote";
 import { showsBackdrop } from "./SceneFrame";
 import { SAFE_W } from "./Stage";
 
@@ -25,16 +25,33 @@ describe("mise en page du témoignage", () => {
     expect(quoteLayout().left).toBeGreaterThan(0);
   });
 
-  test("l'onde fait 760 px, plus étroite que la citation", () => {
-    expect(QUOTE_WAVE_W).toBe(760);
-    expect(QUOTE_WAVE_W).toBeLessThan(SAFE_W);
+  test("l'onde tient dans la largeur utile et reste large", () => {
+    expect(QUOTE_WAVE_W).toBeLessThanOrEqual(SAFE_W);
+    expect(QUOTE_WAVE_W).toBeGreaterThanOrEqual(900);
   });
 
-  test("la taille de la citation vaut 64 (témoin) ou 60 (enregistrement) pour un texte court, et diminue pour un long", () => {
-    expect(quoteSize("temoin", "Une opération qui ressemble fortement à un versement")).toBe(64);
-    expect(quoteSize("enregistrement", "Je ne veux pas dire que ça vaut 500 000 euros")).toBe(60);
-    expect(quoteSize("temoin", "x".repeat(200))).toBeLessThan(64);
-    expect(quoteSize("temoin", "x".repeat(200))).toBeGreaterThanOrEqual(40);
+  test("tailles de départ : 84 (témoin), 79 (enregistrement), réduites pour un long texte", () => {
+    expect(quoteSize("temoin", "Une opération qui ressemble")).toBe(84);
+    expect(quoteSize("enregistrement", "Je ne veux pas", true)).toBe(79);
+    expect(quoteSize("temoin", "x".repeat(200))).toBeLessThan(84);
+    expect(quoteSize("temoin", "x".repeat(200))).toBeGreaterThanOrEqual(44);
+  });
+
+  test.each([
+    ["temoin", true],
+    ["enregistrement", true],
+    ["enregistrement", false],
+  ] as const)("une citation de 200 caractères tient avant la ligne de source (%s, fiche %s)", (view, sheet) => {
+    const text = "x".repeat(200);
+    const fit = quoteFit(view, text, sheet);
+    expect(quoteLayout(view).top + quoteHeight(view, text, fit.size, fit.sheet)).toBeLessThanOrEqual(BLOCK_BOTTOM);
+  });
+
+  test("la fiche rétrécit quand le texte est long, sans disparaître", () => {
+    expect(quoteFit("enregistrement", "court", true).sheet).toBe(395);
+    const long = quoteFit("enregistrement", "x".repeat(200), true);
+    expect(long.sheet).toBeLessThan(395);
+    expect(long.sheet).toBeGreaterThanOrEqual(190);
   });
 });
 
