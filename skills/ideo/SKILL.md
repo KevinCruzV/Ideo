@@ -6,7 +6,7 @@ model: opus
 
 # ideo
 
-Ce skill tourne sur Opus, avec un abonnement limité : vise au moins 5 vidéos par jour. Fais tout toi-même, sans sous-agent. Entre l'URL et la vidéo finie, ne demande à l'utilisateur que la musique (étape 5) : ni validation du titre, de la storyline ou du plan, ni changement de modèle. Pose tes questions avec l'outil AskUserQuestion.
+Ce skill tourne sur Opus, avec un abonnement limité : vise au moins 5 vidéos par jour. Fais tout toi-même, sans sous-agent. Entre l'URL et la vidéo finie, ne demande à l'utilisateur que la musique et, quand la machine le permet, les illustrations (étape 3), en une seule question : ni validation du titre, de la storyline ou du plan, ni changement de modèle. Pose tes questions avec l'outil AskUserQuestion.
 
 Économie, pour toute la tâche :
 - Lis le guide (`plan-guide.md`), les leçons (`lecons.md`) et `transcript_compact.md` une seule fois chacun, chaque ligne une fois. Ne les relis jamais (seule exception : l'étape 2 de "Approfondis ce point").
@@ -21,16 +21,19 @@ Ce skill tourne sur Opus, avec un abonnement limité : vise au moins 5 vidéos p
    Pendant ce temps, lis le guide puis les leçons : `<dossier de ce skill>/references/plan-guide.md` et `.../references/lecons.md`. Une leçon qui contredit le guide gagne.
 2. À la fin, la ligne `OK prepare : <JOB> (...)` donne le dossier JOB. Recopie en une phrase son `Coût estimé`. Si elle dit `contenu long`, précise que tu feras une seule vidéo de 5 minutes au plus (guide, section 2). Puis lis `JOB/transcript_compact.md` comme l'indique la parenthèse après `Transcription :` : un seul Read, ou un Read par `offset` listé, dans l'ordre, avec la même `limit`.
    Personne historique connue (jamais un fait divers ni une personne privée) : lance une fois par personne `cd ~/Desktop/ideo && .venv/bin/python -m ideo photo JOB "<nom>"`. `OK photo : aucune photo libre` : pas de `photo` sur ses cartes ; sinon mets `"photo": true` sur ses `person-card`, et dans une biographie présente-la une seule fois, pas une carte par acte. Œuvre d'art citée : même commande avec son titre ; scène `artwork` seulement si l'image est trouvée. Lieux, objets, événements à montrer en vrai : une seule commande pour toutes les recherches, `cd ~/Desktop/ideo && .venv/bin/python -m ideo image JOB "<recherche en anglais>" "<autre>"` (guide, section 5, Photos).
-3. Écris `JOB/plan.json` en un seul Write, en suivant le guide (anti-plagiat et filtre anti-slop compris). Ne charge pas de skill antislop : ses règles sont dans le guide et `check` les vérifie.
-4. Lance `cd ~/Desktop/ideo && .venv/bin/python -m ideo check JOB` (pas en arrière-plan).
+3. Pose la ou les questions avant d'écrire le plan, en un seul appel AskUserQuestion. La ligne `Illustrations :` de `OK prepare` décide du nombre de questions : `possibles` donne deux questions, `impossibles` n'en donne qu'une et tu n'en parles pas.
+   - Musique, à chaque vidéo :
+     - Lance `cd ~/Desktop/ideo && .venv/bin/python -m ideo musique --liste`. Propose 4 options au plus : 1 type à télécharger adapté au sujet (« enquête » pour une affaire, un scandale, un complot ou une enquête, en premier, recherche « investigation » ; « funk groovy » léger, « cinématique » histoire ou grave, « acoustique » santé ou quotidien, « électro légère » technologie ; jamais de lofi), 1 « boucles <style> » si la dernière ligne en donne, jamais pour une enquête (funk léger, chillwave ou indie calme, hip-hop ou rnb société, electro technologie ; rien à télécharger), les morceaux de la liste qui collent et « aucune ».
+     - « aucune » : `cd ~/Desktop/ideo && .venv/bin/python -m ideo musique JOB aucune`. Un morceau : `cd ~/Desktop/ideo && .venv/bin/python -m ideo musique JOB <nom>`. Des boucles : `cd ~/Desktop/ideo && .venv/bin/python -m ideo musique JOB boucles <style>` (une musique nouvelle composée pour cette vidéo).
+     - Un type : `cd ~/Desktop/ideo && .venv/bin/python -m ideo musique-lien "<type en anglais>"`, puis demande : « Écoute <lien>, clique sur Téléchargement gratuit sur le morceau qui te plaît, puis réponds C'est bon. » (options « C'est bon » et « Aucune musique »), puis `cd ~/Desktop/ideo && .venv/bin/python -m ideo musique JOB --dernier` (ou `aucune`). En cas d'erreur, repose la question une fois.
+   La musique est mixée sous la voix : ne propose pas de changer son niveau.
+   - Illustrations (seulement si `possibles`) : « Avec ou sans illustrations ? », options « Avec (Recommandé) » et « Sans ».
+   Ne montre pas le plan.
+4. Écris `JOB/plan.json` en un seul Write, en suivant le guide (anti-plagiat et filtre anti-slop compris). Ne charge pas de skill antislop : ses règles sont dans le guide et `check` les vérifie. Réponse « Sans », ou illustrations `impossibles` : aucune scène `illustration` dans le plan. Réponse « Avec » : suis les règles d'illustration du guide.
+5. Lance `cd ~/Desktop/ideo && .venv/bin/python -m ideo check JOB` (pas en arrière-plan).
    - `ERREUR check : ...` : corrige seulement ce qui est nommé, avec Edit, puis relance. 4 lancements au plus ; si ça échoue encore, montre les lignes d'erreur et arrête-toi.
    - Texte copié (`recopie la vidéo d'origine mot pour mot`, `reprend des suites de 5 mots`) ou tics d'IA : réécris avec tes mots tous les `say`, `hook` et `question` qui ont ce défaut, pas seulement ceux nommés.
    - `RELIRE : <endroit> : <constat>` : ce ne sont pas des erreurs. Corrige-les toutes d'un coup, sauf si la correction rendait le plan faux, puis relance check. Deux passages de correction au plus, puis continue. Quand tu réécris un `say`, garde ses `items` ancrés sur des mots qui existent encore, le dernier dans la dernière phrase.
-5. Ligne `OK check` : ne montre pas le plan. Fais choisir la musique à chaque vidéo, en une seule question AskUserQuestion :
-   - Lance `cd ~/Desktop/ideo && .venv/bin/python -m ideo musique --liste`. Propose 4 options au plus : 1 type à télécharger adapté au sujet (« enquête » pour une affaire, un scandale, un complot ou une enquête, en premier, recherche « investigation » ; « funk groovy » léger, « cinématique » histoire ou grave, « acoustique » santé ou quotidien, « électro légère » technologie ; jamais de lofi), 1 « boucles <style> » si la dernière ligne en donne, jamais pour une enquête (funk léger, chillwave ou indie calme, hip-hop ou rnb société, electro technologie ; rien à télécharger), les morceaux de la liste qui collent et « aucune ».
-   - « aucune » : `cd ~/Desktop/ideo && .venv/bin/python -m ideo musique JOB aucune`. Un morceau : `cd ~/Desktop/ideo && .venv/bin/python -m ideo musique JOB <nom>`. Des boucles : `cd ~/Desktop/ideo && .venv/bin/python -m ideo musique JOB boucles <style>` (une musique nouvelle composée pour cette vidéo).
-   - Un type : `cd ~/Desktop/ideo && .venv/bin/python -m ideo musique-lien "<type en anglais>"`, puis demande : « Écoute <lien>, clique sur Téléchargement gratuit sur le morceau qui te plaît, puis réponds C'est bon. » (options « C'est bon » et « Aucune musique »), puis `cd ~/Desktop/ideo && .venv/bin/python -m ideo musique JOB --dernier` (ou `aucune`). En cas d'erreur, repose la question une fois.
-   La musique est mixée sous la voix : ne propose pas de changer son niveau.
 6. Lance en arrière-plan `cd ~/Desktop/ideo && .venv/bin/python -m ideo produce JOB` et attends la notification. Ne surveille pas le rendu. Si l'utilisateur demande où il en est : `cd ~/Desktop/ideo && .venv/bin/python -m ideo suivi JOB`, réponse en une phrase (avec le chemin du log s'il dit `probablement bloqué` ou `arrêté sans message`). Lis la fin de la sortie avec `tail -3` sur le fichier de sortie de la tâche.
    Garde-fou des crédits : une ligne `ERREUR` qui finit par `--payer` veut dire que produce voulait racheter une grande partie de la voix payante. Ne relance rien : demande avec AskUserQuestion, en recopiant le nombre de caractères, s'il veut payer (« Oui, paie » / « Non »). Seulement sur « Oui, paie » : `cd ~/Desktop/ideo && .venv/bin/python -m ideo produce JOB --payer` en arrière-plan. Jamais `--payer` de toi-même.
 7. La ligne `OK produce : ...` liste des chemins séparés par ` ; ` : donne la ou les vidéos (`.mp4`), couvertures (`.png`, à choisir comme couverture sur TikTok), `sources.md` et descriptions (`.txt`). Recopie `Version : ...` en une phrase ; si elle dit `AUCUNE nouvelle vidéo`, dis-le tel quel. `Contrôle : N alerte(s)` : donne le chemin de `qc.md` et le nombre, sans corriger. `Voix : brouillon gratuit` : dis qu'il peut dire « version finale » quand la vidéo lui convient. Termine par : "Dis-moi ce qui ne va pas dans la vidéo, je le retiendrai pour les suivantes."
@@ -42,7 +45,7 @@ Pour chaque remarque sur une vidéo ideo :
 1. Texte, choix des idées, longueur, ton, accroche, scènes ou visuels : écris une règle générale d'une phrase, sans nommer la vidéo, et lance `cd ~/Desktop/ideo && .venv/bin/python -m ideo learn '<règle>'`.
 2. Image, mouvement, voix, son, sous-titres ou bug que le plan ne peut pas corriger : lance `cd ~/Desktop/ideo && .venv/bin/python -m ideo learn --bug '<constat en une phrase>' JOB` et dis que c'est noté pour le prochain entretien, que l'utilisateur lance quand il veut ("entretien ideo"). Ne lance pas l'entretien toi-même.
 3. Remplace toute apostrophe de la phrase par `’`. Montre la ligne `OK learn : ...`.
-4. Pour refaire la vidéo : corrige `JOB/plan.json` avec Edit, puis reprends à l'étape 4.
+4. Pour refaire la vidéo : corrige `JOB/plan.json` avec Edit, puis reprends à l'étape 5.
 
 ## "Version finale"
 
@@ -55,8 +58,8 @@ Ne lance jamais `finale` de toi-même. Après `finale`, une correction du texte 
 
 1. Si tu ne connais pas JOB, demande l'URL ou le dossier. Lance `cd ~/Desktop/ideo && .venv/bin/python -m ideo deepen JOB` ; la ligne `OK deepen : nouveau job <NOUVEAU>` donne le nouveau dossier.
 2. Si la transcription n'est plus dans la conversation, lis `NOUVEAU/transcript_compact.md` une fois (même découpage qu'à l'étape 2 ; `cd ~/Desktop/ideo && .venv/bin/python -m ideo cost NOUVEAU` si tu ne l'as plus). Relis le guide seulement s'il n'est plus dans la conversation.
-3. Écris `NOUVEAU/plan.json` en un seul Write : une seule vidéo sur ce point, plus détaillée, avec une nouvelle accroche.
-4. Reprends les étapes 4 à 7 avec NOUVEAU.
+3. Écris `NOUVEAU/plan.json` en un seul Write : une seule vidéo sur ce point, plus détaillée, avec une nouvelle accroche. Garde le choix des illustrations de la vidéo d'origine.
+4. Reprends les étapes 5 à 7 avec NOUVEAU.
 
 ## Reprendre un job
 

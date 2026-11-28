@@ -14,6 +14,8 @@ claude --plugin-dir ~/Desktop/ideo
 
 Dans la session, lance `/ideo:setup`. Il vérifie et installe ffmpeg, Python, les dépendances, Remotion et le modèle de transcription, puis lance les tests.
 
+Pour les illustrations générées en local, lance `ideo setup-images` (environ 12 Go de modèle ; Mac Apple Silicon avec 24 Go de mémoire). Sans cela, le skill ne propose pas d'illustrations.
+
 ## Utilisation
 
 Donne une URL YouTube ("fais un short de https://youtu.be/...") ou lance `/ideo:ideo <url>`. Claude prépare la transcription, écrit le plan, te donne le chemin de `plan.md` à relire, puis rend la vidéo après ton accord. Pour aller plus loin sur un point : "approfondis ce point".
