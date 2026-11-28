@@ -59,7 +59,7 @@ Ne lance jamais `finale` de toi-même. Après `finale`, une correction du texte 
 2. Si la transcription n'est plus dans la conversation, lis `NOUVEAU/transcript_compact.md` une fois (même découpage qu'à l'étape 2 ; `cd ~/Desktop/ideo && .venv/bin/python -m ideo cost NOUVEAU` si tu ne l'as plus). Relis le guide seulement s'il n'est plus dans la conversation.
 3. `deepen` ne copie ni la musique ni le choix des illustrations : refais l'étape 3 avec NOUVEAU (la musique, et les illustrations seulement si le `OK prepare` d'origine disait `possibles`), ou, si les réponses d'origine sont dans la conversation, réutilise-les en lançant la commande `musique NOUVEAU ...` correspondante sans reposer la question.
 4. Écris `NOUVEAU/plan.json` en un seul Write : une seule vidéo sur ce point, plus détaillée, avec une nouvelle accroche.
-4. Reprends les étapes 5 à 7 avec NOUVEAU.
+5. Reprends les étapes 5 à 7 avec NOUVEAU.
 
 ## Reprendre un job
 
