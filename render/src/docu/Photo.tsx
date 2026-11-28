@@ -5,6 +5,7 @@ import { Grain } from "./Grain";
 import { bgAlpha, DOCU } from "./tokens";
 
 export const PHOTO_ZOOM = 0.04;
+export const PHOTO_FILTER = "grayscale(.65) contrast(1.08) brightness(.82)";
 export const TOP_SCRIM_END = 22;
 export const TOP_SCRIM_ALPHA = 0.85;
 
@@ -45,7 +46,7 @@ export const Photo: React.FC<PhotoProps> = ({ src, zoom = PHOTO_ZOOM, from, to, 
           objectFit: fit,
           transform: `scale(${scale})`,
           transformOrigin: focus,
-          filter: "saturate(.45) contrast(1.06) brightness(.86)",
+          filter: PHOTO_FILTER,
         }}
       />
       {scrims ? <AbsoluteFill style={{ background: topGradient() }} /> : null}

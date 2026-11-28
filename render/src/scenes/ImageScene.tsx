@@ -44,6 +44,35 @@ export const ImageScene: React.FC<SceneProps> = ({ props, items, from, to }) => 
     );
   }
 
+  if (props.frame === "plein") {
+    return (
+      <AbsoluteFill style={{ background: DOCU.bg }}>
+        <Photo src={image} from={from} to={to} fit="cover" focus="50% 50%" scrims />
+        {caption ? (
+          <Fade
+            at={captionAt}
+            style={{
+              position: "absolute",
+              left: layout.safeLeft,
+              top: layout.captionTop - 140,
+              maxWidth: RIGHT - layout.safeLeft,
+              background: DOCU.accent,
+              color: DOCU.ink,
+              padding: "12px 22px 14px",
+              fontFamily: fonts.text,
+              fontWeight: 700,
+              fontSize: 40,
+              lineHeight: 1.15,
+              overflowWrap: "break-word",
+            }}
+          >
+            {caption}
+          </Fade>
+        ) : null}
+      </AbsoluteFill>
+    );
+  }
+
   const f = IMAGE_FRAME;
   return (
     <AbsoluteFill style={{ background: DOCU.bg }}>

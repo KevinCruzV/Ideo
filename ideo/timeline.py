@@ -350,6 +350,7 @@ def _build(job: Path, n: int, total: int) -> Path:
     segments = []
     captions = []
     turns = {kind: _first_variant(part["title"], kind) for kind in VARIED}
+    images_seen = 0
     for entry, begin, finish in zip(offsets, starts, ends):
         name = entry["seg"]
         words_path = out_dir / f"{name}.words.json"
@@ -378,6 +379,9 @@ def _build(job: Path, n: int, total: int) -> Path:
             if scene["type"] in VARIED:
                 props = {**props, "variant": turns[scene["type"]] % VARIANTS}
                 turns[scene["type"]] += 1
+            if scene["type"] == "image":
+                props = {**props, "frame": "cadre" if images_seen % 2 == 0 else "plein"}
+                images_seen += 1
             segment = {"kind": "scene", "type": scene["type"], "from": begin, "to": finish,
                        "props": props, "items": items}
             limit = min(_frame(clip["start"]), finish) if clip else finish
