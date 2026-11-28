@@ -15,8 +15,8 @@ ASSEMBLY_FILES = ("part.wav", "offsets.json", "timeline.json", "music.json")
 VOICE_FILES = ("voice-info.json", "voice-quality.json", "voice-prosody.json", "voice-hook.json")
 PART_FILES = ASSEMBLY_FILES + VOICE_FILES
 SCORE_FILES = ("voice-quality.json", "voice-prosody.json")
-RENDER_CODE = ("align", "assemble", "countries", "i18n", "illustration", "music", "openverse", "pacing", "photo", "render", "scene_schema", "sfx",
-               "timeline")
+RENDER_CODE = ("align", "assemble", "clic", "countries", "face", "i18n", "illustration", "music", "openverse", "pacing", "photo", "render",
+               "scene_schema", "sfx", "timeline")
 VOICE_CODE = ("align", "eleven", "fidelity", "hookvoice", "lexicon", "numbers", "pacing", "prosody", "textmatch", "voice")
 REPO = Path(__file__).resolve().parent.parent
 REDONE: set[int] = set()
@@ -156,10 +156,11 @@ def illustration_files(job: Path | None, part: dict) -> list[str] | None:
 
 def generate_illustrations(job: Path, plan: dict, only: int | None = None) -> dict:
     counts = {"generated": 0, "cached": 0, "failed": 0}
-    for part in plan["parts"]:
-        if only is not None and part["n"] != only:
-            continue
-        for scene in _illustration_scenes(part):
+    scenes = [scene for part in plan["parts"] if only is None or part["n"] == only for scene in _illustration_scenes(part)]
+    if not scenes:
+        return counts
+    with suivi.etape(job, "illustrations") as step:
+        for scene in scenes:
             prompt, style = scene["props"]["prompt"], scene["props"]["style"]
             name = illustration.key(prompt, style)
             if (Path(job) / "illustrations" / f"{name}.png").exists():
@@ -167,6 +168,7 @@ def generate_illustrations(job: Path, plan: dict, only: int | None = None) -> di
                 continue
             made = illustration.generate(job, prompt, style, int(name, 16) % 100000)
             counts["generated" if made else "failed"] += 1
+        step.detail = f"{counts['generated']} générées, {counts['cached']} en cache, {counts['failed']} ratées"
     return counts
 
 

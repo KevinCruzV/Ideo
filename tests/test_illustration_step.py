@@ -89,3 +89,31 @@ def test_a_late_illustration_redoes_the_part(produce_job, monkeypatch):
     monkeypatch.setattr(illustration, "generate", fake_generate([]))
     assert cli.main(["produce", str(job)]) == 0
     assert renders == [1, 1]
+
+
+def test_produce_shows_the_illustrations_step_while_it_runs(produce_job, monkeypatch):
+    job, _, _ = produce_job
+    plan_with_illustrations(job, ["a quiet room", "a broken gear"])
+    seen = []
+    make = fake_generate([], fail=("a broken gear",))
+
+    def generate(job, prompt, style, seed):
+        seen.append(common.load_json(job / "logs" / "en-cours.json")["step"])
+        return make(job, prompt, style, seed)
+
+    monkeypatch.setattr(illustration, "generate", generate)
+    assert cli.main(["produce", str(job)]) == 0
+    assert seen == ["illustrations", "illustrations"]
+    progress = (job / "logs" / "progress.log").read_text(encoding="utf-8")
+    assert "DÉBUT illustrations" in progress
+    assert "OK illustrations : 1 générées, 0 en cache, 1 ratées" in progress
+
+
+def test_produce_without_illustrations_opens_no_illustrations_step(produce_job):
+    job, _, _ = produce_job
+    assert cli.main(["produce", str(job)]) == 0
+    assert "illustrations" not in (job / "logs" / "progress.log").read_text(encoding="utf-8")
+
+
+def test_the_render_fingerprint_covers_the_clicks_and_the_faces():
+    assert "clic" in pipeline.RENDER_CODE and "face" in pipeline.RENDER_CODE
