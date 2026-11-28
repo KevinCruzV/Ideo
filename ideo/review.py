@@ -70,6 +70,9 @@ GRAVE = {
 GRAVE_ALL = frozenset(w for words in GRAVE.values() for w in words)
 
 
+OPENING_TYPES = frozenset({"image", "artwork", "illustration", "person-card"})
+
+
 def _scene_where(part: int, index: int) -> str:
     return f"Partie {part}, scène {index}"
 
@@ -278,6 +281,11 @@ def _part_findings(part: dict, n: int, out: list, lang: str = "fr") -> None:
         if kind in ("fact-chips", "stack-list", "icon-grid") and _bare_names(scene):
             out.append((3, *_line("liste-nue", _scene_where(n, i), "une liste de noms nus, sans chiffre ni explication",
                                  "Ajoute un chiffre ou un détail à chaque entrée, ou remplace la scène par un chiffre ou une citation")))
+    if scenes and scenes[0].get("type") not in OPENING_TYPES:
+        out.append((2, *_line("ouverture-sans-image", _scene_where(n, 1),
+                              "la vidéo s'ouvre sur un écran texte, l'accroche est dite sur une image qui ne parle pas du sujet",
+                              "Ouvre sur une image du cœur de l'accroche (l'objet, le lieu ou la personne dont on parle) : "
+                              "« image », « artwork », « illustration » ou « person-card »")))
     for a, b in zip(range(1, count), range(2, count + 1)):
         if scenes[a - 1].get("type") == scenes[b - 1].get("type") != "image":
             out.append((3, *_line("meme-type-suite", f"{where}, scènes {a} et {b}", f"deux scènes de suite du même type « {scenes[a - 1].get('type')} »",

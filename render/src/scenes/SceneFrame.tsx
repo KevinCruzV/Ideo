@@ -1,9 +1,9 @@
 import React from "react";
 import { Backdrop } from "../docu/Backdrop";
+import type { BackdropCue } from "../docu/flow";
 import { DOCU } from "../docu/tokens";
 import { fonts, layout, visibleStageTop } from "../theme";
-import { num, photoSource, str } from "./coerce";
-import { quoteView } from "./Quote";
+import { photoSource, str, stripAct } from "./coerce";
 import { IMAGE_FRAME } from "./ImageScene";
 import { Kicker } from "./Kicker";
 import { BOX_CX, BOX_L, SAFE_L, SAFE_W, STAGE_H, Stage } from "./Stage";
@@ -19,12 +19,14 @@ export const SOURCE_LINE = SOURCE_SIZE * layout.safeScale * 1.2;
 const SOURCE_GAP = 12;
 const SHADOW = "0 2px 14px rgba(0,0,0,.85)";
 
-export const BLEED_TYPES: ReadonlySet<string> = new Set(["image", "artwork", "person-card", "illustration"]);
+export const BLEED_TYPES: ReadonlySet<string> = new Set(["image", "artwork", "person-card", "illustration", "board", "map"]);
 
 export const centersText = (type?: string): boolean => type === "counter" || type === "quote";
 
-export const showsBackdrop = (type: string | undefined, props: Record<string, unknown>): boolean =>
-  frameScale(type) !== 1 && !(type === "quote" && quoteView(str(props.speaker)) === "enregistrement");
+export const showsBackdrop = (type: string | undefined): boolean => frameScale(type) !== 1;
+
+export const sourceInside = (type: string | undefined, props: Record<string, unknown>): boolean =>
+  type === "counter" || type === "board" || (type === "shape-diagram" && Array.isArray(props.values) && props.values.length === 2);
 
 export const frameScale = (type?: string): number => (type && BLEED_TYPES.has(type) ? 1 : layout.safeScale);
 
@@ -81,14 +83,14 @@ const Source: React.FC<{ text: string; bleed: boolean; top?: number; center?: bo
   </div>
 );
 
-export const SceneFrame: React.FC<{ props: Record<string, unknown>; type?: string; span?: number; children: React.ReactNode }> = ({ props, type, span = 1, children }) => {
+export const SceneFrame: React.FC<{ props: Record<string, unknown>; type?: string; cue?: BackdropCue | null; from?: number; opensAct?: boolean; children: React.ReactNode }> = ({ props, type, cue = null, from = 0, opensAct = false, children }) => {
   const bleed = frameScale(type) === 1;
-  const kicker = str(props.kicker);
-  const source = str(props.source).slice(0, 40);
+  const kicker = opensAct ? "" : stripAct(str(props.kicker));
+  const source = sourceInside(type, props) ? "" : str(props.source).slice(0, 40);
   const dated = bleed && kicker !== "" && bigDate(kicker);
   return (
     <div style={{ position: "absolute", inset: 0 }}>
-      {showsBackdrop(type, props) ? <Backdrop src={photoSource(props.backdrop)} span={span} seed={num(props.drift) ?? 0} /> : null}
+      {showsBackdrop(type) ? <Backdrop cue={cue} from={from} /> : null}
       <div
         style={{
           position: "absolute",

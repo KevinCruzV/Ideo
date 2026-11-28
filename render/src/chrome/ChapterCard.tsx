@@ -4,7 +4,7 @@ import { Grain } from "../docu/Grain";
 import { photoSource } from "../scenes/coerce";
 import { DOCU } from "../docu/tokens";
 import { fitText } from "../text/fit";
-import { splitLabel } from "../scenes/coerce";
+import { ACT_LABEL, splitLabel } from "../scenes/coerce";
 import { fonts, layout } from "../theme";
 
 export const CARD_MAX = 45;
@@ -32,7 +32,8 @@ export const cardLength = (duration: number): number => Math.min(CARD_MAX, Math.
 
 export const cardParts = (kicker: string): { label: string; title: string } => {
   const { label, rest } = splitLabel(kicker);
-  return { label, title: rest.charAt(0).toUpperCase() + rest.slice(1) };
+  const shown = ACT_LABEL.test(label) ? "" : label;
+  return { label: shown, title: rest.charAt(0).toUpperCase() + rest.slice(1) };
 };
 
 export const cardFit = (text: string) =>

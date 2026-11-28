@@ -6,6 +6,7 @@ import { biggestIndex, list, num, str, strList } from "./coerce";
 import { Column } from "./Column";
 import { commonFit } from "./FactChips";
 import { brandEm, COUNTER_FILL, formatCount } from "./Counter";
+import { Ledger } from "./Ledger";
 import type { SceneProps } from "./registry";
 import { BLOCK_TOP, BOX_W, SAFE_L, SAFE_W, Stage } from "./Stage";
 import { enterFor } from "./timing";
@@ -79,49 +80,17 @@ export const ShapeDiagram: React.FC<SceneProps> = ({ props, items, from, to }) =
 
   if (compare.view === "compare") {
     const texts = valueTexts.map((t) => t || "0");
-    const { size, left, width } = compareLayout(texts);
     const perRow = perRowLabels(labels);
+    const ats = texts.map((_, i) => enterFor(`values.${i}`, items, from, to));
+    const circled = compare.biggest >= 0 ? compare.biggest : texts.length - 1;
     return (
-      <Stage>
-        <div style={{ position: "absolute", left, top: BLOCK_TOP, width }}>
-          {texts.map((text, i) => {
-            const g = grow(frame, enterFor(`values.${i}`, items, from, to));
-            const framed = i === compare.biggest;
-            return (
-              <div key={`row-${i}`} style={{ opacity: g }}>
-                {i === 1 ? <div style={{ height: 2, background: "rgba(236,232,225,.22)", margin: "44px 0 40px" }} /> : null}
-                {perRow && labels[i] ? (
-                  <div style={{ paddingLeft: COMPARE_INSET, fontFamily: fonts.text, fontWeight: 500, fontSize: COMPARE_LABEL, lineHeight: 1.2, color: DOCU.mute, marginBottom: 14 }}>
-                    {labels[i]}
-                  </div>
-                ) : null}
-                <div
-                  style={{
-                    display: "inline-block",
-                    boxSizing: "border-box",
-                    border: `${COMPARE_BORDER}px solid ${framed ? DOCU.accent : "transparent"}`,
-                    padding: `${FRAME_PAD.top}px ${FRAME_PAD.right}px ${FRAME_PAD.bottom}px ${FRAME_PAD.left}px`,
-                    fontFamily: fonts.brand,
-                    fontWeight: 700,
-                    fontSize: size,
-                    lineHeight: 1.1,
-                    color: DOCU.ink,
-                    fontVariantNumeric: "tabular-nums",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {text}
-                </div>
-              </div>
-            );
-          })}
-          {!perRow && labels.length > 0 ? (
-            <div style={{ marginTop: 28, paddingLeft: COMPARE_INSET, fontFamily: fonts.text, fontWeight: 500, fontSize: COMPARE_LABEL, lineHeight: 1.2, color: DOCU.mute }}>
-              {labels.join(" · ")}
-            </div>
-          ) : null}
-        </div>
-      </Stage>
+      <Ledger
+        props={props}
+        header={str(props.source) || (!perRow ? labels.join(" · ") : "")}
+        lines={texts.map((text, i) => ({ label: perRow ? labels[i] : "", value: text, widest: text, at: ats[i] }))}
+        circled={circled}
+        circleAt={Math.min(Math.max(1, to - from) - 10, ats[circled] + 8)}
+      />
     );
   }
 

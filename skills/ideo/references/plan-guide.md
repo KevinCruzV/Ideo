@@ -18,14 +18,16 @@ Langue : `"lang"` = la valeur de la ligne `Langue :`. TOUS les textes (`title`, 
 - `"suspense": true` (à côté de `"type"`) sur une ou deux révélations fortes (chiffre qui choque, retournement) : la voix se tait 2 s avant. Jamais la première scène, jamais sur un sujet grave.
 
 UNE histoire, pas des faits alignés :
-- Scène 1 : le point de départ (date ou lieu ; sans chronologie, le problème concret que le spectateur reconnaît chez lui). Puis des actes dans l'ordre de la source, sans remonter le temps : un par chapitre utile de `Chapitres :`, sinon 2 à 4 (par époque, ou par thème, cas, organe, méthode).
+- Scène 1 : une image qui montre le cœur de l'accroche, l'objet, le lieu ou la personne dont on parle (pour « deux petits tableaux à 500 000 € » : les tableaux eux-mêmes, en `artwork`, `image` ou `illustration`), jamais un décor qui n'évoque rien (une rue, une façade). L'accroche est dite sur cette image, avec le `title` écrit en grand. C'est aussi le point de départ (date ou lieu ; sans chronologie, le problème concret que le spectateur reconnaît chez lui). Puis des actes dans l'ordre de la source, sans remonter le temps : un par chapitre utile de `Chapitres :`, sinon 2 à 4 (par époque, ou par thème, cas, organe, méthode).
 - Le sujet (qui ou quoi) est nommé au plus tard dans la scène 3 : une ouverture ne garde pas le nom pour plus tard.
-- La scène qui ouvre un acte annonce son sujet, a le nom de l'acte dans `kicker` (avec une date : date dans `kicker`, nom dans le texte) et `"break": true` à côté de `"type"` (sauf la première scène) : vraie pause de voix, `kicker` en grand sur un carton plein écran la première seconde, donc court (« Acte 2 : le client »). Varie les transitions : question (« Et la Chine, alors ? »), conséquence (« Résultat : »), contraste (« Pendant ce temps, »).
+- La scène qui ouvre un acte annonce son sujet, a le titre court de l'acte dans `kicker` (« Le client », « D'où vient l'argent », jamais « Acte 2 : … » : `check` refuse un numéro d'acte ; avec une date : date dans `kicker`, nom dans le texte) et `"break": true` à côté de `"type"` (sauf la première scène) : vraie pause de voix, `kicker` en grand sur un carton plein écran la première seconde, donc court. Varie les transitions : question (« Et la Chine, alors ? »), conséquence (« Résultat : »), contraste (« Pendant ce temps, »).
 - Quand la réponse est vraiment en étapes, cas ou techniques : une des scènes 2 à 4 en annonce le nombre et l'ordre (« trois techniques, de la plus simple à la plus rentable »), les actes suivent cet ordre, et l'avant-dernière scène les reprend en une phrase.
 - En général, la scène juste avant un `break` finit sur une phrase qui pousse vers la suite, tirée de la source (une date qui approche, une conséquence annoncée, « Et ce n'est que le premier centre ») plutôt que sur un bilan fermé.
 - Chaque `say` dit son lien avec la scène d'avant (cause, conséquence, opposition, temps passé : "Résultat", "Mais dix ans plus tard", "C'est là que", "Face à ça", "Le problème"). Deux scènes qu'on peut échanger sans que ça se voie : il manque le lien.
 - Date ou lieu dans la source : dans `kicker`, et l'année dans `say` si elle aide.
+- Chaque personne est présentée la première fois avec son lien à l'histoire, dans la même scène (« Alexandre Djouhri, l'intermédiaire qui a vendu la villa »), et seulement quand elle sert : jamais un nom lâché en passant (« Mouammar Kadhafi. Tout ça touche l'affaire ») qu'on ne comprend que trois actes plus tard.
 - Dernière scène : la réponse à l'accroche en une phrase claire, pas une ouverture vague.
+- Fin sans précipitation : les trois dernières scènes jamais en `tension`, phrases posées ; l'avant-dernière revient à l'objet de l'accroche (les tableaux, la maison) ; la dernière dit la réponse en deux moitiés opposées, sur une image (photo, `illustration` ou `person-card`), pas sur un écran de texte. Le code laisse un temps avant elle, puis avant la question, et finit en fondu au noir.
 - `title` : écrit sur la couverture, 40 caractères au plus (espaces compris).
 - `src` de chaque scène : le `[mm:ss]` du paragraphe qui la justifie. Rien que la source : aucun fait, chiffre, nom ou date ajouté.
 - Transcription automatique : un nom propre seulement si tu le reconnais avec certitude, bien orthographié, sinon le rôle ("le président de l'époque").
@@ -37,6 +39,7 @@ Récit d'histoire, de complot, d'horreur ou d'enquête (fraude, affaire judiciai
 - Ou ouverture sur une scène, permise une fois : les scènes 1 et 2 posent un moment daté de la source au présent (date dans `kicker`, lieu, qui est là, un détail concret), la scène 3 dit pourquoi il compte ; le premier acte remonte au début, et une scène plus loin revient à ce moment (« Retour à ce dîner »).
 - Juste après l'ouverture, une scène peut promettre 2 ou 3 réponses précises tirées de la source, sans les donner (« une lettre jamais envoyée, et un témoin que personne n'a interrogé ») : chacune doit être donnée plus loin.
 - Pose tôt le détail qui fera le dénouement (qui a aidé qui, un objet, une habitude), puis rappelle-le quand il sert : « Elle qui l'avait fait entrer au palais, c'est elle qui en sort. »
+- Affaire, scandale, enquête judiciaire ou financière : un seul fil, un acte par étape, chaque acte finit sur la question à laquelle le suivant répond : ce qui cloche (l'accroche), la version officielle, pourquoi elle ne tient pas, d'où vient vraiment l'argent ou la décision, la preuve qui boucle le circuit, où en est l'affaire. Si la source suit deux circuits (deux ventes, deux comptes), raconte le premier jusqu'au bout avant d'ouvrir le second, et relie-les par une phrase (« Et cet argent, d'où vient-il ? »). Pas de liste des pistes au début (`fact-chips` de teasing) : promets-les dans un `say`.
 - Complot ou mystère (« qui a fait ça ? ») : raconte-le comme une enquête. Chaque piste a sa scène (« Premier suspect : le garde du corps »), ce qui l'accuse et ce qui la disculpe, puis un bilan des pistes écartées avant la dernière.
 - Au moment clé, place le spectateur dans la scène : un détail concret du lieu ou de l'heure, puis « Mets-toi à sa place » ou « Imagine : tu es le guetteur ». Un compte à rebours tiré de la source tient bien (« Il lui reste 14 minutes »).
 - Annonce une conséquence avant de la montrer (« Cette bagarre va lui coûter la vie »). En histoire ou en complot, une ironie sèche peut souligner un fait (« Et tout ça était parfaitement légal ») ; jamais en horreur ni sur des morts.
@@ -103,23 +106,23 @@ Recopie exactement les noms de props et de `el`. * = obligatoire ; omets une pro
 |---|---|---|---|
 | `key-title` | la phrase-clé d'une idée | `text`* [90 caractères] ; `accent` [40 caractères] : mot(s) recopié(s) de `text`, surligné(s) ; `kicker` ; `source` | `text`, `accent` |
 | `person-card` | qui a dit ou fait quoi, avec sa photo si elle existe | `name`* [48 caractères] ; `role` [100 caractères] ; `photo` ; `kicker` ; `source` | `avatar`, `name`, `role` |
-| `fact-chips` | 2 à 6 faits courts qui s'ajoutent | `chips`* : textes (6 max) [28 caractères chacun] ; `kicker` ; `source` | `chips.0` à `chips.5` |
+| `fact-chips` | 2 à 6 faits courts qui s'ajoutent, chacun sur une carte avec son symbole (pièces d'un dossier) | `chips`* : textes (6 max) [28 caractères chacun] ; `icons` : un symbole par texte, dans le même ordre, parmi `painting`, `house`, `money`, `document`, `phone`, `bank`, `plane`, `ship`, `car`, `justice`, `handcuffs`, `lock`, `key`, `calendar`, `clock`, `pin`, `person`, `building`, `globe`, `envelope`, `chart`, `camera`, `briefcase`, `warning`, ou un drapeau `flag:<code>` (`flag:ly`) ; sans `icons`, les cartes sont numérotées ; `kicker` ; `source` | `chips.0` à `chips.5` |
 | `stack-list` | étapes ou raisons qui s'accumulent | `items`* : textes (5 max) [60 caractères chacun] ; `kicker` ; `source` | `items.0` à `items.4` |
-| `counter` | un nombre qui monte | `to`* : nombre d'arrivée ; `from` : départ (0 par défaut), visible dès la première image ; `label` [60 caractères] : ce qu'on compte ; `unit` [4 caractères] ("%", "x", "km") ; `kicker` ; `source` | `to` (lance le compte : un des premiers mots du `say`), `label` |
-| `timeline` | une chronologie | `marks`* : `{at, label}` (5 max, `at` obligatoire) [`at` 12 caractères, `label` 48 caractères] ; `start`, `end` [30 caractères] ; `kicker` ; `source` | `marks.0` à `marks.4` |
+| `counter` | un montant ou un nombre clé, écrit sur une feuille de document et entouré de rouge (avec `source` en en-tête : « Acte de vente ») | `to`* : nombre d'arrivée ; `from` : départ (0 par défaut), visible dès la première image ; `label` [60 caractères] : ce qu'on compte ; `unit` [4 caractères] ("%", "x", "km") ; `kicker` ; `source` | `to` (lance le compte : un des premiers mots du `say`), `label` |
+| `timeline` | une chronologie, une seule par vidéo | `marks`* : `{at, label}` (5 max, `at` obligatoire) [`at` 12 caractères, `label` 48 caractères] ; `start`, `end` [30 caractères] ; `kicker` ; `source` | `marks.0` à `marks.4` |
 | `icon-grid` | des catégories, une famille | `cells`* : `{shape, label}` (9 max, `label` obligatoire) [`label` 16 caractères], `shape` = `circle`, `square`, `triangle`, `diamond`, `arrow` ou `strip` ; `kicker` ; `source` | `cells.0` à `cells.8` |
-| `stamp` | conclusion forte, idée reçue démentie | `text`* [48 caractères] (en majuscules) ; `kicker` ; `source` | `text` |
-| `quote` | une phrase exacte de la source, avec sa vraie voix | `text`* [200 caractères], `speaker` [32 caractères] (section 7) ; `kicker` ; `source` | `text`, `speaker` |
+| `stamp` | conclusion forte, idée reçue démentie, tamponnée en rouge | `text`* [48 caractères] (en majuscules) : une phrase complète de 4 mots au moins qui se comprend seule (« PAYÉ EN MOINS D'UN MOIS », pas « MOINS D'UN MOIS ») ; `kicker` ; `source` | `text` |
+| `quote` | une phrase exacte de la source, avec sa vraie voix : carte d'extrait audio (onde, compteur, nom en rouge, téléphone pour un enregistrement) ; un document lu (lettre, mail, acte, rapport) s'affiche sur une feuille tapée à la machine, surlignée | `text`* [200 caractères], `speaker` [32 caractères] (section 7) ; `kicker` ; `source` | `text`, `speaker` |
 | `object-state` | un état qui change | `states`* : textes (6 max) [36 caractères chacun], le premier visible dès le début, chaque suivant le remplace sur son mot ; `kicker` ; `source` | `states.1` à `states.5` |
-| `shape-diagram` | comparer des tailles ou des quantités | `values`* : nombres (8 max), chaque barre à la hauteur de sa valeur, valeur et `unit` au-dessus ; `labels` [14 caractères chacun], autant que `values` ; `unit` [8 caractères] ("Md$", "%", "km"), toujours donnée si la valeur en a une ; `kicker` ; `source` | `values.0` à `values.7`, `labels.0` à `labels.7` |
+| `shape-diagram` | comparer des tailles ou des quantités ; deux valeurs s'écrivent sur une feuille de document, la plus grande entourée de rouge | `values`* : nombres (8 max), chaque barre à la hauteur de sa valeur, valeur et `unit` au-dessus ; `labels` [14 caractères chacun], autant que `values` ; `unit` [8 caractères] ("Md$", "%", "km"), toujours donnée si la valeur en a une ; `kicker` ; `source` | `values.0` à `values.7`, `labels.0` à `labels.7` |
 | `mascot` | une question du spectateur, affichée seule | `bubble`* [80 caractères] ; `kicker` ; `source` | `bubble` |
 | `versus` | deux camps, options ou époques face à face | `left`*, `right`* [24 caractères chacun] ; `kicker` ; `source` | `left`, `right` |
-| `map` | où ça se passe : pays, région, route | `focus`* = `world`, `europe`, `africa`, `asia`, `north-america`, `south-america`, `middle-east`, `oceania` ou `arctic` ; `places`* : `{code, label}` (6 max), `code` = code pays à deux lettres, `label` [24 caractères] ; `route` : 2 à 6 codes reliés dans l'ordre ; `kicker` ; `source` | `places.0` à `places.5`, `route` |
+| `map` | où ça se passe : pays, région, route, sur une vraie carte plein écran cadrée sur les pays cités | `focus`* = `world`, `europe`, `africa`, `asia`, `north-america`, `south-america`, `middle-east`, `oceania` ou `arctic` ; `places`* : `{code, label}` (6 max), `code` = code pays à deux lettres, `label` [24 caractères] ; `route` : 2 à 6 codes reliés dans l'ordre ; `kicker` ; `source` | `places.0` à `places.5`, `route` |
 | `body` | le corps : posture, geste, organe | `pose`* = `standing`, `sitting`, `walking`, `running`, `lying-back`, `lying-starfish`, `lying-side-left`, `lying-side-right`, `lying-fetal` ou `lying-stomach` ; `marks` : `{part, label}` (4 max), `part` = `head`, `brain`, `neck`, `throat`, `shoulders`, `chest`, `heart`, `lungs`, `stomach`, `back`, `spine`, `hips`, `arms`, `hands`, `knees`, `legs` ou `feet`, `label` [28 caractères] ; `kicker` ; `source` | `marks.0` à `marks.3` |
 | `artwork` | œuvre d'art citée (tableau, dessin, sculpture) ou logo d'une marque citée | `title`* [48 caractères] : titre ou marque ; `artist` [40 caractères] (vide pour un logo) ; `kicker` ; `source` | `title`, `artist` |
-| `board` | schéma d'enquête : qui paie qui, qui est relié à qui (argent, réseau, complot), flèches rouges de haut en bas | `nodes`* : `{label, photo}` (2 à 4, `label` obligatoire) [`label` 24 caractères], `photo` : true pour une personne dont `ideo photo` a trouvé le portrait (`label` = son nom) ; `links` : textes sur les flèches, un de moins que `nodes` [20 caractères chacun] ("500 000 €", "revend la villa") ; `kicker` ; `source` | `nodes.0` à `nodes.3`, `links.0` à `links.2` |
+| `board` | tableau d'enquête : qui paie qui, qui est relié à qui (argent, réseau, complot) ; personnes en polaroïd, comptes et sociétés sur fiches, épinglés sur du liège et reliés par un fil rouge | `nodes`* : `{label, photo}` (2 à 4, `label` obligatoire) [`label` 24 caractères], `photo` : true pour une personne dont `ideo photo` a trouvé le portrait (`label` = son nom) ; `links` : textes sur les flèches, un de moins que `nodes` [20 caractères chacun] ("500 000 €", "revend la villa") ; `kicker` ; `source` | `nodes.0` à `nodes.3`, `links.0` à `links.2` |
 | `image` | une vraie photo en grand : lieu, objet, animal, machine, événement | `query`* : la recherche en anglais lancée avec `ideo image`, recopiée exactement ; `caption` [40 caractères] : légende courte ; `kicker` ; `source` | `caption` |
-| `illustration` | un moment raconté sans photo, ou un objet, un mécanisme, un document à expliquer : une image générée par l'ordinateur, plein écran | `prompt`* : la consigne en anglais, 300 caractères au plus, jamais affichée ; `style`* = `argile` ou `trait` ; `tag`* [28 caractères] : qui ou quoi désigner ("Le créateur"), écrit en grand si elle n'a pas pu être générée ; `kicker` ; `source` | `tag` |
+| `illustration` | un moment raconté sans photo, ou un objet, un mécanisme, un document à expliquer : une image générée par l'ordinateur, plein écran | `prompt`* : la consigne en anglais, 300 caractères au plus, jamais affichée ; `style`* = `argile` ou `trait` ; `tag` [28 caractères] : étiquette rouge, seulement quand l'image montre un objet ou un lieu précis à désigner (« L'enveloppe », « Le coffre ») ; jamais pour un groupe, une silhouette ou une scène reconstituée ; `kicker` ; `source` | `tag` |
 
 - `kicker` [28 caractères], tous types : étiquette visible dès la première image : date, lieu ou nom de l'acte ("1991", "Irak, 2003", "Acte 2 : les BRICS"). Sur une photo, un `kicker` qui contient une année s'écrit en gros en haut à droite.
 - `source` [40 caractères], tous types : d'où vient le fait, écrit en petit en bas de l'écran (« Selon l'acte de vente », « Expertise judiciaire, 2009 »), quand la source nomme le document ou l'organisme. Jamais la chaîne ni ses journalistes.
@@ -127,7 +130,7 @@ Recopie exactement les noms de props et de `el`. * = obligatoire ; omets une pro
 
 `person-card` : biographie ou histoire, la personne principale a une seule `person-card` (pas une par acte) ; ne répète ni son nom ni sa photo.
 
-Personne anonyme ou sans photo (le gérant, un témoin, un avocat) : `person-card` sans `photo`, ou nœud de `board` avec `"photo": true` : une fiche de police façon John Doe s'affiche.
+Personne anonyme ou sans photo (le gérant, un témoin, un avocat) : `person-card` sans `photo` (une fiche de police façon John Doe s'affiche), ou nœud de `board` avec `"photo": true` (un polaroïd à silhouette marquée d'un « ? »).
 
 Collages : personne historique connue (savant, chef d'État, artiste), jamais dans un fait divers ni pour une personne privée : `ideo photo JOB "<nom>"` une fois par personne avant d'écrire. Si la réponse n'est pas « aucune photo libre », `"photo": true` sur ses cartes (`name` = son nom), sinon la carte reste sans photo. Œuvre citée : `ideo photo JOB "<titre>"`, scène `artwork` seulement si l'image est trouvée, ce titre dans `title`. Marque citée : `ideo photo JOB "<marque>"`, scène `artwork` avec son nom dans `title`, sans `artist`.
 
@@ -147,7 +150,7 @@ Un exemple par type :
 ```json
 {"type": "key-title", "say": "Ce que tu oublies le plus vite, c'est ce que tu n'as jamais révisé.", "props": {"kicker": "Allemagne, 1885", "text": "La courbe de l'oubli", "accent": "l'oubli"}, "items": [{"el": "text", "on": "oublies"}, {"el": "accent", "on": "révisé"}], "src": "0:12"}
 {"type": "person-card", "say": "Le psychologue allemand Hermann Ebbinghaus a testé sa propre mémoire pendant des mois.", "props": {"name": "Hermann Ebbinghaus", "role": "Psychologue allemand, 1885"}, "items": [{"el": "avatar", "on": "psychologue"}, {"el": "name", "on": "Ebbinghaus"}, {"el": "role", "on": "mémoire"}], "src": "1:05"}
-{"type": "fact-chips", "say": "Il apprenait des syllabes sans aucun sens, par listes de treize, jusqu'à les réciter sans erreur.", "props": {"chips": ["Syllabes sans sens", "Listes de 13", "Zéro erreur"]}, "items": [{"el": "chips.0", "on": "syllabes"}, {"el": "chips.1", "on": "listes"}, {"el": "chips.2", "on": "erreur"}], "src": "1:40"}
+{"type": "fact-chips", "say": "Il apprenait des syllabes sans aucun sens, par listes de treize, jusqu'à les réciter sans erreur.", "props": {"chips": ["Syllabes sans sens", "Listes de 13", "Zéro erreur"], "icons": ["document", "chart", "warning"]}, "items": [{"el": "chips.0", "on": "syllabes"}, {"el": "chips.1", "on": "listes"}, {"el": "chips.2", "on": "erreur"}], "src": "1:40"}
 {"type": "stack-list", "say": "Révise juste avant d'oublier. Espace tes révisions. Et teste-toi au lieu de relire.", "props": {"items": ["Réviser avant d'oublier", "Espacer", "Se tester"]}, "items": [{"el": "items.0", "on": "Révise"}, {"el": "items.1", "on": "Espace"}, {"el": "items.2", "on": "teste-toi"}], "src": "6:10"}
 {"type": "counter", "say": "Au total, il a appris plus de 2 000 syllabes inventées.", "props": {"label": "syllabes apprises", "from": 0, "to": 2300}, "items": [{"el": "to", "on": "appris"}, {"el": "label", "on": "syllabes"}], "src": "2:02"}
 {"type": "timeline", "say": "Son expérience date du dix-neuvième siècle, et des chercheurs l'ont refaite récemment avec le même résultat.", "props": {"start": "1880", "end": "2020", "marks": [{"at": "1885", "label": "Ebbinghaus publie"}, {"at": "2015", "label": "Expérience refaite"}]}, "items": [{"el": "marks.0", "on": "siècle"}, {"el": "marks.1", "on": "récemment"}], "src": "4:30"}
@@ -163,7 +166,7 @@ Un exemple par type :
 {"type": "artwork", "say": "En 1889, il peint La nuit étoilée depuis la fenêtre de l'asile où il vit.", "props": {"kicker": "1889", "title": "La nuit étoilée", "artist": "Vincent van Gogh"}, "items": [{"el": "title", "on": "peint"}, {"el": "artist", "on": "fenêtre"}], "src": "4:20"}
 {"type": "board", "say": "L'argent part d'un compte en Suisse, passe par une société écran, puis arrive chez le ministre.", "props": {"kicker": "Le circuit", "source": "Selon les enquêteurs", "nodes": [{"label": "Un compte en Suisse"}, {"label": "Une société écran"}, {"label": "Le ministre"}], "links": ["2 millions", "2 millions"]}, "items": [{"el": "nodes.0", "on": "Suisse"}, {"el": "links.0", "on": "passe"}, {"el": "nodes.1", "on": "société"}, {"el": "links.1", "on": "arrive"}, {"el": "nodes.2", "on": "ministre"}], "src": "6:10"}
 {"type": "image", "say": "La plateforme pompe le pétrole à trois cents mètres sous la mer du Nord.", "props": {"kicker": "Mer du Nord", "query": "oil rig", "caption": "Une plateforme pétrolière"}, "items": [{"el": "caption", "on": "pompe"}], "src": "4:40"}
-{"type": "illustration", "say": "Ce soir-là, le créateur reste seul dans son bureau, une lampe allumée, et relit une dernière fois son message.", "props": {"tag": "Le créateur", "style": "argile", "prompt": "A lone man seen from behind at a cluttered desk in a dim office at night, a single warm desk lamp, an open laptop, files scattered, a window with city lights far away"}, "items": [{"el": "tag", "on": "créateur"}], "src": "4:20"}
+{"type": "illustration", "say": "Ce soir-là, le créateur reste seul dans son bureau, une lampe allumée, et relit une dernière fois son message.", "props": {"style": "argile", "prompt": "A lone man seen from behind at a cluttered desk in a dim office at night, a single warm desk lamp, an open laptop, files scattered, a window with city lights far away"}, "items": [], "src": "4:20"}
 ```
 
 Illustration au style `trait`, pour expliquer un objet ou un mécanisme :
@@ -189,11 +192,15 @@ Illustration au style `trait`, pour expliquer un objet ou un mécanisme :
 ## 8. Variété
 
 - Jamais deux fois de suite le même type.
-- `key-title` : 1 par acte au plus. `mascot` : 4 par vidéo au plus, jamais deux de suite. `versus` : 2 par vidéo au plus.
+- Jamais deux écrans de texte seul de suite (`key-title`, `mascot`, `stamp`, `object-state`, `versus`, `stack-list`) : `check` refuse. Entre eux, une photo, une illustration, un document, une citation, une carte ou un tableau d'enquête.
+- Un écran apprend quelque chose sans le son : un `stamp` ou un `mascot` seul (« Moins d'un mois », « Et la Libye ? ») sans le fait qui l'explique n'apprend rien.
+- Pas de répétition : une seule `timeline` (`check` refuse la deuxième) ; des dates qui se suivent se disent dans les `say` sur des images, pas en trois écrans de date. Deux montants à comparer : un seul `shape-diagram` à deux valeurs, pas deux `counter` de suite.
+- Une image (photo, `artwork`, `illustration`) au moins toutes les trois scènes : elle sert aussi de fond aux écrans voisins, deux écrans au plus par image, quatre scènes au plus de distance ; sans image proche, l'écran reste sur fond noir.
+- `key-title` : 1 par acte au plus. `mascot` : 2 par vidéo au plus. `versus` : 2 par vidéo au plus.
 - Montre une vraie photo dès qu'une personne, un lieu ou un objet cité en a une (ideo photo, ideo image). Sinon un chiffre, une date ou une citation à l'écran. Le texte seul à l'écran reste court.
 - Corps (santé, sommeil, sport, posture, organe) : des `body` avec la posture et les zones en `marks`. Lieu qui compte (pays, trajet, frontière) : une `map`. Deux camps, deux époques, avant et après : `versus` ou `object-state`. Trois dates ou plus : `timeline`. Deux nombres à comparer : `shape-diagram` avec `unit`. Argent qui circule, réseau, complot (qui paie qui, qui connaît qui) : un `board`, 1 ou 2 par vidéo, souvent en `tension`.
 - Source avec des extraits nets (interview, témoin, archive télé, document lu) : en général 2 à 4 `quote` par partie, une toutes les 30 à 45 s, chacune de 3 à 8 s, un quart du temps au plus en tout ; une dans les scènes 2 à 5 (la preuve d'entrée), une sur la révélation, et si possible une juste avant le récapitulatif de fin. Un seul extrait, une seule ; aucun, aucune.
-- Illustration générée (`illustration`) : environ une pour trois écrans texte, jamais deux de suite, sur un moment raconté sans photo (`argile`) ou une explication d'objet, de mécanisme ou de document (`trait`). Jamais une personne connue (pas de nom dans `prompt`, pas de portrait : un rôle ou une silhouette), jamais un chiffre dans `prompt`. `prompt` : une consigne en anglais concrète, qui, où, quel objet, quelle lumière. `tag` toujours présent : qui ou quoi désigner ("Le créateur"), c'est aussi le texte affiché si l'image n'a pas pu être générée. Si `illustrations.json` du job dit `"possible": false`, n'en mets aucune : `check` refuse la scène.
+- Illustration générée (`illustration`) : environ une pour trois écrans texte, jamais deux de suite, sur un moment raconté sans photo (`argile`) ou une explication d'objet, de mécanisme ou de document (`trait`). Jamais une personne connue (pas de nom dans `prompt`, pas de portrait : un rôle ou une silhouette), jamais un chiffre dans `prompt`. `prompt` : une consigne en anglais concrète, qui, où, quel objet, quelle lumière. `tag` seulement pour désigner un objet ou un lieu précis. Si `illustrations.json` du job dit `"possible": false`, n'en mets aucune : `check` refuse la scène.
 - Pas trois `say` de suite qui commencent par le même mot.
 
 ## 9. Exemple complet
@@ -213,121 +220,295 @@ Source : une vidéo française de 3 min 49 sur la couleur du ciel. Une vidéo de
       "question": "Et toi, tu regardes souvent le ciel au coucher du soleil ?",
       "scenes": [
         {
-          "type": "key-title",
+          "type": "illustration",
           "say": "La lumière du soleil est blanche. Pourtant, au-dessus de ta tête, le ciel est bleu.",
-          "props": {"text": "Une lumière blanche, un ciel bleu", "accent": "bleu"},
-          "items": [{"el": "text", "on": "blanche"}, {"el": "accent", "on": "bleu"}],
+          "props": {
+            "style": "argile",
+            "prompt": "A person lying in a calm green field at midday, looking up at a deep clear blue sky, the white sun high above, soft natural light"
+          },
+          "items": [],
           "src": "0:02"
         },
         {
           "type": "shape-diagram",
           "say": "En réalité, cette lumière mélange toutes les couleurs, et chacune est une onde : longue pour le rouge, courte pour le violet.",
-          "props": {"kicker": "Longueur d'onde", "values": [700, 400], "labels": ["rouge", "violet"], "unit": "nm"},
+          "props": {
+            "kicker": "Longueur d'onde",
+            "values": [
+              700,
+              400
+            ],
+            "labels": [
+              "rouge",
+              "violet"
+            ],
+            "unit": "nm"
+          },
           "items": [
-            {"el": "values.0", "on": "longue"},
-            {"el": "labels.0", "on": "rouge"},
-            {"el": "values.1", "on": "courte"},
-            {"el": "labels.1", "on": "violet"}
+            {
+              "el": "values.0",
+              "on": "longue"
+            },
+            {
+              "el": "labels.0",
+              "on": "rouge"
+            },
+            {
+              "el": "values.1",
+              "on": "courte"
+            },
+            {
+              "el": "labels.1",
+              "on": "violet"
+            }
           ],
           "src": "0:25"
         },
         {
           "type": "fact-chips",
           "say": "En entrant dans l'air, elle croise des milliards de molécules d'azote et d'oxygène, bien plus petites que ces ondes.",
-          "props": {"chips": ["Des milliards de molécules", "Azote et oxygène", "Plus petites que l'onde"]},
+          "props": {
+            "chips": [
+              "Des milliards de molécules",
+              "Azote et oxygène",
+              "Plus petites que l'onde"
+            ]
+          },
           "items": [
-            {"el": "chips.0", "on": "milliards"},
-            {"el": "chips.1", "on": "azote"},
-            {"el": "chips.2", "on": "petites"}
+            {
+              "el": "chips.0",
+              "on": "milliards"
+            },
+            {
+              "el": "chips.1",
+              "on": "azote"
+            },
+            {
+              "el": "chips.2",
+              "on": "petites"
+            }
           ],
           "src": "0:49"
         },
         {
           "type": "counter",
           "say": "Résultat : plus l'onde est courte, plus elle rebondit, et le bleu rebondit plus de 5 fois plus que le rouge.",
-          "props": {"label": "fois plus de bleu renvoyé", "from": 1, "to": 5},
-          "items": [{"el": "to", "on": "bleu"}, {"el": "label", "on": "rouge"}],
+          "props": {
+            "label": "fois plus de bleu renvoyé",
+            "from": 1,
+            "to": 5
+          },
+          "items": [
+            {
+              "el": "to",
+              "on": "bleu"
+            },
+            {
+              "el": "label",
+              "on": "rouge"
+            }
+          ],
           "src": "1:11"
         },
         {
           "type": "person-card",
           "say": "Ce phénomène porte le nom du physicien anglais Lord Rayleigh, qui l'a mis en équation au dix-neuvième siècle.",
-          "props": {"kicker": "1871", "name": "Lord Rayleigh", "role": "Physicien anglais"},
+          "props": {
+            "kicker": "1871",
+            "name": "Lord Rayleigh",
+            "role": "Physicien anglais"
+          },
           "items": [
-            {"el": "avatar", "on": "physicien"},
-            {"el": "name", "on": "Lord Rayleigh"},
-            {"el": "role", "on": "équation"}
+            {
+              "el": "avatar",
+              "on": "physicien"
+            },
+            {
+              "el": "name",
+              "on": "Lord Rayleigh"
+            },
+            {
+              "el": "role",
+              "on": "équation"
+            }
           ],
           "src": "1:32"
         },
         {
           "type": "quote",
           "say": "Une physicienne de l'atmosphère le résume en une phrase.",
-          "props": {"text": "Le ciel n'est pas peint en bleu, c'est de la lumière du soleil renvoyée vers nous", "speaker": ""},
-          "items": [{"el": "text", "on": "résume"}],
+          "props": {
+            "text": "Le ciel n'est pas peint en bleu, c'est de la lumière du soleil renvoyée vers nous",
+            "speaker": ""
+          },
+          "items": [
+            {
+              "el": "text",
+              "on": "résume"
+            }
+          ],
           "src": "1:55"
         },
         {
           "type": "mascot",
           "say": "Mais alors, si le violet rebondit encore plus, pourquoi le ciel n'est pas violet ?",
-          "props": {"bubble": "Et pourquoi pas violet ?"},
-          "items": [{"el": "bubble", "on": "pourquoi"}],
+          "props": {
+            "bubble": "Et pourquoi pas violet ?"
+          },
+          "items": [
+            {
+              "el": "bubble",
+              "on": "pourquoi"
+            }
+          ],
           "src": "2:11"
         },
         {
-          "type": "stack-list",
+          "type": "fact-chips",
           "say": "Le soleil envoie moins de violet. Le haut de l'atmosphère en absorbe une partie. Et tes yeux voient mieux le bleu.",
-          "props": {"kicker": "Trois raisons", "items": ["Le soleil envoie moins de violet", "L'atmosphère en absorbe", "Nos yeux préfèrent le bleu"]},
+          "props": {
+            "kicker": "Trois raisons",
+            "chips": [
+              "Moins de violet envoyé",
+              "L'air en absorbe",
+              "Nos yeux voient le bleu"
+            ],
+            "icons": [
+              "chart",
+              "globe",
+              "camera"
+            ]
+          },
           "items": [
-            {"el": "items.0", "on": "soleil"},
-            {"el": "items.1", "on": "absorbe"},
-            {"el": "items.2", "on": "yeux"}
+            {
+              "el": "chips.0",
+              "on": "soleil"
+            },
+            {
+              "el": "chips.1",
+              "on": "absorbe"
+            },
+            {
+              "el": "chips.2",
+              "on": "yeux"
+            }
           ],
           "src": "2:11"
         },
         {
           "type": "object-state",
           "say": "Chez toi, éclaire un verre d'eau avec quelques gouttes de lait : vu de côté, il devient bleuté.",
-          "props": {"states": ["Eau et lait", "Vu de côté : bleuté"]},
-          "items": [{"el": "states.1", "on": "bleuté"}],
+          "props": {
+            "states": [
+              "Eau et lait",
+              "Vu de côté : bleuté"
+            ]
+          },
+          "items": [
+            {
+              "el": "states.1",
+              "on": "bleuté"
+            }
+          ],
           "sfx": "2:43",
           "src": "2:33"
         },
         {
           "type": "shape-diagram",
           "say": "Et le soir, alors ? La lumière traverse jusqu'à 40 fois plus d'air qu'à midi. Le bleu se perd en route, il reste le rouge.",
-          "props": {"kicker": "Coucher de soleil", "values": [1, 40], "labels": ["midi", "soir"]},
+          "props": {
+            "kicker": "Coucher de soleil",
+            "values": [
+              1,
+              40
+            ],
+            "labels": [
+              "midi",
+              "soir"
+            ]
+          },
           "items": [
-            {"el": "values.1", "on": "soir"},
-            {"el": "labels.1", "on": "soir"},
-            {"el": "values.0", "on": "midi"},
-            {"el": "labels.0", "on": "midi"}
+            {
+              "el": "values.1",
+              "on": "soir"
+            },
+            {
+              "el": "labels.1",
+              "on": "soir"
+            },
+            {
+              "el": "values.0",
+              "on": "midi"
+            },
+            {
+              "el": "labels.0",
+              "on": "midi"
+            }
           ],
           "src": "3:00"
         },
         {
           "type": "stamp",
           "say": "Et non, le ciel ne reflète pas la mer. Il est aussi bleu au-dessus du désert.",
-          "props": {"text": "Reflet de la mer : faux"},
-          "items": [{"el": "text", "on": "mer"}],
+          "props": {
+            "text": "Reflet de la mer : faux"
+          },
+          "items": [
+            {
+              "el": "text",
+              "on": "mer"
+            }
+          ],
           "src": "3:20"
         },
         {
           "type": "icon-grid",
           "say": "Sur Mars, la poussière inverse tout : le ciel est couleur caramel le jour, et bleu au coucher du soleil.",
-          "props": {"kicker": "Sur Mars", "cells": [{"shape": "circle", "label": "Mars"}, {"shape": "square", "label": "Jour : caramel"}, {"shape": "diamond", "label": "Soir : bleu"}]},
+          "props": {
+            "kicker": "Sur Mars",
+            "cells": [
+              {
+                "shape": "circle",
+                "label": "Mars"
+              },
+              {
+                "shape": "square",
+                "label": "Jour : caramel"
+              },
+              {
+                "shape": "diamond",
+                "label": "Soir : bleu"
+              }
+            ]
+          },
           "items": [
-            {"el": "cells.0", "on": "Mars"},
-            {"el": "cells.1", "on": "caramel"},
-            {"el": "cells.2", "on": "coucher"}
+            {
+              "el": "cells.0",
+              "on": "Mars"
+            },
+            {
+              "el": "cells.1",
+              "on": "caramel"
+            },
+            {
+              "el": "cells.2",
+              "on": "coucher"
+            }
           ],
           "src": "3:33"
         },
         {
           "type": "mascot",
           "say": "Donc le ciel est bleu parce que l'air renvoie surtout le bleu, et que tes yeux le voient mieux que le violet.",
-          "props": {"bubble": "L'air renvoie surtout le bleu"},
-          "items": [{"el": "bubble", "on": "renvoie"}],
+          "props": {
+            "bubble": "L'air renvoie surtout le bleu"
+          },
+          "items": [
+            {
+              "el": "bubble",
+              "on": "renvoie"
+            }
+          ],
           "src": "2:11"
         }
       ]

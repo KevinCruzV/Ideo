@@ -2,7 +2,9 @@ import React from "react";
 import { Mark } from "../docu/Mark";
 import { Photo } from "../docu/Photo";
 import { DOCU, markParts } from "../docu/tokens";
-import { fonts } from "../theme";
+import { AbsoluteFill } from "remotion";
+import { unboundedEm } from "../text/unbounded";
+import { fonts, layout } from "../theme";
 import { num, photoSource, str } from "./coerce";
 import { Column } from "./Column";
 import { FadeSpan } from "./Fade";
@@ -17,9 +19,68 @@ export const hookView = (props: Record<string, unknown>): HookView => {
 
 export const hookFrameType = (props: Record<string, unknown>): string | undefined => (photoSource(props.photo) ? "image" : undefined);
 
+export const OPENING_MAX = 116;
+export const OPENING_MIN = 64;
+export const OPENING_W = 760;
+export const OPENING_TOP = 470;
+
+export const keepTogether = (title: string, accent: string): string => {
+  const wanted = accent.trim();
+  return wanted ? title.replace(wanted, wanted.replace(/\s+/g, "\u00a0")) : title;
+};
+
+export const openingSize = (title: string, accent?: string): number => {
+  const widest = Math.max(0, ...keepTogether(title, accent ?? "").split(/[ \t\n]+/).filter(Boolean).map((w) => unboundedEm(w)));
+  let size = OPENING_MAX;
+  while (size > OPENING_MIN && widest * size * (accent ? 1.06 : 1) > OPENING_W * 0.96) size -= 2;
+  return size;
+};
+
+const OpeningTitle: React.FC<{ title: string; accent: string }> = ({ title, accent }) => {
+  const joined = keepTogether(title, accent);
+  const parts = markParts(joined, accent ? keepTogether(accent, accent) : undefined);
+  return (
+    <>
+      <AbsoluteFill style={{ background: "linear-gradient(100deg, rgba(13,15,18,.86) 0%, rgba(13,15,18,.55) 48%, transparent 78%)" }} />
+      <div
+        style={{
+          position: "absolute",
+          left: layout.safeLeft - 40,
+          top: OPENING_TOP,
+          width: OPENING_W,
+          fontFamily: fonts.brand,
+          fontWeight: 700,
+          fontSize: openingSize(title, accent),
+          textWrap: "balance",
+          lineHeight: 1.1,
+          color: DOCU.ink,
+          textShadow: "0 4px 30px rgba(0,0,0,.7)",
+        }}
+      >
+        {parts ? (
+          <>
+            {parts.before}
+            <Mark>{parts.mark}</Mark>
+            {parts.after}
+          </>
+        ) : (
+          title
+        )}
+      </div>
+    </>
+  );
+};
+
 export const Hook: React.FC<SceneProps> = ({ props, from, to }) => {
   const view = hookView(props);
-  if (view === "photo") return <Photo src={photoSource(props.photo) as string} seed={num(props.drift) ?? 0} from={from} to={to} />;
+  const title = props.role === "question" ? "" : str(props.title);
+  if (view === "photo")
+    return (
+      <>
+        <Photo src={photoSource(props.photo) as string} seed={num(props.drift) ?? 0} from={from} to={to} />
+        {title ? <OpeningTitle title={title} accent={str(props.accent)} /> : null}
+      </>
+    );
   if (view === "none") return null;
   const text = str(props.text, "…");
   const parts = markParts(text, str(props.accent) || undefined);

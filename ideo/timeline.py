@@ -293,25 +293,39 @@ def _bookend_photos(scenes: dict, staged: list[dict]) -> tuple[str | None, str |
     return (other or person, person or found[-1])
 
 
+def _opening_picture(scenes: list[dict]) -> str | None:
+    if not scenes:
+        return None
+    return _picture_of(scenes[0], ("image", "artwork", "illustration"))
+
+
 def _picture_of(scene: dict, kinds: tuple[str, ...]) -> str | None:
     image = scene.get("props", {}).get("image")
     return image if scene.get("type") in kinds and isinstance(image, str) else None
 
 
-def _nearest(pictures: list[str | None], i: int) -> str | None:
-    for distance in range(1, len(pictures)):
-        for at in (i - distance, i + distance):
-            if 0 <= at < len(pictures) and pictures[at]:
-                return pictures[at]
-    return None
+MAX_BACKDROP_USES = 2
+MAX_BACKDROP_DISTANCE = 4
 
 
 def _backdrops(scenes: list[dict]) -> list[str | None]:
-    clay = [_picture_of(scene, ("illustration",)) if scene.get("props", {}).get("style") != "trait" else None for scene in scenes]
-    drawn = [_picture_of(scene, ("illustration",)) for scene in scenes]
-    shot = [_picture_of(scene, ("image", "artwork")) for scene in scenes]
-    return [_nearest(clay, i) or _nearest(drawn, i) or _nearest(shot, i) if scene.get("type") in BACKDROP_TYPES else None
-            for i, scene in enumerate(scenes)]
+    pictures = [_picture_of(scene, ("illustration", "image", "artwork")) for scene in scenes]
+    drawn = [scene.get("props", {}).get("style") == "trait" for scene in scenes]
+    uses: dict[str, int] = {}
+    out: list[str | None] = []
+    for i, scene in enumerate(scenes):
+        if scene.get("type") not in BACKDROP_TYPES:
+            out.append(None)
+            continue
+        ranked = sorted(
+            (abs(at - i), drawn[at], at > i, pictures[at]) for at in range(len(scenes))
+            if at != i and 0 < abs(at - i) <= MAX_BACKDROP_DISTANCE and pictures[at]
+            and uses.get(pictures[at], 0) < MAX_BACKDROP_USES)
+        choice = ranked[0][3] if ranked else None
+        if choice:
+            uses[choice] = uses.get(choice, 0) + 1
+        out.append(choice)
+    return out
 
 
 def _shows_photo(segment: dict) -> bool:
@@ -427,6 +441,9 @@ def _build(job: Path, n: int, total: int) -> Path:
     images_seen = 0
     resolved = {key: _with_illustration(_with_photo(scene, staged), job, out_dir) for key, scene in scenes.items()}
     backdrops = dict(zip(resolved, _backdrops(list(resolved.values()))))
+    opening = _opening_picture(list(resolved.values()))
+    if opening:
+        first_photo = opening
     for entry, begin, finish in zip(offsets, starts, ends):
         name = entry["seg"]
         words_path = out_dir / f"{name}.words.json"
@@ -437,7 +454,8 @@ def _build(job: Path, n: int, total: int) -> Path:
         captions.extend(caption_groups(_shift(seg_words, entry["start"])))
         clip = entry["clip"]
         if name == "seg_00_hook":
-            props = {"text": texts[name], **({"photo": first_photo} if first_photo else {})}
+            props = {"text": texts[name], "title": part.get("title", ""), "accent": part.get("accent", ""),
+                     **({"photo": first_photo} if first_photo else {})}
             segments.append({"kind": "hook", "from": begin, "to": finish, "props": props, "items": []})
         elif name == "seg_99_outro":
             props = {"text": texts[name], "role": "question", **({"photo": last_photo} if last_photo else {})}

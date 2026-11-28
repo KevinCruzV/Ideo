@@ -1,4 +1,5 @@
 import math
+import re
 from pathlib import Path
 
 from ideo import config, illustration, openverse, photo, scene_schema, speed, voice
@@ -483,6 +484,37 @@ def _check_accent(part: dict, where: str, errors: list[str]) -> None:
         errors.append(f"{where} : « accent » ({accent!r}) doit apparaître dans « title » ({title!r}). Choisis un mot du titre.")
 
 
+TEXT_SCREENS = frozenset({"key-title", "mascot", "stamp", "object-state", "versus", "stack-list"})
+ACT_KICKER = re.compile(r"^\s*(actes?|acts?|chapitres?|chapters?|parties|partie|parts?)\s+[\w]+\s*(:|$)", re.IGNORECASE)
+STAMP_MIN_WORDS = 4
+MAX_TIMELINES = 1
+
+
+def _flow_errors(scenes: list, where: str) -> list[str]:
+    errors = []
+    kinds = [scene.get("type") if isinstance(scene, dict) else None for scene in scenes]
+    for k in range(1, len(kinds)):
+        if kinds[k] in TEXT_SCREENS and kinds[k - 1] in TEXT_SCREENS:
+            errors.append(f"{where}, scène {k + 1} : deux écrans de texte seul de suite ({kinds[k - 1]} puis {kinds[k]}). "
+                          "Intercale une photo, une illustration, un chiffre sur document, une citation ou un schéma, ou fusionne les deux scènes.")
+    timelines = [k for k, kind in enumerate(kinds, 1) if kind == "timeline"]
+    if len(timelines) > MAX_TIMELINES:
+        errors.append(f"{where} : {len(timelines)} scènes « timeline » (scènes {', '.join(map(str, timelines))}), une seule par vidéo. "
+                      "Réunis les dates dans une seule frise, ou dis-les dans les « say » sur d'autres visuels.")
+    for k, scene in enumerate(scenes, 1):
+        if not isinstance(scene, dict) or not isinstance(scene.get("props"), dict):
+            continue
+        kicker = scene["props"].get("kicker")
+        if isinstance(kicker, str) and ACT_KICKER.match(kicker):
+            errors.append(f"{where}, scène {k} : pas de numéro d'acte dans « kicker » ({kicker!r}). Garde seulement le titre court "
+                          "(« Les tableaux ») ou une date.")
+        text = scene["props"].get("text")
+        if scene.get("type") == "stamp" and isinstance(text, str) and len(text.split()) < STAMP_MIN_WORDS:
+            errors.append(f"{where}, scène {k} : le tampon {text!r} ne se comprend pas seul. Écris une phrase complète de "
+                          f"{STAMP_MIN_WORDS} mots au moins, avec un verbe ou un sujet (« PAYÉ EN MOINS D'UN MOIS », « LE MÊME COMPTE SAOUDIEN »).")
+    return errors
+
+
 def _check_part(part, index: int, ctx: dict, errors: list[str]) -> tuple[list, float | None]:
     where = f"Partie {index}"
     if not isinstance(part, dict):
@@ -530,6 +562,7 @@ def _check_part(part, index: int, ctx: dict, errors: list[str]) -> tuple[list, f
     for k, scene in enumerate(scenes, 1):
         _check_scene(scene, f"{where}, scène {k}", ctx, errors, state)
     errors.extend(_illustration_errors(scenes, where, ctx))
+    errors.extend(_flow_errors(scenes, where))
     held = [k for k, scene in enumerate(scenes, 1) if isinstance(scene, dict) and scene.get("suspense") is True]
     if held[:1] == [1]:
         errors.append(f"{where}, scène 1 : pas de « suspense » sur la première scène, l'accroche vient d'être dite. Retire-le.")

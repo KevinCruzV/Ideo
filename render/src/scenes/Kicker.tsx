@@ -3,11 +3,12 @@ import { DOCU } from "../docu/tokens";
 import { fitText } from "../text/fit";
 import { BOX_L, BOX_W, SAFE_L, SAFE_W } from "./Stage";
 import { fonts } from "../theme";
+import { stripAct } from "./coerce";
 
 export const KICKER_SIZE = 46;
 
 export const Kicker: React.FC<{ text: string; left?: number; center?: boolean }> = ({ text, left = BOX_L, center = false }) => {
-  const clean = text.trim().slice(0, 28);
+  const clean = stripAct(text).slice(0, 28);
   if (!clean) return null;
   const fit = fitText(clean, { maxWidth: BOX_W * 0.9, maxLines: 1, max: KICKER_SIZE, min: 26 });
   return (

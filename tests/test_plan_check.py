@@ -736,11 +736,10 @@ def test_an_unknown_style_is_refused(job_with_fixtures):
     assert any("style" in e and "argile, trait" in e for e in errors), errors
 
 
-def test_an_illustration_without_tag_is_refused(job_with_fixtures):
+def test_an_illustration_without_tag_is_accepted(job_with_fixtures):
     put_illustrations(job_with_fixtures, [1], tag=None)
     errors = plan_check.check_plan(job_with_fixtures)
-    assert any(e.startswith("Partie 1, scène 2 : ") and "« tag » manquante" in e and "si elle n'a pas pu être générée" in e
-               for e in errors), errors
+    assert not any("tag" in e for e in errors), errors
 
 
 def test_an_illustration_with_an_empty_tag_is_refused(job_with_fixtures):

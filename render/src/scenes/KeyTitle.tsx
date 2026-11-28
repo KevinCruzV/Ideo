@@ -38,7 +38,7 @@ export const KeyTitle: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const parts = markParts(text, str(props.accent) || undefined);
   const textAt = Math.min(enterFor("text", items, from, to), enterFor("accent", items, from, to));
   return (
-    <Column props={props}>
+    <Column props={props} valign="center">
       <div style={{ fontFamily: fonts.brand, fontWeight: 700, fontSize: keyTitleSize(text, BOX_W, parts ? parts.mark : undefined), lineHeight: 1.16, color: DOCU.ink }}>
         {parts ? (
           <>

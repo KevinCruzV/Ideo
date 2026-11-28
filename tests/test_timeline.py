@@ -616,14 +616,19 @@ def test_a_egalite_l_illustration_d_avant_gagne():
     assert timeline._backdrops(scenes) == [None, "a.png", None]
 
 
-def test_les_actes_ne_coupent_pas_la_partie():
+def test_une_image_sert_de_fond_a_deux_scenes_au_plus():
     scenes = [pic("a.png"), text("counter"), {**text("stamp"), "break": True}, text("quote")]
-    assert timeline._backdrops(scenes) == [None, "a.png", "a.png", "a.png"]
+    assert timeline._backdrops(scenes) == [None, "a.png", "a.png", None]
 
 
-def test_une_illustration_lointaine_passe_avant_une_image_proche():
+def test_l_image_la_plus_proche_passe_avant_une_illustration_lointaine():
     scenes = [img("image", "i.jpg"), text("counter"), text("stamp"), text("quote"), pic("a.png")]
-    assert timeline._backdrops(scenes)[1] == "a.png"
+    assert timeline._backdrops(scenes) == [None, "i.jpg", "i.jpg", "a.png", None]
+
+
+def test_pas_de_fond_venu_de_trop_loin():
+    scenes = [pic("a.png"), text("counter"), img("image", "i.jpg"), text("stamp"), text("quote"), text("versus"), text("mascot"), text("key-title")]
+    assert timeline._backdrops(scenes)[-1] is None
 
 
 def test_repli_sur_l_image_ou_le_tableau_le_plus_proche():
@@ -669,6 +674,6 @@ def test_le_fond_arrive_dans_les_props_de_la_timeline(job_with_offsets):
 def test_une_reconstitution_passe_avant_un_dessin_au_trait():
     trait = {"type": "illustration", "props": {"image": "t.png", "style": "trait"}}
     argile = {"type": "illustration", "props": {"image": "a.png", "style": "argile"}}
-    scenes = [trait, text("counter"), text("stamp"), text("quote"), argile]
+    scenes = [trait, text("counter"), argile]
     assert timeline._backdrops(scenes)[1] == "a.png"
     assert timeline._backdrops([trait, text("counter")]) == [None, "t.png"]

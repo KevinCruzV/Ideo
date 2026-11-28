@@ -1,82 +1,48 @@
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { JohnDoe } from "../docu/JohnDoe";
-import { DOCU } from "../docu/tokens";
 import { useSegmentAudio } from "../chrome/AudioWave";
-import { fonts, layout } from "../theme";
+import { Icon } from "../docu/Icons";
+import { Folder, Paper, PAPER_INK, PAPER_MUTE, Redacted } from "../docu/Paper";
+import { DOCU } from "../docu/tokens";
+import { fonts } from "../theme";
 import { str } from "./coerce";
-import { Fade } from "./Fade";
+import { Column } from "./Column";
 import type { SceneProps } from "./registry";
-import { SAFE_L, SAFE_W, Stage } from "./Stage";
+import { BOX_W } from "./Stage";
 import { enterFor } from "./timing";
 
-export type QuoteView = "temoin" | "enregistrement";
+export type QuoteView = "audio" | "document";
 
-const DOCUMENT_START = /^(lettres?|mails?|messages?|documents?|articles?)\b/i;
-const RECORD_START = /^(enregistrement|t[ée]moin|anonyme)\b/i;
+const DOCUMENT_START = /^(lettres?|mails?|e-mails?|courriers?|messages?|documents?|articles?|notes?|rapports?|actes?|contrats?|sms|letters?|memos?|reports?)\b/i;
+const PHONE_START = /^(enregistrement|écoute|ecoute|appel|recording|phone)\b/i;
 
 export const EXTRACT_TAG = "Extrait";
-export const RECORD_LINE = "Enregistrement";
 
-export type QuoteParts = { view: QuoteView; sheet: boolean; dot: boolean; topLine: string | null; tag: string };
+export type QuoteParts = { view: QuoteView; phone: boolean; tag: string };
 
 export const quoteParts = (speaker: string): QuoteParts => {
   const clean = speaker.trim();
-  if (clean === "") return { view: "temoin", sheet: false, dot: false, topLine: null, tag: EXTRACT_TAG };
-  if (DOCUMENT_START.test(clean)) return { view: "enregistrement", sheet: false, dot: false, topLine: null, tag: clean };
-  if (RECORD_START.test(clean)) return { view: "enregistrement", sheet: true, dot: true, topLine: RECORD_LINE, tag: clean };
-  return { view: "temoin", sheet: false, dot: false, topLine: null, tag: clean };
+  if (clean === "") return { view: "audio", phone: false, tag: EXTRACT_TAG };
+  if (DOCUMENT_START.test(clean)) return { view: "document", phone: false, tag: clean };
+  return { view: "audio", phone: PHONE_START.test(clean), tag: clean };
 };
 
 export const quoteView = (speaker: string): QuoteView => quoteParts(speaker).view;
 
-export const QUOTE_SIZE = 84;
-export const RECORD_SIZE = 79;
-export const QUOTE_MIN = 44;
-export const QUOTE_WAVE_W = Math.min(1000, SAFE_W);
-export const QUOTE_WAVE_H = 100;
-export const QUOTE_MARK_SIZE = 290;
-export const SHEET_SIZES = [395, 340, 290, 240, 200] as const;
-export const QUOTE_PLATE = Math.ceil(28 / layout.safeScale);
-export const TAG_SIZE = 53;
-export const BLOCK_BOTTOM = 1000;
-const MARK_H = Math.round(QUOTE_MARK_SIZE * 0.62);
-const RECORD_LINE_H = 60;
-const TAG_H = 92;
-const GAP = 40;
-const QUOTE_TOP = 140;
-const RECORD_TOP = 80;
-const GLYPH_EM = 0.5;
-const LINE_HEIGHT = 1.25;
-const WAVE_BAR_COUNT = 64;
+export const QUOTE_SIZES: [number, number][] = [
+  [60, 76],
+  [110, 68],
+  [160, 64],
+  [Infinity, 62],
+];
+
+export const quoteSize = (text: string): number => (QUOTE_SIZES.find(([most]) => text.length <= most) ?? QUOTE_SIZES[QUOTE_SIZES.length - 1])[1];
+
+export const QUOTE_PAD = 56;
+export const QUOTE_WAVE_H = 96;
+const WAVE_BAR_COUNT = 56;
 const WAVE_FLOOR = 0.08;
-const WAVE_BAR_W = 8;
-
-export const quoteLayout = (view: QuoteView = "temoin"): { left: number; width: number; top: number } => ({
-  left: SAFE_L,
-  width: SAFE_W,
-  top: view === "temoin" ? QUOTE_TOP : RECORD_TOP,
-});
-
-export const quoteHeight = (view: QuoteView, text: string, size: number, sheet: number): number => {
-  const lines = Math.ceil((text.length * GLYPH_EM * size) / SAFE_W);
-  const head = view === "temoin" ? MARK_H : RECORD_LINE_H + (sheet > 0 ? GAP + sheet : 0);
-  return head + GAP + lines * size * LINE_HEIGHT + GAP + QUOTE_WAVE_H + GAP + TAG_H;
-};
-
-export const quoteFit = (view: QuoteView, text: string, hasSheet = true): { size: number; sheet: number } => {
-  const base = view === "temoin" ? QUOTE_SIZE : RECORD_SIZE;
-  const sheets = view === "enregistrement" && hasSheet ? SHEET_SIZES : [0];
-  const top = quoteLayout(view).top;
-  for (const sheet of sheets) {
-    for (let size = base; size >= QUOTE_MIN; size -= 2) {
-      if (top + quoteHeight(view, text, size, sheet) <= BLOCK_BOTTOM) return { size, sheet };
-    }
-  }
-  return { size: QUOTE_MIN, sheet: sheets[sheets.length - 1] };
-};
-
-export const quoteSize = (view: QuoteView, text: string, sheet = true): number => quoteFit(view, text, sheet).size;
+const WAVE_BAR_W = 7;
 
 export const quoteBars = (levels: number[], frame: number): { heights: number[]; played: number } => {
   const length = Math.max(1, levels.length);
@@ -91,95 +57,111 @@ export const quoteBars = (levels: number[], frame: number): { heights: number[];
   return { heights, played };
 };
 
-const QuoteWave: React.FC<{ levels: number[]; start: number }> = ({ levels, start }) => {
+export const timecode = (frames: number): string => {
+  const seconds = Math.max(0, Math.floor(frames / 30));
+  return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+};
+
+const Wave: React.FC<{ levels: number[]; start: number; width: number }> = ({ levels, start, width }) => {
   const frame = useCurrentFrame() - start;
   const { heights, played } = quoteBars(levels, frame);
   return (
-    <div style={{ width: QUOTE_WAVE_W, height: QUOTE_WAVE_H, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+    <div style={{ width, height: QUOTE_WAVE_H, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
       {heights.map((h, i) => (
         <div
           key={`bar-${i}`}
-          style={{ width: WAVE_BAR_W, height: Math.max(6, Math.round(QUOTE_WAVE_H * h)), background: i < played ? DOCU.accent : DOCU.ink }}
+          style={{ width: WAVE_BAR_W, height: Math.max(6, Math.round(QUOTE_WAVE_H * h)), background: i < played ? DOCU.accent : "rgba(236,232,225,.55)" }}
         />
       ))}
     </div>
   );
 };
 
-const Tag: React.FC<{ text: string }> = ({ text }) => (
-  <div
-    style={{
-      background: DOCU.accent,
-      color: DOCU.ink,
-      padding: "16px 29px 18px",
-      fontFamily: fonts.text,
-      fontWeight: 700,
-      fontSize: TAG_SIZE,
-      lineHeight: 1.1,
-    }}
-  >
-    {text}
-  </div>
-);
+const AudioCard: React.FC<{ text: string; parts: QuoteParts; textAt: number; tagAt: number }> = ({ text, parts, textAt, tagAt }) => {
+  const frame = useCurrentFrame();
+  const audio = useSegmentAudio();
+  const inner = BOX_W - 2 * QUOTE_PAD;
+  const elapsed = audio ? frame - audio.start : frame;
+  return (
+    <div
+      style={{
+        width: BOX_W,
+        boxSizing: "border-box",
+        padding: QUOTE_PAD,
+        background: "rgba(14,16,20,.92)",
+        border: "2px solid rgba(236,232,225,.14)",
+        boxShadow: "0 30px 80px rgba(0,0,0,.55)",
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: 18, fontFamily: fonts.type, fontWeight: 700, fontSize: 34, letterSpacing: 2, color: DOCU.mute }}>
+        <div style={{ width: 22, height: 22, borderRadius: 11, background: DOCU.accent, opacity: Math.floor(frame / 15) % 2 === 0 ? 1 : 0.35 }} />
+        <span>REC</span>
+        <span style={{ marginLeft: "auto" }}>{timecode(elapsed)}</span>
+      </div>
+      <div style={{ height: 2, background: "rgba(236,232,225,.14)", margin: "30px 0 34px" }} />
+      <div style={{ display: "flex", gap: 22, opacity: frame >= textAt ? 1 : 0 }}>
+        <div style={{ flex: "none", fontFamily: fonts.brand, fontWeight: 700, fontSize: 120, lineHeight: 0.9, color: DOCU.accent }}>«</div>
+        <div style={{ fontFamily: fonts.text, fontWeight: 600, fontSize: quoteSize(text), lineHeight: 1.22, color: DOCU.ink, paddingTop: 6 }}>{text}</div>
+      </div>
+      {audio ? (
+        <div style={{ marginTop: 40 }}>
+          <Wave levels={audio.levels} start={audio.start} width={inner} />
+        </div>
+      ) : null}
+      <div style={{ marginTop: 36, display: "flex", alignItems: "center", gap: 18, opacity: frame >= tagAt ? 1 : 0 }}>
+        {parts.phone ? (
+          <div style={{ width: 70, height: 70, flex: "none", border: `3px solid ${DOCU.accent}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <Icon name="phone" size={52} color={DOCU.ink} />
+          </div>
+        ) : null}
+        <div style={{ background: DOCU.accent, color: DOCU.ink, padding: "12px 24px 14px", fontFamily: fonts.text, fontWeight: 700, fontSize: 46, lineHeight: 1.1 }}>
+          {parts.tag}
+        </div>
+      </div>
+    </div>
+  );
+};
 
-const RecordLine: React.FC<{ text: string; dot: boolean }> = ({ text, dot }) => (
-  <div style={{ display: "flex", alignItems: "center", gap: 18, fontFamily: fonts.text, fontWeight: 500, fontSize: 50, lineHeight: 1.2, color: DOCU.mute }}>
-    {dot ? <div style={{ width: 24, height: 24, borderRadius: 12, background: DOCU.accent }} /> : null}
-    <span>{text}</span>
-  </div>
-);
+const DocumentCard: React.FC<{ text: string; tag: string; textAt: number }> = ({ text, tag, textAt }) => {
+  const frame = useCurrentFrame();
+  return (
+    <Folder>
+    <Paper width={BOX_W - 72} padding={64} tilt={1.1}>
+      <div
+        style={{
+          fontFamily: fonts.type,
+          fontWeight: 700,
+          fontSize: 34,
+          letterSpacing: 2,
+          textTransform: "uppercase",
+          color: PAPER_MUTE,
+          paddingBottom: 22,
+          marginBottom: 34,
+          borderBottom: `3px dashed ${PAPER_MUTE}`,
+        }}
+      >
+        {tag}
+      </div>
+      <Redacted widths={[92, 64]} />
+      <div style={{ height: 30 }} />
+      <div style={{ fontFamily: fonts.type, fontWeight: 400, fontSize: quoteSize(text) * 0.9, lineHeight: 1.35, color: PAPER_INK, opacity: frame >= textAt ? 1 : 0 }}>
+        <span style={{ background: "linear-gradient(transparent 12%, rgba(201,83,63,.34) 12%, rgba(201,83,63,.34) 92%, transparent 92%)" }}>« {text} »</span>
+      </div>
+      <div style={{ height: 30 }} />
+      <Redacted widths={[78, 96, 41]} />
+    </Paper>
+    </Folder>
+  );
+};
 
 export const Quote: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const text = str(props.text, "…");
-  const { view, sheet: hasSheet, dot, topLine, tag } = quoteParts(str(props.speaker));
-  const record = view === "enregistrement";
+  const parts = quoteParts(str(props.speaker));
   const textAt = enterFor("text", items, from, to);
-  const speakerAt = items.some((i) => i.el === "speaker") ? enterFor("speaker", items, from, to) : textAt + 10;
-  const audio = useSegmentAudio();
-  const { left, width, top } = quoteLayout(view);
-  const { size, sheet } = quoteFit(view, text, hasSheet);
-  const shown = record ? `« ${text} »` : text;
+  const tagAt = items.some((i) => i.el === "speaker") ? enterFor("speaker", items, from, to) : textAt;
   return (
-    <Stage>
-      <div
-        style={{
-          position: "absolute",
-          left,
-          top,
-          width,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          textAlign: "center",
-          overflowWrap: "break-word",
-        }}
-      >
-        {record ? (
-          <>
-            {topLine ? <RecordLine text={topLine} dot={dot} /> : null}
-            {hasSheet ? (
-              <div style={{ marginTop: topLine ? GAP : 0, width: sheet, height: sheet, border: `5px solid ${DOCU.accent}`, boxSizing: "border-box" }}>
-                <JohnDoe width={sheet - 10} height={sheet - 10} plate="" plateMin={QUOTE_PLATE} />
-              </div>
-            ) : null}
-          </>
-        ) : (
-          <div style={{ fontFamily: fonts.brand, fontWeight: 700, fontSize: QUOTE_MARK_SIZE, lineHeight: 0.8, height: QUOTE_MARK_SIZE * 0.62, color: DOCU.accent }}>
-            «
-          </div>
-        )}
-        <Fade at={textAt} style={{ width, marginTop: GAP }}>
-          <div style={{ fontFamily: fonts.text, fontWeight: 500, fontSize: size, lineHeight: LINE_HEIGHT, color: DOCU.ink }}>{shown}</div>
-        </Fade>
-        {audio ? (
-          <Fade at={textAt} style={{ marginTop: GAP }}>
-            <QuoteWave levels={audio.levels} start={audio.start} />
-          </Fade>
-        ) : null}
-        <Fade at={speakerAt} style={{ marginTop: GAP }}>
-          <Tag text={tag} />
-        </Fade>
-      </div>
-    </Stage>
+    <Column props={props} valign="center">
+      {parts.view === "document" ? <DocumentCard text={text} tag={parts.tag} textAt={textAt} /> : <AudioCard text={text} parts={parts} textAt={textAt} tagAt={tagAt} />}
+    </Column>
   );
 };

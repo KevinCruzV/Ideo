@@ -199,7 +199,7 @@ def test_review_stops_after_three_emissions_and_is_recorded(job):
 
 
 def test_clean_plan_has_no_findings_and_records_nothing(job):
-    ok = plan_of(*[scene(props={"text": "T", "picto": ["globe", "sun", "moon", "leaf"][i]}, kind="stamp" if i % 2 else "quote",
+    ok = plan_of(*[scene(props={"text": "T", "picto": ["globe", "sun", "moon", "leaf"][i]}, kind="stamp" if i % 2 else ("image" if i == 0 else "quote"),
                          say="En 1991 le bloc de l'Est s'est effondré proprement." if i == 0 else
                          ["Alors le monde a changé de visage pour tous.", "Voici la suite de cette longue histoire commune."][i % 2])
                   for i in range(4)])

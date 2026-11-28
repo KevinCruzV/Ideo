@@ -10,22 +10,13 @@
       "question": "Et toi, tu regardes souvent le ciel au coucher du soleil ?",
       "scenes": [
         {
-          "type": "key-title",
+          "type": "illustration",
           "say": "La lumière du soleil est blanche. Pourtant, au-dessus de ta tête, le ciel est bleu.",
           "props": {
-            "text": "Une lumière blanche, un ciel bleu",
-            "accent": "bleu"
+            "style": "argile",
+            "prompt": "A person lying in a calm green field at midday, looking up at a deep clear blue sky, the white sun high above, soft natural light"
           },
-          "items": [
-            {
-              "el": "text",
-              "on": "blanche"
-            },
-            {
-              "el": "accent",
-              "on": "bleu"
-            }
-          ],
+          "items": [],
           "src": "0:02"
         },
         {
@@ -163,27 +154,32 @@
           "src": "2:11"
         },
         {
-          "type": "stack-list",
+          "type": "fact-chips",
           "say": "Le soleil envoie moins de violet. Le haut de l'atmosphère en absorbe une partie. Et tes yeux voient mieux le bleu.",
           "props": {
             "kicker": "Trois raisons",
-            "items": [
-              "Le soleil envoie moins de violet",
-              "L'atmosphère en absorbe",
-              "Nos yeux préfèrent le bleu"
+            "chips": [
+              "Moins de violet envoyé",
+              "L'air en absorbe",
+              "Nos yeux voient le bleu"
+            ],
+            "icons": [
+              "chart",
+              "globe",
+              "camera"
             ]
           },
           "items": [
             {
-              "el": "items.0",
+              "el": "chips.0",
               "on": "soleil"
             },
             {
-              "el": "items.1",
+              "el": "chips.1",
               "on": "absorbe"
             },
             {
-              "el": "items.2",
+              "el": "chips.2",
               "on": "yeux"
             }
           ],

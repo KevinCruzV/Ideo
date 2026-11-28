@@ -10,6 +10,12 @@ OPTIONAL_TEXT = "optional-text"
 PICTO = "picto"
 MAP_CODE = "map-code"
 BOOL = "bool"
+ICON = "icon"
+ICONS = (
+    "painting", "house", "money", "document", "phone", "bank", "plane", "ship", "car", "justice", "handcuffs",
+    "lock", "key", "calendar", "clock", "pin", "person", "building", "globe", "envelope", "chart", "camera",
+    "briefcase", "warning",
+)
 OBJECTS = ("screen", "board", "jar", "door", "scale", "phone", "battery", "gauge", "lights", "plant")
 GRID_SHAPES = ("circle", "square", "triangle", "diamond", "arrow", "strip")
 DIAGRAM_SHAPES = ("circle", "square", "triangle", "bar")
@@ -111,7 +117,7 @@ SCHEMA = {
     },
     "artwork": {"required": {"title": TEXT}, "optional": {"artist": TEXT}, "el": ("title", "artist")},
     "image": {"required": {"query": TEXT}, "optional": {"caption": TEXT}, "el": ("caption",)},
-    "fact-chips": {"required": {"chips": text_list(6)}, "optional": {}, "el": ("chips.<i>",)},
+    "fact-chips": {"required": {"chips": text_list(6)}, "optional": {"icons": {"list": ICON, "max": 6}}, "el": ("chips.<i>",)},
     "stack-list": {"required": {"items": text_list(5)}, "optional": {}, "el": ("items.<i>",)},
     "counter": {"required": {"to": NUMBER}, "optional": {"from": NUMBER, "label": TEXT, "unit": TEXT}, "el": ("to", "label")},
     "timeline": {
@@ -150,8 +156,8 @@ SCHEMA = {
         "el": ("nodes.<i>", "links.<i>"),
     },
     "illustration": {
-        "required": {"prompt": TEXT, "style": ILLUSTRATION_STYLES, "tag": TEXT},
-        "optional": {},
+        "required": {"prompt": TEXT, "style": ILLUSTRATION_STYLES},
+        "optional": {"tag": TEXT},
         "el": ("tag",),
     },
     "versus": {
@@ -284,6 +290,8 @@ def _describe(spec) -> str:
                 "en minuscules (par exemple flag:fr)")
     if spec == BOOL:
         return "true ou false, sans guillemets"
+    if spec == ICON:
+        return "un des symboles " + ", ".join(ICONS) + ", ou un drapeau « flag:<code> » (par exemple flag:fr)"
     if isinstance(spec, tuple):
         return "une de ces valeurs : " + ", ".join(spec)
     least = spec.get("min", 1)
@@ -293,6 +301,9 @@ def _describe(spec) -> str:
         return f"une liste de 1 à {spec['max']} textes"
     if spec["list"] == NUMBER:
         return f"une liste de 1 à {spec['max']} nombres"
+    if spec["list"] == ICON:
+        return (f"une liste de 1 à {spec['max']} symboles parmi " + ", ".join(ICONS)
+                + ", ou des drapeaux « flag:<code> » (par exemple flag:fr)")
     if spec["list"] == MAP_CODE:
         return f"une liste de {least} à {spec['max']} codes de pays à deux lettres en minuscules, comme cn, ru ou in"
     keys = ", ".join(f"« {k} »" for k in spec["keys"])
@@ -312,13 +323,15 @@ def _valid(spec, value) -> bool:
         return isinstance(value, str) and (value in PICTOS or is_flag(value))
     if spec == BOOL:
         return isinstance(value, bool)
+    if spec == ICON:
+        return isinstance(value, str) and (value in ICONS or is_flag(value))
     if spec == MAP_CODE:
         return isinstance(value, str) and value in MAP_CODES
     if isinstance(spec, tuple):
         return value in spec
     if not isinstance(value, list) or not spec.get("min", 1) <= len(value) <= spec["max"]:
         return False
-    if spec["list"] in (TEXT, NUMBER, MAP_CODE):
+    if spec["list"] in (TEXT, NUMBER, MAP_CODE, ICON):
         return all(_valid(spec["list"], v) for v in value)
     for entry in value:
         if not isinstance(entry, dict) or set(entry) - set(spec["keys"]):
@@ -403,10 +416,7 @@ def _caps(kind: str, props: dict, where: str) -> list[str]:
     return errors
 
 
-MISSING_HINTS = {
-    ("illustration", "tag"): " C'est le texte affiché à la place de l'image si elle n'a pas pu être générée : "
-                             "écris qui ou quoi désigner (« Le créateur »).",
-}
+MISSING_HINTS: dict = {}
 
 
 def accepted_props(kind: str) -> str:

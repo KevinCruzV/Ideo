@@ -1,29 +1,27 @@
 import React from "react";
-import { interpolate, useCurrentFrame } from "remotion";
+import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { MAP_FOCUS, MapFocus } from "../map/codes";
 import { COUNTRIES, VIEWS } from "../map/world";
-import { bgAlpha, DOCU } from "../docu/tokens";
-import { fonts } from "../theme";
-import { fitText, textWidth } from "../text/fit";
+import { Grain } from "../docu/Grain";
+import { DOCU } from "../docu/tokens";
+import { fonts, layout } from "../theme";
+import { textWidth } from "../text/fit";
 import { list, str, strList } from "./coerce";
 import { fadeOf } from "./Fade";
-import { areaFor, FitBox } from "./FitBox";
 import type { SceneProps } from "./registry";
-import { areaTop, BOX_L, BOX_W, Stage } from "./Stage";
 import { enterFor } from "./timing";
 
-const LAND = "#1a1e24";
-const SMALL_PX = 26;
-const FRAME_PX = 3;
-const LABEL_MAX = 52;
-const LABEL_MIN = 44;
-const PIN = 30;
-
-const labelHeight = (size: number): number => Math.round(size * 1.3);
+const OCEAN = "#0b0e12";
+const LAND = "#20252c";
+const BORDER = "#3a414b";
+const ROUTE = "#e8e2d6";
+export const MAP_BOX = { cx: layout.safeCenterX, cy: 800, w: 680, h: 760 };
+export const MAP_PAD = 0.22;
+export const LABEL_SIZE = 42;
+const PIN = 22;
 
 const ramp = (frame: number, at: number, length: number): number =>
   interpolate(frame, [at, at + length], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-const TOP_ROOM = 150;
 
 export const focusOf = (value: unknown): MapFocus => {
   const key = str(value).toLowerCase();
@@ -44,170 +42,139 @@ export const routeOf = (value: unknown): string[] =>
     .map((c) => c.toLowerCase())
     .filter((c) => COUNTRIES[c]);
 
-type Box = { x: number; y: number; w: number; h: number };
+export type MapView = { scale: number; x0: number; y0: number };
 
+export const mapView = (codes: string[], focus: MapFocus): MapView => {
+  const [fx, fy, fw, fh] = VIEWS[focus];
+  const marks = codes.map((c) => COUNTRIES[c]).filter(Boolean);
+  const boxes = marks.length ? marks.map((c) => [c.cx - c.size / 2, c.cy - c.size / 2, c.cx + c.size / 2, c.cy + c.size / 2]) : [[fx, fy, fx + fw, fy + fh]];
+  const minX = Math.min(...boxes.map((b) => b[0]));
+  const minY = Math.min(...boxes.map((b) => b[1]));
+  const maxX = Math.max(...boxes.map((b) => b[2]));
+  const maxY = Math.max(...boxes.map((b) => b[3]));
+  const least = Math.min(fw, 60);
+  const w = Math.max(least, maxX - minX) * (1 + 2 * MAP_PAD);
+  const h = Math.max(least * 0.6, maxY - minY) * (1 + 2 * MAP_PAD);
+  const scale = Math.min(MAP_BOX.w / w, MAP_BOX.h / h);
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+  return { scale, x0: cx - MAP_BOX.cx / scale, y0: cy - MAP_BOX.cy / scale };
+};
+
+export const toScreen = (view: MapView, x: number, y: number): [number, number] => [(x - view.x0) * view.scale, (y - view.y0) * view.scale];
+
+export const labelBox = (x: number, y: number, text: string, below: boolean): { left: number; top: number; width: number } => {
+  const width = textWidth(text, LABEL_SIZE) + LABEL_SIZE * 0.8;
+  const left = Math.max(layout.safeLeft - 40, Math.min(layout.width - layout.safeRight + 60 - width, x - width / 2));
+  return { left, top: below ? y + PIN + 14 : y - PIN - 14 - LABEL_SIZE * 1.4, width };
+};
 
 export const MapScene: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const frame = useCurrentFrame();
-  const focus = focusOf(props.focus);
   const places = placesOf(props.places);
   const route = routeOf(props.route);
-  const top = areaTop(props);
-  const area = areaFor(top + 10, BOX_L, BOX_W);
-  const [fx, vy, fw, vh] = VIEWS[focus];
-  const marks = [...places.map((p) => p.code), ...route].map((c) => COUNTRIES[c]);
-  const target = BOX_W / Math.max(200, area.height - TOP_ROOM);
-  const spanX0 = marks.length ? Math.min(...marks.map((c) => c.cx)) - fw * 0.1 : fx;
-  const spanX1 = marks.length ? Math.max(...marks.map((c) => c.cx)) + fw * 0.1 : fx + fw;
-  const vw = Math.min(fw, Math.max(spanX1 - spanX0, vh * target, marks.length <= 1 ? fw * 0.5 : 0));
-  const vx = Math.max(fx, Math.min(fx + fw - vw, (spanX0 + spanX1) / 2 - vw / 2));
-  const aspect = vw / vh;
-  const mapH = Math.min(area.height - TOP_ROOM, BOX_W / aspect);
-  const mapW = mapH * aspect;
-  const scale = mapW / vw;
-  const totalH = TOP_ROOM + mapH;
-  const toPx = (x: number, y: number) => [(x - vx) * scale, (y - vy) * scale + TOP_ROOM] as const;
-  const totalW = Math.max(mapW, Math.min(BOX_W, mapW + 40));
-  const offsetX = (totalW - mapW) / 2;
-  const sheetIn = fadeOf(frame, -3);
-
-  const labelSize = Math.max(LABEL_MIN, Math.min(LABEL_MAX, ...places.map((p) => (p.label ? fitText(p.label, { maxWidth: 680, maxLines: 1, max: LABEL_MAX, min: LABEL_MIN }).size : LABEL_MAX))));
-  const placed: Box[] = places.map((p) => {
-    const c = COUNTRIES[p.code];
-    const [px, py] = toPx(c.cx, c.cy);
-    return { x: px + offsetX - PIN / 2 - 4, y: py - PIN * 1.6 - 4, w: PIN + 8, h: PIN * 1.6 + 8 };
-  });
+  const view = mapView([...places.map((p) => p.code), ...route], focusOf(props.focus));
+  const vw = layout.width / view.scale;
+  const vh = layout.height / view.scale;
   const pins = places.map((p, i) => {
     const c = COUNTRIES[p.code];
-    const [px, py] = toPx(c.cx, c.cy);
-    const x = px + offsetX;
-    const w = p.label ? textWidth(p.label, labelSize) + labelSize * 0.6 : 0;
-    const h = labelHeight(labelSize);
-    const ys = [py - PIN * 1.6 - h - 6, py + 12, py - PIN * 1.6 - h * 2 - 14, py + h + 20, py - PIN * 1.6 - h * 3 - 22, py + h * 2 + 28];
-    const xs = [x - w / 2, x - w + PIN, x - PIN, x - w / 2 - w * 0.35, x - w / 2 + w * 0.35];
-    let best = { left: Math.max(0, Math.min(totalW - w, x - w / 2)), ly: ys[0], cost: Infinity };
-    for (const cy of ys) {
-      for (const cx of xs) {
-        const left0 = Math.max(0, Math.min(totalW - w, cx));
-        if (cy < 0 || cy + h > totalH) continue;
-        const box = { x: left0, y: cy, w, h };
-        const cost = placed.reduce((sum, b) => {
-          const ox = Math.min(b.x + b.w, box.x + box.w) - Math.max(b.x, box.x);
-          const oy = Math.min(b.y + b.h, box.y + box.h) - Math.max(b.y, box.y);
-          return sum + (ox > 0 && oy > 0 ? ox * oy : 0);
-        }, 0) + Math.hypot(left0 + w / 2 - x, cy + h / 2 - py) * 0.5;
-        if (cost < best.cost) best = { left: left0, ly: cy, cost };
-      }
-    }
-    const left = best.left;
-    const ly = best.ly;
-    if (p.label) placed.push({ x: left, y: ly, w, h });
-    return { ...p, x, y: py, left, ly, at: enterFor(`places.${i}`, items, from, to), small: c.size * scale < SMALL_PX };
+    const [x, y] = toScreen(view, c.cx, c.cy);
+    return { ...p, x, y, at: enterFor(`places.${i}`, items, from, to) };
   });
-
+  const routePts = route.map((code) => toScreen(view, COUNTRIES[code].cx, COUNTRIES[code].cy));
   const routeAt = items.some((i) => i.el === "route") ? enterFor("route", items, from, to) : Math.max(0, ...pins.map((p) => p.at)) + 8;
-  const routePts = route.map((code) => {
-    const c = COUNTRIES[code];
-    return toPx(c.cx, c.cy);
-  });
   const routeD = routePts
     .map(([x, y], i) => {
-      if (i === 0) return `M${(x + offsetX).toFixed(1)} ${y.toFixed(1)}`;
+      if (i === 0) return `M${x.toFixed(1)} ${y.toFixed(1)}`;
       const [px, py] = routePts[i - 1];
-      const mx = (px + x) / 2 + offsetX;
-      const my = (py + y) / 2 - Math.hypot(x - px, y - py) * 0.18;
-      return `Q${mx.toFixed(1)} ${my.toFixed(1)} ${(x + offsetX).toFixed(1)} ${y.toFixed(1)}`;
+      const mx = (px + x) / 2;
+      const my = (py + y) / 2 - Math.hypot(x - px, y - py) * 0.22;
+      return `Q${mx.toFixed(1)} ${my.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
     })
     .join(" ");
-  const routeLen = routePts.reduce((sum, [x, y], i) => (i === 0 ? 0 : sum + Math.hypot(x - routePts[i - 1][0], y - routePts[i - 1][1]) * 1.1), 0);
-  const routeDraw = ramp(frame, routeAt, Math.max(24, Math.min(60, routeLen / 12)));
+  const draw = ramp(frame, routeAt, Math.max(24, Math.min(54, routePts.length * 16)));
   const last = routePts[routePts.length - 1];
   const prev = routePts[routePts.length - 2];
-  const arrowAngle =
+  const angle =
     last && prev
-      ? (Math.atan2(last[1] - ((prev[1] + last[1]) / 2 - Math.hypot(last[0] - prev[0], last[1] - prev[1]) * 0.18), last[0] - (prev[0] + last[0]) / 2) * 180) / Math.PI
+      ? (Math.atan2(last[1] - ((prev[1] + last[1]) / 2 - Math.hypot(last[0] - prev[0], last[1] - prev[1]) * 0.22), last[0] - (prev[0] + last[0]) / 2) * 180) / Math.PI
       : 0;
-  const stroke = 1.4 / scale;
+  const stroke = 1.2 / view.scale;
 
   return (
-    <Stage>
-      <FitBox area={area}>
-        <div style={{ position: "relative", width: totalW, height: totalH }}>
-          <div style={{ position: "absolute", left: offsetX, top: TOP_ROOM, width: mapW, height: mapH, opacity: sheetIn }}>
-            <svg width={mapW} height={mapH} viewBox={`${vx} ${vy} ${vw} ${vh}`} style={{ display: "block", overflow: "hidden" }}>
-              <g fill={LAND} stroke={DOCU.mute} strokeWidth={stroke} strokeLinejoin="round">
-                {Object.entries(COUNTRIES).map(([code, c]) => (
-                  <path key={code} d={c.d} />
-                ))}
-              </g>
-              {pins.map((p) => (
-                <path
-                  key={`hl-${p.code}`}
-                  d={COUNTRIES[p.code].d}
-                  fill="none"
-                  stroke={DOCU.accent}
-                  strokeWidth={FRAME_PX / scale}
-                  strokeLinejoin="round"
-                  opacity={fadeOf(frame, p.at)}
-                />
-              ))}
-            </svg>
-          </div>
-          {pins.map((p) =>
-            p.small ? (
-              <div
-                key={`dot-${p.code}`}
-                style={{
-                  position: "absolute",
-                  left: p.x - 24,
-                  top: p.y - 24,
-                  width: 48,
-                  height: 48,
-                  boxSizing: "border-box",
-                  border: `${FRAME_PX}px solid ${DOCU.accent}`,
-                  opacity: fadeOf(frame, p.at),
-                }}
-              />
-            ) : null,
-          )}
-          {route.length >= 2 ? (
-            <svg width={totalW} height={totalH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
-              <path d={routeD} fill="none" stroke={DOCU.ink} strokeWidth={5} strokeLinecap="round" strokeDasharray={`${routeLen * routeDraw} ${routeLen * 2}`} />
-              {routeDraw > 0.97 && last ? (
-                <polygon
-                  points="0,-14 26,0 0,14"
-                  fill={DOCU.ink}
-                  transform={`translate(${last[0] + offsetX} ${last[1]}) rotate(${arrowAngle}) translate(-18 0)`}
-                />
-              ) : null}
-            </svg>
+    <AbsoluteFill style={{ background: OCEAN, overflow: "hidden" }}>
+      <svg width={layout.width} height={layout.height} viewBox={`${view.x0} ${view.y0} ${vw} ${vh}`} style={{ position: "absolute", inset: 0 }}>
+        <g fill={LAND} stroke={BORDER} strokeWidth={stroke} strokeLinejoin="round">
+          {Object.entries(COUNTRIES).map(([code, c]) => (
+            <path key={code} d={c.d} />
+          ))}
+        </g>
+        {pins.map((p) => (
+          <path
+            key={`hl-${p.code}`}
+            d={COUNTRIES[p.code].d}
+            fill="rgba(201,83,63,.28)"
+            stroke={DOCU.accent}
+            strokeWidth={2.4 / view.scale}
+            strokeLinejoin="round"
+            opacity={fadeOf(frame, p.at)}
+          />
+        ))}
+      </svg>
+      <AbsoluteFill style={{ background: `linear-gradient(to bottom, ${DOCU.bg} 0%, transparent 20%, transparent 64%, ${DOCU.bg} 86%)` }} />
+      <Grain />
+      {route.length >= 2 ? (
+        <svg width={layout.width} height={layout.height} style={{ position: "absolute", inset: 0, overflow: "visible" }} aria-hidden="true">
+          <path d={routeD} fill="none" stroke={ROUTE} strokeWidth={6} strokeLinecap="round" strokeDasharray="2 16" pathLength={1000} style={{ opacity: 0.35 }} />
+          <path d={routeD} fill="none" stroke={ROUTE} strokeWidth={6} strokeLinecap="round" pathLength={1000} strokeDasharray={`${1000 * draw} 1000`} />
+          {draw > 0.97 && last ? (
+            <polygon points="0,-16 30,0 0,16" fill={ROUTE} transform={`translate(${last[0]} ${last[1]}) rotate(${angle}) translate(-20 0)`} />
           ) : null}
-          {pins.map((p) =>
-            p.label ? (
-              <div
-                key={`label-${p.code}`}
-                style={{
-                  position: "absolute",
-                  left: p.left,
-                  top: p.ly,
-                  fontFamily: fonts.text,
-                  fontWeight: 600,
-                  fontSize: labelSize,
-                  lineHeight: 1.3,
-                  color: DOCU.ink,
-                  background: bgAlpha(0.82),
-                  padding: `0 ${Math.round(labelSize * 0.3)}px`,
-                  textShadow: "0 2px 14px rgba(0,0,0,.85)",
-                  whiteSpace: "nowrap",
-                  opacity: fadeOf(frame, p.at + 3),
-                }}
-              >
-                {p.label}
-              </div>
-            ) : null,
-          )}
-        </div>
-      </FitBox>
-    </Stage>
+        </svg>
+      ) : null}
+      {pins.map((p) => (
+        <div
+          key={`pin-${p.code}`}
+          style={{
+            position: "absolute",
+            left: p.x - PIN / 2,
+            top: p.y - PIN / 2,
+            width: PIN,
+            height: PIN,
+            borderRadius: PIN / 2,
+            background: DOCU.accent,
+            boxShadow: `0 0 0 ${6 + 4 * Math.sin((frame - p.at) / 6) ** 2}px rgba(201,83,63,.35)`,
+            opacity: fadeOf(frame, p.at),
+          }}
+        />
+      ))}
+      {pins.map((p, i) => {
+        if (!p.label) return null;
+        const below = i % 2 === 1;
+        const box = labelBox(p.x, p.y, p.label, below);
+        return (
+          <div
+            key={`label-${p.code}`}
+            style={{
+              position: "absolute",
+              left: box.left,
+              top: box.top,
+              padding: `4px ${Math.round(LABEL_SIZE * 0.4)}px 6px`,
+              background: "rgba(13,15,18,.86)",
+              borderLeft: `6px solid ${DOCU.accent}`,
+              fontFamily: fonts.text,
+              fontWeight: 600,
+              fontSize: LABEL_SIZE,
+              lineHeight: 1.3,
+              color: DOCU.ink,
+              whiteSpace: "nowrap",
+              opacity: fadeOf(frame, p.at + 3),
+            }}
+          >
+            {p.label}
+          </div>
+        );
+      })}
+    </AbsoluteFill>
   );
 };

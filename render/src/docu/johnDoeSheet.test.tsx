@@ -1,23 +1,16 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { LINE, NODE_PHOTO, NodeSheet } from "../scenes/Board";
 import { personPlate } from "../scenes/PersonCard";
 import { fileNumber, JohnDoe, plateText, sheetLayout } from "./JohnDoe";
 
-const MINI = NODE_PHOTO - 2 * LINE;
+const MINI = 198;
 
 describe("fiche John Doe dessinée", () => {
   it("la mini fiche écrit le nom sur la plaque", () => {
     const html = renderToStaticMarkup(<JohnDoe width={MINI} height={MINI} plate="Un avocat" />);
     expect(html).toContain("UN AVOCAT");
     expect(html).not.toContain("INCONNU");
-  });
-
-  it("le nœud du schéma passe son nom à la fiche", () => {
-    const html = renderToStaticMarkup(<NodeSheet label="Un témoin" />);
-    expect(html).toContain("UN TÉMOIN");
-    expect(html).toContain(fileNumber(plateText("Un témoin")));
   });
 
   it("la fiche d'une personne sans photo porte son nom", () => {

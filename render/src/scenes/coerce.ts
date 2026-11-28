@@ -101,6 +101,15 @@ export const biggestIndex = (values: unknown[]): number => {
   return best;
 };
 
+export const ACT_LABEL = /^(actes?|acts?|chapitres?|chapters?|parties|partie|parts?)\s+[\p{L}\d]+\s*$/iu;
+
+export const stripAct = (text: string): string => {
+  const clean = text.trim();
+  const at = clean.indexOf(":");
+  if (at < 0) return ACT_LABEL.test(clean) ? "" : clean;
+  return ACT_LABEL.test(clean.slice(0, at).trim()) ? clean.slice(at + 1).trim() : clean;
+};
+
 export const splitLabel = (text: string): { label: string; rest: string } => {
   const clean = text.trim();
   const at = clean.indexOf(":");

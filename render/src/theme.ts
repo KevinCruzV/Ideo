@@ -1,6 +1,7 @@
 export const fonts = {
   text: "'Bricolage Grotesque', sans-serif",
   brand: "'Unbounded', sans-serif",
+  type: "'Courier Prime', monospace",
 } as const;
 
 export const BRAND_WIDE = 1.3;

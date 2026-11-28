@@ -17,9 +17,10 @@ GAP_SCENE = 0.30
 GAP_TENSION = 0.10
 GAP_BREAK = 0.90
 GAP_SUSPENSE = 2.0
-GAP_QUESTION = 1.2
+GAP_QUESTION = 1.4
+GAP_LAST = 0.9
 CLIP_PAD = 0.25
-TAIL = 1.5
+TAIL = 2.5
 FADE = 0.08
 QUOTE_WINDOW = 90.0
 QUOTE_MARGIN = 0.15
@@ -224,6 +225,8 @@ def _gap(names: list[str], index: int, scenes: dict, after_clip: bool) -> float:
         return 0.0 if after_clip else GAP_TENSION
     if names[index] == "seg_99_outro":
         return GAP_QUESTION - CLIP_PAD if after_clip else GAP_QUESTION
+    if index == len(names) - 2 and names[-1] == "seg_99_outro":
+        return GAP_LAST - CLIP_PAD if after_clip else GAP_LAST
     if after_clip:
         return 0.0
     return GAP_HOOK if names[index - 1] == "seg_00_hook" else GAP_SCENE
