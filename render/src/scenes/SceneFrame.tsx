@@ -1,6 +1,6 @@
 import React from "react";
 import { interpolate, useCurrentFrame } from "remotion";
-import { layout } from "../theme";
+import { layout, visibleStageTop } from "../theme";
 import { str } from "./coerce";
 import { Kicker } from "./Kicker";
 import { framingAt, PUNCH_ORIGIN_Y } from "./punch";
@@ -8,6 +8,7 @@ import { BOX_CX, Stage } from "./Stage";
 
 const SAFE_SHIFT = layout.safeCenterX - BOX_CX;
 
+export const BLEED_KICKER_SHIFT = visibleStageTop - layout.stageTop;
 export const EXIT_FRAMES = 6;
 export const DRIFT_SCALE = 0.03;
 
@@ -56,9 +57,11 @@ export const SceneFrame: React.FC<{ props: Record<string, unknown>; duration: nu
         ) : null}
       </div>
       {kicker && bleed ? (
-        <Stage>
-          <Kicker text={kicker} left={layout.safeLeft} />
-        </Stage>
+        <div style={{ position: "absolute", inset: 0, transform: `translateY(${BLEED_KICKER_SHIFT}px)` }}>
+          <Stage>
+            <Kicker text={kicker} left={layout.safeLeft} />
+          </Stage>
+        </div>
       ) : null}
     </div>
   );

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { layout } from "../theme";
-import { BLEED_TYPES, frameScale } from "./SceneFrame";
+import { layout, visibleStageTop } from "../theme";
+import { BLEED_KICKER_SHIFT, BLEED_TYPES, frameScale } from "./SceneFrame";
 
 describe("cadre de scène", () => {
   test("les scènes plein cadre ne sont pas réduites", () => {
@@ -13,5 +13,10 @@ describe("cadre de scène", () => {
   test("les autres scènes tiennent dans la zone sûre", () => {
     expect(frameScale("counter")).toBe(layout.safeScale);
     expect(frameScale(undefined)).toBe(layout.safeScale);
+  });
+
+  test("le surtitre des scènes plein cadre descend sous l'en-tête", () => {
+    expect(layout.stageTop + BLEED_KICKER_SHIFT).toBe(visibleStageTop);
+    expect(BLEED_KICKER_SHIFT).toBeGreaterThan(100);
   });
 });
