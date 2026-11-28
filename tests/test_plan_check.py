@@ -778,3 +778,17 @@ def test_a_failing_capability_never_breaks_check(job_with_fixtures, monkeypatch)
 def test_a_plan_without_illustration_never_asks_the_machine(job_with_fixtures, monkeypatch):
     monkeypatch.setattr(illustration, "capability", lambda: (_ for _ in ()).throw(AssertionError("appelé")))
     assert plan_check.check_plan(job_with_fixtures) == []
+
+
+def test_number_screen_limit_grows_with_the_video():
+    assert plan_check.number_screen_limit(100) == 6
+    assert plan_check.number_screen_limit(180) == 6
+    assert plan_check.number_screen_limit(240) == 8
+    assert plan_check.number_screen_limit(300) == 10
+
+
+def test_too_many_number_screens_are_refused():
+    scenes = [{"type": "counter" if i % 2 else "image"} for i in range(16)]
+    errors = plan_check._number_errors(scenes, "Partie 1", 180)
+    assert len(errors) == 1 and "8 écrans de chiffres" in errors[0] and "6 au plus" in errors[0]
+    assert plan_check._number_errors(scenes, "Partie 1", 240) == []

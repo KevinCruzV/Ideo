@@ -194,6 +194,7 @@ Illustration au style `trait`, pour expliquer un objet ou un mécanisme :
 - Jamais deux fois de suite le même type.
 - Jamais deux écrans de texte seul de suite (`key-title`, `mascot`, `stamp`, `object-state`, `versus`, `stack-list`) : `check` refuse. Entre eux, une photo, une illustration, un document, une citation, une carte ou un tableau d'enquête.
 - Un écran apprend quelque chose sans le son : un `stamp` ou un `mascot` seul (« Moins d'un mois », « Et la Libye ? ») sans le fait qui l'explique n'apprend rien.
+- Pas trop de chiffres ni de monde : 6 écrans de chiffres ou de dates au plus (`counter`, `shape-diagram`, `timeline`), un de plus par tranche de 30 s au-delà de 3 minutes (`check` refuse au-delà) ; 4 personnes avec une fiche au plus, une de plus par tranche de 10 scènes au-delà de 40 (`check` le signale) ; les autres se disent par leur rôle (« un intermédiaire »). Sur une source longue, choisis un angle et laisse le reste.
 - Pas de répétition : une seule `timeline` (`check` refuse la deuxième) ; des dates qui se suivent se disent dans les `say` sur des images, pas en trois écrans de date. Deux montants à comparer : un seul `shape-diagram` à deux valeurs, pas deux `counter` de suite.
 - Une image (photo, `artwork`, `illustration`) au moins toutes les trois scènes : elle sert aussi de fond aux écrans voisins, deux écrans au plus par image, quatre scènes au plus de distance ; sans image proche, l'écran reste sur fond noir.
 - `key-title` : 1 par acte au plus. `mascot` : 2 par vidéo au plus. `versus` : 2 par vidéo au plus.

@@ -71,6 +71,8 @@ GRAVE_ALL = frozenset(w for words in GRAVE.values() for w in words)
 
 
 OPENING_TYPES = frozenset({"image", "artwork", "illustration", "person-card"})
+MIN_PEOPLE = 4
+SCENES_PER_PERSON = 10
 
 
 def _scene_where(part: int, index: int) -> str:
@@ -281,6 +283,17 @@ def _part_findings(part: dict, n: int, out: list, lang: str = "fr") -> None:
         if kind in ("fact-chips", "stack-list", "icon-grid") and _bare_names(scene):
             out.append((3, *_line("liste-nue", _scene_where(n, i), "une liste de noms nus, sans chiffre ni explication",
                                  "Ajoute un chiffre ou un détail à chaque entrée, ou remplace la scène par un chiffre ou une citation")))
+    named = []
+    for scene in scenes:
+        props = scene.get("props", {}) if isinstance(scene.get("props"), dict) else {}
+        name = props.get("name") if scene.get("type") == "person-card" else None
+        if isinstance(name, str) and name.strip() and name.strip().lower() not in named:
+            named.append(name.strip().lower())
+    allowed = max(MIN_PEOPLE, count // SCENES_PER_PERSON)
+    if len(named) > allowed:
+        out.append((1, *_line("trop-de-personnes", where, f"{len(named)} personnes présentées avec une fiche, le spectateur ne peut pas toutes les retenir",
+                              f"Garde au plus {allowed} fiches : les personnes qui font l'histoire. Les autres sont dites par leur rôle "
+                              "(« un intermédiaire », « le banquier ») sans fiche, sauf si l'histoire devient fausse")))
     if scenes and scenes[0].get("type") not in OPENING_TYPES:
         out.append((2, *_line("ouverture-sans-image", _scene_where(n, 1),
                               "la vidéo s'ouvre sur un écran texte, l'accroche est dite sur une image qui ne parle pas du sujet",

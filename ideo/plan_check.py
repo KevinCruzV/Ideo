@@ -488,6 +488,24 @@ TEXT_SCREENS = frozenset({"key-title", "mascot", "stamp", "object-state", "versu
 ACT_KICKER = re.compile(r"^\s*(actes?|acts?|chapitres?|chapters?|parties|partie|parts?)\s+[\w]+\s*(:|$)", re.IGNORECASE)
 STAMP_MIN_WORDS = 4
 MAX_TIMELINES = 1
+NUMBER_SCREENS = frozenset({"counter", "shape-diagram", "timeline"})
+MIN_NUMBER_SCREENS = 6
+SECONDS_PER_NUMBER_SCREEN = 30
+
+
+def number_screen_limit(seconds: float) -> int:
+    return max(MIN_NUMBER_SCREENS, round(seconds / SECONDS_PER_NUMBER_SCREEN))
+
+
+def _number_errors(scenes: list, where: str, seconds: float) -> list[str]:
+    found = [k for k, scene in enumerate(scenes, 1) if isinstance(scene, dict) and scene.get("type") in NUMBER_SCREENS]
+    limit = number_screen_limit(seconds)
+    if len(found) <= limit:
+        return []
+    return [f"{where} : {len(found)} écrans de chiffres ou de dates (counter, shape-diagram, timeline : scènes "
+            f"{', '.join(map(str, found))}), {limit} au plus pour cette durée. Le spectateur ne suit plus : garde les montants "
+            "et les dates qui font l'histoire, dis les autres dans les « say » sur des images, ou réunis deux montants "
+            "dans un seul shape-diagram."]
 
 
 def _flow_errors(scenes: list, where: str) -> list[str]:
@@ -577,6 +595,7 @@ def _check_part(part, index: int, ctx: dict, errors: list[str]) -> tuple[list, f
     if not state["usable"]:
         return state["clips"], None
     total = round(state["seconds"])
+    errors.extend(_number_errors(scenes, where, state["seconds"]))
     note = ""
     if state["unresolved"]:
         note = f" (sans la durée de {state['unresolved']} extrait(s) source non résolu(s), corrige-les d'abord)"
