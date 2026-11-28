@@ -1,7 +1,8 @@
 import React from "react";
 import { DOCU } from "../docu/tokens";
 import { fonts, layout, visibleStageTop } from "../theme";
-import { str } from "./coerce";
+import { photoSource, str } from "./coerce";
+import { IMAGE_FRAME } from "./ImageScene";
 import { Kicker } from "./Kicker";
 import { BOX_CX, BOX_L, STAGE_H, Stage } from "./Stage";
 
@@ -11,6 +12,9 @@ export const BLEED_KICKER_SHIFT = visibleStageTop - layout.stageTop;
 export const DATE_SIZE = 56;
 export const DATE_TOP = 262;
 export const SOURCE_SIZE = 40;
+export const SOURCE_TOP = STAGE_H - SOURCE_SIZE * 1.6;
+export const SOURCE_LINE = SOURCE_SIZE * layout.safeScale * 1.2;
+const SOURCE_GAP = 12;
 const SHADOW = "0 2px 14px rgba(0,0,0,.85)";
 
 export const BLEED_TYPES: ReadonlySet<string> = new Set(["image", "artwork", "person-card", "illustration"]);
@@ -18,6 +22,14 @@ export const BLEED_TYPES: ReadonlySet<string> = new Set(["image", "artwork", "pe
 export const frameScale = (type?: string): number => (type && BLEED_TYPES.has(type) ? 1 : layout.safeScale);
 
 export const bigDate = (kicker: string): boolean => /(^|\D)(1\d{3}|20\d{2})(\D|$)/.test(kicker);
+
+export const framedImage = (type: string | undefined, props: Record<string, unknown>): boolean =>
+  type === "image" && photoSource(props.image) !== null && props.frame !== "plein";
+
+export const bleedSourceTop = (framed: boolean, plainKicker: boolean): number => {
+  if (!framed) return visibleStageTop + 64;
+  return (plainKicker ? visibleStageTop : IMAGE_FRAME.top) - SOURCE_GAP - SOURCE_LINE;
+};
 
 const DateMark: React.FC<{ text: string }> = ({ text }) => (
   <div
@@ -39,12 +51,12 @@ const DateMark: React.FC<{ text: string }> = ({ text }) => (
   </div>
 );
 
-const Source: React.FC<{ text: string; bleed: boolean }> = ({ text, bleed }) => (
+const Source: React.FC<{ text: string; bleed: boolean; top?: number }> = ({ text, bleed, top }) => (
   <div
     style={{
       position: "absolute",
       left: bleed ? layout.safeLeft : BOX_L,
-      top: bleed ? visibleStageTop + 64 : STAGE_H - SOURCE_SIZE * 1.6,
+      top: top ?? SOURCE_TOP,
       maxWidth: 720,
       fontFamily: fonts.text,
       fontWeight: 500,
@@ -93,7 +105,7 @@ export const SceneFrame: React.FC<{ props: Record<string, unknown>; type?: strin
         </div>
       ) : null}
       {dated ? <DateMark text={kicker} /> : null}
-      {source && bleed ? <Source text={source} bleed /> : null}
+      {source && bleed ? <Source text={source} bleed top={bleedSourceTop(framedImage(type, props), kicker !== "" && !dated)} /> : null}
     </div>
   );
 };
