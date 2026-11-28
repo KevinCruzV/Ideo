@@ -92,6 +92,17 @@ describe("bords toujours couverts", () => {
     }
   }
 
+  it("le glissement ne saute pas quand un clic arrive", () => {
+    for (const f of [0.1, 0.9]) {
+      for (const frame of [10, 60, 100]) {
+        const calm = photoMotion(frame, 0, 100, [], 1, 1, f);
+        const clicked = photoMotion(frame, 0, 100, [0, 5, 30], 1, 1, f);
+        expect(clicked.scale).toBeGreaterThan(calm.scale);
+        expect(clicked.x).toBe(calm.x);
+      }
+    }
+  });
+
   it("ne limite pas le mouvement quand la place suffit", () => {
     expect(photoMotion(100, 0, 100, [], 0, 1, 0.5).x).toBeCloseTo(0.02, 6);
   });

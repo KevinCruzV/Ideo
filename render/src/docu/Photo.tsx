@@ -44,7 +44,7 @@ export const overhang = (scale: number, originX: number): number => Math.min(ori
 export const photoMotion = (frame: number, from: number, to: number, clicks: number[], seed = 0, amount = 1, originX = 0.5): Motion => {
   const base = drift(frame, Math.max(1, to - from), seed, amount);
   const scale = base.scale * clickScale(frame, clicks);
-  const room = overhang(scale, Math.min(1, Math.max(0, originX)));
+  const room = overhang(base.scale, Math.min(1, Math.max(0, originX)));
   return { scale, x: Math.max(-room, Math.min(room, base.x)) };
 };
 
