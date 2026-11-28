@@ -1,5 +1,6 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
+import { FaceFrame, faceBox, faceCenter } from "../docu/FaceFrame";
 import { Photo } from "../docu/Photo";
 import { DOCU } from "../docu/tokens";
 import { fitText } from "../text/fit";
@@ -12,6 +13,7 @@ import { enterFor } from "./timing";
 const RIGHT = layout.width - layout.safeRight;
 const WIDTH = RIGHT - layout.safeLeft;
 const PHOTO_H = 1280;
+const PHOTO_FRAME = { width: layout.width, height: PHOTO_H } as const;
 const BLOCK_GAP = 28;
 const ROLE_GAP = 18;
 const NAME_LEAD = 1.1;
@@ -78,12 +80,21 @@ export const PersonCard: React.FC<SceneProps> = ({ props, items, from, to }) => 
     );
   }
 
+  const face = props.face;
+  const photoSize = props.photo_size;
+  const framed = faceBox(face, PHOTO_FRAME, "cover", photoSize) !== null;
+  const center = framed ? faceCenter(face, PHOTO_FRAME, "cover", photoSize) : null;
+
   return (
     <AbsoluteFill style={{ background: DOCU.bg }}>
       <Fade at={photoAt} style={{ position: "absolute", left: 0, top: 0, width: layout.width, height: PHOTO_H, overflow: "hidden" }}>
-        <Photo src={photo} from={from} to={to} />
+        <Photo src={photo} from={from} to={to} {...(center ? { focus: `${center.x}px ${center.y}px` } : {})} />
       </Fade>
-      <div style={{ position: "absolute", left: layout.safeLeft, width: WIDTH, top, height }}>{block}</div>
+      {framed ? (
+        <FaceFrame face={face} photoSize={photoSize} frame={PHOTO_FRAME} name={nameText} role={role} at={nameAt} from={from} to={to} />
+      ) : (
+        <div style={{ position: "absolute", left: layout.safeLeft, width: WIDTH, top, height }}>{block}</div>
+      )}
     </AbsoluteFill>
   );
 };

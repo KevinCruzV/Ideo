@@ -9,6 +9,8 @@ import shutil
 
 import pytest
 
+from ideo import face
+
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 
@@ -22,6 +24,7 @@ def isolated_home(tmp_path_factory, monkeypatch):
     monkeypatch.setattr(config, "kyutai_available", lambda: False)
     monkeypatch.setattr(config, "kyutai_installed", lambda: False)
     monkeypatch.setattr(config, "apple_silicon", lambda: False)
+    monkeypatch.setattr(face, "_boxes", lambda path: [])
 
 
 @pytest.fixture

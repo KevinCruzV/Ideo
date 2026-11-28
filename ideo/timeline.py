@@ -8,7 +8,7 @@ import shutil
 
 import numpy as np
 
-from ideo import align, clic, illustration, plan_check, common, i18n, openverse, photo, textmatch, voice
+from ideo import align, clic, face, illustration, plan_check, common, i18n, openverse, photo, textmatch, voice
 
 FPS = 30
 WIDTH = 1080
@@ -196,9 +196,11 @@ def _share_looks(scenes: dict) -> dict:
 def _stage_photo(job: Path, out_dir: Path) -> list[dict]:
     for stale in out_dir.glob("photo*.*"):
         stale.unlink()
-    staged = photo.all_stored(job)
-    for entry in staged:
+    staged = []
+    for entry in photo.all_stored(job):
         shutil.copyfile(Path(job) / entry["image"], out_dir / entry["image"])
+        found = face.size(Path(job) / entry["image"]) if "face" in entry else None
+        staged.append({**entry, "photo_size": found} if found else entry)
     return staged
 
 
@@ -228,7 +230,17 @@ def _with_photo(scene: dict, staged: list[dict]) -> dict:
     found = photo.match(photo.of_kind(staged, photo.PERSON), name) if isinstance(name, str) else None
     if found is None:
         return {**scene, "props": {k: v for k, v in props.items() if k != "photo"}}
-    return {**scene, "props": {**props, "photo": found["image"]}}
+    return {**scene, "props": {**props, "photo": found["image"], **_face_of(found)}}
+
+
+def _numbers(value, count: int) -> bool:
+    return isinstance(value, list) and len(value) == count and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in value)
+
+
+def _face_of(found: dict) -> dict:
+    if not _numbers(found.get("face"), 4) or not _numbers(found.get("photo_size"), 2):
+        return {}
+    return {"face": found["face"], "photo_size": found["photo_size"]}
 
 
 def _with_illustration(scene: dict, job: Path, out_dir: Path) -> dict:

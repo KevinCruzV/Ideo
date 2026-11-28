@@ -23,11 +23,15 @@ type PhotoProps = {
   scrims?: boolean;
 };
 
-export const Photo: React.FC<PhotoProps> = ({ src, zoom = PHOTO_ZOOM, from, to, fit = "cover", bottomFrom = 55, focus = "50% 40%", scrims = true }) => {
-  const frame = useCurrentFrame();
+export const photoScale = (frame: number, from: number, to: number, clicks: number[], zoom = PHOTO_ZOOM): number => {
   const span = Math.max(1, to - from);
-  const clicks = useClicks();
-  const scale = clickScale(frame, clicks) * (1 + zoom * interpolate(frame, [0, span], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+  return clickScale(frame, clicks) * (1 + zoom * interpolate(frame, [0, span], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+};
+
+export const usePhotoScale = (from: number, to: number, zoom = PHOTO_ZOOM): number => photoScale(useCurrentFrame(), from, to, useClicks(), zoom);
+
+export const Photo: React.FC<PhotoProps> = ({ src, zoom = PHOTO_ZOOM, from, to, fit = "cover", bottomFrom = 55, focus = "50% 40%", scrims = true }) => {
+  const scale = usePhotoScale(from, to, zoom);
 
   return (
     <AbsoluteFill style={{ background: DOCU.bg, overflow: "hidden" }}>

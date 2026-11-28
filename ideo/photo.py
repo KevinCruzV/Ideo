@@ -8,7 +8,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from ideo import common
+from ideo import common, face
 
 API = "https://{lang}.wikipedia.org/w/api.php"
 COMMONS = "https://commons.wikimedia.org/w/api.php"
@@ -230,6 +230,13 @@ def _forget(job: Path, slug: str) -> None:
             (job / old["image"]).with_suffix(".json").unlink(missing_ok=True)
 
 
+def _with_face(data: dict, image: Path) -> dict:
+    if data.get("kind", PERSON) != PERSON:
+        return data
+    found = face.detect(image)
+    return {**data, "face": found} if found else data
+
+
 MANUAL_EXTENSIONS = {".jpg": "jpg", ".jpeg": "jpg", ".png": "png", ".webp": "webp"}
 
 
@@ -256,7 +263,7 @@ def add_manual(job: Path, name: str, file: Path, source: str, kind: str = PERSON
     target.write_bytes(content)
     data = {"kind": kind, "person": name, "title": name, "author": "photo fournie par l'utilisateur",
             "license": "fournie par l'utilisateur", "license_url": "", "source_url": source, "extension": extension}
-    common.save_json(target.with_suffix(".json"), data)
+    common.save_json(target.with_suffix(".json"), _with_face(data, target))
     write_credit(job)
     return f"OK photo : {name} ajoutée. Image : {target}. Crédit ajouté à {job / 'out' / 'sources.md'}"
 
@@ -286,6 +293,6 @@ def run(job: Path, name: str) -> str:
     except OSError as err:
         target.unlink(missing_ok=True)
         raise common.IdeoError(f"le téléchargement de la photo a échoué ({err}).") from err
-    common.save_json(target.with_suffix(".json"), found)
+    common.save_json(target.with_suffix(".json"), _with_face(found, target))
     write_credit(job)
     return f"OK photo : {found['title']}, {found['license']}, {found['author']}. Image : {target}. Crédit ajouté à {job / 'out' / 'sources.md'}"
