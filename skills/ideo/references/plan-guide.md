@@ -18,7 +18,10 @@ Langue : `"lang"` = la valeur de la ligne `Langue :`. TOUS les textes (`title`, 
 
 UNE histoire, pas des faits alignés :
 - Scène 1 : le point de départ (date ou lieu ; sans chronologie, le problème concret que le spectateur reconnaît chez lui). Puis des actes dans l'ordre de la source, sans remonter le temps : un par chapitre utile de `Chapitres :`, sinon 2 à 4 (par époque, ou par thème, cas, organe, méthode).
+- Le sujet (qui ou quoi) est nommé au plus tard dans la scène 3 : une ouverture ne garde pas le nom pour plus tard.
 - La scène qui ouvre un acte annonce son sujet, a le nom de l'acte dans `kicker` (avec une date : date dans `kicker`, nom dans le texte) et `"break": true` à côté de `"type"` (sauf la première scène) : vraie pause de voix, `kicker` en grand sur un carton plein écran la première seconde, donc court (« Acte 2 : le client »). Varie les transitions : question (« Et la Chine, alors ? »), conséquence (« Résultat : »), contraste (« Pendant ce temps, »).
+- Quand la réponse est vraiment en étapes, cas ou techniques : une des scènes 2 à 4 en annonce le nombre et l'ordre (« trois techniques, de la plus simple à la plus rentable »), les actes suivent cet ordre, et l'avant-dernière scène les reprend en une phrase.
+- En général, la scène juste avant un `break` finit sur une phrase qui pousse vers la suite, tirée de la source (une date qui approche, une conséquence annoncée, « Et ce n'est que le premier centre ») plutôt que sur un bilan fermé.
 - Chaque `say` dit son lien avec la scène d'avant (cause, conséquence, opposition, temps passé : "Résultat", "Mais dix ans plus tard", "C'est là que", "Face à ça", "Le problème"). Deux scènes qu'on peut échanger sans que ça se voie : il manque le lien.
 - Date ou lieu dans la source : dans `kicker`, et l'année dans `say` si elle aide.
 - Dernière scène : la réponse à l'accroche en une phrase claire, pas une ouverture vague.
@@ -28,14 +31,16 @@ UNE histoire, pas des faits alignés :
 - Jamais de sponsor, promotion, appel à s'abonner ou vie de la chaîne : aucun minutage (`src`, citation, `sfx`) entre a et b d'une ligne `[passage sponsorisé a à b, ignoré]` ou `[passage probablement sponsorisé a à b, ignoré]`. Ne nomme jamais une marque ou un produit que la vidéo est payée pour promouvoir.
 - Jamais le nom de la ligne `Chaîne :` ni de la personne qui anime la chaîne, nulle part (`title`, `hook`, `say`, `props`, citation) : si l'extrait le prononce, prends-en un autre. Le sujet et les mots de la ligne `Titre :` sont libres : tu peux les reprendre.
 
-Récit d'histoire, de complot ou d'horreur seulement (jamais pour une explication de science, de santé, d'argent ou un guide pratique), ajoute :
+Récit d'histoire, de complot, d'horreur ou d'enquête (fraude, affaire judiciaire, scandale, même sur la santé ou l'argent ; jamais pour une explication de science, un conseil de santé ou d'argent, ou un guide pratique), ajoute, quand la source s'y prête :
 - Ouverture par la fin, permise une fois : quand l'issue surprend (retournement, verdict, mort), les scènes 1 et 2 la donnent sans l'expliquer (« Le soir même, c'est sa rivale qui part en exil »), puis le premier acte remonte au début (« Pour comprendre, revenons 15 ans plus tôt ») et la suite reste dans l'ordre.
+- Ou ouverture sur une scène, permise une fois : les scènes 1 et 2 posent un moment daté de la source au présent (date dans `kicker`, lieu, qui est là, un détail concret), la scène 3 dit pourquoi il compte ; le premier acte remonte au début, et une scène plus loin revient à ce moment (« Retour à ce dîner »).
 - Juste après l'ouverture, une scène peut promettre 2 ou 3 réponses précises tirées de la source, sans les donner (« une lettre jamais envoyée, et un témoin que personne n'a interrogé ») : chacune doit être donnée plus loin.
 - Pose tôt le détail qui fera le dénouement (qui a aidé qui, un objet, une habitude), puis rappelle-le quand il sert : « Elle qui l'avait fait entrer au palais, c'est elle qui en sort. »
 - Complot ou mystère (« qui a fait ça ? ») : raconte-le comme une enquête. Chaque piste a sa scène (« Premier suspect : le garde du corps »), ce qui l'accuse et ce qui la disculpe, puis un bilan des pistes écartées avant la dernière.
 - Au moment clé, place le spectateur dans la scène : un détail concret du lieu ou de l'heure, puis « Mets-toi à sa place » ou « Imagine : tu es le guetteur ». Un compte à rebours tiré de la source tient bien (« Il lui reste 14 minutes »).
 - Annonce une conséquence avant de la montrer (« Cette bagarre va lui coûter la vie »). En histoire ou en complot, une ironie sèche peut souligner un fait (« Et tout ça était parfaitement légal ») ; jamais en horreur ni sur des morts.
 - Dernière phrase en deux moitiés qui s'opposent, pour qu'on la retienne : « Pour le tribunal, l'affaire est close. Pour les habitants, elle dure encore. »
+- Dans un récit, parle peu au spectateur : en général l'accroche, la question de fin et quelques `say` (« Regarde bien la date », « Retiens ce nom », « Mets-toi à sa place ») ; le reste raconte, au présent pour une scène datée. Pour une explication (ciel, corps, quotidien), le tutoiement reste la règle.
 
 ## 3. L'accroche (`hook`)
 
@@ -54,10 +59,12 @@ Récit d'histoire, de complot ou d'horreur seulement (jamais pour une explicatio
 - Nombres en chiffres, comme à l'écran ("en 2001", "3 000 personnes", "8 %", "1,3 milliard", "le 51e") : le code les fait dire en lettres. Seules les fractions s'écrivent en lettres ("un tiers", "la moitié").
 - Dans `say` seulement : pas de parenthèses, pas d'unités abrégées ("nanomètres", pas "nm"), pas de symboles (%, €, &, /) ; sigles connus gardés ("OTAN", "BRICS", "ONU"). Les `props` peuvent en avoir.
 - Phrases complètes, verbe précis : « ses empereurs protègent leur frontière nord des peuples des steppes », pas « préfèrent garder leur frontière nord ».
+- Un fait fort (accusation, chiffre clé, retournement) peut dire d'où il vient dans le `say` (« Dans un mail de 2010 », « Selon la Cour des comptes », « Sur la facture »), et la scène suivante dit ce qu'il prouve (« Autrement dit », « Ce mail montre que ») : quand la source nomme ce document, sans quota par acte, et jamais la chaîne ni ses journalistes (« selon l'enquête », non).
 - Énumération lue : trois éléments au plus, les deux derniers reliés par « et » (« la variole, la rougeole et la grippe »).
 - En français, tutoie le spectateur.
-- `say` d'une `quote` : présente la citation sans la répéter (la vraie voix suit).
+- `say` d'une `quote` : dis qui parle et à quel titre, ou quel document et sa date (« Un ancien salarié raconte », « Le lendemain, elle lui écrit »), sans répéter la citation ; la scène suivante commence par ce qu'elle prouve (« Autrement dit », « Ce mail montre que »).
 - Santé, argent, droit : garde les nuances ("souvent", "peut", "chez certains"), jamais un conseil comme une certitude ni une promesse de guérison, rien d'affirmé fort que la source ne justifie. Explique le mécanisme, laisse le spectateur choisir.
+- Accusation contre une personne ou une entreprise que la source ne donne pas comme jugée : conditionnel ou « accusé de », et son démenti si la source le donne (« ce qu'il a toujours nié »). Particulier mis en cause : son rôle, jamais son nom ni son prénom (« le gérant du centre »).
 - Sujets graves (morts, attentat, guerre, maladie, fait divers, horreur, catastrophe) : ton sobre et grave du début à la fin, jamais joyeux, aucune formule légère, même après un moment positif. Pas de `counter` de victimes, pas de `sfx`. Prends `key-title`, `stamp` ou `timeline`.
 
 ### Écrire avec tes mots (anti-plagiat)
@@ -80,6 +87,7 @@ Dans `hook`, `say` et les textes à l'écran :
 - Pas de conclusion vague (« L'avenir nous le dira », « Une chose est sûre », « À méditer ») : finis sur la réponse concrète.
 - Pas de majuscules pour crier dans `say`, pas de guillemets pour souligner.
 - Un sujet qui agit : « les chercheurs ont mesuré », pas « il a été montré ».
+- Évite les adjectifs de jugement (« scandaleux », « honteux », « choquant », « fou ») : pose le fait qui dérange à côté de celui qui le contredit, et laisse le spectateur conclure. Si tu veux un jugement direct, un seul par vidéo, dans les deux dernières scènes.
 
 ## 5. Les 17 types de scène
 
@@ -93,7 +101,7 @@ Recopie exactement les noms de props et de `el`. * = obligatoire ; omets une pro
 | `stack-list` | étapes ou raisons qui s'accumulent | `items`* : textes (5 max) [60 caractères chacun] ; `kicker` | `items.0` à `items.4` |
 | `counter` | un nombre qui monte | `to`* : nombre d'arrivée ; `from` : départ (0 par défaut), visible dès la première image ; `label` [60 caractères] : ce qu'on compte ; `unit` [4 caractères] ("%", "x", "km") ; `kicker` | `to` (lance le compte : un des premiers mots du `say`), `label` |
 | `timeline` | une chronologie | `marks`* : `{at, label}` (5 max, `at` obligatoire) [`at` 12 caractères, `label` 48 caractères] ; `start`, `end` [30 caractères] ; `kicker` | `marks.0` à `marks.4` |
-| `icon-grid` | des catégories, une famille | `cells`* : `{shape, label}` (9 max, `label` obligatoire) [`label` 16 caractères], `shape` = `circle`, `square`, `triangle`, `diamond`, `arrow` ou `strip`; `kicker` | `cells.0` à `cells.8` |
+| `icon-grid` | des catégories, une famille | `cells`* : `{shape, label}` (9 max, `label` obligatoire) [`label` 16 caractères], `shape` = `circle`, `square`, `triangle`, `diamond`, `arrow` ou `strip` ; `kicker` | `cells.0` à `cells.8` |
 | `stamp` | conclusion forte, idée reçue démentie | `text`* [48 caractères] (en majuscules) ; `kicker` | `text` |
 | `quote` | une phrase exacte de la source, avec sa vraie voix | `text`* [200 caractères], `speaker` [32 caractères] (section 7) ; `kicker` | `text`, `speaker` |
 | `object-state` | un état qui change | `states`* : textes (6 max) [36 caractères chacun], le premier visible dès le début, chaque suivant le remplace sur son mot ; `kicker` | `states.1` à `states.5` |
@@ -156,7 +164,7 @@ Un exemple par type :
 - `quote` joue la vraie voix de la source. `props.text` = des mots recopiés exactement, dans l'ordre, d'un seul paragraphe, jamais traduits. Seule correction : recoller apostrophes et traits d'union ("c 'est" donne "c'est", "est -il" donne "est-il"). 8 secondes au plus, environ 20 mots. `src` = le `[mm:ss]` de ce paragraphe.
 - `speaker` = qui on entend, comme la transcription le dit : "Prénom Nom", "Prénom Nom, média" ou le média seul. L'indice est dans le texte autour d'un extrait inséré (journal télé, interview, discours) : "comme l'expliquait Hubert Reeves sur France Inter" donne `"speaker": "Hubert Reeves, France Inter"`.
 - Personne nommée, ou seulement "un journal", "un reportage" : `"speaker": ""`. Pas de crédit vaut mieux qu'un faux. Jamais le nom de la chaîne YouTube, le titre de la vidéo, le présentateur ("je suis Léa") ni un nom inventé.
-- Une `quote` n'est jamais le présentateur qui lit un texte (lettre, article) : il faut un extrait où la source passe la voix à quelqu'un d'autre, sinon le texte va dans un `stamp` ou dans le `say`.
+- Une `quote` peut être un document que la source lit (mail, lettre, message, article) si elle annonce la lecture (« il écrit : ») : `speaker` = le document et sa date (« Mail de sa conseillère, 2010 »), jamais le présentateur ; ses commentaires à lui ne sont jamais une `quote`.
 - Une ligne `[son 2:43 2.5s]` est un son sans parole. Pour le jouer après le `say` d'une scène : `"sfx": "2:43"` (le minutage après `son`). Zéro à deux par vidéo (trois au plus pour la biographie d'un artiste musical), 10 secondes au plus, seulement si le `say` parle de ce moment, jamais sur un sujet grave ni sur une `quote`. La section 9 montre une `quote` (`src` 1:55, `speaker` vide) et un `sfx`.
 
 ## 8. Variété
@@ -165,7 +173,7 @@ Un exemple par type :
 - `key-title` : 1 par acte au plus. `mascot` : 4 par vidéo au plus, jamais deux de suite. `versus` : 2 par vidéo au plus.
 - Montre une vraie photo dès qu'une personne, un lieu ou un objet cité en a une (ideo photo, ideo image). Sinon un chiffre, une date ou une citation à l'écran. Le texte seul à l'écran reste court.
 - Corps (santé, sommeil, sport, posture, organe) : des `body` avec la posture et les zones en `marks`. Lieu qui compte (pays, trajet, frontière) : une `map`. Deux camps, deux époques, avant et après : `versus` ou `object-state`. Trois dates ou plus : `timeline`. Deux nombres à comparer : `shape-diagram` avec `unit`.
-- Une `quote` toutes les 8 à 10 scènes si la source a des extraits nets (journal, discours, interview) ; un seul extrait, une seule ; aucun, aucune.
+- Source avec des extraits nets (interview, témoin, archive télé, document lu) : en général 2 à 4 `quote` par partie, une toutes les 30 à 45 s, chacune de 3 à 8 s, un quart du temps au plus en tout ; une dans les scènes 2 à 5 (la preuve d'entrée), une sur la révélation, et si possible une juste avant le récapitulatif de fin. Un seul extrait, une seule ; aucun, aucune.
 - Pas trois `say` de suite qui commencent par le même mot.
 
 ## 9. Exemple complet

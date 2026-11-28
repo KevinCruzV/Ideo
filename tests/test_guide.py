@@ -181,3 +181,32 @@ def test_collages_respectent_l_interdiction_des_faits_divers():
     guide = (Path(__file__).resolve().parent.parent / "skills" / "ideo" / "references" / "plan-guide.md").read_text(encoding="utf-8")
     line = next(l for l in guide.splitlines() if l.startswith("Collages"))
     assert "fait divers" in line and "personne privée" in line
+
+
+DOCU_RULES = {
+    "R1": "Récit d'histoire, de complot, d'horreur ou d'enquête",
+    "R2": "Ou ouverture sur une scène",
+    "R3": "Le sujet (qui ou quoi) est nommé au plus tard dans la scène 3",
+    "R4": "en annonce le nombre et l'ordre",
+    "R5": "finit sur une phrase qui pousse vers la suite",
+    "R6": "peut dire d'où il vient dans le `say`",
+    "R7": "Particulier mis en cause : son rôle, jamais son nom ni son prénom",
+    "R8": "Évite les adjectifs de jugement",
+    "R9": "Dans un récit, parle peu au spectateur",
+    "E1": "une dans les scènes 2 à 5 (la preuve d'entrée)",
+    "E2": "dis qui parle et à quel titre, ou quel document et sa date",
+    "E3": "Une `quote` peut être un document que la source lit",
+}
+
+
+@pytest.mark.parametrize("rule", sorted(DOCU_RULES))
+def test_guide_carries_each_documentary_writing_rule(rule):
+    assert DOCU_RULES[rule] in GUIDE.read_text(encoding="utf-8")
+
+
+def test_guide_dropped_the_replaced_lines():
+    text = GUIDE.read_text(encoding="utf-8")
+    assert "Récit d'histoire, de complot ou d'horreur seulement" not in text
+    assert "Une `quote` toutes les 8 à 10 scènes" not in text
+    assert "présente la citation sans la répéter" not in text
+    assert "Une `quote` n'est jamais le présentateur" not in text
