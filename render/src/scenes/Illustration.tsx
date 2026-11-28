@@ -16,6 +16,9 @@ export const TAG_HEIGHT = 72;
 export const TAG_BOTTOM = TAG_TOP + TAG_HEIGHT;
 export const TEXT_SIZE_MAX = 96;
 const RECON_SIZE = 26;
+export const FALLBACK_W = layout.width - layout.safeRight - layout.safeLeft;
+
+export const fallbackTextSize = (tag: string): number => Math.min(TEXT_SIZE_MAX, keyTitleSize(tag, FALLBACK_W));
 
 export const illustrationView = (props: Record<string, unknown>): "image" | "text" => (photoSource(props.image) ? "image" : "text");
 
@@ -35,11 +38,11 @@ export const Illustration: React.FC<SceneProps> = ({ props, items, from, to }) =
             style={{
               position: "absolute",
               left: layout.safeLeft,
-              width: layout.width - layout.safeRight - layout.safeLeft,
+              width: FALLBACK_W,
               top: layout.stageTop,
               fontFamily: fonts.brand,
               fontWeight: 700,
-              fontSize: Math.min(TEXT_SIZE_MAX, keyTitleSize(tag)),
+              fontSize: fallbackTextSize(tag),
               lineHeight: 1.16,
               color: DOCU.ink,
               overflowWrap: "break-word",

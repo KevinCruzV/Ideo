@@ -13,10 +13,10 @@ import { enterFor } from "./timing";
 export const KEY_TITLE_MAX = 108;
 export const KEY_TITLE_MIN = 40;
 
-export const keyTitleSize = (text: string): number => {
+export const keyTitleSize = (text: string, width: number = BOX_W): number => {
   const words = text.split(/\s+/).filter(Boolean);
   let size = KEY_TITLE_MAX;
-  while (size > KEY_TITLE_MIN && words.some((w) => textWidth(w, size) * BRAND_WIDE > BOX_W * 0.96)) size -= 2;
+  while (size > KEY_TITLE_MIN && words.some((w) => textWidth(w, size) * BRAND_WIDE > width * 0.96)) size -= 2;
   return size;
 };
 
