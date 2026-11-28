@@ -10,7 +10,7 @@ DESSINS = "Dessins manquants"
 SECTIONS = (SIGNALES, DETECTES, DESSINS)
 TITLE = "# Retours"
 INTRO = ("Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signalés viennent de `python -m ideo learn --bug`, "
-         "les défauts détectés du contrôle après fabrication, les dessins manquants du champ `wishes` des plans.")
+         "les défauts détectés du contrôle après fabrication, les images manquantes du champ `wishes` des plans.")
 ENTRY = re.compile(r"^- \[( |x)\] (.*)$")
 COUNT = re.compile(r"^(.*?)(?: \(×(\d+)\))?$")
 OLD = re.compile(r"^- \[(?! |x\])(.*)$")

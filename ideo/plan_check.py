@@ -516,12 +516,12 @@ def _check_wishes(plan: dict, errors: list[str]) -> None:
         return
     wishes = plan["wishes"]
     if not isinstance(wishes, list) or len(wishes) > MAX_WISHES:
-        errors.append(f"Plan : « wishes » doit être une liste de 0 à {MAX_WISHES} textes courts (les dessins qui t'ont manqué). "
+        errors.append(f"Plan : « wishes » doit être une liste de 0 à {MAX_WISHES} textes courts (les images qui t'ont manqué). "
                       "Retire les souhaits en trop ou supprime le champ.")
         return
     for i, wish in enumerate(wishes):
         if not isinstance(wish, str) or not wish.strip():
-            errors.append(f"Plan : « wishes.{i} » doit être un texte non vide. Écris le dessin voulu en quelques mots ou retire-le.")
+            errors.append(f"Plan : « wishes.{i} » doit être un texte non vide. Écris l'image voulue en quelques mots ou retire-le.")
             continue
         _check_dash([wish], "Plan", errors)
         error = scene_schema.cap_error("Plan", f"wishes.{i}", wish, WISH_CAP)

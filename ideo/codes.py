@@ -32,7 +32,7 @@ LESSONS = {
     "annee-sans-kicker": "Dès qu'un say donne une année, mets cette date dans le kicker de la scène.",
     "rythme-hache": "Vise 4 à 6 scènes par minute : fusionne les scènes courtes et développe chaque idée avant la suivante.",
     "survol": "Ne survole pas la source : garde moins de sujets et explique bien chacun, une vidéo courte convient.",
-    "liste-nue": "N'écris jamais une liste de simples noms : ajoute un chiffre ou un détail à chaque entrée, ou prends un dessin.",
+    "liste-nue": "N'écris jamais une liste de simples noms : ajoute un chiffre ou un détail à chaque entrée, ou prends une photo, un chiffre ou une citation.",
     "barres-sans-unite": "Donne toujours un unit à un shape-diagram en barres, par exemple Md$ ou %.",
     "compteur-sujet-grave": "Pas de compteur animé pour des morts ou un drame : prends un stamp ou un key-title sobre.",
     "compteur-sans-unite": "Quand le say parle de pourcentage, mets unit sur le counter, par exemple %.",

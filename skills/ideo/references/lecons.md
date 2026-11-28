@@ -10,7 +10,7 @@ Une règle par ligne, au format `- [AAAA-MM-JJ] règle`. Le skill relit ces leç
 - [2026-11-25] Après un moment triste, la scène suivante reste grave (« Il ne s’en remettra pas »), pas légère.
 - [2026-11-25] Biographie en plusieurs parties : l’accroche de chaque partie suit « L’histoire de X, partie N : sous-titre », sans révéler la fin ; la couverture met « L’histoire de X » en gros jaune et le sous-titre en bande noire.
 - [2026-11-25] Biographie d’un artiste musical : quand le say parle d’une chanson, joue un court extrait avec sfx (lignes [son] de la source), 3 au plus par vidéo.
-- [2026-11-25] Biographie d’un artiste musical : chaque chanson ou disque important a sa propre scène, avec le dessin d’un disque (vinyl), son titre et sa date, avant d’en raconter le succès.
+- [2026-11-25] Biographie d’un artiste musical : chaque chanson ou disque important a sa propre scène, avec une photo ou une œuvre (scène image ou artwork) du disque, son titre et sa date, avant d’en raconter le succès.
 - [2026-11-25] Ne choisis jamais une image métaphorique qui ne montre pas l’objet exact (ex. satellite pour une galaxie de boutiques) : prends une vraie photo, un chiffre ou une citation, ou note-le dans wishes.
 - [2026-11-25] Quand l’accroche pose un mystère, la question au spectateur le relance au lieu de demander un simple avis : « Pour toi, qui a vraiment fait tomber X ? ».
 - [2026-11-25] Sur une scène « counter », ancre « label » peu après « to », jamais sur le tout dernier mot du say : sinon le nombre reste sans légende trop longtemps à l’écran.
@@ -21,7 +21,7 @@ Une règle par ligne, au format `- [AAAA-MM-JJ] règle`. Le skill relit ces leç
 - [2026-11-26] (auto:items-groupes-debut) Ancre le dernier item d'une scène sur un mot de la dernière phrase du say, pas tous au début.
 - [2026-11-26] (auto:plan-invalide) Relis le message de check et corrige exactement ce qu'il demande avant de relancer.
 - [2026-11-26] (auto:ia-majuscules) N'écris pas de mot en majuscules dans un say, sauf un sigle courant (OTAN, BRICS, ONU).
-- [2026-11-26] (auto:liste-nue) N'écris jamais une liste de simples noms : ajoute un chiffre ou un détail à chaque entrée, ou prends un dessin.
+- [2026-11-26] (auto:liste-nue) N'écris jamais une liste de simples noms : ajoute un chiffre ou un détail à chaque entrée, ou prends une photo, un chiffre ou une citation.
 - [2026-11-26] (auto:premier-element-tardif) Ancre le premier item sur un mot du début du say, ou ajoute un kicker.
 - [2026-11-26] Ne prends une scène body que pour parler du corps (posture, organe, santé) ; pour des métiers ou des tâches, prends une liste de tâches (fact-chips, stack-list) ou une photo, un chiffre ou une citation.
 - [2026-11-26] Ne prends un object-state (balance, bocal, écran) que si la scène parle vraiment de cet objet, jamais un téléphone pour une comparaison ; sinon une liste, une photo ou un chiffre précis, pour varier les vidéos.
