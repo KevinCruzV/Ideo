@@ -1,4 +1,5 @@
 import React from "react";
+import { Backdrop } from "../docu/Backdrop";
 import { DOCU } from "../docu/tokens";
 import { fonts, layout, visibleStageTop } from "../theme";
 import { photoSource, str } from "./coerce";
@@ -79,6 +80,7 @@ export const SceneFrame: React.FC<{ props: Record<string, unknown>; type?: strin
   const dated = bleed && kicker !== "" && bigDate(kicker);
   return (
     <div style={{ position: "absolute", inset: 0 }}>
+      {bleed ? null : <Backdrop src={photoSource(props.backdrop)} />}
       <div
         style={{
           position: "absolute",

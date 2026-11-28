@@ -18,6 +18,8 @@ MAX_GROUP_CHARS = 64
 FIRST_ITEM_FRAMES = 9
 UNCAPPED = frozenset({"object-state"})
 VARIED = frozenset({"stamp", "counter"})
+BACKDROP_TYPES = frozenset({"counter", "shape-diagram", "quote", "stamp", "key-title", "fact-chips", "stack-list",
+                            "timeline", "object-state", "mascot", "versus"})
 VARIANTS = 3
 SENTENCE_END = (".", "!", "?", "…")
 CLOSERS = "»”\"')]"
@@ -291,6 +293,33 @@ def _bookend_photos(scenes: dict, staged: list[dict]) -> tuple[str | None, str |
     return (other or person, person or found[-1])
 
 
+def _picture_of(scene: dict) -> str | None:
+    props = scene.get("props", {})
+    image = props.get("photo") if scene.get("type") == "person-card" else props.get("image")
+    if scene.get("type") in ("person-card", "image", "artwork", "illustration") and isinstance(image, str):
+        return image
+    return None
+
+
+def _backdrops(scenes: list[dict]) -> list[str | None]:
+    pictures = [_picture_of(scene) for scene in scenes]
+    out: list[str | None] = []
+    for i, scene in enumerate(scenes):
+        if scene.get("type") not in BACKDROP_TYPES:
+            out.append(None)
+            continue
+        begin = i
+        while begin > 0 and scenes[begin].get("break") is not True:
+            begin -= 1
+        end = i + 1
+        while end < len(scenes) and scenes[end].get("break") is not True:
+            end += 1
+        act = next((p for p in pictures[begin:end] if p), None)
+        before = next((p for p in reversed(pictures[:i]) if p), None)
+        out.append(act or before)
+    return out
+
+
 def _shows_photo(segment: dict) -> bool:
     props = segment.get("props", {})
     if segment.get("kind") == "hook":
@@ -364,6 +393,8 @@ def _build(job: Path, n: int, total: int) -> Path:
     captions = []
     turns = {kind: _first_variant(part["title"], kind) for kind in VARIED}
     images_seen = 0
+    resolved = {key: _with_illustration(_with_photo(scene, staged), job, out_dir) for key, scene in scenes.items()}
+    backdrops = dict(zip(resolved, _backdrops(list(resolved.values()))))
     for entry, begin, finish in zip(offsets, starts, ends):
         name = entry["seg"]
         words_path = out_dir / f"{name}.words.json"
@@ -380,7 +411,7 @@ def _build(job: Path, n: int, total: int) -> Path:
             props = {"text": texts[name], "role": "question", **({"photo": last_photo} if last_photo else {})}
             segments.append({"kind": "hook", "from": begin, "to": finish, "props": props, "items": []})
         else:
-            scene = _with_illustration(_with_photo(scenes[name], staged), job, out_dir)
+            scene = resolved[name]
             items = []
             for item in scene.get("items", []):
                 at = anchor_frame(seg_words, item["on"], entry["start"], seg_dur, scene["say"])
@@ -389,6 +420,8 @@ def _build(job: Path, n: int, total: int) -> Path:
                     at = min(at, begin + FIRST_ITEM_FRAMES)
                 items.append({"el": item["el"], "at": at})
             props = scene.get("props", {})
+            if backdrops.get(name):
+                props = {**props, "backdrop": backdrops[name]}
             if scene["type"] in VARIED:
                 props = {**props, "variant": turns[scene["type"]] % VARIANTS}
                 turns[scene["type"]] += 1

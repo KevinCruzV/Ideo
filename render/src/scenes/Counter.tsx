@@ -3,11 +3,9 @@ import { interpolate, useCurrentFrame } from "remotion";
 import { DOCU } from "../docu/tokens";
 import { BRAND_WIDE, fonts } from "../theme";
 import { num, str, suffixOf } from "./coerce";
-import { Column } from "./Column";
-import { Fade } from "./Fade";
 import { fitText } from "../text/fit";
 import type { SceneProps } from "./registry";
-import { BOX_W } from "./Stage";
+import { BLOCK_TOP, SAFE_L, SAFE_W, Stage } from "./Stage";
 import { enterFor } from "./timing";
 
 const decimals = (n: number): number => {
@@ -23,6 +21,19 @@ export const formatCount = (value: number, places: number): string =>
 
 export const numberIn = (frame: number): number =>
   interpolate(frame, [-3, 3], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+
+export const COUNTER_MAX = 200;
+export const RULE_W = 160;
+export const RULE_H = 6;
+export const RULE_GAP = 46;
+export const LABEL_SIZE = 52;
+export const LABEL_GAP = 40;
+
+export const counterLayout = (widest: string): { size: number; width: number; left: number } => ({
+  size: fitText(widest, { maxWidth: SAFE_W / BRAND_WIDE, maxLines: 1, max: COUNTER_MAX, min: 40 }).size,
+  width: SAFE_W,
+  left: SAFE_L,
+});
 
 export const Counter: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const frame = useCurrentFrame();
@@ -41,30 +52,33 @@ export const Counter: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const tailText = unit || suffix;
   const shown = `${formatCount(value, places)}${tailText ? ` ${tailText}` : ""}`;
   const widest = `${formatCount(Math.abs(end) > Math.abs(start) ? end : start, places)}${tailText ? ` ${tailText}` : ""}`;
-  const size = fitText(widest, { maxWidth: BOX_W / BRAND_WIDE, maxLines: 1, max: 190, min: 60 }).size;
+  const { size, width, left } = counterLayout(widest);
   const label = str(props.label);
 
   return (
-    <Column props={props}>
-      <div
-        style={{
-          fontFamily: fonts.brand,
-          fontWeight: 700,
-          fontSize: size,
-          lineHeight: 1.1,
-          color: DOCU.ink,
-          fontVariantNumeric: "tabular-nums",
-          whiteSpace: "nowrap",
-          opacity: numberIn(frame),
-        }}
-      >
-        {shown}
+    <Stage>
+      <div style={{ position: "absolute", left, top: BLOCK_TOP, width, textAlign: "center", overflowWrap: "break-word" }}>
+        <div
+          style={{
+            fontFamily: fonts.brand,
+            fontWeight: 700,
+            fontSize: size,
+            lineHeight: 1.1,
+            color: DOCU.ink,
+            fontVariantNumeric: "tabular-nums",
+            whiteSpace: "nowrap",
+            opacity: numberIn(frame),
+          }}
+        >
+          {shown}
+        </div>
+        {label ? (
+          <>
+            <div style={{ width: RULE_W, height: RULE_H, background: DOCU.accent, margin: `${RULE_GAP}px auto 0` }} />
+            <div style={{ fontFamily: fonts.text, fontWeight: 600, fontSize: LABEL_SIZE, lineHeight: 1.2, color: DOCU.ink, marginTop: LABEL_GAP }}>{label}</div>
+          </>
+        ) : null}
       </div>
-      {label ? (
-        <Fade at={enterFor("label", items, from, to)} style={{ fontFamily: fonts.text, fontWeight: 500, fontSize: 56, lineHeight: 1.25, color: DOCU.ink, marginTop: 24 }}>
-          {label}
-        </Fade>
-      ) : null}
-    </Column>
+    </Stage>
   );
 };

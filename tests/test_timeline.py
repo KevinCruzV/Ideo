@@ -538,3 +538,61 @@ def test_a_photo_scene_that_opens_an_act_clicks_after_its_card(job_with_offsets,
     opened = segs[1]
     assert opened["clicks"][0] == opened["from"] + timeline.card_length(opened["to"] - opened["from"])
     assert segs[0]["clicks"][0] == segs[0]["from"]
+
+
+def pic(name):
+    return {"type": "illustration", "props": {"image": name}}
+
+
+def text(kind, **extra):
+    return {"type": kind, "props": {}, **extra}
+
+
+def test_le_fond_est_la_premiere_image_de_l_acte():
+    scenes = [text("counter"), pic("a.png"), pic("b.png"), text("stamp")]
+    assert timeline._backdrops(scenes) == ["a.png", None, None, "a.png"]
+
+
+def test_un_acte_commence_a_la_scene_break():
+    scenes = [pic("a.png"), text("counter"), {**text("stamp"), "break": True}, pic("b.png"), text("quote")]
+    assert timeline._backdrops(scenes) == [None, "a.png", "b.png", None, "b.png"]
+
+
+def test_repli_sur_la_derniere_image_vue_avant_la_scene():
+    scenes = [pic("a.png"), pic("b.png"), {**text("counter"), "break": True}, text("stamp")]
+    assert timeline._backdrops(scenes) == [None, None, "b.png", "b.png"]
+
+
+def test_pas_de_fond_sans_image():
+    assert timeline._backdrops([text("counter"), text("quote")]) == [None, None]
+
+
+def test_la_photo_d_une_fiche_et_les_images_d_un_tableau_comptent():
+    scenes = [text("versus"), {"type": "person-card", "props": {"photo": "p.jpg"}}]
+    assert timeline._backdrops(scenes) == ["p.jpg", None]
+    scenes = [text("mascot"), {"type": "artwork", "props": {"image": "w.jpg"}}]
+    assert timeline._backdrops(scenes) == ["w.jpg", None]
+
+
+def test_les_types_sans_fond_n_en_recoivent_pas():
+    scenes = [pic("a.png"), text("board"), text("list")]
+    assert timeline._backdrops(scenes) == [None, None, None]
+
+
+def test_le_fond_arrive_dans_les_props_de_la_timeline(job_with_offsets):
+    plan = common.load_json(job_with_offsets / "plan.json")
+    scenes = plan["parts"][0]["scenes"]
+    name = illustration.key("a room", "argile")
+    (job_with_offsets / "illustrations").mkdir(exist_ok=True)
+    (job_with_offsets / "illustrations" / f"{name}.png").write_bytes(b"png")
+    scenes[0].update(type="counter", props={"to": 9}, items=[])
+    scenes[1].update(type="illustration", props={"prompt": "a room", "style": "argile"}, items=[])
+    scenes[2].update(type="shape-diagram", props={"values": [1, 2]}, items=[])
+    common.save_json(job_with_offsets / "plan.json", plan)
+    tl = build(job_with_offsets)
+    found = {s["type"]: s["props"] for s in tl["segments"] if s.get("kind") == "scene"}
+    assert found["counter"]["backdrop"] == f"illus-{name}.png"
+    assert found["shape-diagram"]["backdrop"] == f"illus-{name}.png"
+    assert "backdrop" not in found["illustration"]
+    saved = common.load_json(job_with_offsets / "plan.json")["parts"][0]["scenes"]
+    assert all("backdrop" not in s["props"] for s in saved)

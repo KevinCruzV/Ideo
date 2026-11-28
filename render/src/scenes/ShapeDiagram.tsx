@@ -1,13 +1,13 @@
 import React from "react";
 import { interpolate, useCurrentFrame } from "remotion";
 import { DOCU } from "../docu/tokens";
-import { fonts } from "../theme";
+import { BRAND_WIDE, fonts } from "../theme";
 import { biggestIndex, list, num, str, strList } from "./coerce";
 import { Column } from "./Column";
 import { commonFit } from "./FactChips";
 import { formatCount } from "./Counter";
 import type { SceneProps } from "./registry";
-import { BOX_W } from "./Stage";
+import { BLOCK_TOP, BOX_W, SAFE_L, SAFE_W, Stage } from "./Stage";
 import { enterFor } from "./timing";
 import { fitText, textWidth } from "../text/fit";
 
@@ -25,6 +25,24 @@ export const valueText = (value: number | null, unit: string): string => {
   if (!unit) return n;
   return unit === "%" ? `${n} %` : `${n} ${unit}`;
 };
+
+export const COMPARE_MAX = 170;
+export const COMPARE_LABEL = 42;
+const FRAME_PAD = { top: 12, right: 34, bottom: 16, left: 22 };
+const COMPARE_BORDER = 5;
+const COMPARE_INSET = FRAME_PAD.left + COMPARE_BORDER;
+const COMPARE_ROOM = SAFE_W - COMPARE_BORDER * 2 - FRAME_PAD.left - FRAME_PAD.right;
+
+export const compareView = (values: unknown[]): { view: "compare" | "bars"; biggest: number } => ({
+  view: values.length === 2 ? "compare" : "bars",
+  biggest: values.length > 1 ? biggestIndex(values) : -1,
+});
+
+export const compareLayout = (texts: string[]): { size: number; left: number; width: number } => ({
+  size: Math.min(COMPARE_MAX, ...texts.map((t) => fitText(t, { maxWidth: COMPARE_ROOM / BRAND_WIDE, maxLines: 1, max: COMPARE_MAX, min: 40 }).size)),
+  left: SAFE_L,
+  width: SAFE_W,
+});
 
 const GROW_FRAMES = 14;
 const FRAME_GAP = 14;
@@ -52,9 +70,51 @@ export const ShapeDiagram: React.FC<SceneProps> = ({ props, items, from, to }) =
     56,
     ...valueTexts.map((t) => (t ? Math.floor(((slotW - 12) / Math.max(1, textWidth(t, 100))) * 100) : 56)),
   );
+  const compare = compareView(values);
   const heights = barHeights(values, CHART_H);
   const labelFits = perBar ? commonFit(labels, slotW - 8, 3, 44, 28, true) : [];
   const shared = !perBar && labels.length > 0 ? fitText(labels.join(" · "), { maxWidth: BOX_W, maxLines: 2, max: 44, min: 30 }) : null;
+
+  if (compare.view === "compare") {
+    const texts = valueTexts.map((t) => t || "0");
+    const { size, left, width } = compareLayout(texts);
+    return (
+      <Stage>
+        <div style={{ position: "absolute", left, top: BLOCK_TOP, width }}>
+          {texts.map((text, i) => {
+            const g = grow(frame, enterFor(`values.${i}`, items, from, to));
+            const framed = i === compare.biggest;
+            return (
+              <div key={`row-${i}`} style={{ opacity: g }}>
+                {i === 1 ? <div style={{ height: 2, background: "rgba(236,232,225,.22)", margin: "44px 0 40px" }} /> : null}
+                {labels[i] ? (
+                  <div style={{ paddingLeft: COMPARE_INSET, fontFamily: fonts.text, fontWeight: 500, fontSize: COMPARE_LABEL, lineHeight: 1.2, color: DOCU.mute, marginBottom: 14 }}>
+                    {labels[i]}
+                  </div>
+                ) : null}
+                <div
+                  style={{
+                    display: "inline-block",
+                    boxSizing: "border-box",
+                    border: `${COMPARE_BORDER}px solid ${framed ? DOCU.accent : "transparent"}`,
+                    padding: `${FRAME_PAD.top}px ${FRAME_PAD.right}px ${FRAME_PAD.bottom}px ${FRAME_PAD.left}px`,
+                    fontFamily: fonts.brand,
+                    fontWeight: 700,
+                    fontSize: size,
+                    lineHeight: 1.1,
+                    color: DOCU.ink,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {text}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </Stage>
+    );
+  }
 
   return (
     <Column props={props}>

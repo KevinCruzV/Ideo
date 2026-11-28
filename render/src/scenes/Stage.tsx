@@ -8,6 +8,9 @@ export const BOX_R = content.right;
 export const BOX_W = content.width;
 export const BOX_CX = content.center;
 export const KICKER_SPACE = 96;
+export const SAFE_W = (layout.width - layout.safeLeft - layout.safeRight) / layout.safeScale;
+export const SAFE_L = BOX_CX + (layout.safeLeft - layout.safeCenterX) / layout.safeScale;
+export const BLOCK_TOP = 240;
 
 export const areaTop = (props: Record<string, unknown>): number =>
   typeof props.kicker === "string" && props.kicker.trim().length > 0 ? KICKER_SPACE : 0;
