@@ -210,3 +210,24 @@ def test_guide_dropped_the_replaced_lines():
     assert "Une `quote` toutes les 8 à 10 scènes" not in text
     assert "présente la citation sans la répéter" not in text
     assert "Une `quote` n'est jamais le présentateur" not in text
+
+
+ENDING_RULES = {
+    "fin1": "une seule phrase dit ce que l'histoire change ou ce qu'on en retient",
+    "fin2": "reprend en miroir la promesse ou l'image de l'accroche",
+    "fin3": "Préfère une question où le spectateur doit prendre parti",
+    "fin4": "pas de point d'exclamation, pas de formule enthousiaste de clôture",
+    "fin5": "ouvre la suivante par un rappel de 5 à 10 secondes",
+    "fin6": "une même courte phrase de clôture peut revenir à la fin de toutes les vidéos d'une série",
+}
+
+
+@pytest.mark.parametrize("rule", sorted(ENDING_RULES))
+def test_guide_carries_each_ending_advice(rule):
+    assert ENDING_RULES[rule] in GUIDE.read_text(encoding="utf-8")
+
+
+def test_guide_duration_advice_and_no_subscribe_call():
+    text = GUIDE.read_text(encoding="utf-8")
+    assert "Vise 150 à 190 s, 210 s au plus en général" in text
+    assert "ne rémunère" not in text
