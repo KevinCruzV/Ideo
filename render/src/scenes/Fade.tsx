@@ -1,10 +1,7 @@
 import React from "react";
-import { interpolate, useCurrentFrame } from "remotion";
+import { useCurrentFrame } from "remotion";
 
-export const FADE_FRAMES = 6;
-
-export const fadeOf = (frame: number, at: number): number =>
-  interpolate(frame, [at, at + FADE_FRAMES], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+export const fadeOf = (frame: number, at: number): number => (frame >= at ? 1 : 0);
 
 export const Fade: React.FC<{ at: number; style?: React.CSSProperties; children: React.ReactNode }> = ({ at, style, children }) => {
   const frame = useCurrentFrame();

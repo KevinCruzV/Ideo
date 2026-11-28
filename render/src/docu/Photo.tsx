@@ -1,9 +1,10 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { clickScale, Flash, useClicks } from "./Clicks";
 import { Grain } from "./Grain";
 import { bgAlpha, DOCU } from "./tokens";
 
-export const PHOTO_ZOOM = 0.08;
+export const PHOTO_ZOOM = 0.04;
 export const TOP_SCRIM_END = 22;
 export const TOP_SCRIM_ALPHA = 0.85;
 
@@ -18,12 +19,14 @@ type PhotoProps = {
   to: number;
   fit?: "cover" | "contain";
   bottomFrom?: number;
+  focus?: string;
 };
 
-export const Photo: React.FC<PhotoProps> = ({ src, zoom = PHOTO_ZOOM, from, to, fit = "cover", bottomFrom = 55 }) => {
+export const Photo: React.FC<PhotoProps> = ({ src, zoom = PHOTO_ZOOM, from, to, fit = "cover", bottomFrom = 55, focus = "50% 40%" }) => {
   const frame = useCurrentFrame();
   const span = Math.max(1, to - from);
-  const scale = 1 + zoom * interpolate(frame, [0, span], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const clicks = useClicks();
+  const scale = clickScale(frame, clicks) * (1 + zoom * interpolate(frame, [0, span], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
 
   return (
     <AbsoluteFill style={{ background: DOCU.bg, overflow: "hidden" }}>
@@ -36,12 +39,14 @@ export const Photo: React.FC<PhotoProps> = ({ src, zoom = PHOTO_ZOOM, from, to, 
           height: "100%",
           objectFit: fit,
           transform: `scale(${scale})`,
+          transformOrigin: focus,
           filter: "saturate(.45) contrast(1.06) brightness(.86)",
         }}
       />
       <AbsoluteFill style={{ background: topGradient() }} />
       <AbsoluteFill style={{ background: bottomGradient(bottomFrom) }} />
       <Grain />
+      <Flash />
     </AbsoluteFill>
   );
 };

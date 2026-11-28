@@ -21,7 +21,8 @@ CHANNEL_MAX_SPOKEN = 3
 RATES = {"fr": 2.6, "en": 2.8}
 TRIM = 0.06
 GAP_HOOK = 0.60 + TRIM
-GAP_SCENE = 0.50 + TRIM
+GAP_SCENE = 0.30 + TRIM
+GAP_TENSION = 0.10 + TRIM
 GAP_BREAK = 0.90 + TRIM
 GAP_SUSPENSE = 2.0 + TRIM
 MAX_SUSPENSE = 2
@@ -38,7 +39,10 @@ def pause_seconds(scenes: list) -> float:
         return isinstance(scene, dict) and scene.get("suspense") is True
 
     total = GAP_BREAK if broken(scenes[0]) else GAP_HOOK
-    total += sum(GAP_SUSPENSE if held(s) else GAP_BREAK if broken(s) else GAP_SCENE for s in scenes[1:])
+    def tense(scene) -> bool:
+        return isinstance(scene, dict) and scene.get("tension") is True
+
+    total += sum(GAP_SUSPENSE if held(s) else GAP_BREAK if broken(s) else GAP_TENSION if tense(s) else GAP_SCENE for s in scenes[1:])
     return total + GAP_SCENE
 
 
@@ -257,6 +261,8 @@ def _check_scene(scene, where: str, ctx: dict, errors: list[str], part_state: di
     _check_tag(scene, "jeu", where, errors)
     if "break" in scene and not isinstance(scene["break"], bool):
         errors.append(f"{where} : « break » doit être true ou false (nouvel acte, pause avant la scène). Retire-le ou corrige-le.")
+    if "tension" in scene and not isinstance(scene["tension"], bool):
+        errors.append(f"{where} : « tension » doit être true ou false (passage tendu : phrases courtes, pause presque nulle). Retire-le ou corrige-le.")
     if "suspense" in scene and not isinstance(scene["suspense"], bool):
         errors.append(f"{where} : « suspense » doit être true ou false (silence de 2 s avant une révélation). Retire-le ou corrige-le.")
 

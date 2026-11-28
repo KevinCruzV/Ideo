@@ -12,6 +12,7 @@ export type Segment = {
   items?: TimelineItem[];
   beats?: number[];
   break?: boolean;
+  clicks?: number[];
   audio?: { kind: string; from: number; to: number; levels: number[] };
 };
 

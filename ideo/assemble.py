@@ -13,7 +13,8 @@ from ideo import common, music, pacing, textmatch, voice
 
 RATE = 48000
 GAP_HOOK = 0.60
-GAP_SCENE = 0.50
+GAP_SCENE = 0.30
+GAP_TENSION = 0.10
 GAP_BREAK = 0.90
 GAP_SUSPENSE = 2.0
 GAP_QUESTION = 1.2
@@ -217,6 +218,8 @@ def _gap(names: list[str], index: int, scenes: dict, after_clip: bool) -> float:
         return GAP_SUSPENSE - CLIP_PAD if after_clip else GAP_SUSPENSE
     if scene and scene.get("break") is True:
         return GAP_BREAK - CLIP_PAD if after_clip else GAP_BREAK
+    if scene and scene.get("tension") is True:
+        return 0.0 if after_clip else GAP_TENSION
     if names[index] == "seg_99_outro":
         return GAP_QUESTION - CLIP_PAD if after_clip else GAP_QUESTION
     if after_clip:

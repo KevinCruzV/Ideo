@@ -440,3 +440,18 @@ def test_the_question_is_never_written_big_at_the_end(job_with_offsets):
     segs = build(job_with_offsets)["segments"]
     assert segs[-1]["props"]["role"] == "question"
     assert "role" not in segs[0]["props"]
+
+
+def test_only_segments_that_show_a_photo_get_clicks():
+    assert timeline._shows_photo({"kind": "scene", "type": "image", "props": {"image": "photo-img-x.jpg"}})
+    assert timeline._shows_photo({"kind": "scene", "type": "person-card", "props": {"photo": "photo-a.jpg"}})
+    assert timeline._shows_photo({"kind": "hook", "props": {"text": "x", "photo": "photo-a.jpg"}})
+    assert not timeline._shows_photo({"kind": "scene", "type": "image", "props": {"query": "x"}})
+    assert not timeline._shows_photo({"kind": "scene", "type": "person-card", "props": {"photo": True}})
+    assert not timeline._shows_photo({"kind": "scene", "type": "counter", "props": {"to": 3}})
+
+
+def test_text_scenes_have_no_clicks_and_the_shutter_sound_is_staged(job_with_offsets):
+    segs = build(job_with_offsets)["segments"]
+    assert all("clicks" not in s for s in segs if s["kind"] == "scene")
+    assert (job_with_offsets / "parts" / "01" / "clic.wav").exists()

@@ -111,7 +111,7 @@ def expected_estimate(job, says, exact=False):
     first = next(i for i, w in enumerate(words) if w["w"] == "Nous" and words[i + 1]["w"] == "oublions")
     clip = words[first + len(quote) - 1]["e"] - words[first]["s"]
     hook = len(plan["parts"][0]["hook"].split()) + len(plan["parts"][0]["question"].split())
-    seconds = (hook + sum(len(s.split()) for s in says)) / speed.rate('fr') + 0.66 + 0.56 * len(says) + clip + 2.5 + plan_check.OUTRO_SECONDS
+    seconds = (hook + sum(len(s.split()) for s in says)) / speed.rate('fr') + 0.66 + 0.36 * len(says) + clip + 2.5 + plan_check.OUTRO_SECONDS
     return seconds if exact else round(seconds)
 
 
@@ -499,11 +499,11 @@ def test_quote_in_the_end_of_the_video_is_an_error(job_with_fixtures):
 
 
 def test_pause_seconds_follow_the_position_of_each_gap():
-    assert plan_check.pause_seconds([{}]) == pytest.approx(0.66 + 0.56)
-    assert plan_check.pause_seconds([{}, {}, {}]) == pytest.approx(0.66 + 2 * 0.56 + 0.56)
-    assert plan_check.pause_seconds([{}, {"break": True}, {}]) == pytest.approx(0.66 + 0.96 + 0.56 + 0.56)
-    assert plan_check.pause_seconds([{"break": True}, {}]) == pytest.approx(0.96 + 0.56 + 0.56)
-    assert plan_check.pause_seconds([{"break": "oui"}, {}]) == pytest.approx(0.66 + 0.56 + 0.56)
+    assert plan_check.pause_seconds([{}]) == pytest.approx(0.66 + 0.36)
+    assert plan_check.pause_seconds([{}, {}, {}]) == pytest.approx(0.66 + 2 * 0.36 + 0.36)
+    assert plan_check.pause_seconds([{}, {"break": True}, {}]) == pytest.approx(0.66 + 0.96 + 0.36 + 0.36)
+    assert plan_check.pause_seconds([{"break": True}, {}]) == pytest.approx(0.96 + 0.36 + 0.36)
+    assert plan_check.pause_seconds([{"break": "oui"}, {}]) == pytest.approx(0.66 + 0.36 + 0.36)
 
 
 def test_say_copied_from_source_is_an_error(job_with_fixtures):
@@ -543,7 +543,7 @@ def test_part_following_source_too_closely_is_an_error(job_with_fixtures, monkey
 
 
 def test_suspense_adds_a_two_second_silence_to_the_estimate():
-    assert plan_check.pause_seconds([{}, {"suspense": True}, {}]) == pytest.approx(0.66 + 2.06 + 0.56 + 0.56)
+    assert plan_check.pause_seconds([{}, {"suspense": True}, {}]) == pytest.approx(0.66 + 2.06 + 0.36 + 0.36)
 
 
 def test_suspense_is_limited_and_never_on_the_first_scene(job_with_fixtures):
@@ -562,6 +562,17 @@ def test_suspense_must_be_a_boolean(job_with_fixtures):
     plan["parts"][0]["scenes"][2]["suspense"] = "oui"
     write(job_with_fixtures, plan)
     assert any("« suspense » doit être true ou false" in e for e in plan_check.check_plan(job_with_fixtures))
+
+
+def test_tension_shortens_the_pause_in_the_estimate():
+    assert plan_check.pause_seconds([{}, {"tension": True}, {}]) == pytest.approx(0.66 + 0.16 + 0.36 + 0.36)
+
+
+def test_tension_must_be_a_boolean(job_with_fixtures):
+    plan = load(job_with_fixtures)
+    plan["parts"][0]["scenes"][2]["tension"] = "oui"
+    write(job_with_fixtures, plan)
+    assert any("« tension » doit être true ou false" in e for e in plan_check.check_plan(job_with_fixtures))
 
 
 def test_soixante_dix_scenes_courtes_sont_permises():

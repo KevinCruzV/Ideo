@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, staticFile } from "remotion";
 import { SegmentAudioContext, SfxWave } from "./chrome/AudioWave";
+import { CLICK_FRAMES, CLICK_VOLUME, ClicksContext } from "./docu/Clicks";
 import { Background } from "./chrome/Background";
 import { Captions } from "./chrome/Captions";
 import { ChapterCard } from "./chrome/ChapterCard";
@@ -25,11 +26,13 @@ export const Short: React.FC<Timeline> = (timeline) => {
         return (
           <Sequence key={`${segment.kind}-${i}`} from={segment.from} durationInFrames={duration} layout="none">
               <SegmentAudioContext.Provider value={segment.audio && Array.isArray(segment.audio.levels) ? { kind: segment.audio.kind, start: segment.audio.from - segment.from, levels: segment.audio.levels } : null}>
+              <ClicksContext.Provider value={(segment.clicks ?? []).map((c) => c - segment.from)}>
               <BeatsContext.Provider value={beats}>
               <SceneFrame props={props} type={segment.kind === "scene" ? segment.type : hookFrameType(props)}>
                 <Scene props={props} items={segment.type === "object-state" ? cleanItems(segment.items) : earlyItems(cleanItems(segment.items), segment.from)} from={segment.from} to={segment.to} />
               </SceneFrame>
               </BeatsContext.Provider>
+              </ClicksContext.Provider>
               </SegmentAudioContext.Provider>
             {segment.break === true && kicker ? <ChapterCard text={kicker} duration={duration} /> : null}
           </Sequence>
@@ -41,6 +44,13 @@ export const Short: React.FC<Timeline> = (timeline) => {
             <SfxWave levels={segment.audio.levels} />
           </Sequence>
         ) : null,
+      )}
+      {timeline.segments.flatMap((segment, i) =>
+        (segment.clicks ?? []).map((at, k) => (
+          <Sequence key={`clic-${i}-${k}`} from={at} durationInFrames={CLICK_FRAMES} layout="none">
+            <Audio src={staticFile("clic.wav")} volume={CLICK_VOLUME} />
+          </Sequence>
+        )),
       )}
       <Captions groups={timeline.captions} />
     </AbsoluteFill>

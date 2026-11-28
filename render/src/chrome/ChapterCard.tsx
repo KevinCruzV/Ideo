@@ -1,5 +1,5 @@
 import React from "react";
-import { interpolate, useCurrentFrame } from "remotion";
+import { useCurrentFrame } from "remotion";
 import { DOCU } from "../docu/tokens";
 import { fitText } from "../text/fit";
 import { splitLabel } from "../scenes/coerce";
@@ -7,7 +7,6 @@ import { fonts, layout } from "../theme";
 
 export const CARD_MAX = 45;
 export const CARD_SHARE = 0.45;
-export const CARD_EXIT = 7;
 const CARD_PAD = 110;
 export const CARD_SIZE = 104;
 
@@ -27,14 +26,12 @@ export const ChapterCard: React.FC<{ text: string; duration: number }> = ({ text
   if (frame >= length) return null;
   const parts = cardParts(text);
   const fit = cardFit(parts.title);
-  const fade = interpolate(frame, [length - CARD_EXIT, length], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <div
       style={{
         position: "absolute",
         inset: 0,
         background: DOCU.bg,
-        opacity: fade,
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",

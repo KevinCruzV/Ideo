@@ -143,3 +143,11 @@ describe("sideParts", () => {
     expect(sideParts(`Presse : ${value}bcd`).value).toBe(value);
   });
 });
+
+describe("apparitions", () => {
+  test("un élément apparaît d'un coup, sans fondu", () => {
+    expect(fadeOf(9, 10)).toBe(0);
+    expect(fadeOf(10, 10)).toBe(1);
+    expect(fadeOf(11, 10)).toBe(1);
+  });
+});

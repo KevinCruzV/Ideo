@@ -8,7 +8,7 @@ import shutil
 
 import numpy as np
 
-from ideo import align, plan_check, common, i18n, openverse, photo, textmatch, voice
+from ideo import align, clic, plan_check, common, i18n, openverse, photo, textmatch, voice
 
 FPS = 30
 WIDTH = 1080
@@ -233,6 +233,15 @@ def _bookend_photos(scenes: dict, staged: list[dict]) -> tuple[str | None, str |
     return (found[0], person or found[-1]) if found else (None, None)
 
 
+def _shows_photo(segment: dict) -> bool:
+    props = segment.get("props", {})
+    if segment.get("kind") == "hook":
+        return isinstance(props.get("photo"), str)
+    if segment.get("type") in ("image", "artwork"):
+        return isinstance(props.get("image"), str)
+    return segment.get("type") == "person-card" and isinstance(props.get("photo"), str)
+
+
 def _first_variant(title: str, kind: str) -> int:
     digest = hashlib.sha256(f"{kind}:{title}".encode("utf-8")).hexdigest()
     return int(digest[:8], 16) % VARIANTS
@@ -326,12 +335,20 @@ def _build(job: Path, n: int, total: int) -> Path:
                 segment["beats"] = beats
             if scene.get("break") is True:
                 segment["break"] = True
+            if scene.get("tension") is True:
+                segment["tension"] = True
             if clip:
                 start, stop = max(_frame(clip["start"]), begin), min(_frame(clip["end"]), finish)
                 if stop > start and (out_dir / "part.wav").exists():
                     segment["audio"] = {"kind": clip["kind"], "from": start, "to": stop,
                                         "levels": audio_levels(out_dir / "part.wav", start / FPS, stop / FPS)}
             segments.append(segment)
+
+    for segment in segments:
+        if _shows_photo(segment):
+            gap = clic.TENSION_GAP if segment.get("tension") else clic.BURST_GAP
+            segment["clicks"] = clic.click_frames(segment["from"], segment["to"], gap)
+    clic.write_shutter(out_dir / "clic.wav")
 
     timeline = {
         "fps": FPS,
