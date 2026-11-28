@@ -241,7 +241,7 @@ def _bookend_photos(scenes: dict, staged: list[dict]) -> tuple[str | None, str |
             found.append(image)
             if person is None and scene.get("type") == "person-card":
                 person = image
-    return (found[0], person or found[-1]) if found else (None, None)
+    return (person or found[0], person or found[-1]) if found else (None, None)
 
 
 def _shows_photo(segment: dict) -> bool:
