@@ -87,3 +87,16 @@ export const listRows = (items: unknown[]): string[] =>
     .map((v) => (typeof v === "number" ? "" : str(v)))
     .filter((v) => v.length > 0)
     .slice(0, 6);
+
+export const biggestIndex = (values: unknown[]): number => {
+  let best = -1;
+  let top = -Infinity;
+  values.forEach((v, i) => {
+    const n = typeof v === "number" ? (Number.isFinite(v) ? v : null) : num(v);
+    if (n !== null && n > top) {
+      top = n;
+      best = i;
+    }
+  });
+  return best;
+};

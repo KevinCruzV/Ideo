@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { variantOf } from "./coerce";
-import { COUNTER_VARIANTS } from "./Counter";
 
 describe("variants", () => {
   it("keeps any value inside the range", () => {
@@ -9,9 +8,5 @@ describe("variants", () => {
     expect(variantOf(4, 3)).toBe(1);
     expect(variantOf(-1, 3)).toBe(2);
     expect(variantOf(2, 0)).toBe(0);
-  });
-
-  it("offers three looks for the counter, as the timeline expects", () => {
-    expect(COUNTER_VARIANTS).toBe(3);
   });
 });

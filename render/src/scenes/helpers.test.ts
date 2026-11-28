@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { cleanItems, initials, listRows, photoSource, str, strList, unitList } from "./coerce";
+import { biggestIndex, cleanItems, initials, listRows, photoSource, str, strList, unitList } from "./coerce";
 import { fitText, splitKey, textWidth } from "../text/fit";
 import { splitOutro } from "./Outro";
 import { cellAts } from "./IconGrid";
@@ -100,5 +100,14 @@ describe("grille", () => {
     expect(ats[0]).toBeLessThanOrEqual(0);
     expect(fadeOf(0, ats[0])).toBeGreaterThanOrEqual(0.5);
     expect(ats[1]).toBe(60);
+  });
+});
+
+describe("biggestIndex", () => {
+  test("donne l'indice de la plus grande valeur numérique", () => {
+    expect(biggestIndex([1, 2])).toBe(1);
+    expect(biggestIndex([3, "x", 3])).toBe(0);
+    expect(biggestIndex([])).toBe(-1);
+    expect(biggestIndex(["a", null])).toBe(-1);
   });
 });
