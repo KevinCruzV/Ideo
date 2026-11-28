@@ -66,7 +66,6 @@ const SPLIT_CAPS: Record<string, { cap: number; head: FitOptions; key: FitOption
 };
 
 const TITLE_CAP = 40;
-const OUTRO_TAIL: FitOptions = { maxWidth: BOX_W - 30, maxLines: 2, max: 136, min: 60 };
 
 const sized = (sample: string, n: number): string => {
   let text = "";
@@ -108,13 +107,12 @@ describe("plafonds de texte à l'écran", () => {
     }
   });
 
-  test("le titre tient dans le bandeau et dans la fin de vidéo", () => {
+  test("le titre tient dans le bandeau", () => {
     for (const sample of SAMPLES) {
       for (const n of lengths(TITLE_CAP)) {
         const title = sized(sample, n);
         const fit = chapterFit({ part: 8, total: 8, title, label: "Partie" });
         expect(fit.lines.every((line) => !line.includes("…")), title).toBe(true);
-        expect(fits(title, OUTRO_TAIL), title).toBe(true);
       }
     }
   });

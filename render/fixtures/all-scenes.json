@@ -693,11 +693,11 @@
       "type": "image"
     },
     {
-      "kind": "outro",
+      "kind": "hook",
       "from": 2370,
       "to": 2470,
       "props": {
-        "text": "Abonne-toi pour la prochaine vidéo"
+        "text": "Pour toi, qu'est-ce qui a vraiment changé ?"
       },
       "items": []
     }
@@ -1470,8 +1470,8 @@
     },
     {
       "words": [
-        { "w": "Abonne-toi", "from": 2172, "to": 2191 },
-        { "w": "pour", "from": 2191, "to": 2210 }
+        { "w": "Pour-toi", "from": 2172, "to": 2191 },
+        { "w": "quoi", "from": 2191, "to": 2210 }
       ],
       "from": 2172,
       "to": 2210

@@ -12,7 +12,7 @@ MAX_PARTS = 8
 MAX_SCENES = 80
 MIN_SECONDS = 65
 MAX_SECONDS = 300
-OUTRO_SECONDS = 3.0
+OUTRO_SECONDS = 1.2
 QUOTE_WINDOW = 90.0
 QUOTE_MAX_SECONDS = 8.0
 EM_DASH = chr(0x2014)
@@ -418,7 +418,7 @@ def _check_part(part, index: int, ctx: dict, errors: list[str]) -> tuple[list, f
     question = part.get("question")
     if not isinstance(question, str) or not question.strip():
         errors.append(f"{where} : la « question » au spectateur est manquante. Écris une question courte et engageante sur le sujet, "
-                      "posée juste avant l'appel à s'abonner, par exemple « Et toi, dans quelle position tu dors ? ».")
+                      "qui termine la vidéo, par exemple « Et toi, dans quelle position tu dors ? ».")
     else:
         state["seconds"] += estimate_seconds(question, ctx["lang"])
         _check_dash([question], where, errors)

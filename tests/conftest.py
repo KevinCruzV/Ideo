@@ -105,7 +105,7 @@ VOICE_WORDS = {
     "seg_03": ["Il", "y", "a", "plus", "de", "cent", "ans."],
     "seg_04": ["Heureusement", "il", "existe", "des", "gestes", "simples."],
     "seg_05": ["Voici", "son", "résultat."],
-    "seg_99_outro": ["Et", "toi,", "tu", "relis", "tes", "cours", "ou", "tu", "les", "oublies\u00a0?", "Abonne-toi", "pour", "la", "suite."],
+    "seg_99_outro": ["Et", "toi,", "tu", "relis", "tes", "cours", "ou", "tu", "les", "oublies\u00a0?"],
 }
 
 

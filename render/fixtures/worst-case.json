@@ -756,11 +756,11 @@
       "type": "mascot"
     },
     {
-      "kind": "outro",
+      "kind": "hook",
       "from": 2100,
       "to": 2200,
       "props": {
-        "text": "Abonne-toi pour la partie 2 : Les États-Unis et l'Union soviétique se"
+        "text": "Pour toi, qu'est-ce qui a vraiment changé ?"
       },
       "items": []
     }

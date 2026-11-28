@@ -216,7 +216,7 @@ def job_with_timeline_fixture(job_sources):
             {"kind": "hook", "from": 0, "to": 45, "props": {"text": "Dis-moi pourquoi tu oublies"}, "items": []},
             {"kind": "scene", "type": "shape-diagram", "from": 45, "to": 90, "props": {},
              "items": [{"el": "values.0", "at": 55}]},
-            {"kind": "outro", "from": 90, "to": 120, "props": {"text": "Abonne-toi pour la suite."}},
+            {"kind": "hook", "from": 90, "to": 120, "props": {"text": "Et toi, tu oublies quoi ?"}, "items": []},
         ],
         "captions": [{"words": words, "from": 0, "to": 60}],
     }

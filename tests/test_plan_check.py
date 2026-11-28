@@ -111,7 +111,7 @@ def expected_estimate(job, says, exact=False):
     first = next(i for i, w in enumerate(words) if w["w"] == "Nous" and words[i + 1]["w"] == "oublions")
     clip = words[first + len(quote) - 1]["e"] - words[first]["s"]
     hook = len(plan["parts"][0]["hook"].split()) + len(plan["parts"][0]["question"].split())
-    seconds = (hook + sum(len(s.split()) for s in says)) / speed.rate('fr') + 0.66 + 0.56 * len(says) + clip + 2.5 + 3.0
+    seconds = (hook + sum(len(s.split()) for s in says)) / speed.rate('fr') + 0.66 + 0.56 * len(says) + clip + 2.5 + 1.2
     return seconds if exact else round(seconds)
 
 
