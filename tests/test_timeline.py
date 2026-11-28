@@ -422,7 +422,7 @@ def test_paper_passe_dans_la_timeline(job_with_offsets):
     assert build(job_with_offsets)["paper"] == "journal"
 
 
-def test_the_hook_opens_on_the_first_photo_and_the_question_ends_on_the_last():
+def test_the_hook_opens_on_the_first_photo_and_the_question_ends_on_the_main_person():
     scenes = {
         "seg_01": {"type": "stamp", "props": {"text": "x"}},
         "seg_02": {"type": "person-card", "props": {"name": "A B", "photo": True}},
@@ -430,8 +430,10 @@ def test_the_hook_opens_on_the_first_photo_and_the_question_ends_on_the_last():
         "seg_04": {"type": "counter", "props": {"to": 3}},
     }
     staged = [{"person": "A B", "image": "photo-a-b.jpg"}, {"person": "oil rig", "image": "photo-img-oil-rig.jpg", "kind": "image"}]
-    assert timeline._bookend_photos(scenes, staged) == ("photo-a-b.jpg", "photo-img-oil-rig.jpg")
+    assert timeline._bookend_photos(scenes, staged) == ("photo-a-b.jpg", "photo-a-b.jpg")
     assert timeline._bookend_photos(scenes, []) == (None, None)
+    no_card = {k: v for k, v in scenes.items() if k != "seg_02"}
+    assert timeline._bookend_photos(no_card, staged) == ("photo-img-oil-rig.jpg", "photo-img-oil-rig.jpg")
 
 
 def test_the_question_is_never_written_big_at_the_end(job_with_offsets):

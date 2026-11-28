@@ -222,12 +222,15 @@ def _with_photo(scene: dict, staged: list[dict]) -> dict:
 
 def _bookend_photos(scenes: dict, staged: list[dict]) -> tuple[str | None, str | None]:
     found = []
+    person = None
     for scene in scenes.values():
         props = _with_photo(scene, staged).get("props", {})
         image = props.get("image") if scene.get("type") in ("image", "artwork") else props.get("photo")
         if isinstance(image, str):
             found.append(image)
-    return (found[0], found[-1]) if found else (None, None)
+            if person is None and scene.get("type") == "person-card":
+                person = image
+    return (found[0], person or found[-1]) if found else (None, None)
 
 
 def _first_variant(title: str, kind: str) -> int:
