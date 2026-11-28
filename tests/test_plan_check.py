@@ -620,3 +620,24 @@ def test_accent_de_couverture_absent_du_titre_est_refuse(job_with_fixtures):
     plan["parts"][0]["accent"] = "peur"
     write(job_with_fixtures, plan)
     assert not any("accent" in e for e in plan_check.check_plan(job_with_fixtures))
+
+
+def test_ancien_plan_papier_passe_toujours(job_with_fixtures):
+    plan = load(job_with_fixtures)
+    scenes = plan["parts"][0]["scenes"]
+    scenes[0]["props"]["picto"] = "brain"
+    scenes.append({"type": "versus", "say": "x", "props": {"left": "A", "right": "B", "left_picto": "eye", "right_picto": "sun"}})
+    scenes.append({"type": "mascot", "say": "x", "props": {"bubble": "Et alors ?", "pose": "surprise"}})
+    plan["paper"] = "kraft"
+    plan["mood"] = "dark"
+    write(job_with_fixtures, plan)
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert not any(w in e for e in errors for w in ("picto", "pose", "paper", "mood")), errors
+
+
+def test_accent_avec_espaces_autour_est_accepte(job_with_fixtures):
+    plan = load(job_with_fixtures)
+    plan["parts"][0]["title"] = "Pourquoi l'État a peur des influenceurs"
+    plan["parts"][0]["accent"] = "  peur " + " " * 40
+    write(job_with_fixtures, plan)
+    assert not any("accent" in e for e in plan_check.check_plan(job_with_fixtures))

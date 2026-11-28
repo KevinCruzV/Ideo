@@ -12,7 +12,6 @@ HEIGHT = 1920
 DURATION_TOLERANCE = 0.2
 EXCERPT_WORDS = 8
 COVER_FRAME = 59
-PICTO_KEYS = ("picto", "left_picto", "right_picto")
 
 
 def _plan(job: Path) -> dict:
@@ -46,40 +45,6 @@ def _render_src_version() -> float:
     return max((p.stat().st_mtime for p in src.rglob("*") if p.is_file()), default=0.0)
 
 
-COVER_SCAN = 3
-
-
-def _pictos_of(props: dict) -> list[str]:
-    found = []
-    for key in PICTO_KEYS:
-        value = props.get(key)
-        if isinstance(value, str) and value.strip():
-            found.append(value.strip())
-    for cell in props.get("cells") or []:
-        if isinstance(cell, dict) and isinstance(cell.get("picto"), str) and cell["picto"].strip():
-            found.append(cell["picto"].strip())
-    return found
-
-
-def cover_picto(part: dict) -> str | None:
-    found = []
-    for scene in part.get("scenes") or []:
-        props = scene.get("props") if isinstance(scene, dict) else None
-        if isinstance(props, dict):
-            found.append(_pictos_of(props))
-    for pictos in found[:COVER_SCAN]:
-        for picto in pictos:
-            if not picto.startswith("flag:"):
-                return picto
-    for pictos in found:
-        if pictos:
-            return pictos[0]
-    return None
-
-
-LOOK_KEYS = ("gender", "age", "job", "hair", "hair_color", "facial", "hat", "glasses", "outfit", "skin")
-
-
 def _words(text) -> set[str]:
     return {textmatch.normalize(t) for t in textmatch.SPLIT.split(str(text or ""))}
 
@@ -94,18 +59,6 @@ def _cover_cards(part: dict) -> list[dict]:
         return len(wanted & (_words(props.get("name")) | _words(props.get("role"))))
 
     return sorted(cards, key=shared, reverse=True)
-
-
-def cover_look(part: dict) -> dict | None:
-    for scene in _cover_cards(part):
-        props = scene["props"]
-        name = props.get("name")
-        if not isinstance(name, str) or not name.strip():
-            continue
-        look = {"name": name.strip()}
-        look.update({key: props[key] for key in LOOK_KEYS if key in props})
-        return look
-    return None
 
 
 def cover_photo(job: Path, part: dict) -> str | None:
@@ -127,8 +80,6 @@ def cover_props(plan: dict, part: dict, job: Path | None = None) -> dict:
     lang = plan.get("lang") or "fr"
     props = {
         "title": part["title"],
-        "hook": part.get("hook") or "",
-        "picto": cover_picto(part),
         "part": part["n"],
         "total": len(plan["parts"]),
         "label": i18n.t("part_label", lang),
@@ -141,10 +92,6 @@ def cover_props(plan: dict, part: dict, job: Path | None = None) -> dict:
         picture = cover_photo(Path(job), part)
         if picture:
             props["photo"] = picture
-        else:
-            look = cover_look(part)
-            if look:
-                props["look"] = look
     return props
 
 

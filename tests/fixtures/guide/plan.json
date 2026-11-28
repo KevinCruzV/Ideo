@@ -13,7 +13,6 @@
           "type": "key-title",
           "say": "La lumière du soleil est blanche. Pourtant, au-dessus de ta tête, le ciel est bleu.",
           "props": {
-            "picto": "sun",
             "text": "Une lumière blanche, un ciel bleu",
             "accent": "bleu"
           },
@@ -34,7 +33,6 @@
           "say": "En réalité, cette lumière mélange toutes les couleurs, et chacune est une onde : longue pour le rouge, courte pour le violet.",
           "props": {
             "kicker": "Longueur d'onde",
-            "shape": "bar",
             "values": [
               700,
               400
@@ -69,7 +67,6 @@
           "type": "fact-chips",
           "say": "En entrant dans l'air, elle croise des milliards de molécules d'azote et d'oxygène, bien plus petites que ces ondes.",
           "props": {
-            "picto": "atom",
             "chips": [
               "Des milliards de molécules",
               "Azote et oxygène",
@@ -118,11 +115,7 @@
           "props": {
             "kicker": "1871",
             "name": "Lord Rayleigh",
-            "role": "Physicien anglais",
-            "picto": "flag:gb",
-            "facial": "beard",
-            "hair": "crown-bald",
-            "outfit": "suit"
+            "role": "Physicien anglais"
           },
           "items": [
             {
@@ -200,7 +193,6 @@
           "type": "object-state",
           "say": "Chez toi, éclaire un verre d'eau avec quelques gouttes de lait : vu de côté, il devient bleuté.",
           "props": {
-            "object": "jar",
             "states": [
               "Eau et lait",
               "Vu de côté : bleuté"
@@ -220,7 +212,6 @@
           "say": "Et le soir, alors ? La lumière traverse jusqu'à 40 fois plus d'air qu'à midi. Le bleu se perd en route, il reste le rouge.",
           "props": {
             "kicker": "Coucher de soleil",
-            "shape": "square",
             "values": [
               1,
               40
@@ -271,11 +262,11 @@
             "kicker": "Sur Mars",
             "cells": [
               {
-                "picto": "globe",
+                "shape": "circle",
                 "label": "Mars"
               },
               {
-                "picto": "sun",
+                "shape": "square",
                 "label": "Jour : caramel"
               },
               {
@@ -304,8 +295,7 @@
           "type": "mascot",
           "say": "Donc le ciel est bleu parce que l'air renvoie surtout le bleu, et que tes yeux le voient mieux que le violet.",
           "props": {
-            "bubble": "L'air renvoie surtout le bleu",
-            "pose": "content"
+            "bubble": "L'air renvoie surtout le bleu"
           },
           "items": [
             {

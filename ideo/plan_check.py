@@ -390,11 +390,12 @@ def _check_accent(part: dict, where: str, errors: list[str]) -> None:
     if not isinstance(accent, str) or not accent.strip():
         errors.append(f"{where} : « accent » doit être un texte non vide, le mot du titre à surligner sur la couverture.")
         return
+    accent = accent.strip()
     error = scene_schema.cap_error(where, "accent", accent, scene_schema.PART_CAPS["accent"])
     if error:
         errors.append(error)
     title = part.get("title")
-    if isinstance(title, str) and accent.strip().lower() not in title.lower():
+    if isinstance(title, str) and accent.lower() not in title.lower():
         errors.append(f"{where} : « accent » ({accent!r}) doit apparaître dans « title » ({title!r}). Choisis un mot du titre.")
 
 

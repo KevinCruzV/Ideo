@@ -7,22 +7,14 @@ import { ChapterCard } from "./chrome/ChapterCard";
 import { ChapterLabel } from "./chrome/ChapterLabel";
 import { Progress } from "./chrome/Progress";
 import { Watermark } from "./chrome/Watermark";
-import { AccentContext } from "./scenes/accent";
 import { BeatsContext, localBeats } from "./scenes/beats";
 import { cleanItems, earlyItems, str } from "./scenes/coerce";
 import { punchCuts } from "./scenes/punch";
 import { resolveScene } from "./scenes/registry";
 import { SceneFrame } from "./scenes/SceneFrame";
-import { moodOf, segmentAccent, setMood } from "./theme";
 import { Timeline } from "./types";
 
 export const Short: React.FC<Timeline> = (timeline) => {
-  setMood(moodOf(timeline.mood));
-  const accents = timeline.segments.map((segment, i) => ({
-    from: segment.from,
-    to: segment.to,
-    accent: segmentAccent(i, segment.kind === "scene" ? segment.type : undefined),
-  }));
   const count = timeline.segments.length;
   return (
     <AbsoluteFill>
@@ -37,7 +29,6 @@ export const Short: React.FC<Timeline> = (timeline) => {
         const kicker = str(props.kicker);
         return (
           <Sequence key={`${segment.kind}-${i}`} from={segment.from} durationInFrames={duration} layout="none">
-            <AccentContext.Provider value={accents[i].accent}>
               <SegmentAudioContext.Provider value={segment.audio && Array.isArray(segment.audio.levels) ? { kind: segment.audio.kind, start: segment.audio.from - segment.from, levels: segment.audio.levels } : null}>
               <BeatsContext.Provider value={beats}>
               <SceneFrame props={props} duration={duration} last={i === count - 1} cuts={cuts} type={segment.kind === "scene" ? segment.type : undefined}>
@@ -45,7 +36,6 @@ export const Short: React.FC<Timeline> = (timeline) => {
               </SceneFrame>
               </BeatsContext.Provider>
               </SegmentAudioContext.Provider>
-            </AccentContext.Provider>
             {segment.break === true && kicker ? <ChapterCard text={kicker} duration={duration} /> : null}
           </Sequence>
         );

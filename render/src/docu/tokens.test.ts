@@ -18,6 +18,11 @@ describe("jetons docu", () => {
     expect(markParts("Pourquoi l'État a PEUR", "peur")?.mark).toBe("PEUR");
   });
 
+  it("ignore les espaces autour du mot surligné", () => {
+    expect(markParts("Pourquoi l'État a peur", "  peur ")).toEqual({ before: "Pourquoi l'État a ", mark: "peur", after: "" });
+    expect(markParts("Titre", "   ")).toBeNull();
+  });
+
   it("renvoie null sans mot trouvé", () => {
     expect(markParts("Titre", "absent")).toBeNull();
     expect(markParts("Titre")).toBeNull();

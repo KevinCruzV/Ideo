@@ -144,10 +144,12 @@ def test_no_em_dash_in_any_tracked_file():
     assert hits == []
 
 
-def test_guide_and_skill_document_mood_and_photo():
+def test_guide_and_skill_document_photo_and_no_paper_look():
     guide = (common.REPO_ROOT / "skills" / "ideo" / "references" / "plan-guide.md").read_text(encoding="utf-8")
     skill = (common.REPO_ROOT / "skills" / "ideo" / "SKILL.md").read_text(encoding="utf-8")
-    assert '"mood": "dark"' in guide and '"mood": "dark"' in skill
+    for text in (guide, skill):
+        for word in ("picto", "papier", "paper", "mood", "buste"):
+            assert word not in text.lower(), word
     assert 'ideo photo JOB' in guide and "ideo photo JOB" in skill and "aucune photo libre" in guide and "aucune photo libre" in skill
     assert "par acte" in guide and "par acte" in skill
 

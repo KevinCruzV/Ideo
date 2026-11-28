@@ -6,7 +6,7 @@ import { feature } from "topojson-client";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const topo = JSON.parse(readFileSync(path.join(root, "node_modules/world-atlas/countries-50m.json"), "utf8"));
-const flagsSource = readFileSync(path.join(root, "src/pictos/flags.ts"), "utf8");
+const flagsSource = readFileSync(path.join(root, "src/map/flags.ts"), "utf8");
 const flagCodes = new Set([...flagsSource.slice(0, flagsSource.indexOf("] as const")).matchAll(/"([a-z]{2})"/g)].map((m) => m[1]));
 ["eu", "un", "su"].forEach((c) => flagCodes.delete(c));
 

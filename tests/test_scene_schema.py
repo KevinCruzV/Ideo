@@ -19,7 +19,6 @@ COMPONENTS = {
 PENDING_FIXTURES = {"map", "body"}
 SHARED = {"kicker": REPO / "render" / "src" / "scenes" / "SceneFrame.tsx"}
 SHORT = REPO / "render" / "src" / "Short.tsx"
-EXTRA_SOURCES = {"person-card": [SCENES_DIR / "personLook.ts"]}
 
 
 def test_schema_covers_exactly_the_plan_types():
@@ -38,12 +37,19 @@ def test_render_fixture_scenes_validate_against_schema():
             assert scene_schema.check_el(s["type"], s["props"], item["el"], s["type"]) == []
 
 
-def test_mascot_pose_fixture_validates_against_schema():
-    timeline = json.loads((REPO / "render" / "fixtures" / "mascot-poses.json").read_text(encoding="utf-8"))
-    scenes = [s for s in timeline["segments"] if s["kind"] == "scene"]
-    assert {s["props"]["pose"] for s in scenes} == {"question", "surprise", "montre", "content"}
-    for s in scenes:
-        assert scene_schema.check_props(s["type"], s["props"], s["type"]) == []
+def test_legacy_props_are_still_accepted_but_ignored_by_the_render():
+    samples = {
+        "key-title": {"text": "Le ciel", "picto": "sun"},
+        "person-card": {"name": "N", "picto": "brain", "hair": "wild", "gender": "woman", "job": "judge"},
+        "object-state": {"object": "phone", "states": ["a", "b"]},
+        "shape-diagram": {"values": [1, 2], "shape": "bar"},
+        "mascot": {"bubble": "Et alors ?", "pose": "surprise"},
+        "body": {"pose": "sitting", "setting": "bed", "tone": "neutral"},
+        "versus": {"left": "A", "right": "B", "left_picto": "eye", "right_picto": "sun"},
+    }
+    for kind, props in samples.items():
+        assert scene_schema.check_props(kind, props, "x") == [], kind
+        assert set(props) & set(scene_schema.LEGACY_PROPS[kind]), kind
 
 
 @pytest.mark.parametrize("kind", sorted(COMPONENTS))
@@ -52,14 +58,16 @@ def test_schema_props_are_the_ones_the_component_reads(kind):
         pytest.skip(f"{COMPONENTS[kind]}.tsx n'existe pas encore dans le rendu")
     source = (SCENES_DIR / f"{COMPONENTS[kind]}.tsx").read_text(encoding="utf-8")
     read = set(re.findall(r"props\.(\w+)", source))
-    for extra in EXTRA_SOURCES.get(kind, ()):
-        read |= set(re.findall(r"props\.(\w+)", extra.read_text(encoding="utf-8")))
     assert "<SceneFrame" in SHORT.read_text(encoding="utf-8")
     for shared, path in SHARED.items():
         if re.search(rf"props\.{shared}\b", path.read_text(encoding="utf-8")):
             read.add(shared)
     schema = scene_schema.SCHEMA[kind]
-    assert read - scene_schema.TIMELINE_PROPS == set(schema["required"]) | set(schema["optional"])
+    accepted = set(schema["required"]) | set(schema["optional"])
+    legacy = set(scene_schema.LEGACY_PROPS.get(kind, ()))
+    assert legacy <= accepted
+    assert not legacy & read
+    assert read - scene_schema.TIMELINE_PROPS == accepted - legacy
     assert not scene_schema.TIMELINE_PROPS & (set(schema["required"]) | set(schema["optional"]))
 
 
@@ -67,8 +75,10 @@ def test_schema_props_are_the_ones_the_component_reads(kind):
 def test_guide_table_lists_schema_props(kind):
     row = next(line for line in GUIDE.read_text(encoding="utf-8").splitlines() if line.startswith(f"| `{kind}` |"))
     props_cell = row.split("|")[3]
+    legacy = scene_schema.LEGACY_PROPS.get(kind, ())
     for prop in list(scene_schema.SCHEMA[kind]["required"]) + list(scene_schema.SCHEMA[kind]["optional"]):
-        assert f"`{prop}`" in props_cell
+        if prop not in legacy:
+            assert f"`{prop}`" in props_cell
 
 
 @pytest.mark.parametrize("kind,props,fragment", [
@@ -152,6 +162,7 @@ def ts_caps() -> dict:
     text = CAPS_TEST.read_text(encoding="utf-8")
     caps = {key: int(cap) for key, cap in re.findall(r'^\s+"?([\w.-]+)"?: \{\s*cap: (\d+)', text, re.M)}
     caps["title"] = int(re.search(r"TITLE_CAP = (\d+)", text).group(1))
+    caps["accent"] = caps["title"]
     side = caps.pop("versus.side")
     caps["versus.left"] = caps["versus.right"] = side
     kicker = caps.pop("kicker")
@@ -221,16 +232,6 @@ def test_guide_type_table_lists_every_cap():
         assert f"{cap} caractères" in text, key
 
 
-def test_pictos_are_the_ones_the_render_library_draws():
-    source = (REPO / "render" / "src" / "pictos" / "library.ts").read_text(encoding="utf-8")
-    block = re.search(r"export const PICTOS = \[(.*?)\]", source, re.S).group(1)
-    drawn = tuple(re.findall(r'"([\w-]+)"', block))
-    if len(drawn) < len(scene_schema.PICTOS):
-        assert drawn == scene_schema.PICTOS[:len(drawn)]
-        pytest.skip(f"{len(scene_schema.PICTOS) - len(drawn)} pictos santé pas encore dessinés dans le rendu")
-    assert drawn == scene_schema.PICTOS
-
-
 def ts_list(path, name):
     source = (REPO / "render" / "src" / path).read_text(encoding="utf-8")
     block = re.search(rf"export const {name} = \[(.*?)\]", source, re.S).group(1)
@@ -238,33 +239,11 @@ def ts_list(path, name):
 
 
 def test_flags_are_the_ones_the_render_knows():
-    assert ts_list("pictos/flags.ts", "FLAGS") == scene_schema.FLAGS
+    assert ts_list("map/flags.ts", "FLAGS") == scene_schema.FLAGS
 
 
 def test_region_flags_are_the_ones_the_render_knows():
-    assert ts_list("pictos/flags.ts", "REGION_FLAGS") == scene_schema.REGION_FLAGS
-
-
-@pytest.mark.parametrize("name,expected", [
-    ("HAIRS", "HAIRS"), ("HAIR_COLORS", "HAIR_COLORS"), ("FACIALS", "FACIALS"), ("HATS", "HATS"), ("OUTFITS", "OUTFITS"),
-    ("SKINS", "SKINS"), ("GENDERS", "GENDERS"), ("AGES", "AGES"), ("JOBS", "JOBS"),
-])
-def test_person_values_are_the_ones_the_render_draws(name, expected):
-    assert ts_list("scenes/personLook.ts", name) == getattr(scene_schema, expected)
-
-
-def test_person_props_are_the_ones_the_render_reads():
-    source = (SCENES_DIR / "personLook.ts").read_text(encoding="utf-8")
-    read = set(re.findall(r"props\.(\w+)", source))
-    schema = scene_schema.SCHEMA["person-card"]
-    assert read == set(schema["optional"]) - {"role", "kicker", "picto", "photo"}
-
-
-def test_phone_object_is_known_and_drawn():
-    assert scene_schema.check_props("object-state", {"object": "phone", "states": ["Tu es où ?", "Là"]}, "x") == []
-    source = (SCENES_DIR / "ObjectState.tsx").read_text(encoding="utf-8")
-    kinds = re.search(r"const KINDS: ObjectKind\[\] = \[(.*?)\]", source).group(1)
-    assert tuple(re.findall(r'"(\w+)"', kinds)) == scene_schema.OBJECTS
+    assert ts_list("map/flags.ts", "REGION_FLAGS") == scene_schema.REGION_FLAGS
 
 
 def test_person_card_accepts_gender_age_and_job_and_rejects_others():

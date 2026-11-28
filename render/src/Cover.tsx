@@ -7,14 +7,9 @@ import { photoSource } from "./scenes/coerce";
 import { fitText } from "./text/fit";
 import { BRAND_WIDE, fonts } from "./theme";
 
-export type CoverLook = Record<string, unknown> & { name?: string };
-
 export type CoverProps = {
   title: string;
-  hook?: string;
-  picto?: string | null;
   photo?: string | null;
-  look?: CoverLook | null;
   part: number;
   total: number;
   label: string;
@@ -81,7 +76,7 @@ export const Cover: React.FC<CoverProps> = ({ title, photo, part, total, label, 
           color: DOCU.mute,
         }}
       >
-        ideo
+        ide
       </div>
       {tag ? (
         <div

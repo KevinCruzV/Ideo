@@ -4,7 +4,7 @@ Lis ce guide une seule fois, en entier, avant d'écrire.
 
 ## 1. Le travail
 
-D'après la transcription compacte d'une vidéo YouTube, tu écris `plan.json` : une vidéo verticale courte qui réexplique les idées principales (voix off, papier découpé). Chaque scène a un texte lu (`say`), un visuel (`type` + `props`) et des éléments qui apparaissent sur des mots du texte (`items`). Le code fait voix, minutage et rendu.
+D'après la transcription compacte d'une vidéo YouTube, tu écris `plan.json` : une vidéo verticale courte qui réexplique les idées principales (voix off, images et textes sobres). Chaque scène a un texte lu (`say`), un visuel (`type` + `props`) et des éléments qui apparaissent sur des mots du texte (`items`). Le code fait voix, minutage et rendu.
 
 Langue : `"lang"` = la valeur de la ligne `Langue :`. TOUS les textes (`title`, `hook`, `question`, `say`, `props`) sont dans cette langue.
 
@@ -41,7 +41,7 @@ Récit d'histoire, de complot ou d'horreur seulement (jamais pour une explicatio
 
 - 6 à 10 mots, 60 caractères au plus (espaces compris), en général une question qui donne envie de connaître la réponse. Vraie, la vidéo y répond, aucun chiffre hors source. "Dis-moi pourquoi..." par défaut quand elle colle, sinon "Pourquoi... ?", "Tu sais ce qui se passe quand... ?", "Et si... ?", "Personne ne t'explique que...". En anglais : "Tell me why...?", "Why...?". Plusieurs parties : pas la même formule deux parties de suite. Exemples : "Pourquoi les avions ne volent pas en ligne droite ?", "Personne ne t'explique pourquoi la mer est salée." À éviter : chiffre inventé ("97 % des gens se trompent"), promesse vide sans sujet ("Le secret incroyable...").
 - Histoire, fait divers, horreur ou biographie : pas de question, mais « Voici l'histoire de... » ou une phrase choc complète (« Il a fait croire à tout un pays qu'il était innocent »).
-- Couverture : l'accroche est coupée au premier « , » ou « : » (avant : gros titre ; après : bande noire). Pour une histoire, le sujet avant la coupure (« L'histoire de Marvin Gaye, partie 1 : de l'église à Motown »). Dessin : photo de la première person-card avec photo, sinon son buste, sinon le premier picto non drapeau des 3 premières scènes, à choisir pour le sujet global (globe, pièces).
+- Couverture : le `title` de la partie s'écrit sur la photo de la personne principale (première `person-card` avec `photo`) s'il y en a une, sinon sur fond noir. Le mot `accent` du `title`, recopié exactement, y est surligné. Pour une histoire, le sujet dans le `title` (« L'histoire de Marvin Gaye, partie 1 : de l'église à Motown »).
 
 `question` (obligatoire) : question courte au spectateur en fin de partie, avant l'appel à s'abonner du code, sur le sujet et sur lui, pour qu'il réponde en commentaire. 60 caractères au plus, finit par « ? ». « Et toi, » sur ses habitudes (« Et toi, dans quelle position tu dors ? »), « Pour toi, » sur son avis (« Pour toi, quel pays aurait pu dominer à sa place ? »). Pas de question générale ("Ça t'a plu ?") ni de quiz dont la réponse est dans la vidéo.
 
@@ -58,7 +58,7 @@ Récit d'histoire, de complot ou d'horreur seulement (jamais pour une explicatio
 - En français, tutoie le spectateur.
 - `say` d'une `quote` : présente la citation sans la répéter (la vraie voix suit).
 - Santé, argent, droit : garde les nuances ("souvent", "peut", "chez certains"), jamais un conseil comme une certitude ni une promesse de guérison, rien d'affirmé fort que la source ne justifie. Explique le mécanisme, laisse le spectateur choisir.
-- Sujets graves (morts, attentat, guerre, maladie, fait divers, horreur, catastrophe) : ton sobre et grave du début à la fin, jamais joyeux, aucune formule légère, même après un moment positif. Pas de `counter` de victimes, pas de `mascot` en pose `content` ou `surprise`, pas de `sfx`. Prends `key-title`, `stamp` ou `timeline`.
+- Sujets graves (morts, attentat, guerre, maladie, fait divers, horreur, catastrophe) : ton sobre et grave du début à la fin, jamais joyeux, aucune formule légère, même après un moment positif. Pas de `counter` de victimes, pas de `sfx`. Prends `key-title`, `stamp` ou `timeline`.
 
 ### Écrire avec tes mots (anti-plagiat)
 
@@ -87,73 +87,60 @@ Recopie exactement les noms de props et de `el`. * = obligatoire ; omets une pro
 
 | type | quand l'utiliser | props | `el` possibles |
 |---|---|---|---|
-| `key-title` | la phrase-clé d'une idée | `text`* [90 caractères] ; `accent` [40 caractères] : mot(s) recopié(s) de `text`, sur la bande de couleur ; `kicker`, `picto` | `text`, `accent` |
-| `person-card` | qui a dit ou fait quoi, en personnage de papier | `name`* [48 caractères] ; `role` [100 caractères] ; `picto` (drapeau de son pays) ; apparence `gender`, `age`, `job`, `hair`, `hair_color`, `facial`, `hat`, `glasses`, `outfit`, `skin` ; `photo` ; `kicker` | `avatar`, `name`, `role` |
-| `fact-chips` | 2 à 6 faits courts qui s'ajoutent | `chips`* : textes (6 max) [28 caractères chacun] ; `kicker`, `picto` | `chips.0` à `chips.5` |
-| `stack-list` | étapes ou raisons qui s'accumulent | `items`* : textes (5 max) [60 caractères chacun] ; `kicker`, `picto` | `items.0` à `items.4` |
-| `counter` | un nombre qui monte | `to`* : nombre d'arrivée ; `from` : départ (0 par défaut), visible dès la première image ; `label` [60 caractères] : ce qu'on compte ; `unit` [4 caractères] ("%", "x", "km") ; `kicker`, `picto` | `to` (lance le compte : un des premiers mots du `say`), `label` |
-| `timeline` | une chronologie | `marks`* : `{at, label}` (5 max, `at` obligatoire) [`at` 12 caractères, `label` 48 caractères] ; `start`, `end` [30 caractères] ; `kicker`, `picto` | `marks.0` à `marks.4` |
-| `icon-grid` | des catégories, une famille | `cells`* : `{shape, label}` (9 max, `label` obligatoire) [`label` 16 caractères], `shape` = `circle`, `square`, `triangle`, `diamond`, `arrow` ou `strip`, ou un `picto` à sa place ; `kicker` | `cells.0` à `cells.8` |
-| `stamp` | conclusion forte, idée reçue démentie | `text`* [48 caractères] (en majuscules) ; `kicker`, `picto` | `text` |
-| `quote` | une phrase exacte de la source, avec sa vraie voix | `text`* [200 caractères], `speaker` [32 caractères] (section 7) ; `kicker`, `picto` | `text`, `speaker` |
-| `object-state` | un objet qui change d'état | `object`* = `screen`, `board` (texte dedans), `phone` (une bulle SMS par état), `jar` (se remplit), `door` (s'ouvre), `scale` (penche), `battery` (se charge), `gauge` (aiguille), `lights` (feu rouge, jaune, bleu) ou `plant` (pousse) ; `states`* : textes (6 max) [36 caractères chacun], le premier visible dès le début, chaque suivant le remplace sur son mot ; `kicker` | `states.1` à `states.5` |
-| `shape-diagram` | comparer des tailles ou des quantités | `values`* : nombres (8 max), chaque forme à la taille de sa valeur ; `shape` = `circle`, `square`, `triangle` ou `bar` (barres, valeur et `unit` au-dessus) ; `labels` [14 caractères chacun], autant que `values` ; `unit` [8 caractères] ("Md$", "%", "km"), toujours donnée si la valeur en a une ; `kicker` | `values.0` à `values.7`, `labels.0` à `labels.7` |
-| `mascot` | le personnage Ideo qui réagit | `bubble`* [80 caractères] ; `pose` = `question` (défaut : question naïve du spectateur), `surprise` (fait contre l'intuition), `montre` (désigne la suite) ou `content` (leçon à retenir) ; `kicker` | `bubble` |
-| `versus` | deux camps, options ou époques face à face | `left`*, `right`* [24 caractères chacun] ; `left_picto`, `right_picto` ; `kicker` | `left`, `right` |
+| `key-title` | la phrase-clé d'une idée | `text`* [90 caractères] ; `accent` [40 caractères] : mot(s) recopié(s) de `text`, surligné(s) ; `kicker` | `text`, `accent` |
+| `person-card` | qui a dit ou fait quoi, avec sa photo si elle existe | `name`* [48 caractères] ; `role` [100 caractères] ; `photo` ; `kicker` | `avatar`, `name`, `role` |
+| `fact-chips` | 2 à 6 faits courts qui s'ajoutent | `chips`* : textes (6 max) [28 caractères chacun] ; `kicker` | `chips.0` à `chips.5` |
+| `stack-list` | étapes ou raisons qui s'accumulent | `items`* : textes (5 max) [60 caractères chacun] ; `kicker` | `items.0` à `items.4` |
+| `counter` | un nombre qui monte | `to`* : nombre d'arrivée ; `from` : départ (0 par défaut), visible dès la première image ; `label` [60 caractères] : ce qu'on compte ; `unit` [4 caractères] ("%", "x", "km") ; `kicker` | `to` (lance le compte : un des premiers mots du `say`), `label` |
+| `timeline` | une chronologie | `marks`* : `{at, label}` (5 max, `at` obligatoire) [`at` 12 caractères, `label` 48 caractères] ; `start`, `end` [30 caractères] ; `kicker` | `marks.0` à `marks.4` |
+| `icon-grid` | des catégories, une famille | `cells`* : `{shape, label}` (9 max, `label` obligatoire) [`label` 16 caractères], `shape` = `circle`, `square`, `triangle`, `diamond`, `arrow` ou `strip`; `kicker` | `cells.0` à `cells.8` |
+| `stamp` | conclusion forte, idée reçue démentie | `text`* [48 caractères] (en majuscules) ; `kicker` | `text` |
+| `quote` | une phrase exacte de la source, avec sa vraie voix | `text`* [200 caractères], `speaker` [32 caractères] (section 7) ; `kicker` | `text`, `speaker` |
+| `object-state` | un état qui change | `states`* : textes (6 max) [36 caractères chacun], le premier visible dès le début, chaque suivant le remplace sur son mot ; `kicker` | `states.1` à `states.5` |
+| `shape-diagram` | comparer des tailles ou des quantités | `values`* : nombres (8 max), chaque barre à la hauteur de sa valeur, valeur et `unit` au-dessus ; `labels` [14 caractères chacun], autant que `values` ; `unit` [8 caractères] ("Md$", "%", "km"), toujours donnée si la valeur en a une ; `kicker` | `values.0` à `values.7`, `labels.0` à `labels.7` |
+| `mascot` | une question du spectateur, affichée seule | `bubble`* [80 caractères] ; `kicker` | `bubble` |
+| `versus` | deux camps, options ou époques face à face | `left`*, `right`* [24 caractères chacun] ; `kicker` | `left`, `right` |
 | `map` | où ça se passe : pays, région, route | `focus`* = `world`, `europe`, `africa`, `asia`, `north-america`, `south-america`, `middle-east`, `oceania` ou `arctic` ; `places`* : `{code, label}` (6 max), `code` = code pays à deux lettres, `label` [24 caractères] ; `route` : 2 à 6 codes reliés dans l'ordre ; `kicker` | `places.0` à `places.5`, `route` |
-| `body` | le corps : posture, geste, organe | `pose`* = `standing`, `sitting`, `walking`, `running`, `lying-back`, `lying-starfish`, `lying-side-left`, `lying-side-right`, `lying-fetal` ou `lying-stomach` ; `setting` = `none`, `bed`, `chair`, `desk` ou `outdoor` ; `marks` : `{part, label}` (4 max), `part` = `head`, `brain`, `neck`, `throat`, `shoulders`, `chest`, `heart`, `lungs`, `stomach`, `back`, `spine`, `hips`, `arms`, `hands`, `knees`, `legs` ou `feet`, `label` [28 caractères] ; `tone` = `good` (bleu), `bad` (rouge) ou `neutral` ; `kicker` | `marks.0` à `marks.3` |
+| `body` | le corps : posture, geste, organe | `pose`* = `standing`, `sitting`, `walking`, `running`, `lying-back`, `lying-starfish`, `lying-side-left`, `lying-side-right`, `lying-fetal` ou `lying-stomach` ; `marks` : `{part, label}` (4 max), `part` = `head`, `brain`, `neck`, `throat`, `shoulders`, `chest`, `heart`, `lungs`, `stomach`, `back`, `spine`, `hips`, `arms`, `hands`, `knees`, `legs` ou `feet`, `label` [28 caractères] ; `kicker` | `marks.0` à `marks.3` |
 | `artwork` | œuvre d'art citée (tableau, dessin, sculpture) ou logo d'une marque citée | `title`* [48 caractères] : titre ou marque ; `artist` [40 caractères] (vide pour un logo) ; `kicker` | `title`, `artist` |
 | `image` | une vraie photo en grand : lieu, objet, animal, machine, événement | `query`* : la recherche en anglais lancée avec `ideo image`, recopiée exactement ; `caption` [40 caractères] : légende courte ; `kicker` | `caption` |
 
 - `kicker` [28 caractères], tous types : étiquette visible dès la première image : date, lieu ou nom de l'acte ("1991", "Irak, 2003", "Acte 2 : les BRICS").
-- `picto` (`key-title`, `fact-chips`, `stack-list`, `counter`, `timeline`, `stamp`, `quote`, cellules d'`icon-grid`) : dessin visible dès la première image, qui montre la chose dont parle la scène, pas un symbole vague. Aucun ne convient : pas de `picto` approximatif, note le manque dans `"wishes"` (premier niveau, à côté de `"parts"`, 0 à 5 textes [40 caractères], par exemple `"wishes": ["carte du monde"]`).
-- `kicker` et `picto` ne sont pas des `el` : jamais dans `items`.
+- `kicker` n'est pas un `el` : jamais dans `items`.
 
-`person-card` : apparence d'après ce qui rend la personne reconnaissable, seulement ce dont tu es sûr, mais jamais aucune prop. Deux personnes différentes n'ont jamais la même apparence.
-- `gender` : `woman`, `man` ; `age` : `child`, `adult`, `old` ; `job` (tenue et couvre-chef) : `police`, `firefighter`, `doctor`, `judge`, `soldier`, `worker`, `journalist`, `lawyer`
-- `hair` : `none`, `short`, `side`, `long`, `curly`, `wild`, `bun`, `crown-bald` ; `hair_color` : `black`, `brown`, `blond`, `red`, `grey`, `white`
-- `facial` : `none`, `moustache`, `beard`, `goatee`, `sideburns` ; `glasses` : `true` ou `false`
-- `hat` : `none`, `cap`, `kepi`, `bicorne`, `crown`, `helmet`, `top-hat`, `beret`, `turban`, `laurel`, `wig`
-- `outfit` : `suit`, `uniform`, `robe`, `lab-coat`, `casual`, `toga`, `armor`, `dress` ; `skin` : `light`, `tan`, `brown`, `dark`
-Exemple, un savant aux cheveux blancs en bataille : `"hair": "wild", "hair_color": "white", "facial": "moustache", "outfit": "lab-coat"`. Biographie ou histoire : la personne principale a une seule `person-card` (pas une par acte) ; ne répète ni son nom ni sa photo, garde la même apparence si une autre carte la montre.
+`person-card` : biographie ou histoire, la personne principale a une seule `person-card` (pas une par acte) ; ne répète ni son nom ni sa photo.
 
-Collages : personne historique connue (savant, chef d'État, artiste), jamais dans un fait divers ni pour une personne privée : `ideo photo JOB "<nom>"` une fois par personne avant d'écrire. Si la réponse n'est pas « aucune photo libre », `"photo": true` sur ses cartes (`name` = son nom), sinon portrait en papier. Œuvre citée : `ideo photo JOB "<titre>"`, scène `artwork` seulement si l'image est trouvée, ce titre dans `title`. Marque citée : `ideo photo JOB "<marque>"`, scène `artwork` avec son nom dans `title`, sans `artist`.
+Collages : personne historique connue (savant, chef d'État, artiste), jamais dans un fait divers ni pour une personne privée : `ideo photo JOB "<nom>"` une fois par personne avant d'écrire. Si la réponse n'est pas « aucune photo libre », `"photo": true` sur ses cartes (`name` = son nom), sinon la carte reste sans photo. Œuvre citée : `ideo photo JOB "<titre>"`, scène `artwork` seulement si l'image est trouvée, ce titre dans `title`. Marque citée : `ideo photo JOB "<marque>"`, scène `artwork` avec son nom dans `title`, sans `artist`.
 
-Photos : un lieu, un objet, un animal, une machine ou un événement que le spectateur gagne à voir en vrai, ou une chose qu'aucun `picto` ne montre (au lieu de `"wishes"`). Avant d'écrire, une seule commande pour toutes les recherches : `ideo image JOB "eiffel tower" "oil rig"` (2 à 4 mots anglais concrets par recherche). Chaque ligne `OK image : « <recherche> » : aucune image` : pas de scène `image` pour elle. Sinon, scène `image` avec cette recherche dans `query`. Au plus 1 scène sur 4, jamais deux de suite, jamais pour montrer une personne (c'est `person-card`).
-
-Drapeaux : partout où `picto` est accepté, `flag:` + code pays à deux lettres en minuscules, pour tous les pays (`flag:fr`, `flag:us`, `flag:iq`). Aussi `flag:eu` (Union européenne), `flag:un` (ONU), `flag:su` (Union soviétique), et pour une région `flag:gb-sct` (Écosse), `flag:gb-eng` (Angleterre), `flag:gb-wls` (pays de Galles), `flag:gb-nir` (Irlande du Nord), `flag:es-ct` (Catalogne), jamais le drapeau du voisin. Jamais de drapeau dans `wishes`. Pays nommé à l'écran : son drapeau. `say` qui cite trois pays ou plus : `icon-grid`, un drapeau et un nom par cellule. `versus` entre deux pays : un drapeau de chaque côté.
+Photos : un lieu, un objet, un animal, une machine ou un événement que le spectateur gagne à voir en vrai. Avant d'écrire, une seule commande pour toutes les recherches : `ideo image JOB "eiffel tower" "oil rig"` (2 à 4 mots anglais concrets par recherche). Chaque ligne `OK image : « <recherche> » : aucune image` : pas de scène `image` pour elle. Sinon, scène `image` avec cette recherche dans `query`. Au plus 1 scène sur 4, jamais deux de suite, jamais pour montrer une personne (c'est `person-card`).
 
 Premier niveau du plan, à côté de `"parts"`, seulement si ça s'applique :
-- `"mood": "dark"` (fait divers, crime, horreur, catastrophe) : fonds et papiers sombres.
-- `"paper"` : `"kraft"` (argent, économie), `"journal"` (histoire, politique, fait divers, horreur), `"millimetre"` (science, santé), `"album"` (biographie). Les supports (ticket, coupure, post-it) sont choisis par le code.
 - `"ton": "pose"` (biographie, histoire, fait divers, sujet grave) : voix posée en version finale. Sinon, voix dynamique.
 
 Jeu de la voix finale (balise ElevenLabs v3, en anglais) : `"jeu"` sur une scène, `"jeu_hook"` et `"jeu_question"` sur la partie, une seule balise parmi `curious`, `excited`, `whispers`, `sighs`, `laughs`, `sarcastic`, `surprised`, `serious`, `mischievously`, `sad`. Elle joue tout le `say`. Mets `jeu_hook` (souvent `curious`) et `jeu_question` (souvent `curious` ou `excited`), puis 2 à 4 scènes au plus, là où l'émotion change vraiment : `whispers` avant un secret, `surprised` sur un chiffre qui choque, `sighs` sur un constat triste, `laughs` sur une absurdité. Sujet grave : `serious` ou `sad`, jamais `laughs`. Pas de balise dans le texte lui-même.
 
-Valeurs de `picto` (recopie le nom exact) : `globe`, `flag`, `pin`, `city`, `house`, `factory`, `bank`, `coin`, `chart-up`, `chart-down`, `ship`, `plane`, `train`, `rocket`, `satellite`, `tank`, `shield`, `sword`, `bomb`, `dove`, `handshake`, `justice`, `wall`, `chain`, `lock`, `key`, `crown`, `ballot`, `megaphone`, `newspaper`, `tv`, `phone`, `computer`, `chip`, `book`, `brain`, `heart`, `eye`, `clock`, `calendar`, `lightbulb`, `atom`, `flask`, `leaf`, `sun`, `drop`, `fire`, `lightning`, `mountain`, `barrel`, `gear`, `people`, `lungs`, `stomach`, `spine`, `bone`, `muscle`, `tooth`, `blood`, `pill`, `syringe`, `virus`, `bed`, `pillow`, `moon`, `thermometer`, `scale-weight`, `apple`, `dumbbell`, `running-shoe`, `stethoscope`, `hospital`, `raised-bed`, `stomach-sleeper`, `knee-pillow`, `snore`, `pelvis-tilt`, `numb-arm`, `blood-stain`, `chalk-outline`, `crime-tape`, `handcuffs`, `knife`, `coffin`, `tombstone`, `mirror`, `mars`, `music-note`, `vinyl`, `microphone`, `ankle-monitor`, `hemicycle`, `credit-rating`, `constitution`, `broken-car`, `hourglass`, `ghost`, `camper-van`, `envelope`, `video-phone`. Un même picto revient au plus 2 fois par vidéo. La ligne `OK prepare` liste les dessins déjà utilisés dans les 3 dernières vidéos (un `object` d'`object-state` s'écrit `object:scale`) : évite-les, et `check` te signale ceux qui reviennent.
-
-Un écran apprend quelque chose seul, sans le son : chaque texte d'une liste (`chips`, `items`, `label` de cellule) dit un fait complet avec un chiffre ou un verbe ("8 % dorment sur le dos", pas "Sur le dos" ; "BRICS, créés en 2011" avec un `picto`, pas "Russie", "Inde", "Chine").
+Un écran apprend quelque chose seul, sans le son : chaque texte d'une liste (`chips`, `items`, `label` de cellule) dit un fait complet avec un chiffre ou un verbe ("8 % dorment sur le dos", pas "Sur le dos" ; "BRICS, créés en 2011", pas "Russie", "Inde", "Chine").
 
 Ces exemples viennent d'une autre vidéo : n'en recopie ni les textes ni les minutages.
 
 Un exemple par type :
 
 ```json
-{"type": "key-title", "say": "Ce que tu oublies le plus vite, c'est ce que tu n'as jamais révisé.", "props": {"kicker": "Allemagne, 1885", "picto": "brain", "text": "La courbe de l'oubli", "accent": "l'oubli"}, "items": [{"el": "text", "on": "oublies"}, {"el": "accent", "on": "révisé"}], "src": "0:12"}
+{"type": "key-title", "say": "Ce que tu oublies le plus vite, c'est ce que tu n'as jamais révisé.", "props": {"kicker": "Allemagne, 1885", "text": "La courbe de l'oubli", "accent": "l'oubli"}, "items": [{"el": "text", "on": "oublies"}, {"el": "accent", "on": "révisé"}], "src": "0:12"}
 {"type": "person-card", "say": "Le psychologue allemand Hermann Ebbinghaus a testé sa propre mémoire pendant des mois.", "props": {"name": "Hermann Ebbinghaus", "role": "Psychologue allemand, 1885"}, "items": [{"el": "avatar", "on": "psychologue"}, {"el": "name", "on": "Ebbinghaus"}, {"el": "role", "on": "mémoire"}], "src": "1:05"}
 {"type": "fact-chips", "say": "Il apprenait des syllabes sans aucun sens, par listes de treize, jusqu'à les réciter sans erreur.", "props": {"chips": ["Syllabes sans sens", "Listes de 13", "Zéro erreur"]}, "items": [{"el": "chips.0", "on": "syllabes"}, {"el": "chips.1", "on": "listes"}, {"el": "chips.2", "on": "erreur"}], "src": "1:40"}
 {"type": "stack-list", "say": "Révise juste avant d'oublier. Espace tes révisions. Et teste-toi au lieu de relire.", "props": {"items": ["Réviser avant d'oublier", "Espacer", "Se tester"]}, "items": [{"el": "items.0", "on": "Révise"}, {"el": "items.1", "on": "Espace"}, {"el": "items.2", "on": "teste-toi"}], "src": "6:10"}
-{"type": "counter", "say": "Au total, il a appris plus de 2 000 syllabes inventées.", "props": {"picto": "book", "label": "syllabes apprises", "from": 0, "to": 2300}, "items": [{"el": "to", "on": "appris"}, {"el": "label", "on": "syllabes"}], "src": "2:02"}
+{"type": "counter", "say": "Au total, il a appris plus de 2 000 syllabes inventées.", "props": {"label": "syllabes apprises", "from": 0, "to": 2300}, "items": [{"el": "to", "on": "appris"}, {"el": "label", "on": "syllabes"}], "src": "2:02"}
 {"type": "timeline", "say": "Son expérience date du dix-neuvième siècle, et des chercheurs l'ont refaite récemment avec le même résultat.", "props": {"start": "1880", "end": "2020", "marks": [{"at": "1885", "label": "Ebbinghaus publie"}, {"at": "2015", "label": "Expérience refaite"}]}, "items": [{"el": "marks.0", "on": "siècle"}, {"el": "marks.1", "on": "récemment"}], "src": "4:30"}
 {"type": "icon-grid", "say": "Quatre choses aident la mémoire : le sommeil, la répétition, l'émotion et le sens.", "props": {"cells": [{"shape": "circle", "label": "Sommeil"}, {"shape": "square", "label": "Répétition"}, {"shape": "triangle", "label": "Émotion"}, {"shape": "diamond", "label": "Sens"}]}, "items": [{"el": "cells.0", "on": "sommeil"}, {"el": "cells.1", "on": "répétition"}, {"el": "cells.2", "on": "émotion"}, {"el": "cells.3", "on": "sens"}], "src": "5:15"}
 {"type": "stamp", "say": "Relire ses notes la veille ne suffit pas. C'est même la méthode la moins efficace.", "props": {"text": "Relire ne suffit pas"}, "items": [{"el": "text", "on": "suffit"}], "src": "5:50"}
 {"type": "quote", "say": "Une chercheuse interrogée sur France Culture le dit simplement.", "props": {"text": "on n'oublie pas par paresse, le cerveau fait du tri", "speaker": "France Culture"}, "items": [{"el": "text", "on": "dit"}, {"el": "speaker", "on": "simplement"}], "src": "3:12"}
-{"type": "object-state", "say": "À chaque révision, le souvenir tient plus longtemps, et le bocal se remplit.", "props": {"object": "jar", "states": ["1re révision", "2e révision", "3e révision"]}, "items": [{"el": "states.1", "on": "souvenir"}, {"el": "states.2", "on": "remplit"}], "src": "6:40"}
-{"type": "shape-diagram", "say": "Juste après la leçon, tu retiens tout. Un jour plus tard, il reste à peine un tiers.", "props": {"shape": "circle", "values": [1, 0.34], "labels": ["Juste après", "Le lendemain"]}, "items": [{"el": "values.0", "on": "leçon"}, {"el": "labels.0", "on": "retiens"}, {"el": "values.1", "on": "jour"}, {"el": "labels.1", "on": "tiers"}], "src": "2:30"}
-{"type": "mascot", "say": "Alors, réviser la veille de l'examen, ça ne sert à rien ?", "props": {"bubble": "Et réviser la veille ?", "pose": "question"}, "items": [{"el": "bubble", "on": "réviser"}], "src": "5:40"}
+{"type": "object-state", "say": "À chaque révision, le souvenir tient plus longtemps, et le bocal se remplit.", "props": {"states": ["1re révision", "2e révision", "3e révision"]}, "items": [{"el": "states.1", "on": "souvenir"}, {"el": "states.2", "on": "remplit"}], "src": "6:40"}
+{"type": "shape-diagram", "say": "Juste après la leçon, tu retiens tout. Un jour plus tard, il reste à peine un tiers.", "props": {"values": [1, 0.34], "labels": ["Juste après", "Le lendemain"]}, "items": [{"el": "values.0", "on": "leçon"}, {"el": "labels.0", "on": "retiens"}, {"el": "values.1", "on": "jour"}, {"el": "labels.1", "on": "tiers"}], "src": "2:30"}
+{"type": "mascot", "say": "Alors, réviser la veille de l'examen, ça ne sert à rien ?", "props": {"bubble": "Et réviser la veille ?"}, "items": [{"el": "bubble", "on": "réviser"}], "src": "5:40"}
 {"type": "map", "say": "Ebbinghaus travaille à Berlin, en Allemagne, et ses résultats traversent vite l'Atlantique jusqu'aux États-Unis.", "props": {"kicker": "1885", "focus": "world", "places": [{"code": "de", "label": "Berlin"}, {"code": "us", "label": "États-Unis"}], "route": ["de", "us"]}, "items": [{"el": "places.0", "on": "Berlin"}, {"el": "route", "on": "traversent"}, {"el": "places.1", "on": "États-Unis"}], "src": "1:20"}
-{"type": "body", "say": "Quand tu dors, ton cerveau trie ce que tu as appris. Allongé sur le dos, ta respiration ralentit et ton cœur aussi.", "props": {"kicker": "Pendant la nuit", "pose": "lying-back", "setting": "bed", "tone": "good", "marks": [{"part": "brain", "label": "Il trie les souvenirs"}, {"part": "heart", "label": "Il ralentit"}]}, "items": [{"el": "marks.0", "on": "cerveau"}, {"el": "marks.1", "on": "cœur"}], "src": "5:20"}
-{"type": "versus", "say": "D'un côté, relire dix fois la même page. De l'autre, fermer le livre et se poser des questions.", "props": {"kicker": "Deux méthodes", "left": "Relire", "left_picto": "book", "right": "Se tester", "right_picto": "brain"}, "items": [{"el": "left", "on": "relire"}, {"el": "right", "on": "questions"}], "src": "5:58"}
+{"type": "body", "say": "Quand tu dors, ton cerveau trie ce que tu as appris. Allongé sur le dos, ta respiration ralentit et ton cœur aussi.", "props": {"kicker": "Pendant la nuit", "pose": "lying-back", "marks": [{"part": "brain", "label": "Il trie les souvenirs"}, {"part": "heart", "label": "Il ralentit"}]}, "items": [{"el": "marks.0", "on": "cerveau"}, {"el": "marks.1", "on": "cœur"}], "src": "5:20"}
+{"type": "versus", "say": "D'un côté, relire dix fois la même page. De l'autre, fermer le livre et se poser des questions.", "props": {"kicker": "Deux méthodes", "left": "Relire", "right": "Se tester"}, "items": [{"el": "left", "on": "relire"}, {"el": "right", "on": "questions"}], "src": "5:58"}
 {"type": "artwork", "say": "En 1889, il peint La nuit étoilée depuis la fenêtre de l'asile où il vit.", "props": {"kicker": "1889", "title": "La nuit étoilée", "artist": "Vincent van Gogh"}, "items": [{"el": "title", "on": "peint"}, {"el": "artist", "on": "fenêtre"}], "src": "4:20"}
 {"type": "image", "say": "La plateforme pompe le pétrole à trois cents mètres sous la mer du Nord.", "props": {"kicker": "Mer du Nord", "query": "oil rig", "caption": "Une plateforme pétrolière"}, "items": [{"el": "caption", "on": "pompe"}], "src": "4:40"}
 ```
@@ -176,7 +163,7 @@ Un exemple par type :
 
 - Jamais deux fois de suite le même type.
 - `key-title` : 1 par acte au plus. `mascot` : 4 par vidéo au plus, jamais deux de suite. `versus` : 2 par vidéo au plus.
-- Au moins une scène sur deux montre un dessin : `picto`, `object-state`, `versus`, `shape-diagram`, `timeline`, `map`, `body` ou `mascot`.
+- Montre une vraie photo dès qu'une personne, un lieu ou un objet cité en a une (ideo photo, ideo image). Sinon un chiffre, une date ou une citation à l'écran. Le texte seul à l'écran reste court.
 - Corps (santé, sommeil, sport, posture, organe) : des `body` avec la posture et les zones en `marks`. Lieu qui compte (pays, trajet, frontière) : une `map`. Deux camps, deux époques, avant et après : `versus` ou `object-state`. Trois dates ou plus : `timeline`. Deux nombres à comparer : `shape-diagram` avec `unit`.
 - Une `quote` toutes les 8 à 10 scènes si la source a des extraits nets (journal, discours, interview) ; un seul extrait, une seule ; aucun, aucune.
 - Pas trois `say` de suite qui commencent par le même mot.
@@ -200,14 +187,14 @@ Source : une vidéo française de 3 min 49 sur la couleur du ciel. Une vidéo de
         {
           "type": "key-title",
           "say": "La lumière du soleil est blanche. Pourtant, au-dessus de ta tête, le ciel est bleu.",
-          "props": {"picto": "sun", "text": "Une lumière blanche, un ciel bleu", "accent": "bleu"},
+          "props": {"text": "Une lumière blanche, un ciel bleu", "accent": "bleu"},
           "items": [{"el": "text", "on": "blanche"}, {"el": "accent", "on": "bleu"}],
           "src": "0:02"
         },
         {
           "type": "shape-diagram",
           "say": "En réalité, cette lumière mélange toutes les couleurs, et chacune est une onde : longue pour le rouge, courte pour le violet.",
-          "props": {"kicker": "Longueur d'onde", "shape": "bar", "values": [700, 400], "labels": ["rouge", "violet"], "unit": "nm"},
+          "props": {"kicker": "Longueur d'onde", "values": [700, 400], "labels": ["rouge", "violet"], "unit": "nm"},
           "items": [
             {"el": "values.0", "on": "longue"},
             {"el": "labels.0", "on": "rouge"},
@@ -219,7 +206,7 @@ Source : une vidéo française de 3 min 49 sur la couleur du ciel. Une vidéo de
         {
           "type": "fact-chips",
           "say": "En entrant dans l'air, elle croise des milliards de molécules d'azote et d'oxygène, bien plus petites que ces ondes.",
-          "props": {"picto": "atom", "chips": ["Des milliards de molécules", "Azote et oxygène", "Plus petites que l'onde"]},
+          "props": {"chips": ["Des milliards de molécules", "Azote et oxygène", "Plus petites que l'onde"]},
           "items": [
             {"el": "chips.0", "on": "milliards"},
             {"el": "chips.1", "on": "azote"},
@@ -237,7 +224,7 @@ Source : une vidéo française de 3 min 49 sur la couleur du ciel. Une vidéo de
         {
           "type": "person-card",
           "say": "Ce phénomène porte le nom du physicien anglais Lord Rayleigh, qui l'a mis en équation au dix-neuvième siècle.",
-          "props": {"kicker": "1871", "name": "Lord Rayleigh", "role": "Physicien anglais", "picto": "flag:gb", "facial": "beard", "hair": "crown-bald", "outfit": "suit"},
+          "props": {"kicker": "1871", "name": "Lord Rayleigh", "role": "Physicien anglais"},
           "items": [
             {"el": "avatar", "on": "physicien"},
             {"el": "name", "on": "Lord Rayleigh"},
@@ -273,7 +260,7 @@ Source : une vidéo française de 3 min 49 sur la couleur du ciel. Une vidéo de
         {
           "type": "object-state",
           "say": "Chez toi, éclaire un verre d'eau avec quelques gouttes de lait : vu de côté, il devient bleuté.",
-          "props": {"object": "jar", "states": ["Eau et lait", "Vu de côté : bleuté"]},
+          "props": {"states": ["Eau et lait", "Vu de côté : bleuté"]},
           "items": [{"el": "states.1", "on": "bleuté"}],
           "sfx": "2:43",
           "src": "2:33"
@@ -281,7 +268,7 @@ Source : une vidéo française de 3 min 49 sur la couleur du ciel. Une vidéo de
         {
           "type": "shape-diagram",
           "say": "Et le soir, alors ? La lumière traverse jusqu'à 40 fois plus d'air qu'à midi. Le bleu se perd en route, il reste le rouge.",
-          "props": {"kicker": "Coucher de soleil", "shape": "square", "values": [1, 40], "labels": ["midi", "soir"]},
+          "props": {"kicker": "Coucher de soleil", "values": [1, 40], "labels": ["midi", "soir"]},
           "items": [
             {"el": "values.1", "on": "soir"},
             {"el": "labels.1", "on": "soir"},
@@ -300,7 +287,7 @@ Source : une vidéo française de 3 min 49 sur la couleur du ciel. Une vidéo de
         {
           "type": "icon-grid",
           "say": "Sur Mars, la poussière inverse tout : le ciel est couleur caramel le jour, et bleu au coucher du soleil.",
-          "props": {"kicker": "Sur Mars", "cells": [{"picto": "globe", "label": "Mars"}, {"picto": "sun", "label": "Jour : caramel"}, {"shape": "diamond", "label": "Soir : bleu"}]},
+          "props": {"kicker": "Sur Mars", "cells": [{"shape": "circle", "label": "Mars"}, {"shape": "square", "label": "Jour : caramel"}, {"shape": "diamond", "label": "Soir : bleu"}]},
           "items": [
             {"el": "cells.0", "on": "Mars"},
             {"el": "cells.1", "on": "caramel"},
@@ -311,7 +298,7 @@ Source : une vidéo française de 3 min 49 sur la couleur du ciel. Une vidéo de
         {
           "type": "mascot",
           "say": "Donc le ciel est bleu parce que l'air renvoie surtout le bleu, et que tes yeux le voient mieux que le violet.",
-          "props": {"bubble": "L'air renvoie surtout le bleu", "pose": "content"},
+          "props": {"bubble": "L'air renvoie surtout le bleu"},
           "items": [{"el": "bubble", "on": "renvoie"}],
           "src": "2:11"
         }

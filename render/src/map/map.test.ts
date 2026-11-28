@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { FLAGS } from "../pictos/flags";
+import { FLAGS } from "./flags";
 import { focusOf, placesOf, routeOf } from "../scenes/MapScene";
 import { MAP_CODES, MAP_FOCUS } from "./codes";
 import { COUNTRIES, VIEWS } from "./world";

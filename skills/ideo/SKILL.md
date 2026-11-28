@@ -1,6 +1,6 @@
 ---
 name: ideo
-description: Transforme une vidéo YouTube en vidéo verticale courte qui l'explique (voix off et formes en papier découpé). À utiliser quand l'utilisateur donne une URL YouTube avec "short", "vidéo courte", "explique-moi cette vidéo" ou "ideo", ou demande "approfondis ce point" après une vidéo ideo.
+description: Transforme une vidéo YouTube en vidéo verticale courte qui l'explique (voix off, images et textes sobres). À utiliser quand l'utilisateur donne une URL YouTube avec "short", "vidéo courte", "explique-moi cette vidéo" ou "ideo", ou demande "approfondis ce point" après une vidéo ideo.
 model: opus
 ---
 
@@ -20,7 +20,7 @@ Ce skill tourne sur Opus, avec un abonnement limité : vise au moins 5 vidéos p
    `cd ~/Desktop/ideo && .venv/bin/python -m ideo prepare '<URL>'`
    Pendant ce temps, lis le guide puis les leçons : `<dossier de ce skill>/references/plan-guide.md` et `.../references/lecons.md`. Une leçon qui contredit le guide gagne.
 2. À la fin, la ligne `OK prepare : <JOB> (...)` donne le dossier JOB. Recopie en une phrase son `Coût estimé`. Si elle dit `contenu long`, précise que tu feras une seule vidéo de 5 minutes au plus (guide, section 2). Puis lis `JOB/transcript_compact.md` comme l'indique la parenthèse après `Transcription :` : un seul Read, ou un Read par `offset` listé, dans l'ordre, avec la même `limit`.
-   Personne historique connue (jamais un fait divers ni une personne privée) : lance une fois par personne `cd ~/Desktop/ideo && .venv/bin/python -m ideo photo JOB "<nom>"`. `OK photo : aucune photo libre` : garde le portrait en papier ; sinon mets `"photo": true` sur ses `person-card`, et dans une biographie présente-la une seule fois, pas une carte par acte. Œuvre d'art citée : même commande avec son titre ; scène `artwork` seulement si l'image est trouvée. Lieux, objets, événements à montrer en vrai : une seule commande pour toutes les recherches, `cd ~/Desktop/ideo && .venv/bin/python -m ideo image JOB "<recherche en anglais>" "<autre>"` (guide, section 5, Photos). Fait divers, horreur, catastrophe : `"mood": "dark"` au premier niveau du plan.
+   Personne historique connue (jamais un fait divers ni une personne privée) : lance une fois par personne `cd ~/Desktop/ideo && .venv/bin/python -m ideo photo JOB "<nom>"`. `OK photo : aucune photo libre` : pas de `photo` sur ses cartes ; sinon mets `"photo": true` sur ses `person-card`, et dans une biographie présente-la une seule fois, pas une carte par acte. Œuvre d'art citée : même commande avec son titre ; scène `artwork` seulement si l'image est trouvée. Lieux, objets, événements à montrer en vrai : une seule commande pour toutes les recherches, `cd ~/Desktop/ideo && .venv/bin/python -m ideo image JOB "<recherche en anglais>" "<autre>"` (guide, section 5, Photos).
 3. Écris `JOB/plan.json` en un seul Write, en suivant le guide (anti-plagiat et filtre anti-slop compris). Ne charge pas de skill antislop : ses règles sont dans le guide et `check` les vérifie.
 4. Lance `cd ~/Desktop/ideo && .venv/bin/python -m ideo check JOB` (pas en arrière-plan).
    - `ERREUR check : ...` : corrige seulement ce qui est nommé, avec Edit, puis relance. 4 lancements au plus ; si ça échoue encore, montre les lignes d'erreur et arrête-toi.
@@ -39,7 +39,7 @@ Ce skill tourne sur Opus, avec un abonnement limité : vise au moins 5 vidéos p
 ## Retours de l'utilisateur
 
 Pour chaque remarque sur une vidéo ideo :
-1. Texte, choix des idées, longueur, ton, accroche, scènes ou dessins : écris une règle générale d'une phrase, sans nommer la vidéo, et lance `cd ~/Desktop/ideo && .venv/bin/python -m ideo learn '<règle>'`.
+1. Texte, choix des idées, longueur, ton, accroche, scènes ou visuels : écris une règle générale d'une phrase, sans nommer la vidéo, et lance `cd ~/Desktop/ideo && .venv/bin/python -m ideo learn '<règle>'`.
 2. Image, mouvement, voix, son, sous-titres ou bug que le plan ne peut pas corriger : lance `cd ~/Desktop/ideo && .venv/bin/python -m ideo learn --bug '<constat en une phrase>' JOB` et dis que c'est noté pour le prochain entretien, que l'utilisateur lance quand il veut ("entretien ideo"). Ne lance pas l'entretien toi-même.
 3. Remplace toute apostrophe de la phrase par `’`. Montre la ligne `OK learn : ...`.
 4. Pour refaire la vidéo : corrige `JOB/plan.json` avec Edit, puis reprends à l'étape 4.

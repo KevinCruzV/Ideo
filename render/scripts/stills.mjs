@@ -17,7 +17,6 @@ const jobs = args[0]
   : [
       { fixture: "fixtures/all-scenes.json", outDir: "out/stills" },
       { fixture: "fixtures/parts.json", outDir: "out/stills/parts" },
-      { fixture: "fixtures/mascot-poses.json", outDir: "out/stills/mascot" },
     ];
 
 const EXIT = 6;
@@ -42,8 +41,7 @@ for (const job of jobs) {
     ? framesArg.split(",").map((f) => [`f${String(Number(f)).padStart(5, "0")}`, Number(f)])
     : timeline.segments.flatMap((segment, i) => {
         const base = segment.kind === "scene" ? segment.type : segment.kind;
-        const pose = typeof segment.props?.pose === "string" ? `-${segment.props.pose}` : "";
-        return momentsOf(segment).map(([moment, frame]) => [`${String(i).padStart(2, "0")}-${base}${pose}-${moment}`, frame]);
+        return momentsOf(segment).map(([moment, frame]) => [`${String(i).padStart(2, "0")}-${base}-${moment}`, frame]);
       });
   for (const [name, frame] of shots) {
     const output = path.join(outDir, `${name}.png`);

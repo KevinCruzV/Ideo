@@ -20,8 +20,9 @@ export const contrast = (fg: string, bg: string): number => {
 };
 
 export const markParts = (text: string, accent?: string): { before: string; mark: string; after: string } | null => {
-  if (!accent) return null;
-  const at = text.toLowerCase().indexOf(accent.toLowerCase());
+  const wanted = accent?.trim();
+  if (!wanted) return null;
+  const at = text.toLowerCase().indexOf(wanted.toLowerCase());
   if (at < 0) return null;
-  return { before: text.slice(0, at), mark: text.slice(at, at + accent.length), after: text.slice(at + accent.length) };
+  return { before: text.slice(0, at), mark: text.slice(at, at + wanted.length), after: text.slice(at + wanted.length) };
 };

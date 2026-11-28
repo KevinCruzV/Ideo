@@ -124,7 +124,7 @@ SCHEMA = {
     },
     "stamp": {"required": {"text": TEXT}, "optional": {}, "el": ("text",)},
     "quote": {"required": {"text": TEXT}, "optional": {"speaker": OPTIONAL_TEXT}, "el": ("text", "speaker")},
-    "object-state": {"required": {"object": OBJECTS, "states": text_list(6)}, "optional": {}, "el": ("states.<i>",)},
+    "object-state": {"required": {"states": text_list(6)}, "optional": {"object": OBJECTS}, "el": ("states.<i>",)},
     "shape-diagram": {
         "required": {"values": number_list(8)},
         "optional": {"shape": DIAGRAM_SHAPES, "labels": text_list(8), "unit": TEXT},
@@ -152,6 +152,17 @@ for _kind, _schema in SCHEMA.items():
     _schema["optional"]["kicker"] = TEXT
     if _kind in PICTO_KINDS:
         _schema["optional"]["picto"] = PICTO
+
+LOOK_PROPS = frozenset({"hair", "hair_color", "facial", "hat", "glasses", "outfit", "skin", "gender", "age", "job"})
+LEGACY_PROPS = {
+    **{kind: frozenset({"picto"}) for kind in PICTO_KINDS},
+    "person-card": frozenset({"picto"}) | LOOK_PROPS,
+    "object-state": frozenset({"object"}),
+    "shape-diagram": frozenset({"shape"}),
+    "mascot": frozenset({"pose"}),
+    "body": frozenset({"setting", "tone"}),
+    "versus": frozenset({"left_picto", "right_picto"}),
+}
 
 PART_CAPS = {"hook": 60, "title": 40, "question": 60, "accent": 40}
 TEXT_CAPS = {
