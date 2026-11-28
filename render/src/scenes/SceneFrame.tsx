@@ -1,7 +1,5 @@
 import React from "react";
 import { interpolate, useCurrentFrame } from "remotion";
-import { Sheet } from "../paper/Sheet";
-import type { Support } from "../paper/supports";
 import { layout } from "../theme";
 import { str } from "./coerce";
 import { Kicker } from "./Kicker";
@@ -13,18 +11,22 @@ const SAFE_SHIFT = layout.safeCenterX - BOX_CX;
 export const EXIT_FRAMES = 6;
 export const DRIFT_SCALE = 0.03;
 
-export const SceneFrame: React.FC<{ props: Record<string, unknown>; duration: number; last: boolean; index?: number; cuts?: number[]; support?: Support; children: React.ReactNode }> = ({
+export const BLEED_TYPES: ReadonlySet<string> = new Set(["image", "artwork", "person-card"]);
+
+export const frameScale = (type?: string): number => (type && BLEED_TYPES.has(type) ? 1 : layout.safeScale);
+
+export const SceneFrame: React.FC<{ props: Record<string, unknown>; duration: number; last: boolean; cuts?: number[]; type?: string; children: React.ReactNode }> = ({
   props,
   duration,
   last,
-  index = 0,
   cuts = [],
-  support = "creme",
+  type,
   children,
 }) => {
   const frame = useCurrentFrame();
   const span = Math.max(1, duration);
-  const scale = layout.safeScale * (1 + DRIFT_SCALE * Math.min(1, frame / span));
+  const bleed = frameScale(type) === 1;
+  const scale = frameScale(type) * (1 + DRIFT_SCALE * Math.min(1, frame / span));
   const exit = last ? 0 : interpolate(frame, [span - EXIT_FRAMES, span], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const kicker = str(props.kicker);
   const f = framingAt(cuts, frame);
@@ -34,7 +36,7 @@ export const SceneFrame: React.FC<{ props: Record<string, unknown>; duration: nu
         position: "absolute",
         inset: 0,
         opacity: 1 - exit,
-        transform: `translate(${f.x}px, ${f.y}px) rotate(${f.r}deg) scale(${1 + f.s})`,
+        transform: `translate(${f.x}px, ${f.y}px) scale(${1 + f.s})`,
         transformOrigin: `${layout.safeCenterX}px ${PUNCH_ORIGIN_Y}px`,
       }}
     >
@@ -42,18 +44,22 @@ export const SceneFrame: React.FC<{ props: Record<string, unknown>; duration: nu
         style={{
           position: "absolute",
           inset: 0,
-          transform: `translateX(${SAFE_SHIFT - 70 * exit * exit}px) scale(${scale})`,
+          transform: bleed ? undefined : `translateX(${SAFE_SHIFT}px) scale(${scale})`,
           transformOrigin: `${BOX_CX}px ${(layout.stageTop + layout.stageBottom) / 2}px`,
         }}
       >
-        <Sheet index={index} support={support} />
         {children}
-        {kicker ? (
+        {kicker && !bleed ? (
           <Stage>
             <Kicker text={kicker} />
           </Stage>
         ) : null}
       </div>
+      {kicker && bleed ? (
+        <Stage>
+          <Kicker text={kicker} left={layout.safeLeft} />
+        </Stage>
+      ) : null}
     </div>
   );
 };

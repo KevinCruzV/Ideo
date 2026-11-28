@@ -18,6 +18,12 @@ describe("recadrages", () => {
     expect(framingAt(cuts, 100 + PUNCH_FRAMES).s).toBeCloseTo(FRAMINGS[2].s);
   });
 
+  test("aucun recadrage ne tourne l'image", () => {
+    for (const f of FRAMINGS) expect(f.r).toBe(0);
+    const cuts = [40, 100, 160];
+    for (let frame = 0; frame < 220; frame += 3) expect(framingAt(cuts, frame).r).toBe(0);
+  });
+
   test("même recadrée au maximum, la scène reste dans la zone sûre de TikTok à gauche et à droite", () => {
     const half = (content.width / 2) * layout.safeScale * (1 + DRIFT_SCALE);
     for (const f of FRAMINGS) {

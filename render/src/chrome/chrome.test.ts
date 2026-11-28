@@ -50,12 +50,12 @@ describe("chrome", () => {
   });
 
   test("le titre de chapitre tient sur trois lignes au plus au-dessus de la scène", () => {
-    const long = { part: 8, total: 8, title: "Un titre beaucoup trop long qui ne tiendrait jamais sur une seule ligne du bandeau", label: "Partie" };
+    const long = { part: 8, total: 8, title: "Un titre beaucoup trop long qui ne tiendrait jamais sur une seule ligne du bandeau, ni sur deux, ni même sur trois lignes quand on continue d'ajouter des mots", label: "Partie" };
     const fit = chapterFit(long);
     expect(fit.lines.length).toBeLessThanOrEqual(3);
-    expect(fit.size).toBeLessThan(38);
+    expect(fit.size).toBeLessThanOrEqual(30);
     expect(chapterBottom(long)).toBeLessThan(visibleStageTop);
-    expect(chapterFit(single).size).toBe(38);
+    expect(chapterFit(single).size).toBe(30);
     expect(chapterBottom(series)).toBeLessThan(visibleStageTop);
   });
 

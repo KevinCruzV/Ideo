@@ -1,15 +1,16 @@
 import React from "react";
-import { colors, fonts, layout } from "../theme";
+import { DOCU } from "../docu/tokens";
+import { fonts, layout } from "../theme";
 import { fitText, textWidth } from "../text/fit";
 import { Chapter } from "../types";
 import { watermarkLeft } from "./Watermark";
 
 export const CHAPTER_TOP = layout.marginTop + 6;
 export const CHAPTER_LINE_HEIGHT = 1.12;
-export const CHAPTER_PAD = 22;
+export const CHAPTER_PAD = 0;
 export const CHAPTER_GAP = 44;
 export const DEFAULT_WATERMARK = "@idevideos";
-const CHAPTER_FIT = { maxLines: 3, max: 38, min: 24 };
+const CHAPTER_FIT = { maxLines: 3, max: 30, min: 22 };
 
 const chapterRoom = (watermark: string): number =>
   Math.min(520, (watermarkLeft(watermark) - CHAPTER_GAP - layout.marginSide - CHAPTER_PAD * 2) * 0.96);
@@ -42,12 +43,9 @@ export const ChapterLabel: React.FC<{ chapter: Chapter; watermark?: string }> = 
         position: "absolute",
         top: CHAPTER_TOP,
         left: layout.marginSide,
-        color: colors.cream,
-        background: colors.ink,
-        padding: `8px ${CHAPTER_PAD}px`,
-        borderRadius: 999,
+        color: DOCU.mute,
         fontFamily: fonts.text,
-        fontWeight: 800,
+        fontWeight: 500,
         fontSize: fit.size,
         lineHeight: CHAPTER_LINE_HEIGHT,
         whiteSpace: "nowrap",
