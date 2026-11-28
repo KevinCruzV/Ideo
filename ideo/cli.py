@@ -4,13 +4,13 @@ import sys
 import traceback
 from pathlib import Path
 
-from ideo import boucles, codes, common, cost, eleven, entretien, history, learn, lexicon, music, openverse, photo, pipeline, plan_check, qc, retours, review, rythme, setup_voix, suivi
+from ideo import boucles, codes, common, cost, eleven, entretien, history, illustration, learn, lexicon, music, openverse, photo, pipeline, plan_check, qc, retours, review, rythme, setup_voix, suivi
 
 USAGE = ("usage : python -m ideo prepare <url> | cost <job> | check <job> [--sans-relecture] | produce <job> [--part N] [--payer] "
          "| qc <job> | status <job> | deepen <job> | learn \"<leçon>\" | learn --bug \"<constat>\" [job] | learn --prononciation \"mot=graphie\" [--lang fr] "
-         "| photo <job> \"<nom de la personne>\" | image <job> \"<recherche en anglais>\" [\"<autre recherche>\" ...] | photo-manuel <job> \"<nom>\" <fichier> \"<source>\" | musique <job> <choix> | musique <job> --dernier | musique --liste | musique-lien \"<type>\" | voix-liste | voix-test [\"phrase\"] | setup-voix | finale <job> | entretien [--fait \"<résumé>\" | --echec \"<raison>\"] "
+         "| photo <job> \"<nom de la personne>\" | image <job> \"<recherche en anglais>\" [\"<autre recherche>\" ...] | photo-manuel <job> \"<nom>\" <fichier> \"<source>\" | musique <job> <choix> | musique <job> --dernier | musique --liste | musique-lien \"<type>\" | voix-liste | voix-test [\"phrase\"] | setup-voix | setup-images | finale <job> | entretien [--fait \"<résumé>\" | --echec \"<raison>\"] "
          "| rythme <job ou fichier vidéo> [--seuil 0.3] | suivi <job>")
-COMMANDS = ("prepare", "cost", "check", "produce", "qc", "status", "deepen", "learn", "entretien", "photo", "image", "photo-manuel", "setup-voix", "musique", "voix-liste", "voix-test", "musique-lien", "finale", "rythme", "suivi")
+COMMANDS = ("prepare", "cost", "check", "produce", "qc", "status", "deepen", "learn", "entretien", "photo", "image", "photo-manuel", "setup-voix", "setup-images", "musique", "voix-liste", "voix-test", "musique-lien", "finale", "rythme", "suivi")
 
 
 class UsageError(Exception):
@@ -66,7 +66,7 @@ def parse(argv: list[str]) -> tuple[str, str, int | None, dict]:
         if len(rest) != 1:
             raise UsageError(USAGE)
         return cmd, rest[0], None, opts
-    if cmd == "setup-voix":
+    if cmd in ("setup-voix", "setup-images"):
         if rest:
             raise UsageError(USAGE)
         return cmd, "", None, opts
@@ -145,6 +145,8 @@ def run(cmd: str, arg: str, part: int | None, opts: dict | None = None) -> tuple
         return _entretien(arg, opts), 0
     if cmd == "setup-voix":
         return [f"OK setup-voix : {setup_voix.run()}"], 0
+    if cmd == "setup-images":
+        return [f"OK setup-images : {illustration.setup()}"], 0
     if cmd == "musique-lien":
         return [f"OK musique-lien : {music.search_link(arg)}"], 0
     if cmd == "voix-liste":
@@ -165,7 +167,7 @@ def run(cmd: str, arg: str, part: int | None, opts: dict | None = None) -> tuple
         job, info = pipeline.prepare(arg)
         return [f"OK prepare : {job} ({info['words']} mots, langue {info['lang']}, {info['paragraphs']} paragraphes, "
                 f"{info['sfx']} sons). Transcription : {job / 'transcript_compact.md'} ({cost.reading_note(job)}). "
-                f"Coût estimé : {cost.line(job)}.{cost.advice(job)}{setup_voix.install_note(info['lang'])}{_notice_tail()}"], 0
+                f"Coût estimé : {cost.line(job)}.{cost.advice(job)}{setup_voix.install_note(info['lang'])} {_illustrations_note(info['illustrations'])}{_notice_tail()}"], 0
     if cmd == "rythme":
         return _rythme(arg, opts), 0
     job = pipeline.resolve_job(arg)
@@ -383,9 +385,15 @@ def _learn(arg: str, opts: dict) -> list[str]:
     return [f"OK learn : leçon {number}/{learn.MAX_LESSONS} enregistrée dans {path}"]
 
 
+def _illustrations_note(state: dict) -> str:
+    if state["possible"]:
+        return "Illustrations : possibles."
+    return f"Illustrations : impossibles ({state['raison']})."
+
+
 def _log_for(cmd: str, arg: str) -> tuple[Path, Path | None]:
     job = None
-    if cmd in ("learn", "entretien", "setup-voix", "voix-liste", "voix-test") or cmd == "musique-lien" or (cmd == "musique" and arg == ""):
+    if cmd in ("learn", "entretien", "setup-voix", "setup-images", "voix-liste", "voix-test") or cmd == "musique-lien" or (cmd == "musique" and arg == ""):
         return common.JOBS / "cli.log", None
     try:
         job = common.job_dir(arg) if cmd == "prepare" else pipeline.resolve_job(arg)

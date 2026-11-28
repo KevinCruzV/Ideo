@@ -1,0 +1,132 @@
+import json
+import subprocess
+
+import pytest
+
+from ideo import illustration
+
+
+@pytest.fixture
+def home(tmp_path, monkeypatch):
+    monkeypatch.setenv("IDEO_HOME", str(tmp_path))
+    return tmp_path
+
+
+def ready_machine(monkeypatch, home):
+    monkeypatch.setattr(illustration.platform, "machine", lambda: "arm64")
+    monkeypatch.setattr(illustration, "memory_bytes", lambda: 32 * 1024 ** 3)
+    exe = illustration.python_path()
+    exe.parent.mkdir(parents=True)
+    exe.write_text("", encoding="utf-8")
+    model = home / "hf" / "models--dhairyashil--FLUX.1-schnell-mflux-4bit"
+    model.mkdir(parents=True)
+    monkeypatch.setattr(illustration, "model_dir", lambda: model)
+
+
+def test_capability_possible(home, monkeypatch):
+    ready_machine(monkeypatch, home)
+    assert illustration.capability() == {"possible": True, "raison": ""}
+
+
+def test_capability_memory(home, monkeypatch):
+    ready_machine(monkeypatch, home)
+    monkeypatch.setattr(illustration, "memory_bytes", lambda: 8 * 1024 ** 3)
+    result = illustration.capability()
+    assert result["possible"] is False
+    assert "mémoire" in result["raison"] and "8 Go" in result["raison"] and "24" in result["raison"]
+
+
+def test_capability_not_apple(home, monkeypatch):
+    ready_machine(monkeypatch, home)
+    monkeypatch.setattr(illustration.platform, "machine", lambda: "x86_64")
+    result = illustration.capability()
+    assert result["possible"] is False and "Apple" in result["raison"]
+
+
+def test_capability_setting_off(home, monkeypatch):
+    ready_machine(monkeypatch, home)
+    (home / "config.json").write_text(json.dumps({"illustrations": False}), encoding="utf-8")
+    result = illustration.capability()
+    assert result["possible"] is False and "réglage" in result["raison"]
+
+
+def test_capability_missing_install(home, monkeypatch):
+    ready_machine(monkeypatch, home)
+    illustration.python_path().unlink()
+    result = illustration.capability()
+    assert result["possible"] is False and "setup-images" in result["raison"]
+
+
+def test_python_path_under_root(home):
+    assert illustration.python_path() == home / ".venv-images" / "bin" / "mflux-generate"
+
+
+def test_key_stable_and_style_dependent():
+    assert illustration.key("a cat", "argile") == illustration.key("a cat", "argile")
+    assert len(illustration.key("a cat", "argile")) == 16
+    assert illustration.key("a cat", "argile") != illustration.key("a cat", "trait")
+
+
+def test_styles_keys():
+    assert set(illustration.STYLES) == {"argile", "trait"}
+
+
+def test_generate_returns_existing_without_process(tmp_path, monkeypatch):
+    out = tmp_path / "illustrations"
+    out.mkdir()
+    existing = out / f"{illustration.key('p', 'trait')}.png"
+    existing.write_bytes(b"png")
+
+    def boom(*a, **k):
+        raise AssertionError("no process expected")
+
+    monkeypatch.setattr(subprocess, "run", boom)
+    assert illustration.generate(tmp_path, "p", "trait", 3) == existing
+
+
+def test_generate_two_attempts_then_none(tmp_path, home, monkeypatch):
+    calls = []
+
+    def fail(cmd, **kwargs):
+        calls.append([str(c) for c in cmd])
+        return subprocess.CompletedProcess(cmd, 1)
+
+    monkeypatch.setattr(subprocess, "run", fail)
+    assert illustration.generate(tmp_path, "a room", "argile", 10) is None
+    assert len(calls) == 2
+    seeds = [c[c.index("--seed") + 1] for c in calls]
+    assert seeds == ["10", "11"]
+    for cmd in calls:
+        assert cmd[cmd.index("--prompt") + 1] == f"a room. {illustration.STYLES['argile']}"
+    assert (tmp_path / "logs" / "illustrations.log").exists()
+
+
+def test_generate_success_writes_file(tmp_path, home, monkeypatch):
+    def ok(cmd, **kwargs):
+        cmd = [str(c) for c in cmd]
+        out = cmd[cmd.index("--output") + 1]
+        with open(out, "wb") as f:
+            f.write(b"png")
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(subprocess, "run", ok)
+    path = illustration.generate(tmp_path, "a room", "trait", 1)
+    assert path == tmp_path / "illustrations" / f"{illustration.key('a room', 'trait')}.png"
+    assert path.read_bytes() == b"png"
+
+
+def test_generate_second_attempt_succeeds(tmp_path, home, monkeypatch):
+    state = {"n": 0}
+
+    def flaky(cmd, **kwargs):
+        cmd = [str(c) for c in cmd]
+        state["n"] += 1
+        if state["n"] == 1:
+            return subprocess.CompletedProcess(cmd, 1)
+        with open(cmd[cmd.index("--output") + 1], "wb") as f:
+            f.write(b"png")
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(subprocess, "run", flaky)
+    assert illustration.generate(tmp_path, "x", "trait", 5) is not None
+    assert state["n"] == 2

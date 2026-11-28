@@ -5,7 +5,7 @@ import shutil
 import time
 from pathlib import Path
 
-from ideo import assemble, common, config, compact, fetch, plan_check, render, suivi, timeline, transcribe, voice
+from ideo import assemble, common, config, compact, fetch, illustration, plan_check, render, suivi, timeline, transcribe, voice
 
 PREPARED_FILES = ("info.json", "words.json", "lang.txt", "sfx.json", "skip.json", "transcript_compact.md")
 AUDIO_FILES = ("source.wav", "source.m4a")
@@ -52,6 +52,8 @@ def prepare(url: str) -> tuple[Path, dict]:
             common.mark(job, "transcript", False, refusal)
             raise common.IdeoError(refusal)
         step.detail = f"{info['paragraphs']} paragraphes, {info['sfx']} sons"
+    info["illustrations"] = illustration.capability()
+    common.save_json(job / "illustrations.json", info["illustrations"])
     return job, info
 
 

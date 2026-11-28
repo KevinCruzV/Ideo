@@ -95,7 +95,14 @@ def _load() -> dict:
     if isinstance(level, bool) or not isinstance(level, (int, float)) or not -40 <= level <= -5:
         raise common.IdeoError("config.json : « music_level_db » doit être un nombre entre -40 et -5 "
                                "(niveau de la musique sous la voix, en dB).")
+    illustrations = data.get("illustrations", True)
+    if not isinstance(illustrations, bool):
+        raise common.IdeoError("config.json : « illustrations » doit être true ou false.")
     return data
+
+
+def illustrations_enabled() -> bool:
+    return _load().get("illustrations", True) is not False
 
 
 def music_enabled() -> bool:
