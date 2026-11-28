@@ -74,3 +74,17 @@ Photo de la personne citée si elle existe, sinon reconstitution (plan 3), sinon
 1. **Habillage docu** : jetons, chrome, sous-titres, toutes les scènes existantes, couverture, guide. Fin du papier, de la mascotte et des dessins.
 2. **Visages et cadre rouge** : détection du visage à `ideo photo`, cadre et étiquette sur `person-card` et `image`.
 3. **Reconstitutions** : capacité, génération, nouvelle scène, `body`, couverture, règles du plan.
+
+## Retours du 28/11 après l'essai Guéant (plans 2 et 3 élargis)
+
+Déjà fait sur la branche : clic façon appareil photo (rafale de 3 zooms, flash blanc, bruit d'obturateur), apparitions sans fondu, pauses de 0,3 s, passages `tension`, lieux en cadre horizontal à liseré rouge, écrans texte en haut et plus gros, `source`, date en gros sur les photos, carton d'acte sur photo, schéma d'enquête `board`, pas de sous-titres pendant une citation.
+
+Reste à faire :
+
+1. **Illustrations générées** (remplace la section Reconstitutions) : deux styles produits sur le Mac par FLUX schnell 4 bits (mflux), une image fixe, non animée, plein cadre :
+   - `argile` : reconstitution (personnages en argile grise sans visage, pièce sombre, lampe orange), mention « Reconstitution » sur le bord ;
+   - `trait` : dessin explicatif au trait blanc sur fond noir, façon vulgarisation tech.
+   Environ une illustration pour trois écrans texte (8 à 12 par vidéo), jamais deux de suite, aucune personne connue ni aucun chiffre dans la consigne. Étiquette rouge facultative (« Le créateur »). Capacité : Apple Silicon, 24 Go de mémoire au moins, mflux et le modèle présents, réglage `illustrations` du `config.json` pas à `false`. Le skill pose la question « avec ou sans illustrations ? » seulement si la machine le permet. Image ratée deux fois : l'étiquette s'affiche en grand sur fond noir.
+2. **Visages** : détection du visage sur les portraits (Vision d'Apple), cadre rouge autour du visage, étiquette rouge sous le cadre avec le nom en gras et le rôle ; les clics zooment vers le visage.
+3. **Portrait John Doe** : personne anonyme ou sans photo (`person-card` sans photo, nœud de `board` marqué personne sans photo trouvée) : silhouette grise sur toise de fiche de police, plaque avec le nom ou « Inconnu ».
+4. **Photos** : traitement commun plus contrasté (gris à 65 %, contraste 1,08, luminosité 0,82, grain) ; les scènes `image` alternent cadre horizontal et plein cadre.
