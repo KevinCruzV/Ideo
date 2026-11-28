@@ -3,6 +3,7 @@ import { Backdrop } from "../docu/Backdrop";
 import { DOCU } from "../docu/tokens";
 import { fonts, layout, visibleStageTop } from "../theme";
 import { photoSource, str } from "./coerce";
+import { quoteView } from "./Quote";
 import { IMAGE_FRAME } from "./ImageScene";
 import { Kicker } from "./Kicker";
 import { BOX_CX, BOX_L, SAFE_L, SAFE_W, STAGE_H, Stage } from "./Stage";
@@ -20,7 +21,10 @@ const SHADOW = "0 2px 14px rgba(0,0,0,.85)";
 
 export const BLEED_TYPES: ReadonlySet<string> = new Set(["image", "artwork", "person-card", "illustration"]);
 
-export const centersText = (type?: string): boolean => type === "counter";
+export const centersText = (type?: string): boolean => type === "counter" || type === "quote";
+
+export const showsBackdrop = (type: string | undefined, props: Record<string, unknown>): boolean =>
+  frameScale(type) !== 1 && !(type === "quote" && quoteView(str(props.speaker)) === "enregistrement");
 
 export const frameScale = (type?: string): number => (type && BLEED_TYPES.has(type) ? 1 : layout.safeScale);
 
@@ -84,7 +88,7 @@ export const SceneFrame: React.FC<{ props: Record<string, unknown>; type?: strin
   const dated = bleed && kicker !== "" && bigDate(kicker);
   return (
     <div style={{ position: "absolute", inset: 0 }}>
-      {bleed ? null : <Backdrop src={photoSource(props.backdrop)} />}
+      {showsBackdrop(type, props) ? <Backdrop src={photoSource(props.backdrop)} /> : null}
       <div
         style={{
           position: "absolute",

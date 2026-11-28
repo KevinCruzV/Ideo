@@ -53,7 +53,7 @@ describe("surtitre et source du compteur", () => {
   test("sont centrés pour le compteur seulement", () => {
     expect(centersText("counter")).toBe(true);
     expect(centersText("shape-diagram")).toBe(false);
-    expect(centersText("quote")).toBe(false);
+    expect(centersText("quote")).toBe(true);
     expect(centersText(undefined)).toBe(false);
   });
 });
