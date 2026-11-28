@@ -1,7 +1,7 @@
 import math
 from pathlib import Path
 
-from ideo import config, openverse, photo, scene_schema, speed, voice
+from ideo import config, illustration, openverse, photo, scene_schema, speed, voice
 from ideo.common import fmt_ts, load_json, parse_ts
 from ideo.textmatch import SPLIT, anchor_text, closest_passage, copied_tokens, find_span, normalize, source_grams
 
@@ -263,6 +263,26 @@ def _plan_names(plan: dict) -> list[str]:
             if scene.get("type") == "board" and isinstance(props.get("nodes"), list):
                 names += [n["label"] for n in props["nodes"] if isinstance(n, dict) and isinstance(n.get("label"), str)]
     return names
+
+
+def _list(value) -> list:
+    return value if isinstance(value, list) else []
+
+
+def _has_illustrations(plan: dict) -> bool:
+    return any(isinstance(scene, dict) and scene.get("type") == "illustration"
+               for part in _list(plan.get("parts")) if isinstance(part, dict)
+               for scene in _list(part.get("scenes")))
+
+
+def _illustrations_possible(job: Path) -> bool:
+    saved = read_json(job, "illustrations.json", None)
+    if isinstance(saved, dict):
+        return bool(saved.get("possible", True))
+    try:
+        return bool(illustration.capability()["possible"])
+    except Exception:
+        return False
 
 
 def _illustration_errors(scenes: list, where: str, ctx: dict) -> list[str]:
@@ -658,7 +678,7 @@ def _analyze(job: Path) -> tuple[list[str], dict | None]:
         "photos": photo.all_stored(job),
         "mood": plan.get("mood"),
         "names": _plan_names(plan),
-        "illustrations": bool((read_json(job, "illustrations.json", {}) or {}).get("possible", True)),
+        "illustrations": _illustrations_possible(job) if _has_illustrations(plan) else True,
     }
     _check_channel([("series_title", plan.get("series_title"))], "Plan", ctx, errors)
     results = [_check_part(part, i, ctx, errors) for i, part in enumerate(parts, 1)]

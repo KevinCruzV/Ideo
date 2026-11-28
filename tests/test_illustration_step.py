@@ -3,6 +3,7 @@ from tests.test_cli import produce_job
 
 
 def plan_with_illustrations(job, prompts):
+    common.save_json(job / "illustrations.json", {"possible": True, "raison": ""})
     plan = common.load_json(job / "plan.json")
     scenes = plan["parts"][0]["scenes"]
     for slot, prompt in zip((1, 3), prompts):

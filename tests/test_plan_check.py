@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from ideo import plan_check, speed
+from ideo import illustration, plan_check, speed
 
 EM = chr(0x2014)
 
@@ -661,6 +661,7 @@ def illus(prompt="a quiet study room lit by a single lamp", style="argile", **ex
 
 
 def put_illustrations(job, slots, **kwargs):
+    (job / "illustrations.json").write_text(json.dumps({"possible": True, "raison": ""}), encoding="utf-8")
     plan = load(job)
     for slot in slots:
         say = plan["parts"][0]["scenes"][slot]["say"]
@@ -746,3 +747,35 @@ def test_an_illustration_with_an_empty_tag_is_refused(job_with_fixtures):
     put_illustrations(job_with_fixtures, [1], tag="  ")
     errors = plan_check.check_plan(job_with_fixtures)
     assert any("« props.tag »" in e for e in errors), errors
+
+
+@pytest.mark.parametrize("content", [None, "[]", "\"oui\"", "pas du json"])
+@pytest.mark.parametrize("possible", [True, False])
+def test_without_a_usable_illustrations_json_the_machine_is_asked(job_with_fixtures, monkeypatch, content, possible):
+    put_illustrations(job_with_fixtures, [1])
+    target = job_with_fixtures / "illustrations.json"
+    if content is None:
+        target.unlink()
+    else:
+        target.write_text(content, encoding="utf-8")
+    monkeypatch.setattr(illustration, "capability", lambda: {"possible": possible, "raison": "Mac 8 Go"})
+    errors = plan_check.check_plan(job_with_fixtures)
+    refused = any("cette machine ne peut pas générer d'illustrations" in e for e in errors)
+    assert refused is not possible, errors
+
+
+def test_a_failing_capability_never_breaks_check(job_with_fixtures, monkeypatch):
+    put_illustrations(job_with_fixtures, [1])
+    (job_with_fixtures / "illustrations.json").unlink()
+
+    def boom():
+        raise RuntimeError("sysctl")
+
+    monkeypatch.setattr(illustration, "capability", boom)
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("cette machine ne peut pas générer d'illustrations" in e for e in errors), errors
+
+
+def test_a_plan_without_illustration_never_asks_the_machine(job_with_fixtures, monkeypatch):
+    monkeypatch.setattr(illustration, "capability", lambda: (_ for _ in ()).throw(AssertionError("appelé")))
+    assert plan_check.check_plan(job_with_fixtures) == []
