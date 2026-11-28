@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { CAPTION_FONT, CAPTION_LINE_CHARS, captionLines, captionTokens, captionWord } from "./Captions";
-import { cardParts } from "./ChapterCard";
+import { actPhoto, cardParts } from "./ChapterCard";
 import { content, layout, safeWindow } from "../theme";
 
 describe("chrome", () => {
@@ -54,5 +54,20 @@ describe("carton de chapitre", () => {
     expect(cardParts("Acte 3 : ce que ça révèle")).toEqual({ label: "Acte 3", title: "Ce que ça révèle" });
     expect(cardParts("Act 2: the rules")).toEqual({ label: "Act 2", title: "The rules" });
     expect(cardParts("Le dénouement")).toEqual({ label: "", title: "Le dénouement" });
+  });
+});
+
+describe("carton d'acte sur photo", () => {
+  const seg = (props: Record<string, unknown>, brk = false) => ({ kind: "scene", props, break: brk });
+
+  test("il prend la première photo de son acte", () => {
+    const segments = [seg({}), seg({ kicker: "Acte 2" }, true), seg({ to: 3 }), seg({ photo: "photo-a.jpg" }), seg({ image: "photo-b.jpg" }, true)];
+    expect(actPhoto(segments, 1)).toBe("photo-a.jpg");
+    expect(actPhoto(segments, 4)).toBe("photo-b.jpg");
+  });
+
+  test("sans photo dans l'acte, le carton reste sur fond noir", () => {
+    const segments = [seg({}, true), seg({ to: 3 }), seg({ photo: "photo-a.jpg" }, true)];
+    expect(actPhoto(segments, 0)).toBeNull();
   });
 });

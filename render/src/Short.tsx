@@ -4,7 +4,7 @@ import { SegmentAudioContext, SfxWave } from "./chrome/AudioWave";
 import { CLICK_FRAMES, CLICK_VOLUME, ClicksContext } from "./docu/Clicks";
 import { Background } from "./chrome/Background";
 import { Captions } from "./chrome/Captions";
-import { ChapterCard } from "./chrome/ChapterCard";
+import { actPhoto, ChapterCard } from "./chrome/ChapterCard";
 import { BeatsContext, localBeats } from "./scenes/beats";
 import { cleanItems, earlyItems, str } from "./scenes/coerce";
 import { hookFrameType } from "./scenes/Hook";
@@ -34,7 +34,7 @@ export const Short: React.FC<Timeline> = (timeline) => {
               </BeatsContext.Provider>
               </ClicksContext.Provider>
               </SegmentAudioContext.Provider>
-            {segment.break === true && kicker ? <ChapterCard text={kicker} duration={duration} /> : null}
+            {segment.break === true && kicker ? <ChapterCard text={kicker} duration={duration} photo={actPhoto(timeline.segments, i)} /> : null}
           </Sequence>
         );
       })}
