@@ -247,3 +247,10 @@ def test_guide_says_place_photos_alternate_frame_and_full_screen():
     line = next(l for l in GUIDE.read_text(encoding="utf-8").splitlines() if l.startswith("Photos de lieux et d'objets"))
     assert "jamais en plein écran" not in line
     assert "une sur deux en plein écran" in line
+
+
+def test_guide_says_how_to_credit_an_extract_a_witness_and_a_recording():
+    line = next(l for l in GUIDE.read_text(encoding="utf-8").splitlines() if l.startswith("- Personne nommée"))
+    assert "speaker vide pour un journal ou un reportage (étiquette « Extrait »)" in line
+    assert "témoin anonyme : « Témoin anonyme »" in line
+    assert "enregistrement à l'insu : « Enregistrement téléphonique »" in line

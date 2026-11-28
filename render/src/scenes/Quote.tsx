@@ -12,12 +12,23 @@ import { enterFor } from "./timing";
 
 export type QuoteView = "temoin" | "enregistrement";
 
-const DOCUMENT_START = /^(lettre|mail|message|document|enregistrement)/i;
+const DOCUMENT_START = /^(lettres?|mails?|messages?|documents?|articles?)\b/i;
+const RECORD_START = /^(enregistrement|t[ée]moin|anonyme)\b/i;
 
-export const quoteView = (speaker: string): QuoteView => {
+export const EXTRACT_TAG = "Extrait";
+export const RECORD_LINE = "Enregistrement";
+
+export type QuoteParts = { view: QuoteView; sheet: boolean; dot: boolean; topLine: string | null; tag: string };
+
+export const quoteParts = (speaker: string): QuoteParts => {
   const clean = speaker.trim();
-  return clean === "" || DOCUMENT_START.test(clean) ? "enregistrement" : "temoin";
+  if (clean === "") return { view: "temoin", sheet: false, dot: false, topLine: null, tag: EXTRACT_TAG };
+  if (DOCUMENT_START.test(clean)) return { view: "enregistrement", sheet: false, dot: false, topLine: null, tag: clean };
+  if (RECORD_START.test(clean)) return { view: "enregistrement", sheet: true, dot: true, topLine: RECORD_LINE, tag: clean };
+  return { view: "temoin", sheet: false, dot: false, topLine: null, tag: clean };
 };
+
+export const quoteView = (speaker: string): QuoteView => quoteParts(speaker).view;
 
 export const QUOTE_SIZE = 84;
 export const RECORD_SIZE = 79;
@@ -120,17 +131,14 @@ const RecordLine: React.FC<{ text: string; dot: boolean }> = ({ text, dot }) => 
 
 export const Quote: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const text = str(props.text, "…");
-  const speaker = str(props.speaker);
-  const view = quoteView(speaker);
+  const { view, sheet: hasSheet, dot, topLine, tag } = quoteParts(str(props.speaker));
   const record = view === "enregistrement";
-  const anonymous = speaker === "";
   const textAt = enterFor("text", items, from, to);
   const speakerAt = items.some((i) => i.el === "speaker") ? enterFor("speaker", items, from, to) : textAt + 10;
   const audio = useSegmentAudio();
   const { left, width, top } = quoteLayout(view);
-  const { size, sheet } = quoteFit(view, text, anonymous);
+  const { size, sheet } = quoteFit(view, text, hasSheet);
   const shown = record ? `« ${text} »` : text;
-  const tag = anonymous ? "Témoin anonyme" : speaker;
   return (
     <Stage>
       <div
@@ -148,9 +156,9 @@ export const Quote: React.FC<SceneProps> = ({ props, items, from, to }) => {
       >
         {record ? (
           <>
-            <RecordLine text={anonymous ? "Enregistrement" : speaker} dot={anonymous} />
-            {anonymous ? (
-              <div style={{ marginTop: GAP, width: sheet, height: sheet, border: `5px solid ${DOCU.accent}`, boxSizing: "border-box" }}>
+            {topLine ? <RecordLine text={topLine} dot={dot} /> : null}
+            {hasSheet ? (
+              <div style={{ marginTop: topLine ? GAP : 0, width: sheet, height: sheet, border: `5px solid ${DOCU.accent}`, boxSizing: "border-box" }}>
                 <JohnDoe width={sheet - 10} height={sheet - 10} plate="" plateMin={QUOTE_PLATE} />
               </div>
             ) : null}

@@ -1,21 +1,51 @@
 import { describe, expect, test } from "vitest";
-import { BLOCK_BOTTOM, quoteBars, quoteFit, quoteHeight, quoteLayout, quoteSize, quoteView, QUOTE_WAVE_W } from "./Quote";
+import { BLOCK_BOTTOM, quoteBars, quoteFit, quoteHeight, quoteLayout, quoteParts, quoteSize, quoteView, QUOTE_WAVE_W } from "./Quote";
 import { showsBackdrop } from "./SceneFrame";
 import { SAFE_W } from "./Stage";
 
 describe("vue du témoignage", () => {
   test.each([
-    ["", "enregistrement"],
-    ["   ", "enregistrement"],
+    ["", "temoin"],
+    ["   ", "temoin"],
     ["Lettre de Marie", "enregistrement"],
+    ["Lettres de prison", "enregistrement"],
     ["mail interne", "enregistrement"],
     ["MESSAGE vocal", "enregistrement"],
+    ["Messages de la banque", "enregistrement"],
     ["Document judiciaire", "enregistrement"],
+    ["Article du Monde, 2012", "enregistrement"],
     ["Enregistrement téléphonique", "enregistrement"],
+    ["Témoin anonyme", "enregistrement"],
+    ["TÉMOIN", "enregistrement"],
+    ["anonyme", "enregistrement"],
     ["Éric Vernier", "temoin"],
     ["Le mailleur", "temoin"],
+    ["Maillard", "temoin"],
+    ["Mailys Durand", "temoin"],
+    ["Messager", "temoin"],
+    ["Documentaliste du tribunal", "temoin"],
+    ["Témoins de Jéhovah", "temoin"],
+    ["Enregistrements", "temoin"],
   ])("« %s » donne %s", (speaker, view) => {
     expect(quoteView(speaker)).toBe(view);
+  });
+});
+
+describe("éléments du témoignage", () => {
+  test("speaker vide : extrait sur le fond, sans fiche", () => {
+    expect(quoteParts("")).toEqual({ view: "temoin", sheet: false, dot: false, topLine: null, tag: "Extrait" });
+  });
+
+  test("une personne nommée : témoin, étiquette à son nom", () => {
+    expect(quoteParts("Éric Vernier")).toEqual({ view: "temoin", sheet: false, dot: false, topLine: null, tag: "Éric Vernier" });
+  });
+
+  test.each(["Enregistrement téléphonique", "Témoin anonyme", "Anonyme"])("« %s » : enregistrement avec fiche John Doe", (speaker) => {
+    expect(quoteParts(speaker)).toEqual({ view: "enregistrement", sheet: true, dot: true, topLine: "Enregistrement", tag: speaker });
+  });
+
+  test.each(["Lettre de Marie", "Mail de sa conseillère, 2010", "Documents saisis"])("« %s » : document sans fiche ni point, nommé une seule fois", (speaker) => {
+    expect(quoteParts(speaker)).toEqual({ view: "enregistrement", sheet: false, dot: false, topLine: null, tag: speaker });
   });
 });
 
@@ -77,8 +107,10 @@ describe("onde du témoignage", () => {
 describe("fond d'image", () => {
   test("le témoin garde le fond, l'enregistrement non", () => {
     expect(showsBackdrop("quote", { speaker: "Éric Vernier" })).toBe(true);
-    expect(showsBackdrop("quote", { speaker: "" })).toBe(false);
+    expect(showsBackdrop("quote", { speaker: "" })).toBe(true);
+    expect(showsBackdrop("quote", { speaker: "Maillard" })).toBe(true);
     expect(showsBackdrop("quote", { speaker: "Lettre de X" })).toBe(false);
+    expect(showsBackdrop("quote", { speaker: "Témoin anonyme" })).toBe(false);
     expect(showsBackdrop("counter", {})).toBe(true);
     expect(showsBackdrop("image", {})).toBe(false);
   });
