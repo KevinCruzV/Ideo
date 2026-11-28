@@ -293,31 +293,24 @@ def _bookend_photos(scenes: dict, staged: list[dict]) -> tuple[str | None, str |
     return (other or person, person or found[-1])
 
 
-def _picture_of(scene: dict) -> str | None:
-    props = scene.get("props", {})
-    image = props.get("photo") if scene.get("type") == "person-card" else props.get("image")
-    if scene.get("type") in ("person-card", "image", "artwork", "illustration") and isinstance(image, str):
-        return image
+def _picture_of(scene: dict, kinds: tuple[str, ...]) -> str | None:
+    image = scene.get("props", {}).get("image")
+    return image if scene.get("type") in kinds and isinstance(image, str) else None
+
+
+def _nearest(pictures: list[str | None], i: int) -> str | None:
+    for distance in range(1, len(pictures)):
+        for at in (i - distance, i + distance):
+            if 0 <= at < len(pictures) and pictures[at]:
+                return pictures[at]
     return None
 
 
 def _backdrops(scenes: list[dict]) -> list[str | None]:
-    pictures = [_picture_of(scene) for scene in scenes]
-    out: list[str | None] = []
-    for i, scene in enumerate(scenes):
-        if scene.get("type") not in BACKDROP_TYPES:
-            out.append(None)
-            continue
-        begin = i
-        while begin > 0 and scenes[begin].get("break") is not True:
-            begin -= 1
-        end = i + 1
-        while end < len(scenes) and scenes[end].get("break") is not True:
-            end += 1
-        act = next((p for p in pictures[begin:end] if p), None)
-        before = next((p for p in reversed(pictures[:i]) if p), None)
-        out.append(act or before)
-    return out
+    drawn = [_picture_of(scene, ("illustration",)) for scene in scenes]
+    shot = [_picture_of(scene, ("image", "artwork")) for scene in scenes]
+    return [_nearest(drawn, i) or _nearest(shot, i) if scene.get("type") in BACKDROP_TYPES else None
+            for i, scene in enumerate(scenes)]
 
 
 def _shows_photo(segment: dict) -> bool:

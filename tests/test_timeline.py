@@ -598,30 +598,48 @@ def text(kind, **extra):
     return {"type": kind, "props": {}, **extra}
 
 
-def test_le_fond_est_la_premiere_image_de_l_acte():
-    scenes = [text("counter"), pic("a.png"), pic("b.png"), text("stamp")]
-    assert timeline._backdrops(scenes) == ["a.png", None, None, "a.png"]
+def img(kind, name):
+    return {"type": kind, "props": {"image": name}}
 
 
-def test_un_acte_commence_a_la_scene_break():
-    scenes = [pic("a.png"), text("counter"), {**text("stamp"), "break": True}, pic("b.png"), text("quote")]
-    assert timeline._backdrops(scenes) == [None, "a.png", "b.png", None, "b.png"]
+def card(name):
+    return {"type": "person-card", "props": {"photo": name}}
 
 
-def test_repli_sur_la_derniere_image_vue_avant_la_scene():
-    scenes = [pic("a.png"), pic("b.png"), {**text("counter"), "break": True}, text("stamp")]
-    assert timeline._backdrops(scenes) == [None, None, "b.png", "b.png"]
+def test_le_fond_est_l_illustration_la_plus_proche_dans_la_partie():
+    scenes = [pic("a.png"), text("counter"), text("stamp"), text("quote"), pic("b.png")]
+    assert timeline._backdrops(scenes) == [None, "a.png", "a.png", "b.png", None]
+
+
+def test_a_egalite_l_illustration_d_avant_gagne():
+    scenes = [pic("a.png"), text("counter"), pic("b.png")]
+    assert timeline._backdrops(scenes) == [None, "a.png", None]
+
+
+def test_les_actes_ne_coupent_pas_la_partie():
+    scenes = [pic("a.png"), text("counter"), {**text("stamp"), "break": True}, text("quote")]
+    assert timeline._backdrops(scenes) == [None, "a.png", "a.png", "a.png"]
+
+
+def test_une_illustration_lointaine_passe_avant_une_image_proche():
+    scenes = [img("image", "i.jpg"), text("counter"), text("stamp"), text("quote"), pic("a.png")]
+    assert timeline._backdrops(scenes)[1] == "a.png"
+
+
+def test_repli_sur_l_image_ou_le_tableau_le_plus_proche():
+    scenes = [img("image", "i.jpg"), text("counter"), text("stamp"), img("artwork", "w.jpg")]
+    assert timeline._backdrops(scenes) == [None, "i.jpg", "w.jpg", None]
+
+
+def test_jamais_la_photo_d_une_fiche():
+    scenes = [card("p.jpg"), text("counter"), text("versus")]
+    assert timeline._backdrops(scenes) == [None, None, None]
+    scenes = [card("p.jpg"), text("counter"), img("image", "i.jpg")]
+    assert timeline._backdrops(scenes) == [None, "i.jpg", None]
 
 
 def test_pas_de_fond_sans_image():
     assert timeline._backdrops([text("counter"), text("quote")]) == [None, None]
-
-
-def test_la_photo_d_une_fiche_et_les_images_d_un_tableau_comptent():
-    scenes = [text("versus"), {"type": "person-card", "props": {"photo": "p.jpg"}}]
-    assert timeline._backdrops(scenes) == ["p.jpg", None]
-    scenes = [text("mascot"), {"type": "artwork", "props": {"image": "w.jpg"}}]
-    assert timeline._backdrops(scenes) == ["w.jpg", None]
 
 
 def test_les_types_sans_fond_n_en_recoivent_pas():
