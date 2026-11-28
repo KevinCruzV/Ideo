@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { chapterFit } from "../chrome/ChapterLabel";
+import { coverTitleFit } from "../Cover";
 import { layout } from "../theme";
 import { FitOptions, fitText, splitKey, textWidth } from "./fit";
 
@@ -107,12 +107,11 @@ describe("plafonds de texte à l'écran", () => {
     }
   });
 
-  test("le titre tient dans le bandeau", () => {
+  test("le titre tient sur la couverture", () => {
     for (const sample of SAMPLES) {
       for (const n of lengths(TITLE_CAP)) {
         const title = sized(sample, n);
-        const fit = chapterFit({ part: 8, total: 8, title, label: "Partie" });
-        expect(fit.lines.every((line) => !line.includes("…")), title).toBe(true);
+        expect(coverTitleFit(title).lines.every((line) => !line.includes("…")), title).toBe(true);
       }
     }
   });

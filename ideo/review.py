@@ -279,7 +279,7 @@ def _part_findings(part: dict, n: int, out: list, lang: str = "fr") -> None:
             out.append((3, *_line("liste-nue", _scene_where(n, i), "une liste de noms nus, sans chiffre ni explication",
                                  "Ajoute un chiffre ou un détail à chaque entrée, ou remplace la scène par un chiffre ou une citation")))
     for a, b in zip(range(1, count), range(2, count + 1)):
-        if scenes[a - 1].get("type") == scenes[b - 1].get("type"):
+        if scenes[a - 1].get("type") == scenes[b - 1].get("type") != "image":
             out.append((3, *_line("meme-type-suite", f"{where}, scènes {a} et {b}", f"deux scènes de suite du même type « {scenes[a - 1].get('type')} »",
                                  "Change le type d'une des deux pour varier le visuel")))
             break

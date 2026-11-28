@@ -98,6 +98,11 @@ def test_same_type_twice_in_a_row(job):
     assert not only(plan_of(scene(), scene(kind="person-card", props={"name": "n"})), job, "du même type")
 
 
+def test_two_photos_in_a_row_are_fine(job):
+    photos = plan_of(scene(kind="image", props={"query": "oil rig"}), scene(kind="image", props={"query": "tanker ship"}))
+    assert not only(photos, job, "du même type")
+
+
 def test_more_than_four_mascots(job):
     many = plan_of(*[scene(kind="mascot" if i % 2 else "stamp", props={"bubble": "b"} if i % 2 else {"text": "t"}) for i in range(12)])
     assert only(many, job, "mascot")

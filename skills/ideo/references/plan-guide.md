@@ -25,7 +25,7 @@ UNE histoire, pas des faits alignés :
 - Chaque `say` dit son lien avec la scène d'avant (cause, conséquence, opposition, temps passé : "Résultat", "Mais dix ans plus tard", "C'est là que", "Face à ça", "Le problème"). Deux scènes qu'on peut échanger sans que ça se voie : il manque le lien.
 - Date ou lieu dans la source : dans `kicker`, et l'année dans `say` si elle aide.
 - Dernière scène : la réponse à l'accroche en une phrase claire, pas une ouverture vague.
-- `title` : affiché en haut toute la vidéo, 40 caractères au plus (espaces compris).
+- `title` : écrit sur la couverture, 40 caractères au plus (espaces compris).
 - `src` de chaque scène : le `[mm:ss]` du paragraphe qui la justifie. Rien que la source : aucun fait, chiffre, nom ou date ajouté.
 - Transcription automatique : un nom propre seulement si tu le reconnais avec certitude, bien orthographié, sinon le rôle ("le président de l'époque").
 - Jamais de sponsor, promotion, appel à s'abonner ou vie de la chaîne : aucun minutage (`src`, citation, `sfx`) entre a et b d'une ligne `[passage sponsorisé a à b, ignoré]` ou `[passage probablement sponsorisé a à b, ignoré]`. Ne nomme jamais une marque ou un produit que la vidéo est payée pour promouvoir.
@@ -124,7 +124,7 @@ Recopie exactement les noms de props et de `el`. * = obligatoire ; omets une pro
 
 Collages : personne historique connue (savant, chef d'État, artiste), jamais dans un fait divers ni pour une personne privée : `ideo photo JOB "<nom>"` une fois par personne avant d'écrire. Si la réponse n'est pas « aucune photo libre », `"photo": true` sur ses cartes (`name` = son nom), sinon la carte reste sans photo. Œuvre citée : `ideo photo JOB "<titre>"`, scène `artwork` seulement si l'image est trouvée, ce titre dans `title`. Marque citée : `ideo photo JOB "<marque>"`, scène `artwork` avec son nom dans `title`, sans `artist`.
 
-Photos : un lieu, un objet, un animal, une machine ou un événement que le spectateur gagne à voir en vrai. Avant d'écrire, une seule commande pour toutes les recherches : `ideo image JOB "eiffel tower" "oil rig"` (2 à 4 mots anglais concrets par recherche). Chaque ligne `OK image : « <recherche> » : aucune image` : pas de scène `image` pour elle. Sinon, scène `image` avec cette recherche dans `query`. Au plus 1 scène sur 4, jamais deux de suite, jamais pour montrer une personne (c'est `person-card`).
+Photos : un lieu, un objet, un animal, une machine ou un événement que le spectateur gagne à voir en vrai. Avant d'écrire, une seule commande pour toutes les recherches : `ideo image JOB "eiffel tower" "oil rig"` (2 à 4 mots anglais concrets par recherche). Chaque ligne `OK image : « <recherche> » : aucune image` : pas de scène `image` pour elle. Sinon, scène `image` avec cette recherche dans `query`. Cherche large (6 à 10 recherches) : une vraie image vaut mieux qu'un écran de texte. Vise au moins une scène sur trois avec une vraie image (`image`, `artwork` ou `person-card` avec photo) ; deux photos de suite vont bien si elles montrent deux choses différentes. Jamais pour montrer une personne (c'est `person-card`), jamais deux fois la même recherche.
 
 Premier niveau du plan, à côté de `"parts"`, seulement si ça s'applique :
 - `"ton": "pose"` (biographie, histoire, fait divers, sujet grave) : voix posée en version finale. Sinon, voix dynamique.
@@ -173,7 +173,7 @@ Un exemple par type :
 
 ## 8. Variété
 
-- Jamais deux fois de suite le même type.
+- Jamais deux fois de suite le même type, sauf `image` (deux photos différentes).
 - `key-title` : 1 par acte au plus. `mascot` : 4 par vidéo au plus, jamais deux de suite. `versus` : 2 par vidéo au plus.
 - Montre une vraie photo dès qu'une personne, un lieu ou un objet cité en a une (ideo photo, ideo image). Sinon un chiffre, une date ou une citation à l'écran. Le texte seul à l'écran reste court.
 - Corps (santé, sommeil, sport, posture, organe) : des `body` avec la posture et les zones en `marks`. Lieu qui compte (pays, trajet, frontière) : une `map`. Deux camps, deux époques, avant et après : `versus` ou `object-state`. Trois dates ou plus : `timeline`. Deux nombres à comparer : `shape-diagram` avec `unit`.

@@ -4,12 +4,8 @@ import { SegmentAudioContext, SfxWave } from "./chrome/AudioWave";
 import { Background } from "./chrome/Background";
 import { Captions } from "./chrome/Captions";
 import { ChapterCard } from "./chrome/ChapterCard";
-import { ChapterLabel } from "./chrome/ChapterLabel";
-import { Progress } from "./chrome/Progress";
-import { Watermark } from "./chrome/Watermark";
 import { BeatsContext, localBeats } from "./scenes/beats";
 import { cleanItems, earlyItems, str } from "./scenes/coerce";
-import { punchCuts } from "./scenes/punch";
 import { resolveScene } from "./scenes/registry";
 import { SceneFrame } from "./scenes/SceneFrame";
 import { Timeline } from "./types";
@@ -24,13 +20,12 @@ export const Short: React.FC<Timeline> = (timeline) => {
         const props = segment.props && typeof segment.props === "object" ? segment.props : {};
         const duration = Math.max(1, segment.to - segment.from);
         const beats = localBeats(segment.beats, segment.from, segment.to);
-        const cuts = punchCuts([...(segment.items ?? []).map((it) => Math.round(it.at - segment.from)), ...beats], duration);
         const kicker = str(props.kicker);
         return (
           <Sequence key={`${segment.kind}-${i}`} from={segment.from} durationInFrames={duration} layout="none">
               <SegmentAudioContext.Provider value={segment.audio && Array.isArray(segment.audio.levels) ? { kind: segment.audio.kind, start: segment.audio.from - segment.from, levels: segment.audio.levels } : null}>
               <BeatsContext.Provider value={beats}>
-              <SceneFrame props={props} duration={duration} cuts={cuts} type={segment.kind === "scene" ? segment.type : undefined}>
+              <SceneFrame props={props} type={segment.kind === "scene" ? segment.type : undefined}>
                 <Scene props={props} items={segment.type === "object-state" ? cleanItems(segment.items) : earlyItems(cleanItems(segment.items), segment.from)} from={segment.from} to={segment.to} />
               </SceneFrame>
               </BeatsContext.Provider>
@@ -46,9 +41,6 @@ export const Short: React.FC<Timeline> = (timeline) => {
           </Sequence>
         ) : null,
       )}
-      <ChapterLabel chapter={timeline.chapter} watermark={timeline.watermark} />
-      <Watermark text={timeline.watermark} />
-      <Progress chapter={timeline.chapter} segments={timeline.segments} />
       <Captions groups={timeline.captions} />
     </AbsoluteFill>
   );

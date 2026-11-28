@@ -8,6 +8,10 @@ describe("cadre de scène", () => {
     expect("EXIT_FRAMES" in sceneFrame).toBe(false);
   });
 
+  test("le texte reste immobile : ni zoom lent ni saut de cadrage", () => {
+    expect("DRIFT_SCALE" in sceneFrame).toBe(false);
+  });
+
   test("les scènes plein cadre ne sont pas réduites", () => {
     expect(frameScale("image")).toBe(1);
     expect(frameScale("artwork")).toBe(1);
