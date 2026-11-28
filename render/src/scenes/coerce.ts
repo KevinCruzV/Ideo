@@ -82,11 +82,11 @@ export const variantOf = (value: unknown, count: number): number => {
   return ((Math.round(n) % count) + count) % count;
 };
 
-export const listRows = (items: unknown[]): string[] =>
+export const listRows = (items: unknown[], max = 6): string[] =>
   items
     .map((v) => (typeof v === "number" ? "" : str(v)))
     .filter((v) => v.length > 0)
-    .slice(0, 6);
+    .slice(0, max);
 
 export const biggestIndex = (values: unknown[]): number => {
   let best = -1;

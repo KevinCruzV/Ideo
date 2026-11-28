@@ -15,7 +15,7 @@ export const cellAts = (count: number, items: TimelineItem[], from: number, to: 
 
 export const IconGrid: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const cells = Array.isArray(props.cells) ? props.cells : [];
-  const labels = listRows(cells.map((c) => (c && typeof c === "object" ? (c as Record<string, unknown>).label : c)));
+  const labels = listRows(cells.map((c) => (c && typeof c === "object" ? (c as Record<string, unknown>).label : c)), 9);
   const rows = labels.length > 0 ? labels : ["…"];
   return <Rows props={props} rows={rows} ats={cellAts(rows.length, items, from, to)} />;
 };

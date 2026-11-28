@@ -34,6 +34,12 @@ describe("listRows", () => {
     expect(listRows(["1", "2", "3", "4", "5", "6", "7", "8"])).toHaveLength(6);
   });
 
+  test("accepte un maximum choisi, neuf pour la grille d'icônes", () => {
+    const nine = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
+    expect(listRows(nine, 9)).toHaveLength(9);
+    expect(listRows(nine)).toHaveLength(6);
+  });
+
   test("lit le libellé des objets", () => {
     expect(listRows([{ label: "X" }])).toEqual(["X"]);
   });
