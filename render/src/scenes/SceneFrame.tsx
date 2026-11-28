@@ -21,7 +21,9 @@ export const BLEED_TYPES: ReadonlySet<string> = new Set(["image", "artwork", "pe
 
 export const frameScale = (type?: string): number => (type && BLEED_TYPES.has(type) ? 1 : layout.safeScale);
 
-export const bigDate = (kicker: string): boolean => /(^|\D)(1\d{3}|20\d{2})(\D|$)/.test(kicker);
+const YEAR = /(?<!\d)(?<!\b(?:vol|article|n°)\.?\s*)(?:1[5-9]\d{2}|20\d{2})(?!\d)(?!\s*(?:euros?\b|€|km\b|m\b))/i;
+
+export const bigDate = (kicker: string): boolean => YEAR.test(kicker);
 
 export const framedImage = (type: string | undefined, props: Record<string, unknown>): boolean =>
   type === "image" && photoSource(props.image) !== null && props.frame !== "plein";
