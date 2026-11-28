@@ -218,6 +218,8 @@ def _gap(names: list[str], index: int, scenes: dict, after_clip: bool) -> float:
         return GAP_SUSPENSE - CLIP_PAD if after_clip else GAP_SUSPENSE
     if scene and scene.get("break") is True:
         return GAP_BREAK - CLIP_PAD if after_clip else GAP_BREAK
+    if index > 0 and names[index - 1] == "seg_00_hook" and names[index] != "seg_99_outro" and not after_clip:
+        return GAP_HOOK
     if scene and scene.get("tension") is True:
         return 0.0 if after_clip else GAP_TENSION
     if names[index] == "seg_99_outro":

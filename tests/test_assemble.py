@@ -2,7 +2,7 @@ import wave
 
 import pytest
 
-from ideo import assemble, common
+from ideo import assemble, common, plan_check
 
 DURATIONS = [0.8, 1.0, 1.0, 1.0, 1.0, 0.6, 0.8]
 NAMES = ["seg_00_hook", "seg_01", "seg_02", "seg_03", "seg_04", "seg_05", "seg_99_outro"]
@@ -215,3 +215,13 @@ def test_a_tense_scene_follows_almost_without_pause():
     assert assemble._gap(names, 2, scenes, False) == assemble.GAP_TENSION
     assert assemble.GAP_TENSION < assemble.GAP_SCENE / 2
 
+
+
+def test_the_scene_after_the_hook_keeps_the_hook_pause_even_when_tense():
+    names = ["seg_00_hook", "seg_01", "seg_02", "seg_99_outro"]
+    scenes = {"seg_01": {"type": "stamp", "tension": True}}
+    assert assemble._gap(names, 1, scenes, False) == assemble.GAP_HOOK
+    assert assemble._gap(names, 1, {"seg_01": {"type": "stamp", "tension": True, "break": True}}, False) == assemble.GAP_BREAK
+    assert assemble._gap(names, 1, scenes, True) == 0.0
+    planned = [{"type": "stamp", "tension": True}, {"type": "stamp"}]
+    assert plan_check.pause_seconds(planned) == pytest.approx(plan_check.GAP_HOOK + plan_check.GAP_SCENE * 2)
