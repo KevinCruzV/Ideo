@@ -3,6 +3,9 @@ import { biggestIndex, cleanItems, initials, listRows, photoSource, str, strList
 import { fitText, splitKey, textWidth } from "../text/fit";
 import { cellAts } from "./IconGrid";
 import { rowSize } from "./Rows";
+import { QUOTE_SIZE } from "./Quote";
+import { CAPTION_FONT } from "../chrome/Captions";
+import { layout } from "../theme";
 import { fadeOf } from "./Fade";
 import { sideParts } from "./Versus";
 import { enterFor, stateIndex, stateTimes } from "./timing";
@@ -47,13 +50,18 @@ describe("listRows", () => {
 });
 
 describe("taille des lignes", () => {
-  test("peu de lignes sont plus grosses, six restent à 52", () => {
-    expect(rowSize(1)).toBeGreaterThanOrEqual(64);
-    expect(rowSize(3)).toBeGreaterThanOrEqual(64);
-    expect(rowSize(1)).toBeLessThanOrEqual(72);
-    expect(rowSize(6)).toBe(52);
-    expect(rowSize(9)).toBe(52);
+  test("une liste courte s'affiche nettement plus gros que les sous-titres", () => {
+    for (const n of [1, 2, 3]) expect(rowSize(n) * layout.safeScale).toBeGreaterThanOrEqual(CAPTION_FONT * 1.4);
+  });
+
+  test("même six lignes restent plus grosses que les sous-titres", () => {
+    expect(rowSize(6) * layout.safeScale).toBeGreaterThan(CAPTION_FONT);
+    expect(rowSize(9)).toBe(rowSize(6));
     for (let n = 1; n < 9; n++) expect(rowSize(n + 1)).toBeLessThanOrEqual(rowSize(n));
+  });
+
+  test("une citation s'affiche plus gros que les sous-titres", () => {
+    expect(QUOTE_SIZE * layout.safeScale).toBeGreaterThan(CAPTION_FONT);
   });
 });
 

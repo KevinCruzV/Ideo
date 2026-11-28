@@ -8,18 +8,9 @@ import { Fade } from "./Fade";
 export const asRows = (value: unknown): string[] =>
   listRows(Array.isArray(value) ? value : strList(value, 6));
 
-export const rowSize = (count: number): number =>
-  count <= 1
-    ? 72
-    : count === 2
-      ? 68
-      : count === 3
-        ? 64
-        : count === 4
-          ? 60
-          : count === 5
-            ? 56
-            : 52;
+const ROW_SIZES = [104, 96, 88, 80, 72, 64];
+
+export const rowSize = (count: number): number => ROW_SIZES[Math.min(ROW_SIZES.length, Math.max(1, count)) - 1];
 
 export const RULE = "rgba(236,232,225,.22)";
 
