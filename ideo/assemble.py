@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ideo import common, music, pacing, textmatch, transitions, voice
+from ideo import common, music, pacing, textmatch, voice
 
 RATE = 48000
 GAP_HOOK = 0.60
@@ -202,10 +202,6 @@ def _mix_music(raw: Path, offsets: list, job: Path, out_dir: Path, work: Path, l
         raise
     except Exception as err:
         info = {"signature": music.signature(job), "track": None, "error": str(err)}
-    try:
-        info["transitions"] = transitions.mix(raw, rounded)
-    except Exception as err:
-        info["transitions"] = {"enabled": False, "count": 0, "error": str(err)}
     return info
 
 

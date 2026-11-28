@@ -1,6 +1,6 @@
 # Ideo
 
-Plugin Claude Code qui transforme une vidéo YouTube en vidéo verticale courte (1080x1920) qui l'explique : voix off, formes en papier découpé, sous-titres karaoké, et les vraies voix de la source sur les citations.
+Plugin Claude Code qui transforme une vidéo YouTube en vidéo verticale courte (1080x1920) qui l'explique : voix off, photos et textes sur fond sombre dans un style documentaire sobre, sous-titres karaoké, et les vraies voix de la source sur les citations.
 
 Une seule vidéo par défaut (1 min 05 à 5 min : TikTok ne rémunère que les vidéos de plus d'une minute). Plusieurs parties seulement si le contenu dépasse 5 minutes.
 
@@ -34,11 +34,11 @@ Réglages facultatifs dans `config.json` à la racine (fichier ignoré par git) 
 
 ## Le skill se relit, se contrôle et apprend
 
-- Avant le rendu, `check` refuse les erreurs et signale des points à relire (année sans date à l'écran, pays cités sans drapeau, rythme haché, scène trop chargée) que le modèle corrige en un passage.
+- Avant le rendu, `check` refuse les erreurs et signale des points à relire (année sans date à l'écran, rythme haché, scène trop chargée) que le modèle corrige en un passage.
 - Après le rendu, un contrôle automatique écrit `out/qc.md` (silences, scènes figées, sous-titres, volume, durée).
 - Tes remarques sur une vidéo deviennent des leçons dans `skills/ideo/references/lecons.md`, relues à chaque vidéo. Une faute qui revient sur deux vidéos devient une leçon toute seule.
-- Les défauts que seul du code peut corriger et les dessins qui ont manqué s'accumulent dans `retours.md`.
-- Toutes les 5 vidéos environ, le skill lance lui-même `/ideo:entretien` en arrière-plan, sur un modèle plus capable : il corrige les défauts accumulés, ajoute les dessins manquants et range les leçons. Il ne garde ses changements que si tous les tests passent, et ne pousse jamais sur GitHub.
+- Les défauts que seul du code peut corriger s'accumulent dans `retours.md`.
+- Toutes les 5 vidéos environ, le skill lance lui-même `/ideo:entretien` en arrière-plan, sur un modèle plus capable : il corrige les défauts accumulés, range les leçons. Il ne garde ses changements que si tous les tests passent, et ne pousse jamais sur GitHub.
 
 Pour récupérer les améliorations sur un autre Mac : `git pull`. Pour partager celles faites sur ce Mac : `git push` (leçons, retours et entretiens sont des fichiers du dépôt).
 
@@ -49,7 +49,7 @@ Tout est dans `jobs/<id de la vidéo>/` :
 - `plan.json` : le plan (tu peux modifier `hook` et `say` à la main, puis redemander le rendu)
 - `plan.md` : le plan lisible, à relire avant le rendu
 - `out/video.mp4` (ou `out/partie-01.mp4`, ...) : la vidéo
-- `out/cover.png` (ou `out/cover-01.png`, ...) : la couverture (titre, dessin ou photo de la personne principale, accroche), à choisir comme couverture au moment de publier
+- `out/cover.png` (ou `out/cover-01.png`, ...) : la couverture (titre sur la photo de la personne principale, ou sur fond noir), à choisir comme couverture au moment de publier
 - `out/sources.md` : les liens minutés vers les passages de la source
 - `out/description.txt` : la description à publier
 - `logs/progress.log` : le début, la fin et la durée de chaque étape. `python -m ideo suivi <job>` dit l'étape en cours, son avancement (images rendues pour le rendu) et signale un blocage. Une commande muette pendant 10 minutes est arrêtée et l'étape échoue avec un message clair.

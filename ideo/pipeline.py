@@ -16,7 +16,7 @@ VOICE_FILES = ("voice-info.json", "voice-quality.json", "voice-prosody.json", "v
 PART_FILES = ASSEMBLY_FILES + VOICE_FILES
 SCORE_FILES = ("voice-quality.json", "voice-prosody.json")
 RENDER_CODE = ("align", "assemble", "countries", "i18n", "music", "openverse", "pacing", "photo", "render", "scene_schema", "sfx",
-               "timeline", "transitions")
+               "timeline")
 VOICE_CODE = ("align", "eleven", "fidelity", "hookvoice", "lexicon", "numbers", "pacing", "prosody", "textmatch", "voice")
 REPO = Path(__file__).resolve().parent.parent
 REDONE: set[int] = set()

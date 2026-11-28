@@ -73,9 +73,9 @@ def _scene_alerts(where: str, timeline: dict, offsets: list) -> list[tuple[str, 
         at = f"{where}, scène {number} (à {_sec(seg['from'] / fps)})"
         if items:
             delay = (items[0]["at"] - seg["from"]) / fps
-            if delay > FIRST_ITEM_SECONDS and not (props.get("kicker") or props.get("picto")):
+            if delay > FIRST_ITEM_SECONDS and not props.get("kicker"):
                 alerts.append(("premier-element-tardif", f"{at} : le premier élément arrive {_sec(delay)} après le début, écran vide. "
-                              "Ancre le premier item sur un mot du début de « say » ou ajoute un « kicker » ou un « picto »."))
+                              "Ancre le premier item sur un mot du début de « say » ou ajoute un « kicker »."))
         has_clip = index < len(offsets) and offsets[index].get("clip")
         if seg.get("type") == "quote" or has_clip:
             continue

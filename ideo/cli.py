@@ -4,7 +4,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from ideo import boucles, codes, common, cost, countries, eleven, entretien, history, learn, lexicon, music, openverse, photo, pipeline, plan_check, qc, retours, review, rythme, setup_voix, suivi
+from ideo import boucles, codes, common, cost, eleven, entretien, history, learn, lexicon, music, openverse, photo, pipeline, plan_check, qc, retours, review, rythme, setup_voix, suivi
 
 USAGE = ("usage : python -m ideo prepare <url> | cost <job> | check <job> [--sans-relecture] | produce <job> [--part N] [--payer] "
          "| qc <job> | status <job> | deepen <job> | learn \"<leçon>\" | learn --bug \"<constat>\" [job] | learn --prononciation \"mot=graphie\" [--lang fr] "
@@ -165,7 +165,7 @@ def run(cmd: str, arg: str, part: int | None, opts: dict | None = None) -> tuple
         job, info = pipeline.prepare(arg)
         return [f"OK prepare : {job} ({info['words']} mots, langue {info['lang']}, {info['paragraphs']} paragraphes, "
                 f"{info['sfx']} sons). Transcription : {job / 'transcript_compact.md'} ({cost.reading_note(job)}). "
-                f"Coût estimé : {cost.line(job)}.{cost.advice(job)}{setup_voix.install_note(info['lang'])}{_drawings_tail(job)}{_notice_tail()}"], 0
+                f"Coût estimé : {cost.line(job)}.{cost.advice(job)}{setup_voix.install_note(info['lang'])}{_notice_tail()}"], 0
     if cmd == "rythme":
         return _rythme(arg, opts), 0
     job = pipeline.resolve_job(arg)
@@ -197,18 +197,11 @@ def run(cmd: str, arg: str, part: int | None, opts: dict | None = None) -> tuple
         stats = result["stats"]
         plan = stats["plan"]
         _safely(history.note_plan, job, stats["lang"], stats["source"], stats["scenes"])
-        _safely(history.note_drawings, job, review.drawings_of(plan))
-        flag_pairs = []
         for wish in _safely(history.new_wishes, job, plan.get("wishes") or []) or []:
-            hit = countries.flag_wish(wish)
-            if hit:
-                flag_pairs.append(("drapeau-existe", f"RELIRE : Plan : le drapeau de {hit[1]} existe : écris « flag:{hit[0]} »"))
-            else:
-                _safely(retours.add_wish, wish)
+            _safely(retours.add_wish, wish)
         count = len(plan["parts"])
         what = "1 vidéo" if count == 1 else f"{count} parties"
         pairs = [] if opts.get("sans_relecture") else review.relire_coded(job, plan, stats["seconds"])
-        pairs = flag_pairs + pairs
         if pairs:
             _safely(history.add_relire, job, [c for c, _ in pairs])
         lines = [text for _, text in pairs]
@@ -230,14 +223,6 @@ def run(cmd: str, arg: str, part: int | None, opts: dict | None = None) -> tuple
     if cmd == "suivi":
         return [f"OK suivi : {suivi.rapport(job)}"], 0
     return [f"OK deepen : nouveau job {pipeline.deepen(job)}"], 0
-
-
-def _drawings_tail(job) -> str:
-    seen = _safely(history.recent_drawings, job) or {}
-    names = [name for name in seen][:12]
-    if not names:
-        return ""
-    return f" Dessins déjà utilisés dans les 3 dernières vidéos, à éviter : {', '.join(names)}."
 
 
 def _rythme(arg: str, opts: dict) -> list[str]:

@@ -59,27 +59,6 @@ def test_year_regex_bounds(job):
         assert bool(only(plan_of(scene(say=say), kicker=False), job, "année")) is expected, say
 
 
-def test_less_than_half_the_scenes_with_a_drawing(job):
-    plan = plan_of(*[scene() for _ in range(4)], scene(kind="mascot", props={"bubble": "b"}))
-    found = only(plan, job, "dessin")
-    assert found and "scène" in found[0]
-    drawn = plan_of(*[scene(props={"text": "T", "picto": "globe"}) for _ in range(3)], scene())
-    assert not only(drawn, job, "dessin")
-
-
-def test_an_artwork_scene_counts_as_a_drawing(job):
-    art = scene(kind="artwork", props={"title": "La nuit étoilée"})
-    plan = plan_of(*[art for _ in range(3)], scene())
-    assert not only(plan, job, "dessin")
-
-
-def test_longest_scenes_without_drawing_are_named(job):
-    long_say = " ".join(["mot"] * 25)
-    plan = plan_of(scene(), scene(say=long_say), scene(), scene(say=long_say + " de plus"))
-    found = only(plan, job, "dessin")[0]
-    assert "2" in found and "4" in found
-
-
 def test_bare_name_lists(job):
     bare = plan_of(scene(kind="fact-chips", props={"chips": ["Chine", "Inde", "Brésil"]}))
     assert only(bare, job, "noms nus")
@@ -250,15 +229,6 @@ def test_three_word_names_are_bare_too(job):
     assert not only(plan_of(scene(kind="stack-list", props={"items": ["Les États Unis d'Amérique", "Un long nom"]})), job, "noms nus")
 
 
-def test_icon_grid_without_any_picto_is_flagged_even_with_long_labels(job):
-    long_labels = plan_of(scene(kind="icon-grid", props={"cells": [{"label": "Les grandes puissances du monde"},
-                                                                    {"label": "Les petits pays en développement"}]}))
-    assert only(long_labels, job, "noms nus") or only(long_labels, job, "sans dessin")
-    drawn = plan_of(scene(kind="icon-grid", props={"cells": [{"label": "Les grandes puissances du monde", "picto": "globe"},
-                                                              {"label": "Les petits pays en développement"}]}))
-    assert not only(drawn, job, "noms nus")
-
-
 def test_more_than_two_versus_scenes(job):
     many = plan_of(*[scene(kind="versus" if i % 2 else "stamp", props={"left": "a", "right": "b"} if i % 2 else {"text": "t"})
                      for i in range(10)])
@@ -329,42 +299,6 @@ def codes_of(plan, job, seconds=120):
     return [c for c, _ in review.coded(plan, job, seconds)]
 
 
-def test_country_name_without_its_flag(job):
-    grid = plan_of(scene(kind="icon-grid", props={"cells": [{"label": "Chine", "picto": "globe"}, {"label": "Inde", "shape": "circle"}]}))
-    found = [t for c, t in review.coded(grid, job, 120) if c == "pays-sans-drapeau"]
-    assert len(found) == 1 and "Partie 1, scène 1" in found[0]
-    assert "flag:cn" in found[0] and "flag:in" in found[0] and found[0].startswith("RELIRE : ")
-
-
-def test_country_with_its_flag_is_fine(job):
-    grid = plan_of(scene(kind="icon-grid", props={"cells": [{"label": "Chine", "picto": "flag:cn"}, {"label": "Inde", "picto": "flag:in"}]}))
-    assert "pays-sans-drapeau" not in codes_of(grid, job)
-    one = plan_of(scene(kind="icon-grid", props={"cells": [{"label": "Chine", "picto": "flag:cn"}, {"label": "Inde", "picto": "globe"}]}))
-    found = [t for c, t in review.coded(one, job, 120) if c == "pays-sans-drapeau"]
-    assert len(found) == 1 and "flag:in" in found[0] and "flag:cn" not in found[0]
-
-
-def test_versus_sides_chips_and_stack_items(job):
-    versus = plan_of(scene(kind="versus", props={"left": "États-Unis", "right": "URSS"}))
-    text = [t for c, t in review.coded(versus, job, 120) if c == "pays-sans-drapeau"][0]
-    assert "flag:us" in text and "flag:su" in text and "left_picto" in text
-    assert "pays-sans-drapeau" not in codes_of(plan_of(scene(kind="versus", props={
-        "left": "États-Unis", "right": "URSS", "left_picto": "flag:us", "right_picto": "flag:su"})), job)
-    assert "pays-sans-drapeau" in codes_of(plan_of(scene(kind="fact-chips", props={"chips": ["Chine", "x 12"]})), job)
-    assert "pays-sans-drapeau" in codes_of(plan_of(scene(kind="stack-list", props={"items": ["Brazil", "Inde 2e"]})), job)
-
-
-def test_scene_picto_flag_counts_for_lists(job):
-    ok = plan_of(scene(kind="stack-list", props={"items": ["Chine", "autre chose"], "picto": "flag:cn"}))
-    assert "pays-sans-drapeau" not in codes_of(ok, job)
-
-
-def test_not_a_bare_country_name_is_not_flagged(job):
-    plan = plan_of(scene(kind="fact-chips", props={"chips": ["Chine 18 %", "La Chine", "Paris"]}))
-    assert "pays-sans-drapeau" not in codes_of(plan, job)
-    assert "pays-sans-drapeau" not in codes_of(plan_of(scene(kind="stamp", props={"text": "Chine"})), job)
-
-
 def test_overloaded_scenes(job):
     long = "Un texte assez long pour dépasser"
     marks = [{"at": "1991", "label": "Une très longue étiquette de repère ici"}] * 5
@@ -395,42 +329,11 @@ def test_overloaded_advice_says_to_split(job):
 def test_new_lessons_exist():
     from ideo import codes
 
-    assert "flag:" in codes.LESSONS["pays-sans-drapeau"] and "scene-trop-chargee" in codes.LESSONS
+    assert "scene-trop-chargee" in codes.LESSONS
     assert codes.error_code("S : « props.picto » : « flag:xx » n'est pas un drapeau connu. Écris") == "drapeau-inconnu"
 
 
 BRICS = "La Russie, l'Inde, la Chine et l'Afrique du Sud forment les BRICS en deux mille neuf pour peser ensemble."
-
-
-def test_say_citing_three_countries_without_flags(job):
-    plan = plan_of(scene(kind="timeline", say=BRICS, props={"marks": [{"at": "2009", "label": "BRICS créés"}]}))
-    found = [t for c, t in review.coded(plan, job, 120) if c == "pays-cites-sans-drapeaux"]
-    assert len(found) == 1
-    line = found[0]
-    assert line.startswith("RELIRE : Partie 1, scène 1 : le texte cite 4 pays (Russie, Inde, Chine, Afrique du Sud) sans montrer leurs drapeaux.")
-    assert "« icon-grid »" in line and '{"picto": "flag:ru", "label": "Russie"}' in line and '{"picto": "flag:za", "label": "Afrique du Sud"}' in line
-
-
-def test_two_countries_are_not_enough(job):
-    plan = plan_of(scene(say="La Russie et la Chine signent un accord important cette année là."))
-    assert "pays-cites-sans-drapeaux" not in codes_of(plan, job)
-
-
-def test_any_flag_in_the_scene_silences_it(job):
-    grid = plan_of(scene(kind="icon-grid", say=BRICS, props={"cells": [{"label": "Russie", "picto": "flag:ru"}, {"label": "x"}]}))
-    assert "pays-cites-sans-drapeaux" not in codes_of(grid, job)
-    versus = plan_of(scene(kind="versus", say=BRICS, props={"left": "a", "right": "b", "left_picto": "flag:us"}))
-    assert "pays-cites-sans-drapeaux" not in codes_of(versus, job)
-    chosen = plan_of(scene(say=BRICS, props={"text": "T", "picto": "flag:in"}))
-    assert "pays-cites-sans-drapeaux" not in codes_of(chosen, job)
-    other = plan_of(scene(say=BRICS, props={"text": "T", "picto": "globe"}))
-    assert "pays-cites-sans-drapeaux" in codes_of(other, job)
-
-
-def test_automatic_lesson_for_cited_countries():
-    from ideo import codes
-
-    assert "icon-grid" in codes.LESSONS["pays-cites-sans-drapeaux"] and "drapeau-existe" in codes.LESSONS
 
 
 ROUTE_SAY = "La route de la soie reliait la Chine et l'Inde en traversant de nombreuses montagnes très hautes."
@@ -542,21 +445,9 @@ def card(name, **look):
     return scene(kind="person-card", props={"name": name, **look})
 
 
-def test_person_card_without_any_appearance_prop(job):
-    plan = plan_of(card("A", job="police"), card("B"), scene(), card("C"))
-    found = [t for c, t in review.coded(plan, job, 120) if c == "personnage-sans-apparence"]
-    assert len(found) == 1 and "scènes 2, 4" in found[0] and found[0].startswith("RELIRE : ")
-
-
 def test_photo_card_needs_no_appearance(job):
     plan = plan_of(scene(kind="person-card", props={"name": "A", "photo": True}))
     assert "personnage-sans-apparence" not in codes_of(plan, job)
-
-
-def test_two_different_people_with_the_same_look(job):
-    plan = plan_of(card("A", job="police", gender="man"), scene(), card("B", gender="man", job="police"))
-    found = [t for c, t in review.coded(plan, job, 120) if c == "personnages-identiques"]
-    assert len(found) == 1 and "scènes 1 et 3" in found[0]
 
 
 def test_same_person_keeps_the_same_look_without_warning(job):
@@ -568,24 +459,6 @@ def test_different_looks_are_fine(job):
     plan = plan_of(card("A", job="police", gender="man"), scene(), card("B", job="police", gender="woman"))
     codes = codes_of(plan, job)
     assert "personnages-identiques" not in codes and "personnage-sans-apparence" not in codes
-
-
-def test_same_picto_more_than_twice_in_a_video(job):
-    plan = plan_of(*[scene(props={"text": "x", "picto": "knife"}) if i % 2 == 0 else scene(kind="versus", props={"left": "a", "right": "b", "left_picto": "knife", "right_picto": "coffin"})
-                     for i in range(4)])
-    found = [t for c, t in review.coded(plan, job, 120) if c == "picto-repete"]
-    assert len(found) == 1 and "« knife » (4 fois)" in found[0]
-
-
-def test_picto_in_icon_grid_cells_counts_and_twice_is_fine(job):
-    cells = {"cells": [{"picto": "globe", "label": "a"}, {"picto": "globe", "label": "b"}]}
-    assert "picto-repete" not in codes_of(plan_of(scene(kind="icon-grid", props=cells)), job)
-    assert "picto-repete" in codes_of(plan_of(scene(kind="icon-grid", props=cells), scene(props={"text": "x", "picto": "globe"})), job)
-
-
-def test_flags_never_count_as_repeated_pictos(job):
-    plan = plan_of(*[scene(props={"text": "x", "picto": "flag:fr"}) for _ in range(4)])
-    assert "picto-repete" not in codes_of(plan, job)
 
 
 def test_person_card_introduced_late(job):
@@ -630,23 +503,3 @@ def test_dix_huit_scenes_par_minute_ne_sont_pas_hachees(job):
     assert only(plan_of(*[scene() for _ in range(50)]), job, "rythme haché", seconds=120)
 
 
-def _drawn(*pictos, obj=None):
-    scenes = [scene(props={"text": "x", "picto": p}) for p in pictos]
-    if obj:
-        scenes.append(scene(kind="object-state", props={"object": obj, "states": ["a", "b"]}))
-    return plan_of(*scenes)
-
-
-def test_drawings_of_a_plan_lists_pictos_and_objects_but_not_flags():
-    plan = _drawn("knife", "flag:fr", "knife", obj="scale")
-    assert review.drawings_of(plan) == ["knife", "object:scale"]
-
-
-def test_drawing_used_in_two_of_the_last_three_videos_is_flagged(job):
-    from ideo import history
-    history.note_drawings("a", ["object:scale", "globe"])
-    history.note_drawings("b", ["object:scale"])
-    history.note_drawings("c", ["globe"])
-    found = [t for c, t in review.coded(_drawn("coin", "globe", obj="scale"), job, 120) if c == "dessin-deja-vu"]
-    assert len(found) == 1 and "object:scale" in found[0] and "globe" in found[0]
-    assert "dessin-deja-vu" not in codes_of(_drawn("coin", "knife"), job)
