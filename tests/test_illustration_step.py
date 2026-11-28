@@ -7,7 +7,7 @@ def plan_with_illustrations(job, prompts):
     scenes = plan["parts"][0]["scenes"]
     for slot, prompt in zip((1, 3), prompts):
         scenes[slot] = {"type": "illustration", "say": scenes[slot]["say"],
-                        "props": {"prompt": prompt, "style": "argile"}, "items": [], "src": "0:02"}
+                        "props": {"prompt": prompt, "style": "argile", "tag": "Le bureau"}, "items": [], "src": "0:02"}
     common.save_json(job / "plan.json", plan)
     return plan
 

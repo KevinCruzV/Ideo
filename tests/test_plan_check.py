@@ -655,8 +655,9 @@ def test_accent_avec_espaces_autour_est_accepte(job_with_fixtures):
 
 
 def illus(prompt="a quiet study room lit by a single lamp", style="argile", **extra):
+    props = {"prompt": prompt, "style": style, "tag": "Le bureau", **extra}
     return {"type": "illustration", "say": "Une pièce silencieuse, une lampe, un cahier ouvert.",
-            "props": {"prompt": prompt, "style": style, **extra}, "items": [], "src": "0:02"}
+            "props": {k: v for k, v in props.items() if v is not None}, "items": [], "src": "0:02"}
 
 
 def put_illustrations(job, slots, **kwargs):
@@ -732,3 +733,16 @@ def test_an_unknown_style_is_refused(job_with_fixtures):
     put_illustrations(job_with_fixtures, [1], style="aquarelle")
     errors = plan_check.check_plan(job_with_fixtures)
     assert any("style" in e and "argile, trait" in e for e in errors), errors
+
+
+def test_an_illustration_without_tag_is_refused(job_with_fixtures):
+    put_illustrations(job_with_fixtures, [1], tag=None)
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any(e.startswith("Partie 1, scène 2 : ") and "« tag » manquante" in e and "si elle n'a pas pu être générée" in e
+               for e in errors), errors
+
+
+def test_an_illustration_with_an_empty_tag_is_refused(job_with_fixtures):
+    put_illustrations(job_with_fixtures, [1], tag="  ")
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("« props.tag »" in e for e in errors), errors

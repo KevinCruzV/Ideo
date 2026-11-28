@@ -150,8 +150,8 @@ SCHEMA = {
         "el": ("nodes.<i>", "links.<i>"),
     },
     "illustration": {
-        "required": {"prompt": TEXT, "style": ILLUSTRATION_STYLES},
-        "optional": {"tag": TEXT},
+        "required": {"prompt": TEXT, "style": ILLUSTRATION_STYLES, "tag": TEXT},
+        "optional": {},
         "el": ("tag",),
     },
     "versus": {
@@ -403,6 +403,12 @@ def _caps(kind: str, props: dict, where: str) -> list[str]:
     return errors
 
 
+MISSING_HINTS = {
+    ("illustration", "tag"): " C'est le texte affiché à la place de l'image si elle n'a pas pu être générée : "
+                             "écris qui ou quoi désigner (« Le créateur »).",
+}
+
+
 def accepted_props(kind: str) -> str:
     schema = SCHEMA[kind]
     return ", ".join(list(schema["required"]) + list(schema["optional"]))
@@ -417,7 +423,8 @@ def check_props(kind: str, props: dict, where: str) -> list[str]:
             errors.append(f"{where} : prop inconnue « {key} » pour « {kind} ». Props acceptées : {accepted_props(kind)}.")
     for key in schema["required"]:
         if key not in props:
-            errors.append(f"{where} : prop « {key} » manquante pour « {kind} ». Props acceptées : {accepted_props(kind)}.")
+            hint = MISSING_HINTS.get((kind, key), "")
+            errors.append(f"{where} : prop « {key} » manquante pour « {kind} ».{hint} Props acceptées : {accepted_props(kind)}.")
     map_problems = _map_problems(kind, props)
     bad_codes = {code for _, code in map_problems}
     for field, value in map_problems:

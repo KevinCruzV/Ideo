@@ -234,3 +234,10 @@ def test_guide_duration_advice_and_no_subscribe_call():
     assert "+ 2,7 s de fin" in text and "+ 3 s de fin" not in text
     assert "avant l'appel à s'abonner du code" not in text
     assert plan_check.OUTRO_SECONDS == 2.7
+
+
+def test_guide_says_the_illustration_tag_is_required():
+    text = GUIDE.read_text(encoding="utf-8")
+    row = next(l for l in text.splitlines() if l.startswith("| `illustration` |"))
+    assert "`tag`* [28 caractères]" in row
+    assert "si elle n'a pas pu être générée" in row
