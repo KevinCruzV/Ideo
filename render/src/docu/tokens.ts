@@ -13,6 +13,11 @@ const channel = (hex: string, at: number): number => {
 
 const luminance = (hex: string): number => 0.2126 * channel(hex, 1) + 0.7152 * channel(hex, 3) + 0.0722 * channel(hex, 5);
 
+export const bgAlpha = (alpha: number): string => {
+  const at = (i: number) => parseInt(DOCU.bg.slice(i, i + 2), 16);
+  return `rgba(${at(1)},${at(3)},${at(5)},${alpha})`;
+};
+
 export const contrast = (fg: string, bg: string): number => {
   const a = luminance(fg);
   const b = luminance(bg);

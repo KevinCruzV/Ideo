@@ -1,9 +1,15 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { Grain } from "./Grain";
-import { DOCU } from "./tokens";
+import { bgAlpha, DOCU } from "./tokens";
 
 export const PHOTO_ZOOM = 0.08;
+export const TOP_SCRIM_END = 22;
+export const TOP_SCRIM_ALPHA = 0.85;
+
+export const topGradient = (): string => `linear-gradient(to bottom, ${bgAlpha(TOP_SCRIM_ALPHA)} 0%, transparent ${TOP_SCRIM_END}%)`;
+
+export const bottomGradient = (from = 55): string => `linear-gradient(to bottom, transparent ${from}%, ${DOCU.bg} 100%)`;
 
 type PhotoProps = {
   src: string;
@@ -11,9 +17,10 @@ type PhotoProps = {
   from: number;
   to: number;
   fit?: "cover" | "contain";
+  bottomFrom?: number;
 };
 
-export const Photo: React.FC<PhotoProps> = ({ src, zoom = PHOTO_ZOOM, from, to, fit = "cover" }) => {
+export const Photo: React.FC<PhotoProps> = ({ src, zoom = PHOTO_ZOOM, from, to, fit = "cover", bottomFrom = 55 }) => {
   const frame = useCurrentFrame();
   const span = Math.max(1, to - from);
   const scale = 1 + zoom * interpolate(frame, [0, span], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -32,7 +39,8 @@ export const Photo: React.FC<PhotoProps> = ({ src, zoom = PHOTO_ZOOM, from, to, 
           filter: "saturate(.45) contrast(1.06) brightness(.86)",
         }}
       />
-      <AbsoluteFill style={{ background: `linear-gradient(to bottom, transparent 55%, ${DOCU.bg} 100%)` }} />
+      <AbsoluteFill style={{ background: topGradient() }} />
+      <AbsoluteFill style={{ background: bottomGradient(bottomFrom) }} />
       <Grain />
     </AbsoluteFill>
   );

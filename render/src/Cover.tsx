@@ -64,7 +64,7 @@ export const Cover: React.FC<CoverProps> = ({ title, photo, part, total, label, 
   const tag = partTag(label, part, total);
   return (
     <AbsoluteFill style={{ background: DOCU.bg }}>
-      {picture ? <Photo src={picture} from={0} to={COVER_FRAMES} zoom={0} /> : null}
+      {picture ? <Photo src={picture} from={0} to={COVER_FRAMES} zoom={0} bottomFrom={40} /> : null}
       <div
         style={{
           position: "absolute",
@@ -104,6 +104,7 @@ export const Cover: React.FC<CoverProps> = ({ title, photo, part, total, label, 
           fontSize: fit.size,
           lineHeight: TITLE_LINE,
           color: DOCU.ink,
+          textShadow: "0 2px 14px rgba(0,0,0,.85)",
           textAlign: "left",
         }}
       >

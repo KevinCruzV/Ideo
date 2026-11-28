@@ -2,7 +2,7 @@ import React from "react";
 import { interpolate, useCurrentFrame } from "remotion";
 import { MAP_FOCUS, MapFocus } from "../map/codes";
 import { COUNTRIES, VIEWS } from "../map/world";
-import { DOCU } from "../docu/tokens";
+import { bgAlpha, DOCU } from "../docu/tokens";
 import { fonts } from "../theme";
 import { fitText, textWidth } from "../text/fit";
 import { list, str, strList } from "./coerce";
@@ -195,6 +195,9 @@ export const MapScene: React.FC<SceneProps> = ({ props, items, from, to }) => {
                   fontSize: labelSize,
                   lineHeight: 1.3,
                   color: DOCU.ink,
+                  background: bgAlpha(0.82),
+                  padding: `0 ${Math.round(labelSize * 0.3)}px`,
+                  textShadow: "0 2px 14px rgba(0,0,0,.85)",
                   whiteSpace: "nowrap",
                   opacity: fadeOf(frame, p.at + 3),
                 }}

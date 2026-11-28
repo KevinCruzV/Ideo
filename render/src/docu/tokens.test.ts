@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contrast, DOCU, markParts } from "./tokens";
+import { bgAlpha, contrast, DOCU, markParts } from "./tokens";
 
 describe("jetons docu", () => {
   it("garde un contraste lisible", () => {
@@ -7,6 +7,10 @@ describe("jetons docu", () => {
     expect(contrast(DOCU.mute, DOCU.bg)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(DOCU.ink, DOCU.accent)).toBeGreaterThanOrEqual(3);
     expect(contrast(DOCU.ink, DOCU.panel)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("donne le fond avec une transparence", () => {
+    expect(bgAlpha(0.85)).toBe("rgba(13,15,18,0.85)");
   });
 
   it("découpe le mot surligné sans tenir compte de la casse", () => {
