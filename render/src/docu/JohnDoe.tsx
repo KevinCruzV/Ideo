@@ -23,9 +23,13 @@ const graduation = (i: number): number => RULER_LAST - ((RULER_LAST - RULER_FIRS
 
 const rulerY = (field: number, i: number): number => Math.min(field - 1, (field * i) / RULER_LINES + (i === 0 ? 1 : 0));
 
-export const sheetLayout = (width: number, height: number) => {
+export const sheetLayout = (width: number, height: number, plateMin = 0) => {
   const big = width >= BIG;
-  const plateH = Math.round(height * (big ? 0.15 : 0.24));
+  const plateSize = Math.max(big ? 56 : 17, plateMin);
+  const numberSize = big ? 24 : Math.max(10, Math.round(plateSize * 0.45));
+  const gap = big ? 4 : 1;
+  const share = Math.round(height * (big ? 0.15 : 0.24));
+  const plateH = plateMin > 0 ? Math.max(share, Math.ceil(plateSize * 1.05 + numberSize * 1.1 + gap + 8)) : share;
   const field = height - plateH;
   const labelSize = big ? 22 : 11;
   const labels: { value: number; y: number }[] = [];
@@ -36,15 +40,13 @@ export const sheetLayout = (width: number, height: number) => {
     if (previous && y - previous.y < labelSize + 2) continue;
     labels.push({ value: graduation(i), y });
   }
-  return { big, plateH, field, labelSize, labels };
+  return { big, plateH, field, labelSize, labels, plateSize, numberSize, gap };
 };
 
-export const JohnDoe: React.FC<{ width: number; height: number; plate: string }> = ({ width, height, plate }) => {
-  const { big, plateH, field, labelSize, labels } = sheetLayout(width, height);
+export const JohnDoe: React.FC<{ width: number; height: number; plate: string; plateMin?: number }> = ({ width, height, plate, plateMin = 0 }) => {
+  const { big, plateH, field, labelSize, labels, plateSize, numberSize, gap } = sheetLayout(width, height, plateMin);
   const left = big ? 28 : 6;
   const text = plateText(plate);
-  const plateSize = big ? 56 : 17;
-  const numberSize = big ? 24 : 10;
   const unit = Math.min(width, field * 0.8);
   const cx = width * 0.54;
   const headR = unit * 0.2;
@@ -83,7 +85,7 @@ export const JohnDoe: React.FC<{ width: number; height: number; plate: string }>
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          gap: big ? 4 : 1,
+          gap,
         }}
       >
         <div style={{ fontFamily: fonts.text, fontWeight: 700, fontSize: plateSize, lineHeight: 1.05, color: "#fff", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>

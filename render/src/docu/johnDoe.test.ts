@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { fileNumber, plateText } from "./JohnDoe";
+import { QUOTE_PLATE, SHEET_SIZES } from "../scenes/Quote";
+import { frameScale } from "../scenes/SceneFrame";
+import { fileNumber, plateText, sheetLayout } from "./JohnDoe";
 
 describe("fiche John Doe", () => {
   it("met le nom en majuscules sur la plaque", () => {
@@ -18,5 +20,25 @@ describe("fiche John Doe", () => {
 
   it("change de numéro quand la plaque change", () => {
     expect(fileNumber("UN AVOCAT")).not.toBe(fileNumber("UN TÉMOIN"));
+  });
+});
+
+describe("plaque lisible dans la vue enregistrement", () => {
+  const INCONNU_EM = 4.73;
+  const PADDING = 12;
+
+  it.each(SHEET_SIZES.map((s) => [s]))("fiche %i : plaque d'au moins 28 px affichés, entière", (sheet) => {
+    const side = sheet - 10;
+    const layout = sheetLayout(side, side, QUOTE_PLATE);
+    expect(layout.plateSize * frameScale("quote")).toBeGreaterThanOrEqual(28);
+    expect(INCONNU_EM * layout.plateSize).toBeLessThanOrEqual(side - PADDING);
+    expect(layout.plateH).toBeGreaterThanOrEqual(layout.plateSize * 1.05 + layout.numberSize * 1.1 + 1);
+  });
+
+  it("les petites fiches des autres scènes gardent leur plaque", () => {
+    expect(sheetLayout(200, 200).plateSize).toBe(17);
+    expect(sheetLayout(800, 800).plateSize).toBe(56);
+    expect(sheetLayout(100, 100).plateH).toBe(24);
+    expect(sheetLayout(800, 800).plateH).toBe(120);
   });
 });

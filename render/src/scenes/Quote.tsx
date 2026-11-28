@@ -3,7 +3,7 @@ import { useCurrentFrame } from "remotion";
 import { JohnDoe } from "../docu/JohnDoe";
 import { DOCU } from "../docu/tokens";
 import { useSegmentAudio } from "../chrome/AudioWave";
-import { fonts } from "../theme";
+import { fonts, layout } from "../theme";
 import { str } from "./coerce";
 import { Fade } from "./Fade";
 import type { SceneProps } from "./registry";
@@ -25,7 +25,8 @@ export const QUOTE_MIN = 44;
 export const QUOTE_WAVE_W = Math.min(1000, SAFE_W);
 export const QUOTE_WAVE_H = 100;
 export const QUOTE_MARK_SIZE = 290;
-export const SHEET_SIZES = [395, 340, 290, 240, 190] as const;
+export const SHEET_SIZES = [395, 340, 290, 240, 200] as const;
+export const QUOTE_PLATE = Math.ceil(28 / layout.safeScale);
 export const TAG_SIZE = 53;
 export const BLOCK_BOTTOM = 1000;
 const MARK_H = Math.round(QUOTE_MARK_SIZE * 0.62);
@@ -150,7 +151,7 @@ export const Quote: React.FC<SceneProps> = ({ props, items, from, to }) => {
             <RecordLine text={anonymous ? "Enregistrement" : speaker} dot={anonymous} />
             {anonymous ? (
               <div style={{ marginTop: GAP, width: sheet, height: sheet, border: `5px solid ${DOCU.accent}`, boxSizing: "border-box" }}>
-                <JohnDoe width={sheet - 10} height={sheet - 10} plate="" />
+                <JohnDoe width={sheet - 10} height={sheet - 10} plate="" plateMin={QUOTE_PLATE} />
               </div>
             ) : null}
           </>
