@@ -1,10 +1,10 @@
 import React from "react";
-import { AbsoluteFill, Img, staticFile } from "remotion";
+import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
 import { Grain } from "../docu/Grain";
-import { bottomGradient } from "../docu/Photo";
+import { bottomGradient, drift } from "../docu/Photo";
 import { DOCU } from "../docu/tokens";
 import { fonts, layout } from "../theme";
-import { photoSource, str } from "./coerce";
+import { num, photoSource, str } from "./coerce";
 import { Fade } from "./Fade";
 import { keyTitleSize } from "./KeyTitle";
 import type { SceneProps } from "./registry";
@@ -16,6 +16,7 @@ export const TAG_HEIGHT = 72;
 export const TAG_BOTTOM = TAG_TOP + TAG_HEIGHT;
 export const TEXT_SIZE_MAX = 96;
 const RECON_SIZE = 26;
+export const ILLUSTRATION_DRIFT = 0.5;
 export const FALLBACK_W = layout.width - layout.safeRight - layout.safeLeft;
 
 export const fallbackTextSize = (tag: string): number => Math.min(TEXT_SIZE_MAX, keyTitleSize(tag, FALLBACK_W));
@@ -28,6 +29,7 @@ export const Illustration: React.FC<SceneProps> = ({ props, items, from, to }) =
   const image = photoSource(props.image);
   const tag = str(props.tag).slice(0, 28);
   const tagAt = enterFor("tag", items, from, to);
+  const frame = useCurrentFrame();
 
   if (!image) {
     return (
@@ -56,9 +58,13 @@ export const Illustration: React.FC<SceneProps> = ({ props, items, from, to }) =
   }
 
   const recon = reconLabel(str(props.style));
+  const motion = drift(frame, to - from, num(props.drift) ?? 0, ILLUSTRATION_DRIFT);
   return (
     <AbsoluteFill style={{ background: DOCU.bg, overflow: "hidden" }}>
-      <Img src={staticFile(image)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+      <Img
+        src={staticFile(image)}
+        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", transform: `translateX(${motion.x * 100}%) scale(${motion.scale})` }}
+      />
       <AbsoluteFill style={{ background: bottomGradient(55) }} />
       <Grain />
       {recon ? (

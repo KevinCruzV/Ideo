@@ -2,7 +2,7 @@ import React from "react";
 import { fitText, textWidth, type Fit } from "../text/fit";
 import { fonts, layout } from "../theme";
 import { Fade } from "../scenes/Fade";
-import { usePhotoScale } from "./Photo";
+import { usePhotoMotion } from "./Photo";
 import { DOCU } from "./tokens";
 
 export const FACE_MARGIN = 0.18;
@@ -67,8 +67,8 @@ export const faceCenter = (face: unknown, frame: Size, fit: FitMode = "cover", i
   return raw ? { x: raw.left + raw.width / 2, y: raw.top + raw.height / 2 } : null;
 };
 
-export const zoomBox = (box: Box, scale: number, origin: Point, frame: Size): Box => {
-  const left = origin.x + (box.left - origin.x) * scale;
+export const zoomBox = (box: Box, scale: number, origin: Point, frame: Size, shift = 0): Box => {
+  const left = origin.x + (box.left - origin.x) * scale + shift;
   const top = origin.y + (box.top - origin.y) * scale;
   return clampBox(left, top, left + box.width * scale, top + box.height * scale, frame);
 };
@@ -100,14 +100,15 @@ type FaceFrameProps = {
   at: number;
   from: number;
   to: number;
+  seed?: number;
 };
 
-export const FaceFrame: React.FC<FaceFrameProps> = ({ face, photoSize, frame, name, role, at, from, to }) => {
-  const scale = usePhotoScale(from, to);
+export const FaceFrame: React.FC<FaceFrameProps> = ({ face, photoSize, frame, name, role, at, from, to, seed = 0 }) => {
+  const motion = usePhotoMotion(from, to, seed);
   const box = faceBox(face, frame, "cover", photoSize);
   const center = faceCenter(face, frame, "cover", photoSize);
   if (!box || !center) return null;
-  const shown = zoomBox(box, scale, center, frame);
+  const shown = zoomBox(box, motion.scale, center, frame, motion.x * frame.width);
   const label = faceLabel(name, role, shown);
   return (
     <Fade at={at} style={{ position: "absolute", inset: 0 }}>

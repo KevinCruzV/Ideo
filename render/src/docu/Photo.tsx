@@ -1,10 +1,12 @@
 import React from "react";
-import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
 import { clickScale, Flash, useClicks } from "./Clicks";
 import { Grain } from "./Grain";
 import { bgAlpha, DOCU } from "./tokens";
 
-export const PHOTO_ZOOM = 0.04;
+export const DRIFT_SCALE_FROM = 0.06;
+export const DRIFT_SCALE_TO = 0.12;
+export const DRIFT_SHIFT = 0.02;
 export const PHOTO_FILTER = "grayscale(.65) contrast(1.08) brightness(.82)";
 export const TOP_SCRIM_END = 22;
 export const TOP_SCRIM_ALPHA = 0.85;
@@ -15,7 +17,8 @@ export const bottomGradient = (from = 55): string => `linear-gradient(to bottom,
 
 type PhotoProps = {
   src: string;
-  zoom?: number;
+  amount?: number;
+  seed?: number;
   from: number;
   to: number;
   fit?: "cover" | "contain";
@@ -24,15 +27,26 @@ type PhotoProps = {
   scrims?: boolean;
 };
 
-export const photoScale = (frame: number, from: number, to: number, clicks: number[], zoom = PHOTO_ZOOM): number => {
-  const span = Math.max(1, to - from);
-  return clickScale(frame, clicks) * (1 + zoom * interpolate(frame, [0, span], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+export type Motion = { scale: number; x: number };
+
+export const easeInOutSine = (t: number): number => -(Math.cos(Math.PI * t) - 1) / 2;
+
+export const drift = (frame: number, span: number, seed: number, amount = 1): Motion => {
+  const t = easeInOutSine(Math.min(1, Math.max(0, frame / Math.max(1, span))));
+  if (amount === 0) return { scale: 1, x: 0 };
+  const direction = Math.abs(Math.round(seed)) % 2 === 0 ? 1 : -1;
+  return { scale: 1 + amount * (DRIFT_SCALE_FROM + (DRIFT_SCALE_TO - DRIFT_SCALE_FROM) * t), x: amount * direction * DRIFT_SHIFT * (2 * t - 1) };
 };
 
-export const usePhotoScale = (from: number, to: number, zoom = PHOTO_ZOOM): number => photoScale(useCurrentFrame(), from, to, useClicks(), zoom);
+export const photoMotion = (frame: number, from: number, to: number, clicks: number[], seed = 0, amount = 1): Motion => {
+  const base = drift(frame, Math.max(1, to - from), seed, amount);
+  return { scale: base.scale * clickScale(frame, clicks), x: base.x };
+};
 
-export const Photo: React.FC<PhotoProps> = ({ src, zoom = PHOTO_ZOOM, from, to, fit = "cover", bottomFrom = 55, focus = "50% 40%", scrims = true }) => {
-  const scale = usePhotoScale(from, to, zoom);
+export const usePhotoMotion = (from: number, to: number, seed = 0, amount = 1): Motion => photoMotion(useCurrentFrame(), from, to, useClicks(), seed, amount);
+
+export const Photo: React.FC<PhotoProps> = ({ src, amount = 1, seed = 0, from, to, fit = "cover", bottomFrom = 55, focus = "50% 40%", scrims = true }) => {
+  const motion = usePhotoMotion(from, to, seed, amount);
 
   return (
     <AbsoluteFill style={{ background: DOCU.bg, overflow: "hidden" }}>
@@ -44,7 +58,7 @@ export const Photo: React.FC<PhotoProps> = ({ src, zoom = PHOTO_ZOOM, from, to, 
           width: "100%",
           height: "100%",
           objectFit: fit,
-          transform: `scale(${scale})`,
+          transform: `translateX(${motion.x * 100}%) scale(${motion.scale})`,
           transformOrigin: focus,
           filter: PHOTO_FILTER,
         }}

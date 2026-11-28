@@ -6,7 +6,7 @@ import { Photo } from "../docu/Photo";
 import { DOCU } from "../docu/tokens";
 import { fitText } from "../text/fit";
 import { BRAND_WIDE, fonts, layout } from "../theme";
-import { photoSource, str } from "./coerce";
+import { num, photoSource, str } from "./coerce";
 import { Fade } from "./Fade";
 import type { SceneProps } from "./registry";
 import { enterFor } from "./timing";
@@ -88,6 +88,7 @@ export const PersonCard: React.FC<SceneProps> = ({ props, items, from, to }) => 
     );
   }
 
+  const seed = num(props.drift) ?? 0;
   const face = props.face;
   const photoSize = props.photo_size;
   const framed = faceBox(face, PHOTO_FRAME, "cover", photoSize) !== null;
@@ -96,10 +97,10 @@ export const PersonCard: React.FC<SceneProps> = ({ props, items, from, to }) => 
   return (
     <AbsoluteFill style={{ background: DOCU.bg }}>
       <Fade at={photoAt} style={{ position: "absolute", left: 0, top: 0, width: layout.width, height: PHOTO_H, overflow: "hidden" }}>
-        <Photo src={photo} from={from} to={to} {...(center ? { focus: `${center.x}px ${center.y}px` } : {})} />
+        <Photo src={photo} from={from} to={to} seed={seed} {...(center ? { focus: `${center.x}px ${center.y}px` } : {})} />
       </Fade>
       {framed ? (
-        <FaceFrame face={face} photoSize={photoSize} frame={PHOTO_FRAME} name={nameText} role={role} at={nameAt} from={from} to={to} />
+        <FaceFrame face={face} photoSize={photoSize} frame={PHOTO_FRAME} name={nameText} role={role} at={nameAt} from={from} to={to} seed={seed} />
       ) : (
         <div style={{ position: "absolute", left: layout.safeLeft, width: WIDTH, top, height }}>{block}</div>
       )}

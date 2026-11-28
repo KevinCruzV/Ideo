@@ -70,6 +70,7 @@ describe("cadre du visage", () => {
 describe("cadre et zoom de la photo", () => {
   it("le zoom autour du visage agrandit la boîte sans déplacer son centre", () => {
     const box = { left: 400, top: 300, width: 200, height: 200 };
+    expect(zoomBox(box, 1, { x: 500, y: 400 }, FRAME, 20).left).toBe(box.left + 20);
     const z = zoomBox(box, 1.3, { x: 500, y: 400 }, FRAME);
     expect(z.left).toBeCloseTo(370, 6);
     expect(z.top).toBeCloseTo(270, 6);

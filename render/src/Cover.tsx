@@ -64,7 +64,7 @@ export const Cover: React.FC<CoverProps> = ({ title, photo, part, total, label, 
   const tag = partTag(label, part, total);
   return (
     <AbsoluteFill style={{ background: DOCU.bg }}>
-      {picture ? <Photo src={picture} from={0} to={COVER_FRAMES} zoom={0} bottomFrom={40} /> : null}
+      {picture ? <Photo src={picture} from={0} to={COVER_FRAMES} amount={0} bottomFrom={40} /> : null}
       <div
         style={{
           position: "absolute",

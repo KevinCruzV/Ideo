@@ -527,17 +527,67 @@ def test_clicks_start_after_the_act_card():
     assert timeline.click_start({**segment, "break": "oui"}) == 100
 
 
-def test_a_photo_scene_that_opens_an_act_clicks_after_its_card(job_with_offsets, monkeypatch):
-    plan = common.load_json(job_with_offsets / "plan.json")
-    scene = plan["parts"][0]["scenes"][1]
-    scene["break"] = True
-    scene["props"] = {**scene.get("props", {}), "kicker": "Acte 2 : la fuite"}
-    common.save_json(job_with_offsets / "plan.json", plan)
-    monkeypatch.setattr(timeline, "_shows_photo", lambda segment: segment.get("kind") == "scene")
-    segs = [s for s in build(job_with_offsets)["segments"] if s["kind"] == "scene"]
-    opened = segs[1]
-    assert opened["clicks"][0] == opened["from"] + timeline.card_length(opened["to"] - opened["from"])
-    assert segs[0]["clicks"][0] == segs[0]["from"]
+def _photo(kind_type, photo, frm, to, **extra):
+    key = "photo" if kind_type == "person-card" else "image"
+    return {"kind": "scene", "type": kind_type, "from": frm, "to": to, "props": {key: photo}, "items": [], **extra}
+
+
+def _hook(frm, to, photo="photo-a.jpg", role=None):
+    props = {"text": "x", "photo": photo, **({"role": role} if role else {})}
+    return {"kind": "hook", "from": frm, "to": to, "props": props, "items": []}
+
+
+def test_clicks_only_on_the_hook_the_first_card_of_each_person_and_act_openings():
+    segments = [
+        _hook(0, 100),
+        _photo("person-card", "photo-a.jpg", 100, 200),
+        _photo("image", "photo-img-1.jpg", 200, 300),
+        _photo("person-card", "photo-a.jpg", 300, 400),
+        _photo("person-card", "photo-b.jpg", 400, 500),
+        _photo("artwork", "photo-img-2.jpg", 500, 600),
+        _photo("image", "photo-img-3.jpg", 600, 700, **{"break": True}),
+        _hook(700, 800, "photo-a.jpg", "question"),
+    ]
+    timeline.assign_clicks(segments)
+    flags = ["clicks" in s for s in segments]
+    assert flags == [True, True, False, False, True, False, True, False]
+
+
+def test_an_act_opening_photo_clicks_after_its_card():
+    segment = _photo("image", "photo-img-x.jpg", 100, 300, **{"break": True})
+    segment["props"]["kicker"] = "Acte 2 : la fuite"
+    timeline.assign_clicks([segment])
+    assert segment["clicks"][0] == 145
+
+
+def test_no_burst_without_a_main_person_or_an_act_opening_photo():
+    segments = [
+        _photo("image", "photo-img-1.jpg", 0, 100),
+        _photo("artwork", "photo-img-2.jpg", 100, 200),
+        _photo("illustration", "illus-a.png", 200, 300),
+    ]
+    segments[2]["props"] = {"image": "illus-a.png"}
+    timeline.assign_clicks(segments)
+    assert all("clicks" not in s for s in segments)
+
+
+def test_at_most_five_bursts_per_part_the_first_ones_in_order():
+    segments = [_photo("image", f"photo-img-{i}.jpg", i * 100, i * 100 + 100, **{"break": True}) for i in range(8)]
+    timeline.assign_clicks(segments)
+    assert [("clicks" in s) for s in segments] == [True] * 5 + [False] * 3
+
+
+def test_photo_and_illustration_scenes_alternate_the_drift_direction():
+    segments = [
+        _hook(0, 100),
+        _photo("person-card", "photo-a.jpg", 100, 200),
+        {"kind": "scene", "type": "counter", "from": 200, "to": 250, "props": {"to": 3}, "items": []},
+        _photo("image", "photo-img-1.jpg", 250, 300),
+        {"kind": "scene", "type": "illustration", "from": 300, "to": 400, "props": {"image": "illus-a.png"}, "items": []},
+        _hook(400, 500, "photo-a.jpg", "question"),
+    ]
+    timeline.assign_drift(segments)
+    assert [s["props"].get("drift") for s in segments] == [0, 1, None, 2, 3, 4]
 
 
 def pic(name):

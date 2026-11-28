@@ -3,7 +3,7 @@ import { AbsoluteFill } from "remotion";
 import { Photo } from "../docu/Photo";
 import { DOCU } from "../docu/tokens";
 import { fonts, layout } from "../theme";
-import { photoSource, str } from "./coerce";
+import { num, photoSource, str } from "./coerce";
 import { Fade } from "./Fade";
 import type { SceneProps } from "./registry";
 import { enterFor } from "./timing";
@@ -14,6 +14,7 @@ const FRAME_LINE = 4;
 
 export const ImageScene: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const image = photoSource(props.image);
+  const seed = num(props.drift) ?? 0;
   const caption = str(props.caption);
   const captionAt = enterFor("caption", items, from, to);
 
@@ -47,7 +48,7 @@ export const ImageScene: React.FC<SceneProps> = ({ props, items, from, to }) => 
   if (props.frame === "plein") {
     return (
       <AbsoluteFill style={{ background: DOCU.bg }}>
-        <Photo src={image} from={from} to={to} fit="cover" focus="50% 50%" scrims />
+        <Photo src={image} seed={seed} from={from} to={to} fit="cover" focus="50% 50%" scrims />
         {caption ? (
           <Fade
             at={captionAt}
@@ -77,7 +78,7 @@ export const ImageScene: React.FC<SceneProps> = ({ props, items, from, to }) => 
   return (
     <AbsoluteFill style={{ background: DOCU.bg }}>
       <div style={{ position: "absolute", left: f.left, top: f.top, width: f.width, height: f.height, overflow: "hidden" }}>
-        <Photo src={image} from={from} to={to} fit="cover" focus="50% 50%" scrims={false} />
+        <Photo src={image} seed={seed} from={from} to={to} fit="cover" focus="50% 50%" scrims={false} />
       </div>
       <div style={{ position: "absolute", left: f.left, top: f.top, width: f.width, height: f.height, border: `${FRAME_LINE}px solid ${DOCU.accent}`, boxSizing: "border-box" }} />
       {caption ? (

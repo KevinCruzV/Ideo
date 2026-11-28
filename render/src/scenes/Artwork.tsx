@@ -3,7 +3,7 @@ import { AbsoluteFill } from "remotion";
 import { Photo } from "../docu/Photo";
 import { DOCU } from "../docu/tokens";
 import { fonts, layout } from "../theme";
-import { photoSource, str } from "./coerce";
+import { num, photoSource, str } from "./coerce";
 import { Fade } from "./Fade";
 import type { SceneProps } from "./registry";
 import { enterFor } from "./timing";
@@ -15,6 +15,7 @@ export const Artwork: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const title = str(props.title, "?");
   const artist = str(props.artist);
   const image = photoSource(props.image);
+  const seed = num(props.drift) ?? 0;
   const titleAt = enterFor("title", items, from, to);
   const artistAt = Math.max(titleAt + 6, enterFor("artist", items, from, to));
   const bare = !image;
@@ -25,7 +26,7 @@ export const Artwork: React.FC<SceneProps> = ({ props, items, from, to }) => {
 
   return (
     <AbsoluteFill style={{ background: DOCU.bg }}>
-      {image ? <Photo src={image} from={from} to={to} fit="cover" /> : null}
+      {image ? <Photo src={image} seed={seed} from={from} to={to} fit="cover" /> : null}
       <div style={{ ...block, overflowWrap: "break-word" }}>
         <Fade
           at={titleAt}

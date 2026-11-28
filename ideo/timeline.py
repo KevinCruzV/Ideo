@@ -329,6 +329,9 @@ def _shows_photo(segment: dict) -> bool:
     return segment.get("type") == "person-card" and isinstance(props.get("photo"), str)
 
 
+MAX_BURSTS = 5
+
+
 def card_length(duration: int) -> int:
     return min(CARD_MAX, math.floor(duration * CARD_SHARE + 0.5))
 
@@ -338,6 +341,41 @@ def click_start(segment: dict) -> int:
     if segment.get("break") is not True or not isinstance(kicker, str) or not kicker.strip():
         return segment["from"]
     return segment["from"] + card_length(max(1, segment["to"] - segment["from"]))
+
+
+def _moves(segment: dict) -> bool:
+    return _shows_photo(segment) or (
+        segment.get("type") == "illustration" and isinstance(segment.get("props", {}).get("image"), str))
+
+
+def assign_drift(segments: list[dict]) -> None:
+    index = 0
+    for segment in segments:
+        if _moves(segment):
+            segment["props"] = {**segment["props"], "drift": index}
+            index += 1
+
+
+def assign_clicks(segments: list[dict]) -> None:
+    seen: set[str] = set()
+    bursts = 0
+    for segment in segments:
+        if not _shows_photo(segment):
+            continue
+        props = segment.get("props", {})
+        if segment.get("kind") == "hook":
+            wanted = props.get("role") != "question"
+        elif segment.get("type") == "person-card":
+            wanted = props["photo"] not in seen
+            seen.add(props["photo"])
+        else:
+            wanted = False
+        if segment.get("break") is True:
+            wanted = True
+        if wanted and bursts < MAX_BURSTS:
+            gap = clic.TENSION_GAP if segment.get("tension") else clic.BURST_GAP
+            segment["clicks"] = clic.click_frames(click_start(segment), segment["to"], gap)
+            bursts += 1
 
 
 def _first_variant(title: str, kind: str) -> int:
@@ -445,10 +483,8 @@ def _build(job: Path, n: int, total: int) -> Path:
                                         "levels": audio_levels(out_dir / "part.wav", start / FPS, stop / FPS)}
             segments.append(segment)
 
-    for segment in segments:
-        if _shows_photo(segment):
-            gap = clic.TENSION_GAP if segment.get("tension") else clic.BURST_GAP
-            segment["clicks"] = clic.click_frames(click_start(segment), segment["to"], gap)
+    assign_clicks(segments)
+    assign_drift(segments)
     clic.write_shutter(out_dir / "clic.wav")
 
     timeline = {
