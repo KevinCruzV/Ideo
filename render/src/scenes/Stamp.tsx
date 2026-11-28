@@ -9,7 +9,7 @@ import { enterFor } from "./timing";
 
 export const Stamp: React.FC<SceneProps> = ({ props, items, from, to }) => (
   <Column props={props}>
-    <Fade at={enterFor("text", items, from, to)} style={{ fontFamily: fonts.text, fontWeight: 600, fontSize: 64, lineHeight: 1.4 }}>
+    <Fade at={enterFor("text", items, from, to)} style={{ fontFamily: fonts.text, fontWeight: 600, fontSize: 84, lineHeight: 1.35 }}>
       <Mark>{str(props.text, "…")}</Mark>
     </Fade>
   </Column>

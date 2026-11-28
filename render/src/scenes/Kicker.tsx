@@ -4,7 +4,7 @@ import { fitText } from "../text/fit";
 import { BOX_L, BOX_W } from "./Stage";
 import { fonts } from "../theme";
 
-export const KICKER_SIZE = 36;
+export const KICKER_SIZE = 46;
 
 export const Kicker: React.FC<{ text: string; left?: number }> = ({ text, left = BOX_L }) => {
   const clean = text.trim().slice(0, 28);

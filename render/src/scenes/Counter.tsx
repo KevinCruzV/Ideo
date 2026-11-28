@@ -61,7 +61,7 @@ export const Counter: React.FC<SceneProps> = ({ props, items, from, to }) => {
         {shown}
       </div>
       {label ? (
-        <Fade at={enterFor("label", items, from, to)} style={{ fontFamily: fonts.text, fontWeight: 500, fontSize: 42, lineHeight: 1.25, color: DOCU.mute, marginTop: 24 }}>
+        <Fade at={enterFor("label", items, from, to)} style={{ fontFamily: fonts.text, fontWeight: 500, fontSize: 56, lineHeight: 1.25, color: DOCU.ink, marginTop: 24 }}>
           {label}
         </Fade>
       ) : null}

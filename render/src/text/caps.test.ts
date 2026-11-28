@@ -42,6 +42,7 @@ const CAPS: Record<string, Cap> = {
   "body.marks.label": { cap: 28, fit: { maxWidth: BOX_W * 0.46, maxLines: 3, max: 52, min: 44 } },
   "map.places.label": { cap: 24, fit: { maxWidth: 680, maxLines: 1, max: 52, min: 44 } },
   kicker: { cap: 28, fit: { maxWidth: BOX_W * 0.9, maxLines: 1, max: 38, min: 28 }, upper: true },
+  source: { cap: 40, fit: { maxWidth: BOX_W, maxLines: 1, max: 40, min: 28 } },
 };
 
 const SPLIT_CAPS: Record<string, { cap: number; head: FitOptions; key: FitOptions; tail: FitOptions }> = {

@@ -11,9 +11,10 @@ Langue : `"lang"` = la valeur de la ligne `Langue :`. TOUS les textes (`title`, 
 ## 2. Choisir et construire
 
 - Une seule partie dans `parts`, sauf si le contenu utile dépasse nettement 5 minutes de voix off (environ 750 mots de `say`) ou si l'utilisateur demande des parties : 8 au plus, chacune compréhensible seule.
-- Durée : `Durée conseillée :` est un repère. Vise 150 à 190 s, 210 s au plus en général : plus court si l'histoire tient, jamais haché. Au-delà de 210 s (300 s au plus), seulement si l'histoire a vraiment besoin de plus de quatre ou cinq événements, jamais en les survolant : pour faire court, garde moins d'événements (les quatre ou cinq qui font l'histoire), ne les survole jamais tous. Durée estimée = mots de `hook`, `question` et des `say` / 3,0 (3,2 en anglais) + 0,5 s par scène + 2,7 s de fin + extraits audio. Entre 65 et 300 s.
+- Durée : `Durée conseillée :` est un repère. Vise 150 à 190 s, 210 s au plus en général : plus court si l'histoire tient, jamais haché. Au-delà de 210 s (300 s au plus), seulement si l'histoire a vraiment besoin de plus de quatre ou cinq événements, jamais en les survolant : pour faire court, garde moins d'événements (les quatre ou cinq qui font l'histoire), ne les survole jamais tous. Durée estimée = mots de `hook`, `question` et des `say` / 3,0 (3,2 en anglais) + 0,3 s par scène (0,1 s en tension) + 2,7 s de fin + extraits audio. Entre 65 et 300 s.
 - Longueur, avant d'écrire : compte les idées nécessaires à la réponse de l'accroche (3 à 6 en général), 6 à 8 scènes chacune (d'où on part, ce qui se passe, ce que ça change), environ 25 s (4 idées, 100 s ; 6, 150 s). Au-delà de 180 s, retire l'idée la moins utile plutôt que de raccourcir chaque scène. Une idée qui ne tient pas en 3 scènes en prend une de plus.
-- Une scène = une idée, 3 à 4 s (9 à 13 mots) : l'image change au moins 15 fois par minute. 80 scènes au plus.
+- Une scène = une idée, 2 à 3 s (6 à 10 mots, 14 au plus) : l'image change au moins 20 fois par minute. 80 scènes au plus. Une idée plus longue se coupe en deux scènes qui se suivent, chacune son visuel.
+- Alterne deux rythmes : posé pour expliquer (phrases de 6 à 10 mots), tendu quand l'histoire se resserre. `"tension": true` (à côté de `"type"`) sur 3 à 8 scènes qui se suivent, une ou deux fois par vidéo : la révélation, le circuit de l'argent, l'enquête qui se referme, un compte à rebours. Phrases de 4 à 7 mots, presque pas de pause, clics photo plus rapides. Jamais toute la vidéo en tension.
 - `"suspense": true` (à côté de `"type"`) sur une ou deux révélations fortes (chiffre qui choque, retournement) : la voix se tait 2 s avant. Jamais la première scène, jamais sur un sujet grave.
 
 UNE histoire, pas des faits alignés :
@@ -57,7 +58,7 @@ Récit d'histoire, de complot, d'horreur ou d'enquête (fraude, affaire judiciai
 ## 4. Écrire pour la voix
 
 `say` est lu par une voix de synthèse : écris comme on parle.
-- 1 ou 2 phrases courtes, 9 à 13 mots, 20 au plus ; 15 mots au plus par phrase. Plus long : deux scènes qui se suivent, chacune son visuel.
+- Une phrase courte, 6 à 10 mots (14 au plus) ; deux phrases seulement si elles sont très courtes. En tension, 4 à 7 mots. Plus long : deux scènes qui se suivent, chacune son visuel.
 - Nombres en chiffres, comme à l'écran ("en 2001", "3 000 personnes", "8 %", "1,3 milliard", "le 51e") : le code les fait dire en lettres. Seules les fractions s'écrivent en lettres ("un tiers", "la moitié").
 - Dans `say` seulement : pas de parenthèses, pas d'unités abrégées ("nanomètres", pas "nm"), pas de symboles (%, €, &, /) ; sigles connus gardés ("OTAN", "BRICS", "ONU"). Les `props` peuvent en avoir.
 - Phrases complètes, verbe précis : « ses empereurs protègent leur frontière nord des peuples des steppes », pas « préfèrent garder leur frontière nord ».
@@ -100,32 +101,33 @@ Recopie exactement les noms de props et de `el`. * = obligatoire ; omets une pro
 
 | type | quand l'utiliser | props | `el` possibles |
 |---|---|---|---|
-| `key-title` | la phrase-clé d'une idée | `text`* [90 caractères] ; `accent` [40 caractères] : mot(s) recopié(s) de `text`, surligné(s) ; `kicker` | `text`, `accent` |
-| `person-card` | qui a dit ou fait quoi, avec sa photo si elle existe | `name`* [48 caractères] ; `role` [100 caractères] ; `photo` ; `kicker` | `avatar`, `name`, `role` |
-| `fact-chips` | 2 à 6 faits courts qui s'ajoutent | `chips`* : textes (6 max) [28 caractères chacun] ; `kicker` | `chips.0` à `chips.5` |
-| `stack-list` | étapes ou raisons qui s'accumulent | `items`* : textes (5 max) [60 caractères chacun] ; `kicker` | `items.0` à `items.4` |
-| `counter` | un nombre qui monte | `to`* : nombre d'arrivée ; `from` : départ (0 par défaut), visible dès la première image ; `label` [60 caractères] : ce qu'on compte ; `unit` [4 caractères] ("%", "x", "km") ; `kicker` | `to` (lance le compte : un des premiers mots du `say`), `label` |
-| `timeline` | une chronologie | `marks`* : `{at, label}` (5 max, `at` obligatoire) [`at` 12 caractères, `label` 48 caractères] ; `start`, `end` [30 caractères] ; `kicker` | `marks.0` à `marks.4` |
-| `icon-grid` | des catégories, une famille | `cells`* : `{shape, label}` (9 max, `label` obligatoire) [`label` 16 caractères], `shape` = `circle`, `square`, `triangle`, `diamond`, `arrow` ou `strip` ; `kicker` | `cells.0` à `cells.8` |
-| `stamp` | conclusion forte, idée reçue démentie | `text`* [48 caractères] (en majuscules) ; `kicker` | `text` |
-| `quote` | une phrase exacte de la source, avec sa vraie voix | `text`* [200 caractères], `speaker` [32 caractères] (section 7) ; `kicker` | `text`, `speaker` |
-| `object-state` | un état qui change | `states`* : textes (6 max) [36 caractères chacun], le premier visible dès le début, chaque suivant le remplace sur son mot ; `kicker` | `states.1` à `states.5` |
-| `shape-diagram` | comparer des tailles ou des quantités | `values`* : nombres (8 max), chaque barre à la hauteur de sa valeur, valeur et `unit` au-dessus ; `labels` [14 caractères chacun], autant que `values` ; `unit` [8 caractères] ("Md$", "%", "km"), toujours donnée si la valeur en a une ; `kicker` | `values.0` à `values.7`, `labels.0` à `labels.7` |
-| `mascot` | une question du spectateur, affichée seule | `bubble`* [80 caractères] ; `kicker` | `bubble` |
-| `versus` | deux camps, options ou époques face à face | `left`*, `right`* [24 caractères chacun] ; `kicker` | `left`, `right` |
-| `map` | où ça se passe : pays, région, route | `focus`* = `world`, `europe`, `africa`, `asia`, `north-america`, `south-america`, `middle-east`, `oceania` ou `arctic` ; `places`* : `{code, label}` (6 max), `code` = code pays à deux lettres, `label` [24 caractères] ; `route` : 2 à 6 codes reliés dans l'ordre ; `kicker` | `places.0` à `places.5`, `route` |
-| `body` | le corps : posture, geste, organe | `pose`* = `standing`, `sitting`, `walking`, `running`, `lying-back`, `lying-starfish`, `lying-side-left`, `lying-side-right`, `lying-fetal` ou `lying-stomach` ; `marks` : `{part, label}` (4 max), `part` = `head`, `brain`, `neck`, `throat`, `shoulders`, `chest`, `heart`, `lungs`, `stomach`, `back`, `spine`, `hips`, `arms`, `hands`, `knees`, `legs` ou `feet`, `label` [28 caractères] ; `kicker` | `marks.0` à `marks.3` |
-| `artwork` | œuvre d'art citée (tableau, dessin, sculpture) ou logo d'une marque citée | `title`* [48 caractères] : titre ou marque ; `artist` [40 caractères] (vide pour un logo) ; `kicker` | `title`, `artist` |
-| `image` | une vraie photo en grand : lieu, objet, animal, machine, événement | `query`* : la recherche en anglais lancée avec `ideo image`, recopiée exactement ; `caption` [40 caractères] : légende courte ; `kicker` | `caption` |
+| `key-title` | la phrase-clé d'une idée | `text`* [90 caractères] ; `accent` [40 caractères] : mot(s) recopié(s) de `text`, surligné(s) ; `kicker` ; `source` | `text`, `accent` |
+| `person-card` | qui a dit ou fait quoi, avec sa photo si elle existe | `name`* [48 caractères] ; `role` [100 caractères] ; `photo` ; `kicker` ; `source` | `avatar`, `name`, `role` |
+| `fact-chips` | 2 à 6 faits courts qui s'ajoutent | `chips`* : textes (6 max) [28 caractères chacun] ; `kicker` ; `source` | `chips.0` à `chips.5` |
+| `stack-list` | étapes ou raisons qui s'accumulent | `items`* : textes (5 max) [60 caractères chacun] ; `kicker` ; `source` | `items.0` à `items.4` |
+| `counter` | un nombre qui monte | `to`* : nombre d'arrivée ; `from` : départ (0 par défaut), visible dès la première image ; `label` [60 caractères] : ce qu'on compte ; `unit` [4 caractères] ("%", "x", "km") ; `kicker` ; `source` | `to` (lance le compte : un des premiers mots du `say`), `label` |
+| `timeline` | une chronologie | `marks`* : `{at, label}` (5 max, `at` obligatoire) [`at` 12 caractères, `label` 48 caractères] ; `start`, `end` [30 caractères] ; `kicker` ; `source` | `marks.0` à `marks.4` |
+| `icon-grid` | des catégories, une famille | `cells`* : `{shape, label}` (9 max, `label` obligatoire) [`label` 16 caractères], `shape` = `circle`, `square`, `triangle`, `diamond`, `arrow` ou `strip` ; `kicker` ; `source` | `cells.0` à `cells.8` |
+| `stamp` | conclusion forte, idée reçue démentie | `text`* [48 caractères] (en majuscules) ; `kicker` ; `source` | `text` |
+| `quote` | une phrase exacte de la source, avec sa vraie voix | `text`* [200 caractères], `speaker` [32 caractères] (section 7) ; `kicker` ; `source` | `text`, `speaker` |
+| `object-state` | un état qui change | `states`* : textes (6 max) [36 caractères chacun], le premier visible dès le début, chaque suivant le remplace sur son mot ; `kicker` ; `source` | `states.1` à `states.5` |
+| `shape-diagram` | comparer des tailles ou des quantités | `values`* : nombres (8 max), chaque barre à la hauteur de sa valeur, valeur et `unit` au-dessus ; `labels` [14 caractères chacun], autant que `values` ; `unit` [8 caractères] ("Md$", "%", "km"), toujours donnée si la valeur en a une ; `kicker` ; `source` | `values.0` à `values.7`, `labels.0` à `labels.7` |
+| `mascot` | une question du spectateur, affichée seule | `bubble`* [80 caractères] ; `kicker` ; `source` | `bubble` |
+| `versus` | deux camps, options ou époques face à face | `left`*, `right`* [24 caractères chacun] ; `kicker` ; `source` | `left`, `right` |
+| `map` | où ça se passe : pays, région, route | `focus`* = `world`, `europe`, `africa`, `asia`, `north-america`, `south-america`, `middle-east`, `oceania` ou `arctic` ; `places`* : `{code, label}` (6 max), `code` = code pays à deux lettres, `label` [24 caractères] ; `route` : 2 à 6 codes reliés dans l'ordre ; `kicker` ; `source` | `places.0` à `places.5`, `route` |
+| `body` | le corps : posture, geste, organe | `pose`* = `standing`, `sitting`, `walking`, `running`, `lying-back`, `lying-starfish`, `lying-side-left`, `lying-side-right`, `lying-fetal` ou `lying-stomach` ; `marks` : `{part, label}` (4 max), `part` = `head`, `brain`, `neck`, `throat`, `shoulders`, `chest`, `heart`, `lungs`, `stomach`, `back`, `spine`, `hips`, `arms`, `hands`, `knees`, `legs` ou `feet`, `label` [28 caractères] ; `kicker` ; `source` | `marks.0` à `marks.3` |
+| `artwork` | œuvre d'art citée (tableau, dessin, sculpture) ou logo d'une marque citée | `title`* [48 caractères] : titre ou marque ; `artist` [40 caractères] (vide pour un logo) ; `kicker` ; `source` | `title`, `artist` |
+| `image` | une vraie photo en grand : lieu, objet, animal, machine, événement | `query`* : la recherche en anglais lancée avec `ideo image`, recopiée exactement ; `caption` [40 caractères] : légende courte ; `kicker` ; `source` | `caption` |
 
-- `kicker` [28 caractères], tous types : étiquette visible dès la première image : date, lieu ou nom de l'acte ("1991", "Irak, 2003", "Acte 2 : les BRICS").
+- `kicker` [28 caractères], tous types : étiquette visible dès la première image : date, lieu ou nom de l'acte ("1991", "Irak, 2003", "Acte 2 : les BRICS"). Sur une photo, un `kicker` qui contient une année s'écrit en gros en haut à droite.
+- `source` [40 caractères], tous types : d'où vient le fait, écrit en petit en bas de l'écran (« Selon l'acte de vente », « Expertise judiciaire, 2009 »), quand la source nomme le document ou l'organisme. Jamais la chaîne ni ses journalistes.
 - `kicker` n'est pas un `el` : jamais dans `items`.
 
 `person-card` : biographie ou histoire, la personne principale a une seule `person-card` (pas une par acte) ; ne répète ni son nom ni sa photo.
 
 Collages : personne historique connue (savant, chef d'État, artiste), jamais dans un fait divers ni pour une personne privée : `ideo photo JOB "<nom>"` une fois par personne avant d'écrire. Si la réponse n'est pas « aucune photo libre », `"photo": true` sur ses cartes (`name` = son nom), sinon la carte reste sans photo. Œuvre citée : `ideo photo JOB "<titre>"`, scène `artwork` seulement si l'image est trouvée, ce titre dans `title`. Marque citée : `ideo photo JOB "<marque>"`, scène `artwork` avec son nom dans `title`, sans `artist`.
 
-Photos : un lieu, un objet, un animal, une machine ou un événement que le spectateur gagne à voir en vrai. Avant d'écrire, une seule commande pour toutes les recherches : `ideo image JOB "eiffel tower" "oil rig"` (2 à 4 mots anglais concrets par recherche). Chaque ligne `OK image : « <recherche> » : aucune image` : pas de scène `image` pour elle. Sinon, scène `image` avec cette recherche dans `query`. Cherche large (6 à 10 recherches) : une vraie image vaut mieux qu'un écran de texte. Vise au moins une scène sur trois avec une vraie image (`image`, `artwork` ou `person-card` avec photo) ; deux photos de suite vont bien si elles montrent deux choses différentes. Jamais pour montrer une personne (c'est `person-card`), jamais deux fois la même recherche.
+Photos de lieux et d'objets : elles s'affichent dans un cadre horizontal à liseré rouge, avec la `caption` en étiquette rouge, jamais en plein écran. Seulement quand le lieu ou l'objet compte dans l'histoire (là où ça se passe, la preuve), 1 ou 2 par acte au plus. Avant d'écrire, une seule commande pour toutes les recherches : `ideo image JOB "eiffel tower" "oil rig"` (2 à 4 mots anglais concrets par recherche). Chaque ligne `OK image : « <recherche> » : aucune image` : pas de scène `image` pour elle. Sinon, scène `image` avec cette recherche dans `query`. Jamais pour montrer une personne (c'est `person-card`), jamais deux fois la même recherche. Le reste alterne photos de personnes et écrans texte.
 
 Premier niveau du plan, à côté de `"parts"`, seulement si ça s'applique :
 - `"ton": "pose"` (biographie, histoire, fait divers, sujet grave) : voix posée en version finale. Sinon, voix dynamique.
@@ -174,7 +176,7 @@ Un exemple par type :
 
 ## 8. Variété
 
-- Jamais deux fois de suite le même type, sauf `image` (deux photos différentes).
+- Jamais deux fois de suite le même type.
 - `key-title` : 1 par acte au plus. `mascot` : 4 par vidéo au plus, jamais deux de suite. `versus` : 2 par vidéo au plus.
 - Montre une vraie photo dès qu'une personne, un lieu ou un objet cité en a une (ideo photo, ideo image). Sinon un chiffre, une date ou une citation à l'écran. Le texte seul à l'écran reste court.
 - Corps (santé, sommeil, sport, posture, organe) : des `body` avec la posture et les zones en `marks`. Lieu qui compte (pays, trajet, frontière) : une `map`. Deux camps, deux époques, avant et après : `versus` ou `object-state`. Trois dates ou plus : `timeline`. Deux nombres à comparer : `shape-diagram` avec `unit`.

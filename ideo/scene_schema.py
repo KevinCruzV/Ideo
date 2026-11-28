@@ -80,6 +80,7 @@ GENDERS = ("woman", "man")
 AGES = ("child", "adult", "old")
 JOBS = ("police", "firefighter", "doctor", "judge", "soldier", "worker", "journalist", "lawyer")
 KICKER_CAP = 28
+SOURCE_CAP = 40
 
 
 def text_list(most: int) -> dict:
@@ -150,6 +151,7 @@ SCHEMA = {
 }
 for _kind, _schema in SCHEMA.items():
     _schema["optional"]["kicker"] = TEXT
+    _schema["optional"]["source"] = TEXT
     if _kind in PICTO_KINDS:
         _schema["optional"]["picto"] = PICTO
 
@@ -186,6 +188,7 @@ TEXT_CAPS = {
 }
 for _kind, _fields in TEXT_CAPS.items():
     _fields["kicker"] = KICKER_CAP
+    _fields["source"] = SOURCE_CAP
 TEXT_CAPS["shape-diagram"]["unit"] = 8
 CHARS_PER_WORD = 6
 

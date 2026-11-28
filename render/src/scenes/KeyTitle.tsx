@@ -14,7 +14,7 @@ export const KeyTitle: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const textAt = Math.min(enterFor("text", items, from, to), enterFor("accent", items, from, to));
   return (
     <Column props={props}>
-      <div style={{ fontFamily: fonts.brand, fontWeight: 700, fontSize: 88, lineHeight: 1.22, color: DOCU.ink }}>
+      <div style={{ fontFamily: fonts.brand, fontWeight: 700, fontSize: 108, lineHeight: 1.16, color: DOCU.ink }}>
         {parts ? (
           <>
             <FadeSpan at={textAt}>{parts.before}</FadeSpan>

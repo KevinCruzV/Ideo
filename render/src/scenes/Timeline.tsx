@@ -33,8 +33,8 @@ const Row: React.FC<{ at: number; date?: string; label: string; color?: string; 
       <div style={{ width: DOT, height: DOT, boxSizing: "border-box", borderRadius: "50%", border: `${LINE}px solid ${DOCU.ink}`, background: DOCU.bg, position: "relative" }} />
     </div>
     <div style={{ flex: 1, minWidth: 0 }}>
-      {date ? <div style={{ fontFamily: fonts.text, fontWeight: 500, fontSize: 36, lineHeight: 1.2, color: DOCU.mute }}>{date}</div> : null}
-      <div style={{ fontFamily: fonts.text, fontWeight: 600, fontSize: 52, lineHeight: 1.2, color }}>{label}</div>
+      {date ? <div style={{ fontFamily: fonts.text, fontWeight: 500, fontSize: 46, lineHeight: 1.2, color: DOCU.mute }}>{date}</div> : null}
+      <div style={{ fontFamily: fonts.text, fontWeight: 600, fontSize: 66, lineHeight: 1.2, color }}>{label}</div>
     </div>
   </Fade>
 );

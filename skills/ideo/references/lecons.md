@@ -4,7 +4,7 @@ Une règle par ligne, au format `- [AAAA-MM-JJ] règle`. Le skill relit ces leç
 
 - [2026-11-25] Sur une person-card, le say commence par le nom de la personne et l’avatar s’ancre sur ses premiers mots ; le lien avec la scène précédente vient après le nom.
 - [2026-11-25] Le texte d’un key-title ne recopie pas le say : say « Le même panier coûte 12 € de plus », écran « +12 € », pas la phrase entière ; sinon prends un autre type de scène.
-- [2026-11-25] (auto:say-trop-long) Coupe tout say de plus de 20 mots en deux scènes.
+- [2026-11-25] (auto:say-trop-long) Coupe tout say de plus de 14 mots en deux scènes.
 - [2026-11-25] Quand quelqu’un change de nom ou de vie, dis qui le décide et pourquoi : « son label le rebaptise pour sonner plus américain », pas seulement « il prend un nouveau nom ».
 - [2026-11-25] Dans une liste de faits, chaque fait a de l’impact et dit pourquoi il compte (« son premier grand succès »), pas seulement qu’il arrive.
 - [2026-11-25] Après un moment triste, la scène suivante reste grave (« Il ne s’en remettra pas »), pas légère.

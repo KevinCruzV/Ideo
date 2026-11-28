@@ -17,7 +17,7 @@ COMPONENTS = {
     "map": "MapScene", "body": "BodyScene",
 }
 PENDING_FIXTURES = {"map", "body"}
-SHARED = {"kicker": REPO / "render" / "src" / "scenes" / "SceneFrame.tsx"}
+SHARED = {"kicker": REPO / "render" / "src" / "scenes" / "SceneFrame.tsx", "source": REPO / "render" / "src" / "scenes" / "SceneFrame.tsx"}
 SHORT = REPO / "render" / "src" / "Short.tsx"
 
 
@@ -82,7 +82,7 @@ def test_guide_table_lists_schema_props(kind):
 
 
 @pytest.mark.parametrize("kind,props,fragment", [
-    ("key-title", {"title": "x"}, "prop inconnue « title » pour « key-title ». Props acceptées : text, accent, kicker, picto."),
+    ("key-title", {"title": "x"}, "prop inconnue « title » pour « key-title ». Props acceptées : text, accent, kicker, source, picto."),
     ("key-title", {"accent": "x"}, "prop « text » manquante pour « key-title »"),
     ("counter", {"to": "2300 mots"}, "« props.to » doit être un nombre"),
     ("fact-chips", {"chips": ["a"] * 7}, "« props.chips » doit être une liste de 1 à 6 textes"),
@@ -143,8 +143,8 @@ def test_plan_check_reports_props_and_el_errors(job_with_fixtures):
     plan["parts"][0]["scenes"][1]["items"][1]["el"] = "values.9"
     (job_with_fixtures / "plan.json").write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
     errors = plan_check.check_plan(job_with_fixtures)
-    assert "Partie 1, scène 1 : prop inconnue « title » pour « key-title ». Props acceptées : text, accent, kicker, picto." in errors
-    assert "Partie 1, scène 1 : prop « text » manquante pour « key-title ». Props acceptées : text, accent, kicker, picto." in errors
+    assert "Partie 1, scène 1 : prop inconnue « title » pour « key-title ». Props acceptées : text, accent, kicker, source, picto." in errors
+    assert "Partie 1, scène 1 : prop « text » manquante pour « key-title ». Props acceptées : text, accent, kicker, source, picto." in errors
     assert any(e.startswith("Partie 1, scène 2 : « el » « values.9 »") and "values.0 à values.3" in e for e in errors)
 
 
@@ -165,8 +165,9 @@ def ts_caps() -> dict:
     caps["accent"] = caps["title"]
     side = caps.pop("versus.side")
     caps["versus.left"] = caps["versus.right"] = side
-    kicker = caps.pop("kicker")
-    caps.update({f"{kind}.kicker": kicker for kind in scene_schema.SCHEMA})
+    for shared in ("kicker", "source"):
+        cap = caps.pop(shared)
+        caps.update({f"{kind}.{shared}": cap for kind in scene_schema.SCHEMA})
     for kind, component in (("shape-diagram", "ShapeDiagram"), ("counter", "Counter")):
         source = (SCENES_DIR / f"{component}.tsx").read_text(encoding="utf-8")
         caps[f"{kind}.unit"] = int(re.search(r"props\.unit\)\.slice\(0, (\d+)\)", source).group(1))
