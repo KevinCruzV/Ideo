@@ -220,6 +220,16 @@ def _with_photo(scene: dict, staged: list[dict]) -> dict:
     return {**scene, "props": {**props, "photo": found["image"]}}
 
 
+def _bookend_photos(scenes: dict, staged: list[dict]) -> tuple[str | None, str | None]:
+    found = []
+    for scene in scenes.values():
+        props = _with_photo(scene, staged).get("props", {})
+        image = props.get("image") if scene.get("type") in ("image", "artwork") else props.get("photo")
+        if isinstance(image, str):
+            found.append(image)
+    return (found[0], found[-1]) if found else (None, None)
+
+
 def _first_variant(title: str, kind: str) -> int:
     digest = hashlib.sha256(f"{kind}:{title}".encode("utf-8")).hexdigest()
     return int(digest[:8], 16) % VARIANTS
@@ -267,6 +277,7 @@ def _build(job: Path, n: int, total: int) -> Path:
 
     scenes = _share_looks(scenes)
     staged = _stage_photo(job, out_dir)
+    first_photo, last_photo = _bookend_photos(scenes, staged)
     segments = []
     captions = []
     turns = {kind: _first_variant(part["title"], kind) for kind in VARIED}
@@ -286,9 +297,11 @@ def _build(job: Path, n: int, total: int) -> Path:
                                         clip["end"] - clip["start"])
             captions.extend(caption_groups(_shift(written, clip["start"])))
         if name == "seg_00_hook":
-            segments.append({"kind": "hook", "from": begin, "to": finish, "props": {"text": texts[name]}, "items": []})
+            props = {"text": texts[name], **({"photo": first_photo} if first_photo else {})}
+            segments.append({"kind": "hook", "from": begin, "to": finish, "props": props, "items": []})
         elif name == "seg_99_outro":
-            segments.append({"kind": "hook", "from": begin, "to": finish, "props": {"text": texts[name]}, "items": []})
+            props = {"text": texts[name], "role": "question", **({"photo": last_photo} if last_photo else {})}
+            segments.append({"kind": "hook", "from": begin, "to": finish, "props": props, "items": []})
         else:
             scene = _with_photo(scenes[name], staged)
             items = []

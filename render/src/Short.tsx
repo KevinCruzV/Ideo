@@ -6,6 +6,7 @@ import { Captions } from "./chrome/Captions";
 import { ChapterCard } from "./chrome/ChapterCard";
 import { BeatsContext, localBeats } from "./scenes/beats";
 import { cleanItems, earlyItems, str } from "./scenes/coerce";
+import { hookFrameType } from "./scenes/Hook";
 import { resolveScene } from "./scenes/registry";
 import { SceneFrame } from "./scenes/SceneFrame";
 import { Timeline } from "./types";
@@ -25,7 +26,7 @@ export const Short: React.FC<Timeline> = (timeline) => {
           <Sequence key={`${segment.kind}-${i}`} from={segment.from} durationInFrames={duration} layout="none">
               <SegmentAudioContext.Provider value={segment.audio && Array.isArray(segment.audio.levels) ? { kind: segment.audio.kind, start: segment.audio.from - segment.from, levels: segment.audio.levels } : null}>
               <BeatsContext.Provider value={beats}>
-              <SceneFrame props={props} type={segment.kind === "scene" ? segment.type : undefined}>
+              <SceneFrame props={props} type={segment.kind === "scene" ? segment.type : hookFrameType(props)}>
                 <Scene props={props} items={segment.type === "object-state" ? cleanItems(segment.items) : earlyItems(cleanItems(segment.items), segment.from)} from={segment.from} to={segment.to} />
               </SceneFrame>
               </BeatsContext.Provider>
