@@ -20,9 +20,10 @@ type PhotoProps = {
   fit?: "cover" | "contain";
   bottomFrom?: number;
   focus?: string;
+  scrims?: boolean;
 };
 
-export const Photo: React.FC<PhotoProps> = ({ src, zoom = PHOTO_ZOOM, from, to, fit = "cover", bottomFrom = 55, focus = "50% 40%" }) => {
+export const Photo: React.FC<PhotoProps> = ({ src, zoom = PHOTO_ZOOM, from, to, fit = "cover", bottomFrom = 55, focus = "50% 40%", scrims = true }) => {
   const frame = useCurrentFrame();
   const span = Math.max(1, to - from);
   const clicks = useClicks();
@@ -43,8 +44,8 @@ export const Photo: React.FC<PhotoProps> = ({ src, zoom = PHOTO_ZOOM, from, to, 
           filter: "saturate(.45) contrast(1.06) brightness(.86)",
         }}
       />
-      <AbsoluteFill style={{ background: topGradient() }} />
-      <AbsoluteFill style={{ background: bottomGradient(bottomFrom) }} />
+      {scrims ? <AbsoluteFill style={{ background: topGradient() }} /> : null}
+      {scrims ? <AbsoluteFill style={{ background: bottomGradient(bottomFrom) }} /> : null}
       <Grain />
       <Flash />
     </AbsoluteFill>

@@ -9,7 +9,8 @@ import type { SceneProps } from "./registry";
 import { enterFor } from "./timing";
 
 const RIGHT = layout.width - layout.safeRight;
-const CAPTION_GAP = 28;
+export const IMAGE_FRAME = { left: 96, top: 440, width: 804, height: 452 } as const;
+const FRAME_LINE = 4;
 
 export const ImageScene: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const image = photoSource(props.image);
@@ -43,23 +44,28 @@ export const ImageScene: React.FC<SceneProps> = ({ props, items, from, to }) => 
     );
   }
 
+  const f = IMAGE_FRAME;
   return (
     <AbsoluteFill style={{ background: DOCU.bg }}>
-      <Photo src={image} from={from} to={to} fit="cover" />
+      <div style={{ position: "absolute", left: f.left, top: f.top, width: f.width, height: f.height, overflow: "hidden" }}>
+        <Photo src={image} from={from} to={to} fit="cover" focus="50% 50%" scrims={false} />
+      </div>
+      <div style={{ position: "absolute", left: f.left, top: f.top, width: f.width, height: f.height, border: `${FRAME_LINE}px solid ${DOCU.accent}`, boxSizing: "border-box" }} />
       {caption ? (
         <Fade
           at={captionAt}
           style={{
             position: "absolute",
-            left: layout.safeLeft,
-            width: RIGHT - layout.safeLeft,
-            top: layout.captionTop - CAPTION_GAP,
-            transform: "translateY(-100%)",
+            left: f.left,
+            top: f.top + f.height - FRAME_LINE,
+            maxWidth: f.width,
+            background: DOCU.accent,
+            color: DOCU.ink,
+            padding: "12px 22px 14px",
             fontFamily: fonts.text,
-            fontWeight: 500,
-            fontSize: 30,
-            lineHeight: 1.3,
-            color: DOCU.mute,
+            fontWeight: 700,
+            fontSize: 40,
+            lineHeight: 1.15,
             overflowWrap: "break-word",
           }}
         >
