@@ -2,7 +2,7 @@
   "fps": 30,
   "width": 1080,
   "height": 1920,
-  "durationInFrames": 2570,
+  "durationInFrames": 2670,
   "lang": "fr",
   "audio": null,
   "watermark": "Ideo",
@@ -740,9 +740,26 @@
       ]
     },
     {
-      "kind": "hook",
+      "kind": "scene",
+      "type": "illustration",
       "from": 2470,
       "to": 2570,
+      "props": {
+        "prompt": "A quiet study room at night, a single desk lamp, an open notebook and a cup of tea on the desk",
+        "style": "argile",
+        "tag": "Le créateur"
+      },
+      "items": [
+        {
+          "el": "tag",
+          "at": 2472
+        }
+      ]
+    },
+    {
+      "kind": "hook",
+      "from": 2570,
+      "to": 2670,
       "props": {
         "text": "Pour toi, qu'est-ce qui a vraiment changé ?"
       },

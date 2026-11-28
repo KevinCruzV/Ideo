@@ -95,7 +95,7 @@ Dans `hook`, `say` et les textes à l'écran :
 - Un sujet qui agit : « les chercheurs ont mesuré », pas « il a été montré ».
 - Évite les adjectifs de jugement (« scandaleux », « honteux », « choquant », « fou ») : pose le fait qui dérange à côté de celui qui le contredit, et laisse le spectateur conclure. Si tu veux un jugement direct, un seul par vidéo, dans les deux dernières scènes.
 
-## 5. Les 18 types de scène
+## 5. Les 19 types de scène
 
 Recopie exactement les noms de props et de `el`. * = obligatoire ; omets une prop facultative si la source ne donne rien, n'invente pas. `counter.to`, `counter.from` et `shape-diagram.values` : nombres sans guillemets. Textes à l'écran : chiffres permis, plafond espaces compris entre crochets ([28 caractères] = 28 au plus). Dans `el`, N devient un numéro : `chips.0`, jamais `chips.N`.
 
@@ -119,6 +119,7 @@ Recopie exactement les noms de props et de `el`. * = obligatoire ; omets une pro
 | `artwork` | œuvre d'art citée (tableau, dessin, sculpture) ou logo d'une marque citée | `title`* [48 caractères] : titre ou marque ; `artist` [40 caractères] (vide pour un logo) ; `kicker` ; `source` | `title`, `artist` |
 | `board` | schéma d'enquête : qui paie qui, qui est relié à qui (argent, réseau, complot), flèches rouges de haut en bas | `nodes`* : `{label, photo}` (2 à 4, `label` obligatoire) [`label` 24 caractères], `photo` : true pour une personne dont `ideo photo` a trouvé le portrait (`label` = son nom) ; `links` : textes sur les flèches, un de moins que `nodes` [20 caractères chacun] ("500 000 €", "revend la villa") ; `kicker` ; `source` | `nodes.0` à `nodes.3`, `links.0` à `links.2` |
 | `image` | une vraie photo en grand : lieu, objet, animal, machine, événement | `query`* : la recherche en anglais lancée avec `ideo image`, recopiée exactement ; `caption` [40 caractères] : légende courte ; `kicker` ; `source` | `caption` |
+| `illustration` | un moment raconté sans photo, ou un objet, un mécanisme, un document à expliquer : une image générée par l'ordinateur, plein écran | `prompt`* : la consigne en anglais, 300 caractères au plus, jamais affichée ; `style`* = `argile` ou `trait` ; `tag` [28 caractères] : qui ou quoi désigner ("Le créateur") ; `kicker` ; `source` | `tag` |
 
 - `kicker` [28 caractères], tous types : étiquette visible dès la première image : date, lieu ou nom de l'acte ("1991", "Irak, 2003", "Acte 2 : les BRICS"). Sur une photo, un `kicker` qui contient une année s'écrit en gros en haut à droite.
 - `source` [40 caractères], tous types : d'où vient le fait, écrit en petit en bas de l'écran (« Selon l'acte de vente », « Expertise judiciaire, 2009 »), quand la source nomme le document ou l'organisme. Jamais la chaîne ni ses journalistes.
@@ -160,6 +161,13 @@ Un exemple par type :
 {"type": "artwork", "say": "En 1889, il peint La nuit étoilée depuis la fenêtre de l'asile où il vit.", "props": {"kicker": "1889", "title": "La nuit étoilée", "artist": "Vincent van Gogh"}, "items": [{"el": "title", "on": "peint"}, {"el": "artist", "on": "fenêtre"}], "src": "4:20"}
 {"type": "board", "say": "L'argent part d'un compte en Suisse, passe par une société écran, puis arrive chez le ministre.", "props": {"kicker": "Le circuit", "source": "Selon les enquêteurs", "nodes": [{"label": "Un compte en Suisse"}, {"label": "Une société écran"}, {"label": "Le ministre"}], "links": ["2 millions", "2 millions"]}, "items": [{"el": "nodes.0", "on": "Suisse"}, {"el": "links.0", "on": "passe"}, {"el": "nodes.1", "on": "société"}, {"el": "links.1", "on": "arrive"}, {"el": "nodes.2", "on": "ministre"}], "src": "6:10"}
 {"type": "image", "say": "La plateforme pompe le pétrole à trois cents mètres sous la mer du Nord.", "props": {"kicker": "Mer du Nord", "query": "oil rig", "caption": "Une plateforme pétrolière"}, "items": [{"el": "caption", "on": "pompe"}], "src": "4:40"}
+{"type": "illustration", "say": "Ce soir-là, le créateur reste seul dans son bureau, une lampe allumée, et relit une dernière fois son message.", "props": {"tag": "Le créateur", "style": "argile", "prompt": "A lone man seen from behind at a cluttered desk in a dim office at night, a single warm desk lamp, an open laptop, files scattered, a window with city lights far away"}, "items": [{"el": "tag", "on": "créateur"}], "src": "4:20"}
+```
+
+Illustration au style `trait`, pour expliquer un objet ou un mécanisme :
+
+```json
+{"type": "illustration", "say": "Le virement passe par trois banques avant d'arriver, et chaque étape efface un peu la trace.", "props": {"tag": "Le virement", "style": "trait", "prompt": "Three simple bank buildings in a row connected by thin arrows, a small envelope travelling along the arrows from left to right, schematic, seen from the front"}, "items": [{"el": "tag", "on": "virement"}], "src": "6:40"}
 ```
 
 ## 6. `items[].on` : quand un élément apparaît
@@ -183,6 +191,7 @@ Un exemple par type :
 - Montre une vraie photo dès qu'une personne, un lieu ou un objet cité en a une (ideo photo, ideo image). Sinon un chiffre, une date ou une citation à l'écran. Le texte seul à l'écran reste court.
 - Corps (santé, sommeil, sport, posture, organe) : des `body` avec la posture et les zones en `marks`. Lieu qui compte (pays, trajet, frontière) : une `map`. Deux camps, deux époques, avant et après : `versus` ou `object-state`. Trois dates ou plus : `timeline`. Deux nombres à comparer : `shape-diagram` avec `unit`. Argent qui circule, réseau, complot (qui paie qui, qui connaît qui) : un `board`, 1 ou 2 par vidéo, souvent en `tension`.
 - Source avec des extraits nets (interview, témoin, archive télé, document lu) : en général 2 à 4 `quote` par partie, une toutes les 30 à 45 s, chacune de 3 à 8 s, un quart du temps au plus en tout ; une dans les scènes 2 à 5 (la preuve d'entrée), une sur la révélation, et si possible une juste avant le récapitulatif de fin. Un seul extrait, une seule ; aucun, aucune.
+- Illustration générée (`illustration`) : environ une pour trois écrans texte, jamais deux de suite, sur un moment raconté sans photo (`argile`) ou une explication d'objet, de mécanisme ou de document (`trait`). Jamais une personne connue (pas de nom dans `prompt`, pas de portrait : un rôle ou une silhouette), jamais un chiffre dans `prompt`. `prompt` : une consigne en anglais concrète, qui, où, quel objet, quelle lumière. `tag` : qui ou quoi désigner ("Le créateur"). Si `illustrations.json` du job dit `"possible": false`, n'en mets aucune : `check` refuse la scène.
 - Pas trois `say` de suite qui commencent par le même mot.
 
 ## 9. Exemple complet

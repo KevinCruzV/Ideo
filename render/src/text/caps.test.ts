@@ -40,6 +40,7 @@ const CAPS: Record<string, Cap> = {
   "object-state.states": { cap: 36, fit: { maxWidth: BOX_W, maxLines: 1, max: 72, min: 40 } },
   "board.nodes.label": { cap: 24, fit: { maxWidth: (BOX_W - 246) / 1.3, maxLines: 2, max: 64, min: 36 } },
   "board.links": { cap: 20, fit: { maxWidth: BOX_W - 246 - 40, maxLines: 1, max: 44, min: 44 } },
+  "illustration.tag": { cap: 28, fit: { maxWidth: BOX_W, maxLines: 1, max: 40, min: 32 } },
   "versus.side": { cap: 24, fit: { maxWidth: (BOX_W - 56) / 2 - 10, maxLines: 2, max: 80, min: 48 } },
   "body.marks.label": { cap: 28, fit: { maxWidth: BOX_W * 0.46, maxLines: 3, max: 52, min: 44 } },
   "map.places.label": { cap: 24, fit: { maxWidth: 680, maxLines: 1, max: 52, min: 44 } },

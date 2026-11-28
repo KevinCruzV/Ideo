@@ -8,7 +8,7 @@ import shutil
 
 import numpy as np
 
-from ideo import align, clic, plan_check, common, i18n, openverse, photo, textmatch, voice
+from ideo import align, clic, illustration, plan_check, common, i18n, openverse, photo, textmatch, voice
 
 FPS = 30
 WIDTH = 1080
@@ -231,6 +231,18 @@ def _with_photo(scene: dict, staged: list[dict]) -> dict:
     return {**scene, "props": {**props, "photo": found["image"]}}
 
 
+def _with_illustration(scene: dict, job: Path, out_dir: Path) -> dict:
+    props = scene.get("props", {})
+    if scene.get("type") != "illustration" or not isinstance(props.get("prompt"), str) or not isinstance(props.get("style"), str):
+        return scene
+    name = illustration.key(props["prompt"], props["style"])
+    source = Path(job) / "illustrations" / f"{name}.png"
+    if not source.exists():
+        return scene
+    shutil.copyfile(source, out_dir / f"illus-{name}.png")
+    return {**scene, "props": {**props, "image": f"illus-{name}.png"}}
+
+
 def _bookend_photos(scenes: dict, staged: list[dict]) -> tuple[str | None, str | None]:
     found = []
     person = None
@@ -302,6 +314,8 @@ def _build(job: Path, n: int, total: int) -> Path:
 
     scenes = _share_looks(scenes)
     staged = _stage_photo(job, out_dir)
+    for stale in out_dir.glob("illus-*.png"):
+        stale.unlink()
     first_photo, last_photo = _bookend_photos(scenes, staged)
     segments = []
     captions = []
@@ -322,7 +336,7 @@ def _build(job: Path, n: int, total: int) -> Path:
             props = {"text": texts[name], "role": "question", **({"photo": last_photo} if last_photo else {})}
             segments.append({"kind": "hook", "from": begin, "to": finish, "props": props, "items": []})
         else:
-            scene = _with_photo(scenes[name], staged)
+            scene = _with_illustration(_with_photo(scenes[name], staged), job, out_dir)
             items = []
             for item in scene.get("items", []):
                 at = anchor_frame(seg_words, item["on"], entry["start"], seg_dur, scene["say"])

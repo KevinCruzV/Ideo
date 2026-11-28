@@ -1,3 +1,4 @@
+import math
 from pathlib import Path
 
 from ideo import config, openverse, photo, scene_schema, speed, voice
@@ -6,7 +7,7 @@ from ideo.textmatch import SPLIT, anchor_text, closest_passage, copied_tokens, f
 
 SCENE_TYPES = frozenset({
     "key-title", "person-card", "fact-chips", "stack-list", "counter", "timeline",
-    "icon-grid", "stamp", "quote", "object-state", "shape-diagram", "mascot", "versus", "map", "body", "artwork", "image", "board",
+    "icon-grid", "stamp", "quote", "object-state", "shape-diagram", "mascot", "versus", "map", "body", "artwork", "image", "board", "illustration",
 })
 MAX_PARTS = 8
 MAX_SCENES = 80
@@ -226,6 +227,61 @@ def _image_errors(props: dict, where: str, ctx: dict) -> list[str]:
     return []
 
 
+PROMPT_MAX = 300
+ILLUSTRATION_IMPOSSIBLE = "cette machine ne peut pas générer d'illustrations : retire les scènes illustration"
+
+
+def _prompt_errors(props: dict, where: str, ctx: dict) -> list[str]:
+    prompt = props.get("prompt")
+    if not isinstance(prompt, str):
+        return []
+    errors = []
+    if len(prompt) > PROMPT_MAX:
+        errors.append(f"{where} : « props.prompt » fait {len(prompt)} caractères, {PROMPT_MAX} au plus. Raccourcis la consigne.")
+    if any(c.isdigit() for c in prompt):
+        errors.append(f"{where} : « props.prompt » contient un chiffre : le générateur invente des chiffres faux. "
+                      "Décris la scène sans nombre, en toutes lettres si besoin (« a single clock »).")
+    words = {normalize(w) for w in SPLIT.split(prompt)}
+    for name in ctx.get("names", ()):
+        parts = [p for p in SPLIT.split(name) if p]
+        if parts and len(normalize(parts[-1])) >= 3 and normalize(parts[-1]) in words:
+            errors.append(f"{where} : « props.prompt » contient le nom « {name} » : le générateur ne dessine jamais une personne "
+                          "réelle. Décris un rôle ou une silhouette anonyme (« a lawyer », « a man in a suit »).")
+            break
+    return errors
+
+
+def _plan_names(plan: dict) -> list[str]:
+    names = []
+    for part in plan.get("parts") or []:
+        for scene in (part.get("scenes") or []) if isinstance(part, dict) else []:
+            props = scene.get("props") if isinstance(scene, dict) else None
+            if not isinstance(props, dict):
+                continue
+            if scene.get("type") == "person-card" and isinstance(props.get("name"), str):
+                names.append(props["name"])
+            if scene.get("type") == "board" and isinstance(props.get("nodes"), list):
+                names += [n["label"] for n in props["nodes"] if isinstance(n, dict) and isinstance(n.get("label"), str)]
+    return names
+
+
+def _illustration_errors(scenes: list, where: str, ctx: dict) -> list[str]:
+    slots = [k for k, s in enumerate(scenes, 1) if isinstance(s, dict) and s.get("type") == "illustration"]
+    if not slots:
+        return []
+    errors = []
+    if not ctx.get("illustrations", True):
+        errors.append(f"{where} : {ILLUSTRATION_IMPOSSIBLE}.")
+    most = math.ceil(len(scenes) / 3)
+    if len(slots) > most:
+        errors.append(f"{where} : {len(slots)} illustrations pour {len(scenes)} scènes, {most} au plus (une pour trois scènes). "
+                      f"Remplace-en {len(slots) - most} par une autre scène.")
+    for a, b in zip(slots, slots[1:]):
+        if b == a + 1:
+            errors.append(f"{where}, scène {b} : deux illustrations de suite (scènes {a} et {b}). Intercale une autre scène.")
+    return errors
+
+
 def _check_scene(scene, where: str, ctx: dict, errors: list[str], part_state: dict) -> None:
     if not isinstance(scene, dict):
         errors.append(f"{where} : la scène doit être un objet JSON avec « type », « say » et « props ».")
@@ -254,6 +310,8 @@ def _check_scene(scene, where: str, ctx: dict, errors: list[str], part_state: di
         errors.extend(_artwork_errors(props, where, ctx))
     if kind == "image" and known:
         errors.extend(_image_errors(props, where, ctx))
+    if kind == "illustration" and known:
+        errors.extend(_prompt_errors(props, where, ctx))
     quoted = ("props.text",) if kind == "quote" else ()
     _check_channel([("say", say)] + list(_prop_strings(kind, props)), where, ctx, errors, quoted)
     _check_copy(say, where, "say", ctx, errors, part_state)
@@ -451,6 +509,7 @@ def _check_part(part, index: int, ctx: dict, errors: list[str]) -> tuple[list, f
         errors.append(f"{where} : {len(scenes)} scènes, {MAX_SCENES} au plus par vidéo. Retire ou fusionne {len(scenes) - MAX_SCENES} scène(s), ou découpe en plusieurs parties.")
     for k, scene in enumerate(scenes, 1):
         _check_scene(scene, f"{where}, scène {k}", ctx, errors, state)
+    errors.extend(_illustration_errors(scenes, where, ctx))
     held = [k for k, scene in enumerate(scenes, 1) if isinstance(scene, dict) and scene.get("suspense") is True]
     if held[:1] == [1]:
         errors.append(f"{where}, scène 1 : pas de « suspense » sur la première scène, l'accroche vient d'être dite. Retire-le.")
@@ -598,6 +657,8 @@ def _analyze(job: Path) -> tuple[list[str], dict | None]:
         "grams": source_grams(words, COPY_GRAM),
         "photos": photo.all_stored(job),
         "mood": plan.get("mood"),
+        "names": _plan_names(plan),
+        "illustrations": bool((read_json(job, "illustrations.json", {}) or {}).get("possible", True)),
     }
     _check_channel([("series_title", plan.get("series_title"))], "Plan", ctx, errors)
     results = [_check_part(part, i, ctx, errors) for i, part in enumerate(parts, 1)]

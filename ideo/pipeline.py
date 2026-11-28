@@ -15,11 +15,12 @@ ASSEMBLY_FILES = ("part.wav", "offsets.json", "timeline.json", "music.json")
 VOICE_FILES = ("voice-info.json", "voice-quality.json", "voice-prosody.json", "voice-hook.json")
 PART_FILES = ASSEMBLY_FILES + VOICE_FILES
 SCORE_FILES = ("voice-quality.json", "voice-prosody.json")
-RENDER_CODE = ("align", "assemble", "countries", "i18n", "music", "openverse", "pacing", "photo", "render", "scene_schema", "sfx",
+RENDER_CODE = ("align", "assemble", "countries", "i18n", "illustration", "music", "openverse", "pacing", "photo", "render", "scene_schema", "sfx",
                "timeline")
 VOICE_CODE = ("align", "eleven", "fidelity", "hookvoice", "lexicon", "numbers", "pacing", "prosody", "textmatch", "voice")
 REPO = Path(__file__).resolve().parent.parent
 REDONE: set[int] = set()
+ILLUSTRATIONS = {"generated": 0, "cached": 0, "failed": 0}
 
 
 def resolve_job(arg: str) -> Path:
@@ -129,8 +130,44 @@ def part_hash(plan: dict, part: dict, job: Path | None = None) -> str:
         "segments": voice.segments(plan, part),
         "scenes": [voiced_scene(scene) for scene in part["scenes"]],
     }
+    shown = illustration_files(job, part)
+    if shown is not None:
+        content["illustrations"] = shown
     raw = json.dumps(content, ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _illustration_scenes(part: dict) -> list[dict]:
+    return [s for s in part.get("scenes", []) if isinstance(s, dict) and s.get("type") == "illustration"
+            and isinstance(s.get("props"), dict)]
+
+
+def illustration_files(job: Path | None, part: dict) -> list[str] | None:
+    scenes = _illustration_scenes(part)
+    if not scenes:
+        return None
+    found = []
+    for scene in scenes:
+        name = illustration.key(scene["props"]["prompt"], scene["props"]["style"])
+        if job is not None and (Path(job) / "illustrations" / f"{name}.png").exists():
+            found.append(name)
+    return found
+
+
+def generate_illustrations(job: Path, plan: dict, only: int | None = None) -> dict:
+    counts = {"generated": 0, "cached": 0, "failed": 0}
+    for part in plan["parts"]:
+        if only is not None and part["n"] != only:
+            continue
+        for scene in _illustration_scenes(part):
+            prompt, style = scene["props"]["prompt"], scene["props"]["style"]
+            name = illustration.key(prompt, style)
+            if (Path(job) / "illustrations" / f"{name}.png").exists():
+                counts["cached"] += 1
+                continue
+            made = illustration.generate(job, prompt, style, int(name, 16) % 100000)
+            counts["generated" if made else "failed"] += 1
+    return counts
 
 
 def _part_dir(job: Path, n: int) -> Path:
@@ -273,6 +310,7 @@ def produce(job: Path, only: int | None = None, pay: bool = False) -> list[Path]
         raise common.IdeoError(f"partie {only} introuvable dans plan.json")
     _clean_extra_outputs(job, plan)
     REDONE.clear()
+    ILLUSTRATIONS.update(generate_illustrations(job, plan, only))
     outputs = []
     for part in parts:
         n = part["n"]

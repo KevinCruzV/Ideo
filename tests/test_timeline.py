@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from ideo import align, common, timeline
+from ideo import align, common, illustration, timeline
 
 
 def test_anchor_found_with_normalisation():
@@ -457,3 +457,28 @@ def test_board_nodes_take_the_stored_photo_of_their_person():
     assert nodes[0]["photo"] == "photo-claude-gueant.jpg"
     assert "photo" not in nodes[1] and "photo" not in nodes[2]
 
+
+
+def test_a_generated_illustration_is_copied_into_the_part_dir(tmp_path):
+    job, out = tmp_path / "job", tmp_path / "out"
+    (job / "illustrations").mkdir(parents=True)
+    out.mkdir()
+    name = illustration.key("a room", "argile")
+    (job / "illustrations" / f"{name}.png").write_bytes(b"png")
+    scene = {"type": "illustration", "props": {"prompt": "a room", "style": "argile", "tag": "Le créateur"}}
+    props = timeline._with_illustration(scene, job, out)["props"]
+    assert props["image"] == f"illus-{name}.png" and props["tag"] == "Le créateur"
+    assert (out / f"illus-{name}.png").read_bytes() == b"png"
+
+
+def test_a_missing_illustration_leaves_the_props_without_image(tmp_path):
+    job, out = tmp_path / "job", tmp_path / "out"
+    job.mkdir()
+    out.mkdir()
+    scene = {"type": "illustration", "props": {"prompt": "a room", "style": "argile"}}
+    assert timeline._with_illustration(scene, job, out) == scene
+    assert list(out.iterdir()) == []
+
+
+def test_illustrations_get_no_clicks():
+    assert not timeline._shows_photo({"kind": "scene", "type": "illustration", "props": {"image": "illus-a.png"}})

@@ -652,3 +652,83 @@ def test_accent_avec_espaces_autour_est_accepte(job_with_fixtures):
     plan["parts"][0]["accent"] = "  peur " + " " * 40
     write(job_with_fixtures, plan)
     assert not any("accent" in e for e in plan_check.check_plan(job_with_fixtures))
+
+
+def illus(prompt="a quiet study room lit by a single lamp", style="argile", **extra):
+    return {"type": "illustration", "say": "Une pièce silencieuse, une lampe, un cahier ouvert.",
+            "props": {"prompt": prompt, "style": style, **extra}, "items": [], "src": "0:02"}
+
+
+def put_illustrations(job, slots, **kwargs):
+    plan = load(job)
+    for slot in slots:
+        say = plan["parts"][0]["scenes"][slot]["say"]
+        plan["parts"][0]["scenes"][slot] = {**illus(**kwargs), "say": say}
+    write(job, plan)
+    return plan
+
+
+def test_a_valid_illustration_plan_passes(job_with_fixtures):
+    put_illustrations(job_with_fixtures, [1, 3], tag="Le créateur")
+    assert plan_check.check_plan(job_with_fixtures) == []
+
+
+def test_too_many_illustrations_in_a_part(job_with_fixtures):
+    put_illustrations(job_with_fixtures, [0, 2, 4])
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("3 illustrations" in e and "2 au plus" in e for e in errors), errors
+
+
+def test_two_illustrations_in_a_row(job_with_fixtures):
+    put_illustrations(job_with_fixtures, [1, 2])
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("deux illustrations de suite" in e for e in errors), errors
+
+
+def test_a_prompt_with_a_digit_is_refused(job_with_fixtures):
+    put_illustrations(job_with_fixtures, [1], prompt="a clock showing 3 in the morning")
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("chiffre" in e and e.startswith("Partie 1, scène 2 : ") for e in errors), errors
+
+
+def test_a_prompt_longer_than_300_characters_is_refused(job_with_fixtures):
+    put_illustrations(job_with_fixtures, [1], prompt="a room " * 50)
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("300" in e and "prompt" in e for e in errors), errors
+
+
+def test_a_prompt_naming_a_person_card_family_name_is_refused(job_with_fixtures):
+    plan = put_illustrations(job_with_fixtures, [3], prompt="Portrait of Ebbinghaus in his lab")
+    plan["parts"][0]["scenes"][1] = {"type": "person-card", "say": "Voici un chercheur.",
+                                     "props": {"name": "Hermann Ébbinghaus", "role": "Psychologue"}, "items": [], "src": "0:02"}
+    write(job_with_fixtures, plan)
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("Ébbinghaus" in e and "nom" in e and e.startswith("Partie 1, scène 4 : ") for e in errors), errors
+
+
+def test_a_prompt_naming_a_board_label_is_refused(job_with_fixtures):
+    plan = put_illustrations(job_with_fixtures, [3], prompt="A villa in Panama at dusk")
+    plan["parts"][0]["scenes"][1] = {"type": "board", "say": "Le circuit de l'argent.",
+                                     "props": {"nodes": [{"label": "Un compte"}, {"label": "Panama"}]}, "items": [], "src": "0:02"}
+    write(job_with_fixtures, plan)
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("Panama" in e and "nom" in e for e in errors), errors
+
+
+def test_illustrations_are_refused_on_a_machine_that_cannot_generate(job_with_fixtures):
+    put_illustrations(job_with_fixtures, [1])
+    (job_with_fixtures / "illustrations.json").write_text(json.dumps({"possible": False, "raison": "Mac 8 Go"}), encoding="utf-8")
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("cette machine ne peut pas générer d'illustrations : retire les scènes illustration" in e for e in errors), errors
+
+
+def test_a_capable_machine_accepts_illustrations(job_with_fixtures):
+    put_illustrations(job_with_fixtures, [1])
+    (job_with_fixtures / "illustrations.json").write_text(json.dumps({"possible": True, "raison": ""}), encoding="utf-8")
+    assert plan_check.check_plan(job_with_fixtures) == []
+
+
+def test_an_unknown_style_is_refused(job_with_fixtures):
+    put_illustrations(job_with_fixtures, [1], style="aquarelle")
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("style" in e and "argile, trait" in e for e in errors), errors

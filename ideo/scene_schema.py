@@ -67,6 +67,7 @@ BODY_POSES = ("standing", "sitting", "walking", "running", "lying-back", "lying-
 BODY_SETTINGS = ("none", "bed", "chair", "desk", "outdoor")
 BODY_PARTS = ("head", "brain", "neck", "throat", "shoulders", "chest", "heart", "lungs", "stomach", "back", "spine", "hips",
               "arms", "hands", "knees", "legs", "feet")
+ILLUSTRATION_STYLES = ("argile", "trait")
 BODY_TONES = ("good", "bad", "neutral")
 PICTO_KINDS = ("key-title", "person-card", "fact-chips", "stack-list", "counter", "timeline", "stamp", "quote")
 FLAG_EXAMPLES = ("fr", "us", "cn", "de", "br", "za")
@@ -148,6 +149,11 @@ SCHEMA = {
         "optional": {"links": text_list(3)},
         "el": ("nodes.<i>", "links.<i>"),
     },
+    "illustration": {
+        "required": {"prompt": TEXT, "style": ILLUSTRATION_STYLES},
+        "optional": {"tag": TEXT},
+        "el": ("tag",),
+    },
     "versus": {
         "required": {"left": TEXT, "right": TEXT},
         "optional": {"left_picto": PICTO, "right_picto": PICTO},
@@ -191,6 +197,7 @@ TEXT_CAPS = {
     "map": {"places.label": 24},
     "body": {"marks.label": 28},
     "board": {"nodes.label": 24, "links": 20},
+    "illustration": {"tag": 28},
 }
 for _kind, _fields in TEXT_CAPS.items():
     _fields["kicker"] = KICKER_CAP

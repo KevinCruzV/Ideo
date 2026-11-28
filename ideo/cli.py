@@ -216,7 +216,9 @@ def run(cmd: str, arg: str, part: int | None, opts: dict | None = None) -> tuple
         outputs = pipeline.produce(job, part, pay=bool(opts.get("payer")))
         review.reset(job)
         version = _safely(pipeline.freshness, job, part)
-        return [f"OK produce : {_paths(outputs)} ; {' ; '.join(([version] if version else []) + _after_produce(job, part))}"], 0
+        counts = pipeline.ILLUSTRATIONS
+        made = [f"Illustrations : {counts['generated']} générées, {counts['cached']} en cache, {counts['failed']} ratées"] if sum(counts.values()) else []
+        return [f"OK produce : {_paths(outputs)} ; {' ; '.join(made + ([version] if version else []) + _after_produce(job, part))}"], 0
     if cmd == "qc":
         alerts = qc.run(job)
         return [f"OK qc : {qc.summary(job, alerts)}"] + [f"ALERTE : {a}" for a in alerts], 0
