@@ -81,3 +81,9 @@ export const variantOf = (value: unknown, count: number): number => {
   if (n === null || count <= 0) return 0;
   return ((Math.round(n) % count) + count) % count;
 };
+
+export const listRows = (items: unknown[]): string[] =>
+  items
+    .map((v) => (typeof v === "number" ? "" : str(v)))
+    .filter((v) => v.length > 0)
+    .slice(0, 6);

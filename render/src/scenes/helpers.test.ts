@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { cleanItems, initials, photoSource, str, strList, unitList } from "./coerce";
+import { cleanItems, initials, listRows, photoSource, str, strList, unitList } from "./coerce";
 import { fitText, splitKey, textWidth } from "../text/fit";
 import { splitOutro } from "./Outro";
 import { enterFor, stateIndex, stateTimes } from "./timing";
@@ -20,6 +20,20 @@ describe("coerce", () => {
     expect(initials("Hermann Ebbinghaus")).toBe("HE");
     expect(initials("Marie Curie-Skłodowska")).toBe("MS");
     expect(initials("")).toBe("?");
+  });
+});
+
+describe("listRows", () => {
+  test("garde les textes non vides, nettoyés", () => {
+    expect(listRows(["A", "", " B ", 3, "C"])).toEqual(["A", "B", "C"]);
+  });
+
+  test("coupe à six lignes", () => {
+    expect(listRows(["1", "2", "3", "4", "5", "6", "7", "8"])).toHaveLength(6);
+  });
+
+  test("lit le libellé des objets", () => {
+    expect(listRows([{ label: "X" }])).toEqual(["X"]);
   });
 });
 
