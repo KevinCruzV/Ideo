@@ -49,6 +49,7 @@ export const Board: React.FC<SceneProps> = ({ props, items, from, to }) => {
         return (
           <React.Fragment key={`node-${i}`}>
             <Fade at={nodeAt} style={{ display: "flex", alignItems: "center", gap: NODE_GAP }}>
+              {node.photo ? (
               <div
                 style={{
                   width: NODE_PHOTO,
@@ -60,14 +61,23 @@ export const Board: React.FC<SceneProps> = ({ props, items, from, to }) => {
                   overflow: "hidden",
                 }}
               >
-                {node.photo ? (
-                  <Img
-                    src={staticFile(node.photo)}
-                    style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 25%", filter: "grayscale(1) contrast(1.1) brightness(.85)" }}
-                  />
-                ) : null}
+                <Img
+                  src={staticFile(node.photo)}
+                  style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 25%", filter: "grayscale(1) contrast(1.1) brightness(.85)" }}
+                />
               </div>
-              <div style={{ fontFamily: fonts.brand, fontWeight: 700, fontSize: fit.size, lineHeight: 1.1, color: DOCU.ink }}>
+              ) : null}
+              <div
+                style={{
+                  fontFamily: fonts.brand,
+                  fontWeight: 700,
+                  fontSize: fit.size,
+                  lineHeight: 1.1,
+                  color: DOCU.ink,
+                  border: node.photo ? undefined : `${LINE}px solid ${DOCU.accent}`,
+                  padding: node.photo ? undefined : "20px 28px",
+                }}
+              >
                 {fit.lines.map((line, j) => (
                   <div key={j}>{line}</div>
                 ))}
