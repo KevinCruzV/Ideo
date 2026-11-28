@@ -30,6 +30,8 @@ export const personBlock = (name: string, role: string) => {
   return { nameFit, roleFit, height, top: layout.captionTop - BLOCK_GAP - height };
 };
 
+export const personPlate = (props: Record<string, unknown>): string => str(props.name);
+
 export const personBlockTop = (name: string, role: string): number => personBlock(name, role).top;
 
 export const PersonCard: React.FC<SceneProps> = ({ props, items, from, to }) => {
@@ -79,7 +81,7 @@ export const PersonCard: React.FC<SceneProps> = ({ props, items, from, to }) => 
     return (
       <AbsoluteFill style={{ background: DOCU.bg }}>
         <Fade at={photoAt} style={{ position: "absolute", left: 0, top: 0, width: layout.width, height: sheetH }}>
-          <JohnDoe width={layout.width} height={sheetH} plate="" />
+          <JohnDoe width={layout.width} height={sheetH} plate={personPlate(props)} />
         </Fade>
         <div style={{ position: "absolute", left: layout.safeLeft, width: WIDTH, top, height }}>{block}</div>
       </AbsoluteFill>

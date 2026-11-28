@@ -21,11 +21,26 @@ export const fileNumber = (plate: string): string => {
 
 const graduation = (i: number): number => RULER_LAST - ((RULER_LAST - RULER_FIRST) * i) / RULER_LINES;
 
-export const JohnDoe: React.FC<{ width: number; height: number; plate: string }> = ({ width, height, plate }) => {
+const rulerY = (field: number, i: number): number => Math.min(field - 1, (field * i) / RULER_LINES + (i === 0 ? 1 : 0));
+
+export const sheetLayout = (width: number, height: number) => {
   const big = width >= BIG;
   const plateH = Math.round(height * (big ? 0.15 : 0.24));
   const field = height - plateH;
   const labelSize = big ? 22 : 11;
+  const labels: { value: number; y: number }[] = [];
+  for (let i = 0; i <= RULER_LINES; i++) {
+    if (!big && i % 2 !== 0) continue;
+    const y = i === RULER_LINES ? field - 6 : rulerY(field, i) + labelSize + 4;
+    const previous = labels[labels.length - 1];
+    if (previous && y - previous.y < labelSize + 2) continue;
+    labels.push({ value: graduation(i), y });
+  }
+  return { big, plateH, field, labelSize, labels };
+};
+
+export const JohnDoe: React.FC<{ width: number; height: number; plate: string }> = ({ width, height, plate }) => {
+  const { big, plateH, field, labelSize, labels } = sheetLayout(width, height);
   const left = big ? 28 : 6;
   const text = plateText(plate);
   const plateSize = big ? 56 : 17;
@@ -44,18 +59,14 @@ export const JohnDoe: React.FC<{ width: number; height: number; plate: string }>
     <div style={{ position: "relative", width, height, background: DOCU.panel, overflow: "hidden" }}>
       <svg width={width} height={field} style={{ position: "absolute", left: 0, top: 0, display: "block" }} aria-hidden="true">
         {Array.from({ length: RULER_LINES + 1 }, (_, i) => {
-          const y = Math.min(field - 1, (field * i) / RULER_LINES + (i === 0 ? 1 : 0));
-          return (
-            <g key={i}>
-              <line x1={0} y1={y} x2={width} y2={y} stroke={DOCU.mute} strokeOpacity={0.35} strokeWidth={big ? 2 : 1} />
-              {big || i % 2 === 0 ? (
-                <text x={left} y={i === RULER_LINES ? field - 6 : y + labelSize + 4} fill={DOCU.mute} fontFamily={fonts.text} fontWeight={500} fontSize={labelSize}>
-                  {graduation(i)}
-                </text>
-              ) : null}
-            </g>
-          );
+          const y = rulerY(field, i);
+          return <line key={`line-${i}`} x1={0} y1={y} x2={width} y2={y} stroke={DOCU.mute} strokeOpacity={0.35} strokeWidth={big ? 2 : 1} />;
         })}
+        {labels.map((label) => (
+          <text key={`label-${label.value}`} x={left} y={label.y} fill={DOCU.mute} fontFamily={fonts.text} fontWeight={500} fontSize={labelSize}>
+            {label.value}
+          </text>
+        ))}
         <path d={shoulders} fill={SILHOUETTE} stroke={DOCU.mute} strokeWidth={stroke} strokeLinejoin="round" />
         <ellipse cx={cx} cy={headY} rx={headR * 0.82} ry={headR} fill={SILHOUETTE} stroke={DOCU.mute} strokeWidth={stroke} />
       </svg>
@@ -76,7 +87,7 @@ export const JohnDoe: React.FC<{ width: number; height: number; plate: string }>
         }}
       >
         <div style={{ fontFamily: fonts.text, fontWeight: 700, fontSize: plateSize, lineHeight: 1.05, color: "#fff", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-          {big ? text : "INCONNU"}
+          {text}
         </div>
         <div style={{ fontFamily: fonts.text, fontWeight: 500, fontSize: numberSize, color: DOCU.mute, lineHeight: 1.1 }}>{fileNumber(text)}</div>
       </div>

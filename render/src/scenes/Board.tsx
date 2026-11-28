@@ -29,6 +29,12 @@ export const boardNodes = (value: unknown): BoardNode[] =>
 
 export const nodeFit = (label: string) => fitText(label, { maxWidth: LABEL_ROOM / BRAND_WIDE, maxLines: 2, max: 64, min: 36 });
 
+export const NodeSheet: React.FC<{ label: string }> = ({ label }) => (
+  <div style={{ width: NODE_PHOTO, height: NODE_PHOTO, flex: "none", border: `${LINE}px solid ${DOCU.accent}`, boxSizing: "border-box", overflow: "hidden" }}>
+    <JohnDoe width={NODE_PHOTO - 2 * LINE} height={NODE_PHOTO - 2 * LINE} plate={label} />
+  </div>
+);
+
 const Arrow: React.FC = () => (
   <svg width={NODE_PHOTO} height={ARROW_H} style={{ display: "block" }} aria-hidden="true">
     <line x1={NODE_PHOTO / 2} y1={10} x2={NODE_PHOTO / 2} y2={ARROW_H - 34} stroke={DOCU.accent} strokeWidth={LINE} />
@@ -68,9 +74,7 @@ export const Board: React.FC<SceneProps> = ({ props, items, from, to }) => {
                 />
               </div>
               ) : node.person ? (
-                <div style={{ width: NODE_PHOTO, height: NODE_PHOTO, flex: "none", border: `${LINE}px solid ${DOCU.accent}`, boxSizing: "border-box", overflow: "hidden" }}>
-                  <JohnDoe width={NODE_PHOTO - 2 * LINE} height={NODE_PHOTO - 2 * LINE} plate="" />
-                </div>
+                <NodeSheet label={node.label} />
               ) : null}
               <div
                 style={{
