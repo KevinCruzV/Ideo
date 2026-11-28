@@ -421,9 +421,9 @@ def test_the_hook_opens_on_the_first_photo_and_the_question_ends_on_the_main_per
         "seg_04": {"type": "counter", "props": {"to": 3}},
     }
     staged = [{"person": "A B", "image": "photo-a-b.jpg"}, {"person": "oil rig", "image": "photo-img-oil-rig.jpg", "kind": "image"}]
-    assert timeline._bookend_photos(scenes, staged) == ("photo-a-b.jpg", "photo-a-b.jpg")
-    place_first = {"seg_00": scenes["seg_03"], **scenes}
-    assert timeline._bookend_photos(place_first, staged) == ("photo-a-b.jpg", "photo-a-b.jpg")
+    assert timeline._bookend_photos(scenes, staged) == ("photo-img-oil-rig.jpg", "photo-a-b.jpg")
+    card_first = {"seg_01": scenes["seg_02"], "seg_02": scenes["seg_03"], "seg_03": scenes["seg_04"]}
+    assert timeline._bookend_photos(card_first, staged) == ("photo-img-oil-rig.jpg", "photo-a-b.jpg")
     assert timeline._bookend_photos(scenes, []) == (None, None)
     no_card = {k: v for k, v in scenes.items() if k != "seg_02"}
     assert timeline._bookend_photos(no_card, staged) == ("photo-img-oil-rig.jpg", "photo-img-oil-rig.jpg")
