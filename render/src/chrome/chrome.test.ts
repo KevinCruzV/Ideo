@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { CAPTION_MAX, CAPTION_ROW, captionLayout, captionSize, captionTokens, captionWord, lineWidth } from "./Captions";
+import { CAPTION_FONT, CAPTION_LINE_CHARS, captionLines, captionTokens, captionWord } from "./Captions";
 import { CHAPTER_TOP, chapterBottom, chapterBoxRight, chapterFit, chapterText } from "./ChapterLabel";
 import { watermarkLeft } from "./Watermark";
 import { content, layout, safeWindow, visibleStageTop } from "../theme";
@@ -81,32 +81,23 @@ describe("chrome", () => {
 });
 
 describe("sous-titres", () => {
-  test("un groupe de deux mots tient sur une ligne, en très grand", () => {
-    expect(captionSize(["cinq", "missiles"])).toBe(CAPTION_MAX);
-    expect(captionSize(["Dis-moi", "pourquoi"])).toBeGreaterThanOrEqual(90);
-    expect(captionLayout(["les", "États-Unis"]).lines).toHaveLength(1);
-    expect(captionSize(["incompréhensiblement"])).toBeGreaterThanOrEqual(72);
+  test("une phrase courte tient sur une ligne", () => {
+    const lines = captionLines("a".repeat(9) + " " + "b".repeat(10));
+    expect(lines).toHaveLength(1);
   });
 
-  test("un mot composé reste entier", () => {
-    const { lines } = captionLayout(["Les", "États-Unis", "et", "l'Union"]);
-    expect(lines.flat()).toEqual(["Les", "États-Unis", "et", "l'Union"]);
-  });
-
-  test("deux lignes équilibrées, jamais un mot seul quand il y en a quatre", () => {
-    const words = ["extraordinairement", "incompréhensiblement", "mémorisables", "aujourd'hui"];
-    const { size, lines } = captionLayout(words);
+  test("un texte de 60 caractères fait deux lignes de 32 au plus", () => {
+    const text = "alpha bravo charlie delta echo foxtrot golf hotel india juli";
+    expect(text).toHaveLength(60);
+    const lines = captionLines(text);
     expect(lines).toHaveLength(2);
-    lines.forEach((line) => {
-      expect(line.length).toBeGreaterThanOrEqual(2);
-      expect(lineWidth(line, size)).toBeLessThanOrEqual(CAPTION_ROW);
-    });
+    lines.forEach((line) => expect(line.length).toBeLessThanOrEqual(CAPTION_LINE_CHARS));
+    expect(lines.join(" ")).toBe(text);
   });
 
-  test("trois longs mots restent sur une ligne en réduisant avant de couper", () => {
-    const { lines, size } = captionLayout(["Constantinople", "révolutionnaire", "soviétique"]);
-    expect(lines.length === 1 || lines.every((l) => l.length >= 1)).toBe(true);
-    lines.forEach((line) => expect(lineWidth(line, size)).toBeLessThanOrEqual(CAPTION_ROW));
+  test("jamais plus de deux lignes", () => {
+    expect(captionLines("mot ".repeat(30).trim()).length).toBeLessThanOrEqual(2);
+    expect(CAPTION_FONT).toBe(46);
   });
 });
 

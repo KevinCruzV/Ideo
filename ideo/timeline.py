@@ -14,7 +14,7 @@ FPS = 30
 WIDTH = 1080
 HEIGHT = 1920
 PAUSE = 0.5
-MAX_GROUP = 2
+MAX_GROUP_CHARS = 64
 FIRST_ITEM_FRAMES = 9
 UNCAPPED = frozenset({"object-state"})
 VARIED = frozenset({"stamp", "counter"})
@@ -106,14 +106,26 @@ def _runs(words: list[dict]) -> list[list[dict]]:
 
 
 def _split_run(run: list[dict]) -> list[list[dict]]:
-    count = math.ceil(len(run) / MAX_GROUP)
-    base, extra = divmod(len(run), count)
-    out, pos = [], 0
-    for k in range(count):
-        size = base + (1 if k < extra else 0)
-        out.append(run[pos:pos + size])
-        pos += size
-    return out
+    lengths = [len(w["w"]) for w in run]
+    total = sum(lengths) + len(run) - 1
+    count = min(len(run), max(1, math.ceil(total / MAX_GROUP_CHARS)))
+
+    def span(i: int, j: int) -> int:
+        return sum(lengths[i:j]) + (j - i - 1)
+
+    best = {(0, 0): (0, 0, [])}
+    for k in range(1, count + 1):
+        for j in range(k, len(run) + 1):
+            options = []
+            for i in range(k - 1, j):
+                prev = best.get((k - 1, i))
+                if prev is None:
+                    continue
+                size = span(i, j)
+                options.append((max(prev[0], size), prev[1] + size * size, prev[2] + [(i, j)]))
+            if options:
+                best[(k, j)] = min(options, key=lambda o: (o[0], o[1]))
+    return [run[i:j] for i, j in best[(count, len(run))][2]]
 
 
 def audio_levels(wav: Path, start: float, end: float, fps: int = FPS) -> list[float]:

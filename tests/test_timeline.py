@@ -54,13 +54,30 @@ def test_anchor_occurring_twice_first_wins():
     assert timeline.anchor_frame(words, "chat", 0.0, 2.0, "chat et chat") == 6
 
 
-def test_caption_groups_1_to_2_words_and_break_on_pause():
-    words = [{"w": f"m{i}", "s": i * 0.3, "e": i * 0.3 + 0.2} for i in range(5)]
-    words += [{"w": "apres", "s": 3.0, "e": 3.2}, {"w": "la", "s": 3.3, "e": 3.5}, {"w": "pause", "s": 3.6, "e": 3.9}]
+def test_sous_titre_garde_une_phrase_courte_entiere():
+    texte = "Le 19 novembre, l'Arcom secoue les influenceurs.".split()
+    words = [{"w": w, "s": i * 0.3, "e": i * 0.3 + 0.2} for i, w in enumerate(texte)]
     groups = timeline.caption_groups(words)
-    sizes = [len(g["words"]) for g in groups]
-    assert sizes == [2, 2, 1, 2, 1]
-    assert [g["words"][0]["w"] for g in groups][3] == "apres"
+    assert len(groups) == 1
+    assert [w["w"] for w in groups[0]["words"]] == texte
+
+
+def test_sous_titre_coupe_une_longue_phrase_sans_depasser_64():
+    texte = [f"mot{i:02d}" for i in range(25)]
+    words = [{"w": w, "s": i * 0.3, "e": i * 0.3 + 0.2} for i, w in enumerate(texte)]
+    groups = timeline.caption_groups(words)
+    assert len(groups) > 1
+    rendus = [[w["w"] for w in g["words"]] for g in groups]
+    assert all(rendus)
+    assert all(len(" ".join(g)) <= timeline.MAX_GROUP_CHARS for g in rendus)
+    assert [w for g in rendus for w in g] == texte
+
+
+def test_caption_groups_break_on_pause():
+    words = [{"w": "avant", "s": 0.0, "e": 0.2}, {"w": "la", "s": 0.3, "e": 0.5},
+             {"w": "apres", "s": 3.0, "e": 3.2}, {"w": "pause", "s": 3.3, "e": 3.5}]
+    groups = timeline.caption_groups(words)
+    assert [[w["w"] for w in g["words"]] for g in groups] == [["avant", "la"], ["apres", "pause"]]
 
 
 def test_caption_groups_break_on_final_punctuation():
@@ -202,7 +219,7 @@ def test_quote_captions_use_the_text_of_the_plan(job_with_offsets):
     clip = offsets[5]["clip"]
     in_quote = [g for g in tl["captions"] if clip["start"] * 30 <= g["from"] < clip["end"] * 30]
     assert [w["w"] for g in in_quote for w in g["words"]] == text.split()
-    assert all(1 <= len(g["words"]) <= 4 for g in tl["captions"])
+    assert all(g["words"] and len(" ".join(w["w"] for w in g["words"])) <= timeline.MAX_GROUP_CHARS for g in tl["captions"])
 
 
 def test_object_state_first_item_keeps_its_own_word(job_with_offsets):
