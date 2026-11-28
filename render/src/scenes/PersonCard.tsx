@@ -12,65 +12,78 @@ import { enterFor } from "./timing";
 const RIGHT = layout.width - layout.safeRight;
 const WIDTH = RIGHT - layout.safeLeft;
 const PHOTO_H = 1280;
-const NAME_TOP = 1150;
+const BLOCK_GAP = 28;
+const ROLE_GAP = 18;
+const NAME_LEAD = 1.1;
+const ROLE_LEAD = 1.25;
+
+export const personBlock = (name: string, role: string) => {
+  const nameFit = fitText(name.toUpperCase(), { maxWidth: WIDTH / BRAND_WIDE, maxLines: 1, max: 88, min: 28, prefer: true });
+  const roleFit = role ? fitText(role, { maxWidth: WIDTH, maxLines: 2, max: 38, min: 26, prefer: true }) : { size: 0, lines: [] as string[] };
+  const nameH = nameFit.lines.length * nameFit.size * NAME_LEAD;
+  const roleH = roleFit.lines.length ? ROLE_GAP + roleFit.lines.length * roleFit.size * ROLE_LEAD : 0;
+  const height = nameH + roleH;
+  return { nameFit, roleFit, height, top: layout.captionTop - BLOCK_GAP - height };
+};
+
+export const personBlockTop = (name: string, role: string): number => personBlock(name, role).top;
 
 export const PersonCard: React.FC<SceneProps> = ({ props, items, from, to }) => {
-  const name = str(props.name, "?").toUpperCase();
+  const nameText = str(props.name, "?");
   const role = str(props.role);
   const photo = photoSource(props.photo);
   const nameAt = enterFor("name", items, from, to);
   const roleAt = Math.max(nameAt + 6, enterFor("role", items, from, to));
-  const fit = fitText(name, { maxWidth: WIDTH / BRAND_WIDE, maxLines: 1, max: 88, min: 40 });
+  const photoAt = Math.min(nameAt, enterFor("avatar", items, from, to));
+  const { nameFit, roleFit, height, top } = personBlock(nameText, role);
 
   const nameStyle: React.CSSProperties = {
     fontFamily: fonts.brand,
     fontWeight: 800,
-    fontSize: fit.size,
-    lineHeight: 1.1,
+    fontSize: nameFit.size,
+    lineHeight: NAME_LEAD,
     color: DOCU.ink,
-    overflowWrap: "break-word",
   };
   const roleStyle: React.CSSProperties = {
     fontFamily: fonts.text,
     fontWeight: 500,
-    fontSize: 38,
-    lineHeight: 1.25,
+    fontSize: roleFit.size,
+    lineHeight: ROLE_LEAD,
     color: DOCU.mute,
-    marginTop: 18,
+    marginTop: ROLE_GAP,
   };
+
+  const block = (
+    <>
+      <Fade at={nameAt} style={nameStyle}>
+        {nameFit.lines.map((l, i) => (
+          <div key={i}>{l}</div>
+        ))}
+      </Fade>
+      {role ? (
+        <Fade at={roleAt} style={roleStyle}>
+          {roleFit.lines.map((l, i) => (
+            <div key={i}>{l}</div>
+          ))}
+        </Fade>
+      ) : null}
+    </>
+  );
 
   if (!photo) {
     return (
       <AbsoluteFill style={{ background: DOCU.bg }}>
-        <div style={{ position: "absolute", left: layout.safeLeft, width: WIDTH, top: layout.captionTop / 2, transform: "translateY(-50%)" }}>
-          <Fade at={nameAt} style={nameStyle}>
-            {name}
-          </Fade>
-          {role ? (
-            <Fade at={roleAt} style={roleStyle}>
-              {role}
-            </Fade>
-          ) : null}
-        </div>
+        <div style={{ position: "absolute", left: layout.safeLeft, width: WIDTH, top: layout.captionTop / 2, transform: "translateY(-50%)" }}>{block}</div>
       </AbsoluteFill>
     );
   }
 
   return (
     <AbsoluteFill style={{ background: DOCU.bg }}>
-      <div style={{ position: "absolute", left: 0, top: 0, width: layout.width, height: PHOTO_H, overflow: "hidden" }}>
+      <Fade at={photoAt} style={{ position: "absolute", left: 0, top: 0, width: layout.width, height: PHOTO_H, overflow: "hidden" }}>
         <Photo src={photo} from={from} to={to} />
-      </div>
-      <div style={{ position: "absolute", left: layout.safeLeft, width: WIDTH, top: NAME_TOP }}>
-        <Fade at={nameAt} style={nameStyle}>
-          {name}
-        </Fade>
-        {role ? (
-          <Fade at={roleAt} style={roleStyle}>
-            {role}
-          </Fade>
-        ) : null}
-      </div>
+      </Fade>
+      <div style={{ position: "absolute", left: layout.safeLeft, width: WIDTH, top, height }}>{block}</div>
     </AbsoluteFill>
   );
 };
