@@ -1,4 +1,5 @@
 import React from "react";
+import { Mark } from "../docu/Mark";
 import { DOCU, markParts } from "../docu/tokens";
 import { fonts } from "../theme";
 import { str } from "./coerce";
@@ -15,7 +16,9 @@ export const Hook: React.FC<SceneProps> = ({ props }) => {
         {parts ? (
           <>
             <FadeSpan at={0}>{parts.before}</FadeSpan>
-            <FadeSpan at={8}>{parts.mark}</FadeSpan>
+            <FadeSpan at={8}>
+              <Mark>{parts.mark}</Mark>
+            </FadeSpan>
             <FadeSpan at={14}>{parts.after}</FadeSpan>
           </>
         ) : (

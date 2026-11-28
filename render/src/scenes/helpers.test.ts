@@ -2,6 +2,8 @@ import { describe, expect, test } from "vitest";
 import { cleanItems, initials, listRows, photoSource, str, strList, unitList } from "./coerce";
 import { fitText, splitKey, textWidth } from "../text/fit";
 import { splitOutro } from "./Outro";
+import { cellAts } from "./IconGrid";
+import { fadeOf } from "./Fade";
 import { enterFor, stateIndex, stateTimes } from "./timing";
 
 describe("coerce", () => {
@@ -89,5 +91,14 @@ describe("photoSource", () => {
     expect(photoSource("../secret.jpg")).toBeNull();
     expect(photoSource("http://x/y.jpg")).toBeNull();
     expect(photoSource("photo.gif")).toBeNull();
+  });
+});
+
+describe("grille", () => {
+  test("la première cellule est visible dès l'image 0", () => {
+    const ats = cellAts(3, [{ el: "cells.0", at: 140 }, { el: "cells.1", at: 160 }], 100, 190);
+    expect(ats[0]).toBeLessThanOrEqual(0);
+    expect(fadeOf(0, ats[0])).toBeGreaterThanOrEqual(0.5);
+    expect(ats[1]).toBe(60);
   });
 });
