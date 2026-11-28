@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { CAPTION_FONT, CAPTION_LINE_CHARS, captionLines, captionTokens, captionWord } from "./Captions";
 import { CHAPTER_TOP, chapterBottom, chapterBoxRight, chapterFit, chapterText } from "./ChapterLabel";
+import { cardParts } from "./ChapterCard";
 import { watermarkLeft } from "./Watermark";
 import { content, layout, safeWindow, visibleStageTop } from "../theme";
 import { progressTicks } from "./Progress";
@@ -53,7 +54,7 @@ describe("chrome", () => {
     const long = { part: 8, total: 8, title: "Un titre beaucoup trop long qui ne tiendrait jamais sur une seule ligne du bandeau, ni sur deux, ni même sur trois lignes quand on continue d'ajouter des mots", label: "Partie" };
     const fit = chapterFit(long);
     expect(fit.lines.length).toBeLessThanOrEqual(3);
-    expect(fit.size).toBeLessThanOrEqual(30);
+    expect(fit.size).toBeLessThan(30);
     expect(chapterBottom(long)).toBeLessThan(visibleStageTop);
     expect(chapterFit(single).size).toBe(30);
     expect(chapterBottom(series)).toBeLessThan(visibleStageTop);
@@ -110,5 +111,13 @@ describe("ponctuation isolée", () => {
     ]);
     expect(tokens.map((t) => t.w)).toEqual(["bataille ?", "Ça"]);
     expect(tokens[0].to).toBe(6);
+  });
+});
+
+describe("carton de chapitre", () => {
+  test("le libellé et le titre viennent du kicker, dans n'importe quelle langue", () => {
+    expect(cardParts("Acte 3 : ce que ça révèle")).toEqual({ label: "Acte 3", title: "Ce que ça révèle" });
+    expect(cardParts("Act 2: the rules")).toEqual({ label: "Act 2", title: "The rules" });
+    expect(cardParts("Le dénouement")).toEqual({ label: "", title: "Le dénouement" });
   });
 });

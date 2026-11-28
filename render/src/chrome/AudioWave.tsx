@@ -1,7 +1,7 @@
 import React from "react";
 import { interpolate, useCurrentFrame } from "remotion";
 import { DOCU } from "../docu/tokens";
-import { AccentColor, layout } from "../theme";
+import { layout } from "../theme";
 
 export const WAVE_BARS = 24;
 export const WAVE_FLOOR = 0.08;
@@ -24,7 +24,7 @@ export const SegmentAudioContext = React.createContext<SegmentAudio | null>(null
 
 export const useSegmentAudio = (): SegmentAudio | null => React.useContext(SegmentAudioContext);
 
-export const AudioWave: React.FC<{ levels: number[]; start?: number; accent?: AccentColor; width?: number; height?: number }> = ({
+export const AudioWave: React.FC<{ levels: number[]; start?: number; width?: number; height?: number }> = ({
   levels,
   start = 0,
   width = WAVE_W,

@@ -35,7 +35,7 @@ export const Quote: React.FC<SceneProps> = ({ props, items, from, to }) => {
             {audio ? null : <Picto name={props.picto} size={190} x={BOX_W - 200} y={-20} rotate={6} />}
             {audio ? (
               <div style={{ position: "absolute", left: MARK + 40, top: 10 }}>
-                <AudioWave levels={audio.levels} start={audio.start} accent={accent} width={BOX_W - MARK - 60} height={MARK - 20} />
+                <AudioWave levels={audio.levels} start={audio.start} width={BOX_W - MARK - 60} height={MARK - 20} />
               </div>
             ) : null}
           </div>
