@@ -73,6 +73,16 @@ def test_sous_titre_coupe_une_longue_phrase_sans_depasser_64():
     assert [w for g in rendus for w in g] == texte
 
 
+def test_sous_titre_ajoute_des_groupes_quand_les_mots_ordinaires_depassent_64():
+    tailles = [11, 10, 10, 12, 7, 6, 8, 10, 14, 9, 10, 9]
+    texte = ["a" * t for t in tailles]
+    words = [{"w": w, "s": i * 0.3, "e": i * 0.3 + 0.2} for i, w in enumerate(texte)]
+    groups = timeline.caption_groups(words)
+    rendus = [[w["w"] for w in g["words"]] for g in groups]
+    assert all(len(" ".join(g)) <= timeline.MAX_GROUP_CHARS for g in rendus)
+    assert [w for g in rendus for w in g] == texte
+
+
 def test_caption_groups_break_on_pause():
     words = [{"w": "avant", "s": 0.0, "e": 0.2}, {"w": "la", "s": 0.3, "e": 0.5},
              {"w": "apres", "s": 3.0, "e": 3.2}, {"w": "pause", "s": 3.3, "e": 3.5}]

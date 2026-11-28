@@ -114,7 +114,7 @@ def _split_run(run: list[dict]) -> list[list[dict]]:
         return sum(lengths[i:j]) + (j - i - 1)
 
     best = {(0, 0): (0, 0, [])}
-    for k in range(1, count + 1):
+    for k in range(1, len(run) + 1):
         for j in range(k, len(run) + 1):
             options = []
             for i in range(k - 1, j):
@@ -125,7 +125,9 @@ def _split_run(run: list[dict]) -> list[list[dict]]:
                 options.append((max(prev[0], size), prev[1] + size * size, prev[2] + [(i, j)]))
             if options:
                 best[(k, j)] = min(options, key=lambda o: (o[0], o[1]))
-    return [run[i:j] for i, j in best[(count, len(run))][2]]
+        if k >= count and best[(k, len(run))][0] <= MAX_GROUP_CHARS:
+            return [run[i:j] for i, j in best[(k, len(run))][2]]
+    return [run[i:j] for i, j in best[(len(run), len(run))][2]]
 
 
 def audio_levels(wav: Path, start: float, end: float, fps: int = FPS) -> list[float]:
