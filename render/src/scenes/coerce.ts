@@ -100,3 +100,10 @@ export const biggestIndex = (values: unknown[]): number => {
   });
   return best;
 };
+
+export const splitLabel = (text: string): { label: string; rest: string } => {
+  const clean = text.trim();
+  const at = clean.indexOf(":");
+  if (at < 0) return { label: "", rest: clean };
+  return { label: clean.slice(0, at).trim(), rest: clean.slice(at + 1).trim() };
+};

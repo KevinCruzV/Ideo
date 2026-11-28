@@ -4,6 +4,7 @@ import { fitText, splitKey, textWidth } from "../text/fit";
 import { splitOutro } from "./Outro";
 import { cellAts } from "./IconGrid";
 import { fadeOf } from "./Fade";
+import { sideParts } from "./Versus";
 import { enterFor, stateIndex, stateTimes } from "./timing";
 
 describe("coerce", () => {
@@ -109,5 +110,13 @@ describe("biggestIndex", () => {
     expect(biggestIndex([3, "x", 3])).toBe(0);
     expect(biggestIndex([])).toBe(-1);
     expect(biggestIndex(["a", null])).toBe(-1);
+  });
+});
+
+describe("sideParts", () => {
+  test("sépare le libellé de la valeur au premier deux-points", () => {
+    expect(sideParts("Presse : 16 M€ d'aides")).toEqual({ label: "Presse", value: "16 M€ d'aides" });
+    expect(sideParts("Equity: by weight")).toEqual({ label: "Equity", value: "by weight" });
+    expect(sideParts("Créateurs")).toEqual({ label: "", value: "Créateurs" });
   });
 });

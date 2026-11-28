@@ -98,7 +98,7 @@ export const ShapeDiagram: React.FC<SceneProps> = ({ props, items, from, to }) =
             );
           })}
         </div>
-        <div style={{ height: 3, background: "rgba(236,232,225,.35)", marginTop: FRAME_GAP + FRAME_W }} />
+        <div style={{ height: 3, background: "rgba(236,232,225,.35)", marginTop: 2 * (FRAME_GAP + FRAME_W) }} />
         {perBar ? (
           <div style={{ display: "flex", marginTop: 22 }}>
             {labelFits.map((fit, i) => (

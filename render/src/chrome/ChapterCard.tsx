@@ -2,6 +2,7 @@ import React from "react";
 import { interpolate, useCurrentFrame } from "remotion";
 import { DOCU } from "../docu/tokens";
 import { fitText } from "../text/fit";
+import { splitLabel } from "../scenes/coerce";
 import { fonts, layout } from "../theme";
 
 export const CARD_MAX = 45;
@@ -13,10 +14,7 @@ export const CARD_SIZE = 104;
 export const cardLength = (duration: number): number => Math.min(CARD_MAX, Math.round(duration * CARD_SHARE));
 
 export const cardParts = (kicker: string): { label: string; title: string } => {
-  const clean = kicker.trim();
-  const at = clean.indexOf(":");
-  const label = at < 0 ? "" : clean.slice(0, at).trim();
-  const rest = at < 0 ? clean : clean.slice(at + 1).trim();
+  const { label, rest } = splitLabel(kicker);
   return { label, title: rest.charAt(0).toUpperCase() + rest.slice(1) };
 };
 
