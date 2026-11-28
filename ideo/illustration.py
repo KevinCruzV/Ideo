@@ -115,20 +115,21 @@ def setup() -> str:
     log.parent.mkdir(parents=True, exist_ok=True)
     env = root / ".venv-images"
     tools = root / ".venv-tools"
-    if not (tools / "bin" / "python").exists():
-        _run([sys.executable, "-m", "venv", tools], log, "la création de l'outil d'installation")
-    if not (tools / "bin" / "uv").exists():
-        _run([tools / "bin" / "pip", "install", "-q", "uv"], log, "l'installation de uv")
-    if not (env / "bin" / "python").exists():
-        _run([tools / "bin" / "uv", "venv", "--python", "3.11", env], log, "la création de l'environnement d'images")
-    if not python_path().exists():
-        _run([tools / "bin" / "uv", "pip", "install", "--python", env / "bin" / "python", f"mflux=={MFLUX_VERSION}"],
-             log, "l'installation de mflux")
-    downloaded = model_dir().exists()
-    if not downloaded:
-        _run([env / "bin" / "python", "-c", DOWNLOAD_CODE, MODEL_REPO], log, "le téléchargement du modèle d'images")
+    steps = [
+        (tools / "bin" / "python", [sys.executable, "-m", "venv", tools], "la création de l'outil d'installation"),
+        (tools / "bin" / "uv", [tools / "bin" / "pip", "install", "-q", "uv"], "l'installation de uv"),
+        (env / "bin" / "python", [tools / "bin" / "uv", "venv", "--python", "3.11", env], "la création de l'environnement d'images"),
+        (python_path(), [tools / "bin" / "uv", "pip", "install", "--python", env / "bin" / "python", f"mflux=={MFLUX_VERSION}"],
+         "l'installation de mflux"),
+    ]
+    fresh = not model_dir().exists()
+    for target, cmd, step in steps:
+        if not target.exists():
+            fresh = True
+            _run(cmd, log, step)
+    _run([env / "bin" / "python", "-c", DOWNLOAD_CODE, MODEL_REPO], log, "le téléchargement du modèle d'images")
     state = capability()
     if not state["possible"]:
         raise common.IdeoError(f"installation terminée mais les illustrations restent impossibles : {state['raison']}")
     seconds = round(time.time() - start)
-    return f"moteur d'images prêt ({seconds} s)" if not downloaded else f"moteur d'images installé et modèle téléchargé ({seconds} s)"
+    return f"moteur d'images installé et modèle téléchargé ({seconds} s)" if fresh else f"moteur d'images prêt ({seconds} s)"

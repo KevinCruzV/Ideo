@@ -130,3 +130,47 @@ def test_generate_second_attempt_succeeds(tmp_path, home, monkeypatch):
     monkeypatch.setattr(subprocess, "run", flaky)
     assert illustration.generate(tmp_path, "x", "trait", 5) is not None
     assert state["n"] == 2
+
+
+def setup_machine(monkeypatch, home, installed, model):
+    monkeypatch.setattr(illustration.platform, "machine", lambda: "arm64")
+    monkeypatch.setattr(illustration, "capability", lambda: {"possible": True, "raison": ""})
+    model_path = home / "hf" / "models--x"
+    monkeypatch.setattr(illustration, "model_dir", lambda: model_path)
+    if installed:
+        for path in (home / ".venv-tools" / "bin" / "python", home / ".venv-tools" / "bin" / "uv",
+                     home / ".venv-images" / "bin" / "python", illustration.python_path()):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("", encoding="utf-8")
+    if model:
+        model_path.mkdir(parents=True)
+    calls = []
+
+    def run(cmd, log, step):
+        calls.append(step)
+        if illustration.DOWNLOAD_CODE in [str(c) for c in cmd]:
+            model_path.mkdir(parents=True, exist_ok=True)
+
+    monkeypatch.setattr(illustration, "_run", run)
+    return calls
+
+
+def test_setup_with_everything_in_place_says_ready_and_still_checks_the_model(home, monkeypatch):
+    calls = setup_machine(monkeypatch, home, installed=True, model=True)
+    message = illustration.setup()
+    assert calls == ["le téléchargement du modèle d'images"]
+    assert message.startswith("moteur d'images prêt")
+
+
+def test_setup_from_scratch_says_installed_and_downloaded(home, monkeypatch):
+    calls = setup_machine(monkeypatch, home, installed=False, model=False)
+    message = illustration.setup()
+    assert calls[-1] == "le téléchargement du modèle d'images" and len(calls) == 5
+    assert message.startswith("moteur d'images installé et modèle téléchargé")
+
+
+def test_setup_with_a_missing_model_says_downloaded(home, monkeypatch):
+    calls = setup_machine(monkeypatch, home, installed=True, model=False)
+    message = illustration.setup()
+    assert calls == ["le téléchargement du modèle d'images"]
+    assert message.startswith("moteur d'images installé et modèle téléchargé")
