@@ -241,3 +241,9 @@ def test_guide_says_the_illustration_tag_is_required():
     row = next(l for l in text.splitlines() if l.startswith("| `illustration` |"))
     assert "`tag`* [28 caractères]" in row
     assert "si elle n'a pas pu être générée" in row
+
+
+def test_guide_says_place_photos_alternate_frame_and_full_screen():
+    line = next(l for l in GUIDE.read_text(encoding="utf-8").splitlines() if l.startswith("Photos de lieux et d'objets"))
+    assert "jamais en plein écran" not in line
+    assert "une sur deux en plein écran" in line
