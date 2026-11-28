@@ -13,7 +13,7 @@ import { enterFor } from "./timing";
 
 export type QuoteView = "audio" | "document";
 
-const DOCUMENT_START = /^(lettres?|mails?|e-mails?|courriers?|messages?|documents?|articles?|notes?|rapports?|actes?|contrats?|sms|letters?|memos?|reports?)\b/i;
+const DOCUMENT_START = /^(lettres?|mails?|e-mails?|courriers?|messages?|documents?|articles?|notes?|rapports?|actes?|contrats?|comptes?[ -]rendus?|carnets?|procès-verbal|pv|sms|letters?|memos?|reports?|minutes)\b/i;
 const PHONE_START = /^(enregistrement|écoute|ecoute|appel|recording|phone)\b/i;
 
 export const EXTRACT_TAG = "Extrait";

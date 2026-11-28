@@ -58,3 +58,9 @@ describe("onde et compteur", () => {
     expect(timecode(30 * 75)).toBe("01:15");
   });
 });
+
+describe("documents lus", () => {
+  test.each(["Compte rendu, mai 2009", "Compte-rendu de réunion", "Carnet de Choukri Ghanem"])("« %s » s'affiche sur une feuille", (speaker) => {
+    expect(quoteView(speaker)).toBe("document");
+  });
+});
