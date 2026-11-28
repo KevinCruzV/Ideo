@@ -14,8 +14,11 @@ export const Rows: React.FC<{
   rows: string[];
   ats: number[];
   colors?: string[];
-}> = ({ props, rows, ats, colors }) => (
+  prefixes?: string[];
+  head?: React.ReactNode;
+}> = ({ props, rows, ats, colors, prefixes, head }) => (
   <Column props={props}>
+    {head}
     {rows.map((row, i) => (
       <Fade
         key={`row-${i}`}
@@ -30,6 +33,7 @@ export const Rows: React.FC<{
           borderTop: i === 0 ? undefined : `1px solid ${RULE}`,
         }}
       >
+        {prefixes?.[i] ? <span style={{ color: DOCU.mute, marginRight: 18 }}>{prefixes[i]}</span> : null}
         {row}
       </Fade>
     ))}

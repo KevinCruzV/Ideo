@@ -1,77 +1,76 @@
 import React from "react";
-import { useCurrentFrame } from "remotion";
-import { cutEdge, drift, entry, paperTransform } from "../paper/motion";
-import { colors, onPaper } from "../theme";
-import { useAccent } from "./accent";
-import { Backdrop } from "./Backdrop";
-import { initials, photoSource, str } from "./coerce";
+import { AbsoluteFill } from "remotion";
+import { Photo } from "../docu/Photo";
+import { DOCU } from "../docu/tokens";
 import { fitText } from "../text/fit";
-import { bustHeight, CLOSE_VIEW, PersonBust } from "./PersonBust";
-import { PHOTO_W, PHOTO_H, PhotoFrame } from "./PhotoFrame";
-import { lookOf } from "./personLook";
-import { hasVisual, Picto } from "../pictos/Picto";
+import { BRAND_WIDE, fonts, layout } from "../theme";
+import { photoSource, str } from "./coerce";
+import { Fade } from "./Fade";
 import type { SceneProps } from "./registry";
-import { areaTop, BOX_L, BOX_W, Stage } from "./Stage";
-import { Strips } from "./Strips";
-import { areaFor, FitBox } from "./FitBox";
 import { enterFor } from "./timing";
 
-const BUST_W = 760;
-const BUST_H = bustHeight(BUST_W, CLOSE_VIEW);
-const HEAD_Y = ((40 - CLOSE_VIEW.y) / CLOSE_VIEW.h) * BUST_H;
+const RIGHT = layout.width - layout.safeRight;
+const WIDTH = RIGHT - layout.safeLeft;
+const PHOTO_H = 1280;
+const NAME_TOP = 1150;
 
 export const PersonCard: React.FC<SceneProps> = ({ props, items, from, to }) => {
-  const frame = useCurrentFrame();
-  const accent = useAccent();
-  const name = str(props.name, "?");
+  const name = str(props.name, "?").toUpperCase();
   const role = str(props.role);
-  const nameFit = fitText(name, { maxWidth: hasVisual(props.picto) ? BOX_W - 180 : BOX_W, maxLines: 2, max: 110, min: 60, prefer: true });
-  const roleFit = fitText(role, { maxWidth: BOX_W - 40, maxLines: 4, max: 62, min: 44, prefer: true });
-  const letters = initials(name);
-  const top = areaTop(props);
-  const bust = entry(frame, -3, { dy: 70, spin: 0, from: 0.94 });
-  const sway = drift("pc-bust", frame, 2, 0.3);
-  const nameAt = enterFor("name", items, from, to);
-  const badge = accent === "yellow" ? colors.red : colors.yellow;
-  const look = React.useMemo(() => lookOf(props), [props]);
-  const flag = hasVisual(props.picto);
   const photo = photoSource(props.photo);
+  const nameAt = enterFor("name", items, from, to);
+  const roleAt = Math.max(nameAt + 6, enterFor("role", items, from, to));
+  const fit = fitText(name, { maxWidth: WIDTH / BRAND_WIDE, maxLines: 1, max: 88, min: 40 });
+
+  const nameStyle: React.CSSProperties = {
+    fontFamily: fonts.brand,
+    fontWeight: 800,
+    fontSize: fit.size,
+    lineHeight: 1.1,
+    color: DOCU.ink,
+    overflowWrap: "break-word",
+  };
+  const roleStyle: React.CSSProperties = {
+    fontFamily: fonts.text,
+    fontWeight: 500,
+    fontSize: 38,
+    lineHeight: 1.25,
+    color: DOCU.mute,
+    marginTop: 18,
+  };
+
+  if (!photo) {
+    return (
+      <AbsoluteFill style={{ background: DOCU.bg }}>
+        <div style={{ position: "absolute", left: layout.safeLeft, width: WIDTH, top: layout.captionTop / 2, transform: "translateY(-50%)" }}>
+          <Fade at={nameAt} style={nameStyle}>
+            {name}
+          </Fade>
+          {role ? (
+            <Fade at={roleAt} style={roleStyle}>
+              {role}
+            </Fade>
+          ) : null}
+        </div>
+      </AbsoluteFill>
+    );
+  }
 
   return (
-    <Stage>
-      <FitBox area={areaFor(top + 10, BOX_L, BOX_W)} maxScale={1.1}>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 40, width: BOX_W }}>
-          <div style={{ position: "relative", width: BUST_W, height: BUST_H }}>
-            {photo ? null : <Backdrop color={accent} size={660} cx={BUST_W / 2} cy={HEAD_Y + 40} seed="pc-disk" turn={6} />}
-            <div
-              style={{
-                position: "absolute",
-                inset: 0,
-                opacity: bust.opacity,
-                transform: paperTransform(bust, sway, 0),
-                transformOrigin: "50% 100%",
-              }}
-            >
-              {photo ? (
-                <div style={{ position: "absolute", left: (BUST_W - PHOTO_W) / 2, top: (BUST_H - PHOTO_H) / 2 }}>
-                  <PhotoFrame src={photo} seed="pc-photo" />
-                </div>
-              ) : (
-                <div style={{ position: "absolute", inset: 0, clipPath: cutEdge("pc-crop", 0.7) }}>
-                <PersonBust width={BUST_W} initials={letters} badge={badge} badgeInk={onPaper[accent === "yellow" ? "red" : "yellow"]} look={look} accent={accent} view={CLOSE_VIEW} />
-                </div>
-              )}
-            </div>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 26 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-              {flag ? <Picto name={props.picto} size={Math.round(nameFit.size * 1.5)} rotate={-5} react={false} /> : null}
-              <Strips lines={nameFit.lines} size={nameFit.size} enterAt={nameAt} seed="pc-name" />
-            </div>
-            <Strips lines={roleFit.lines} size={roleFit.size} color="ink" enterAt={Math.max(nameAt + 6, enterFor("role", items, from, to))} seed="pc-role" gap={10} />
-          </div>
-        </div>
-      </FitBox>
-    </Stage>
+    <AbsoluteFill style={{ background: DOCU.bg }}>
+      <div style={{ position: "absolute", left: 0, top: 0, width: layout.width, height: PHOTO_H, overflow: "hidden" }}>
+        <Photo src={photo} from={from} to={to} />
+      </div>
+      <div style={{ position: "absolute", left: layout.safeLeft, width: WIDTH, top: NAME_TOP }}>
+        <Fade at={nameAt} style={nameStyle}>
+          {name}
+        </Fade>
+        {role ? (
+          <Fade at={roleAt} style={roleStyle}>
+            {role}
+          </Fade>
+        ) : null}
+      </div>
+    </AbsoluteFill>
   );
 };
