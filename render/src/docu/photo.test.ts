@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bottomGradient, drift, photoMotion, PHOTO_FILTER, TOP_SCRIM_END, topGradient } from "./Photo";
+import { bottomGradient, drift, originFraction, overhang, photoMotion, PHOTO_FILTER, TOP_SCRIM_END, topGradient } from "./Photo";
 
 describe("voiles de photo", () => {
   it("le voile du haut assombrit l'en-tête puis s'efface avant le quart de la hauteur", () => {
@@ -70,5 +70,36 @@ describe("mouvement continu", () => {
     const clicked = photoMotion(10, 0, 100, [0, 5], 0);
     expect(clicked.scale).toBeCloseTo(drift(10, 100, 0).scale * 1.14, 6);
     expect(clicked.x).toBe(motion.x);
+  });
+});
+
+describe("bords toujours couverts", () => {
+  const cases = [0.1, 0.5, 0.9];
+  for (const f of cases) {
+    for (const seed of [0, 1]) {
+      for (const frame of [0, 50, 100]) {
+        it(`origine ${f}, sens ${seed}, image ${frame}`, () => {
+          for (const clicks of [[], [0, 20]]) {
+            const m = photoMotion(frame, 0, 100, clicks, seed, 1, f);
+            const left = m.x - f * (m.scale - 1);
+            const right = m.x + (1 - f) * (m.scale - 1);
+            expect(left).toBeLessThanOrEqual(1e-9);
+            expect(right).toBeGreaterThanOrEqual(-1e-9);
+            expect(Math.abs(m.x)).toBeLessThanOrEqual(overhang(m.scale, f) + 1e-12);
+          }
+        });
+      }
+    }
+  }
+
+  it("ne limite pas le mouvement quand la place suffit", () => {
+    expect(photoMotion(100, 0, 100, [], 0, 1, 0.5).x).toBeCloseTo(0.02, 6);
+  });
+
+  it("le cadre du visage et la photo lisent la même origine", () => {
+    expect(originFraction("540px 700px", 1080)).toBeCloseTo(0.5, 6);
+    expect(originFraction("50% 40%", 1080)).toBeCloseTo(0.5, 6);
+    expect(originFraction("108px 40px", 1080)).toBeCloseTo(0.1, 6);
+    expect(originFraction("n'importe quoi", 1080)).toBe(0.5);
   });
 });

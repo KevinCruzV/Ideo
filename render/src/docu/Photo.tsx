@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
 import { clickScale, Flash, useClicks } from "./Clicks";
 import { Grain } from "./Grain";
+import { layout } from "../theme";
 import { bgAlpha, DOCU } from "./tokens";
 
 export const DRIFT_SCALE_FROM = 0.06;
@@ -38,15 +39,27 @@ export const drift = (frame: number, span: number, seed: number, amount = 1): Mo
   return { scale: 1 + amount * (DRIFT_SCALE_FROM + (DRIFT_SCALE_TO - DRIFT_SCALE_FROM) * t), x: amount * direction * DRIFT_SHIFT * (2 * t - 1) };
 };
 
-export const photoMotion = (frame: number, from: number, to: number, clicks: number[], seed = 0, amount = 1): Motion => {
+export const overhang = (scale: number, originX: number): number => Math.min(originX, 1 - originX) * (scale - 1);
+
+export const photoMotion = (frame: number, from: number, to: number, clicks: number[], seed = 0, amount = 1, originX = 0.5): Motion => {
   const base = drift(frame, Math.max(1, to - from), seed, amount);
-  return { scale: base.scale * clickScale(frame, clicks), x: base.x };
+  const scale = base.scale * clickScale(frame, clicks);
+  const room = overhang(scale, Math.min(1, Math.max(0, originX)));
+  return { scale, x: Math.max(-room, Math.min(room, base.x)) };
 };
 
-export const usePhotoMotion = (from: number, to: number, seed = 0, amount = 1): Motion => photoMotion(useCurrentFrame(), from, to, useClicks(), seed, amount);
+export const usePhotoMotion = (from: number, to: number, seed = 0, amount = 1, originX = 0.5): Motion =>
+  photoMotion(useCurrentFrame(), from, to, useClicks(), seed, amount, originX);
+
+export const originFraction = (focus: string, width: number): number => {
+  const first = focus.trim().split(/\s+/)[0] ?? "";
+  const value = parseFloat(first);
+  if (!Number.isFinite(value)) return 0.5;
+  return first.endsWith("%") ? value / 100 : first.endsWith("px") ? value / width : 0.5;
+};
 
 export const Photo: React.FC<PhotoProps> = ({ src, amount = 1, seed = 0, from, to, fit = "cover", bottomFrom = 55, focus = "50% 40%", scrims = true }) => {
-  const motion = usePhotoMotion(from, to, seed, amount);
+  const motion = usePhotoMotion(from, to, seed, amount, originFraction(focus, layout.width));
 
   return (
     <AbsoluteFill style={{ background: DOCU.bg, overflow: "hidden" }}>

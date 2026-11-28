@@ -104,9 +104,9 @@ type FaceFrameProps = {
 };
 
 export const FaceFrame: React.FC<FaceFrameProps> = ({ face, photoSize, frame, name, role, at, from, to, seed = 0 }) => {
-  const motion = usePhotoMotion(from, to, seed);
   const box = faceBox(face, frame, "cover", photoSize);
   const center = faceCenter(face, frame, "cover", photoSize);
+  const motion = usePhotoMotion(from, to, seed, 1, center ? center.x / layout.width : 0.5);
   if (!box || !center) return null;
   const shown = zoomBox(box, motion.scale, center, frame, motion.x * frame.width);
   const label = faceLabel(name, role, shown);
