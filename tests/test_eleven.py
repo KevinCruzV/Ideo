@@ -90,18 +90,10 @@ def configure(settings):
                                                 encoding="utf-8")
 
 
-def drop_question(job):
-    plan = common.load_json(job / "plan.json")
-    for part in plan["parts"]:
-        part.pop("question", None)
-    common.save_json(job / "plan.json", plan)
-
-
 @pytest.fixture
 def eleven_job(job_with_plan, server, monkeypatch):
     configure({})
     config.mark_final(job_with_plan)
-    drop_question(job_with_plan)
     monkeypatch.setattr(voice, "retranscribe", lambda wav, lang, log=None: [])
     monkeypatch.setattr(voice.fidelity, "similarity", lambda a, b: 1.0)
     return job_with_plan
@@ -436,11 +428,11 @@ def test_produce_line_carries_the_character_count(produce_job, server, monkeypat
     monkeypatch.setattr(voice, "retranscribe", lambda wav, lang, log=None: [])
     monkeypatch.setattr(voice.fidelity, "similarity", lambda a, b: 1.0)
     plan = common.load_json(job / "plan.json")
-    total = sum(len(piece) for n, t in voice.segments(plan, plan["parts"][0]) for piece in voice._pieces(n, t))
+    total = sum(len(piece) for n, t in voice.segments(plan, plan["parts"][0]) for piece in [t])
     assert cli.main(["produce", str(job)]) == 0
     line = capsys.readouterr().out.strip().splitlines()[0]
     assert f" ; Voix : ElevenLabs, {total} caractères" in line and KEY not in line
-    assert len(server.requests) == 8
+    assert len(server.requests) == 7
 
 
 def test_produce_line_says_the_fallback(produce_job, server, monkeypatch, capsys):
@@ -520,17 +512,15 @@ def test_a_paid_voice_drops_the_hook_and_pitch_files_left_by_the_local_voice(ele
     assert not (out_dir / "voice-prosody.json").exists()
 
 
-def test_the_final_question_is_voiced_on_its_own_then_the_subscribe_call(eleven_job, server):
+def test_the_final_question_is_voiced_on_its_own_with_no_call_to_subscribe(eleven_job, server):
     plan = common.load_json(eleven_job / "plan.json")
     plan["parts"][0]["question"] = "Pour toi, qui a gagné ?"
     common.save_json(eleven_job / "plan.json", plan)
     voice.voice_part(eleven_job, 1)
     bodies = [r["body"] for r in server.requests]
-    assert len(bodies) == 8
-    question, call = bodies[-2], bodies[-1]
-    assert question["text"] == "Pour toi, qui a gagné ?" and question["next_text"] == call["text"]
-    assert "?" not in call["text"] and call["previous_request_ids"]
-    assert not (eleven_job / "parts" / "01" / "seg_99_outro.pieces").exists()
+    assert len(bodies) == 7
+    assert bodies[-1]["text"] == "Pour toi, qui a gagné ?" and "next_text" not in bodies[-1] or not bodies[-1].get("next_text")
+    assert not any("abonne" in b["text"].lower() for b in bodies)
     words = common.load_json(eleven_job / "parts" / "01" / "seg_99_outro.words.json")
     full = voice.segments(common.load_json(eleven_job / "plan.json"), plan["parts"][0])[-1][1]
     assert [w["w"] for w in words] == voice.align.script_words(full)
@@ -542,16 +532,6 @@ def test_the_paid_voice_gets_decimal_amounts_spelled_out_but_other_numbers_as_di
     assert spoken == "Il paie vingt-sept euros quatre-vingt-douze en 1998."
     assert sum(u["said"] for u in units) == len(spoken.split())
     assert voice.spoken_for("Il paie 5 € en 1998.", "fr", False, "seg_01", plain=True) == ("Il paie 5 € en 1998.", None)
-
-
-def test_the_subscribe_call_follows_the_final_question_after_a_pause(eleven_job, server):
-    plan = common.load_json(eleven_job / "plan.json")
-    plan["parts"][0]["question"] = "Pour toi, qui a gagné ?"
-    common.save_json(eleven_job / "plan.json", plan)
-    voice.voice_part(eleven_job, 1)
-    words = common.load_json(eleven_job / "parts" / "01" / "seg_99_outro.words.json")
-    at = next(i for i, w in enumerate(words) if w["w"].endswith("?"))
-    assert words[at + 1]["s"] - words[at]["e"] >= 0.4
 
 
 def test_v3_sends_no_context_and_drops_tags_from_the_timings(server, tmp_path):

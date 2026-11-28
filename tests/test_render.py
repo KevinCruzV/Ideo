@@ -216,7 +216,7 @@ def job_with_timeline_fixture(job_sources):
             {"kind": "hook", "from": 0, "to": 45, "props": {"text": "Dis-moi pourquoi tu oublies"}, "items": []},
             {"kind": "scene", "type": "shape-diagram", "from": 45, "to": 90, "props": {},
              "items": [{"el": "values.0", "at": 55}]},
-            {"kind": "outro", "from": 90, "to": 120, "props": {"text": "Abonne-toi pour la suite."}},
+            {"kind": "hook", "from": 90, "to": 120, "props": {"text": "Et toi, tu oublies quoi ?"}, "items": []},
         ],
         "captions": [{"words": words, "from": 0, "to": 60}],
     }
@@ -271,38 +271,16 @@ def fake_still(calls):
     return run
 
 
-def test_cover_props_take_title_hook_and_first_picto(job_sources):
+def test_cover_props_take_title_part_and_mood(job_sources):
     plan = common.load_json(job_sources / "plan.json")
-    plan["parts"][0]["scenes"][0]["props"].pop("picto", None)
-    plan["parts"][0]["scenes"][1]["props"]["picto"] = "brain"
     plan["mood"] = "dark"
     common.save_json(job_sources / "plan.json", plan)
     props = render.cover_props(plan, plan["parts"][0])
     assert props["title"] == plan["parts"][0]["title"]
-    assert props["hook"] == plan["parts"][0]["hook"]
-    assert props["picto"] == "brain"
+    assert not {"hook", "picto", "look"} & set(props)
     assert "watermark" not in props
     assert props["mood"] == "dark"
     assert props["part"] == 1 and props["total"] == 1
-
-
-def test_cover_picto_also_comes_from_versus_and_grids():
-    part = {"scenes": [{"type": "versus", "props": {"left": "A", "right": "B", "right_picto": "eye"}},
-                       {"type": "key-title", "props": {"picto": "sun"}}]}
-    assert render.cover_picto(part) == "eye"
-    grid = {"scenes": [{"type": "icon-grid", "props": {"cells": [{"shape": "circle", "label": "x"}, {"picto": "eye", "label": "y"}]}}]}
-    assert render.cover_picto(grid) == "eye"
-    assert render.cover_picto({"scenes": [{"type": "stamp", "props": {"text": "x"}}]}) is None
-
-
-def test_cover_prefers_the_subject_over_a_flag():
-    grid = {"scenes": [{"type": "icon-grid", "props": {"cells": [{"picto": "flag:ar", "label": "x"}, {"picto": "globe", "label": "y"}]}}]}
-    assert render.cover_picto(grid) == "globe"
-    later = {"scenes": [{"type": "versus", "props": {"left": "A", "right": "B", "left_picto": "flag:us", "right_picto": "flag:su"}},
-                        {"type": "key-title", "props": {"picto": "coin"}}]}
-    assert render.cover_picto(later) == "coin"
-    only_flags = {"scenes": [{"type": "versus", "props": {"left": "A", "right": "B", "left_picto": "flag:us", "right_picto": "flag:su"}}]}
-    assert render.cover_picto(only_flags) == "flag:us"
 
 
 def store_photo(job, person, image="photo.jpg"):
@@ -334,35 +312,11 @@ def test_cover_has_no_photo_without_a_photo_card_or_a_stored_photo(job_sources):
     assert "photo" not in render.cover_props(plan, plan["parts"][0], job_sources)
 
 
-def test_cover_look_comes_from_the_first_person_card(job_sources):
-    plan = common.load_json(job_sources / "plan.json")
-    plan["parts"][0]["scenes"].append({
-        "type": "person-card", "say": "x",
-        "props": {"name": "Hermann Ebbinghaus", "role": "savant", "gender": "man", "age": "old", "hat": "top-hat"},
-    })
-    look = render.cover_look(plan["parts"][0])
-    assert look == {"name": "Hermann Ebbinghaus", "gender": "man", "age": "old", "hat": "top-hat"}
-
-
-def test_cover_look_is_none_without_a_person_card():
-    assert render.cover_look({"scenes": [{"type": "stamp", "props": {"text": "x"}}]}) is None
-
-
-def test_cover_props_fall_back_to_the_main_person_look_without_a_photo(job_sources):
+def test_cover_props_never_send_a_drawn_look(job_sources):
     plan = common.load_json(job_sources / "plan.json")
     plan["parts"][0]["scenes"].append(person_card("Hermann Ebbinghaus", photo=False))
     props = render.cover_props(plan, plan["parts"][0], job_sources)
-    assert "photo" not in props
-    assert props["look"] == {"name": "Hermann Ebbinghaus"}
-
-
-def test_cover_props_prefer_the_real_photo_over_a_drawn_look(job_sources):
-    store_photo(job_sources, "Hermann Ebbinghaus")
-    plan = common.load_json(job_sources / "plan.json")
-    plan["parts"][0]["scenes"].append(person_card("Hermann Ebbinghaus"))
-    props = render.cover_props(plan, plan["parts"][0], job_sources)
-    assert props["photo"] == "photo.jpg"
-    assert "look" not in props
+    assert "photo" not in props and "look" not in props
 
 
 def test_cover_takes_the_first_person_who_has_a_photo(job_sources):
@@ -435,17 +389,30 @@ def test_cover_without_output_is_an_error(job_sources, monkeypatch):
         render.write_cover(job_sources, 1)
 
 
-def test_cover_look_prefers_the_person_named_by_the_hook():
+def test_cover_photo_prefers_the_person_named_by_the_hook(job_sources):
+    store_photo(job_sources, "Nathalie Arthaud", "photo-nathalie.jpg")
+    store_photo(job_sources, "Sylvain Durif", "photo-sylvain.jpg")
     part = {"hook": "Le Christ cosmique veut devenir président", "scenes": [
-        {"type": "person-card", "props": {"name": "Nathalie Arthaud", "role": "Lutte ouvrière", "gender": "woman"}},
-        {"type": "person-card", "props": {"name": "Sylvain Durif", "role": "Se dit « Christ cosmique »", "hair": "wild"}},
+        {"type": "person-card", "props": {"name": "Nathalie Arthaud", "role": "Lutte ouvrière", "photo": True}},
+        {"type": "person-card", "props": {"name": "Sylvain Durif", "role": "Se dit « Christ cosmique »", "photo": True}},
     ]}
-    assert render.cover_look(part) == {"name": "Sylvain Durif", "hair": "wild"}
+    assert render.cover_photo(job_sources, part) == "photo-sylvain.jpg"
 
 
-def test_cover_look_keeps_the_first_card_when_the_hook_names_nobody():
+def test_cover_photo_keeps_the_first_card_when_the_hook_names_nobody(job_sources):
+    store_photo(job_sources, "Nathalie Arthaud", "photo-nathalie.jpg")
+    store_photo(job_sources, "Sylvain Durif", "photo-sylvain.jpg")
     part = {"hook": "Pourquoi tant de candidats ?", "scenes": [
-        {"type": "person-card", "props": {"name": "Nathalie Arthaud"}},
-        {"type": "person-card", "props": {"name": "Sylvain Durif"}},
+        {"type": "person-card", "props": {"name": "Nathalie Arthaud", "photo": True}},
+        {"type": "person-card", "props": {"name": "Sylvain Durif", "photo": True}},
     ]}
-    assert render.cover_look(part) == {"name": "Nathalie Arthaud"}
+    assert render.cover_photo(job_sources, part) == "photo-nathalie.jpg"
+
+
+def test_cover_props_recopie_accent(job_sources):
+    plan = common.load_json(job_sources / "plan.json")
+    plan["parts"][0]["accent"] = "peur"
+    props = render.cover_props(plan, plan["parts"][0])
+    assert props["accent"] == "peur"
+    plan["parts"][0].pop("accent")
+    assert "accent" not in render.cover_props(plan, plan["parts"][0])

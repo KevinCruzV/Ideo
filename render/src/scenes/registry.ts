@@ -7,7 +7,6 @@ import { IconGrid } from "./IconGrid";
 import { KeyTitle } from "./KeyTitle";
 import { Mascot } from "./Mascot";
 import { ObjectState } from "./ObjectState";
-import { Outro } from "./Outro";
 import { PersonCard } from "./PersonCard";
 import { Placeholder } from "./Placeholder";
 import { Quote } from "./Quote";
@@ -19,11 +18,12 @@ import { Versus } from "./Versus";
 import { MapScene } from "./MapScene";
 import { BodyScene } from "./BodyScene";
 import { Artwork } from "./Artwork";
+import { Board } from "./Board";
 import { ImageScene } from "./ImageScene";
+import { Illustration } from "./Illustration";
 
 export type SceneType =
   | "hook"
-  | "outro"
   | "key-title"
   | "person-card"
   | "fact-chips"
@@ -40,7 +40,9 @@ export type SceneType =
   | "map"
   | "body"
   | "artwork"
-  | "image";
+  | "board"
+  | "image"
+  | "illustration";
 
 export type SceneProps = {
   props: Record<string, unknown>;
@@ -51,7 +53,6 @@ export type SceneProps = {
 
 export const SCENES: Record<SceneType, React.FC<SceneProps>> = {
   hook: Hook,
-  outro: Outro,
   "key-title": KeyTitle,
   "person-card": PersonCard,
   "fact-chips": FactChips,
@@ -68,7 +69,9 @@ export const SCENES: Record<SceneType, React.FC<SceneProps>> = {
   map: MapScene,
   body: BodyScene,
   artwork: Artwork,
+  board: Board,
   image: ImageScene,
+  illustration: Illustration,
 };
 
 export const sceneKey = (segment: Segment): string =>

@@ -29,7 +29,7 @@ def test_due_when_eight_entries_are_open():
     for i in range(7):
         retours.add(retours.SIGNALES, f"défaut {i}")
     assert entretien.notice() is None
-    retours.add_wish("un dessin")
+    retours.add_wish("une image")
     assert entretien.notice() == "Entretien à lancer : 8 retours non traités."
 
 
@@ -71,7 +71,7 @@ def test_report_file_and_line(home):
     learn.add_lesson("Garde moins d'événements dans la vidéo entière.")
     line = entretien.report_line()
     assert line == (f"OK entretien : {home / 'entretien.md'} (2 vidéos depuis le dernier entretien, 2 défauts, "
-                    "2 dessins manquants, 2 leçons)")
+                    "2 images manquantes, 2 leçons)")
     text = (home / "entretien.md").read_text(encoding="utf-8")
     assert "- survol : 2 job(s)" in text and "- silence-long : 1 job(s)" in text
     assert text.index("Drapeau (×2)") < text.index("- carte") if "Drapeau (×2)" in text else text.index("drapeau (×2)") < text.index("- carte")
@@ -89,7 +89,7 @@ def test_no_duplicate_for_different_lessons(home):
 def test_cli_entretien_prints_the_report_line(home, capsys):
     assert cli.main(["entretien"]) == 0
     out = capsys.readouterr().out.strip()
-    assert out.startswith("OK entretien : ") and out.endswith("(0 vidéos depuis le dernier entretien, 0 défauts, 0 dessins manquants, 0 leçons)")
+    assert out.startswith("OK entretien : ") and out.endswith("(0 vidéos depuis le dernier entretien, 0 défauts, 0 images manquantes, 0 leçons)")
     assert (home / "entretien.md").exists()
 
 

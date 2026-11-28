@@ -11,7 +11,7 @@ from typing import Protocol
 
 import numpy as np
 
-from ideo import (align, common, config, eleven, fidelity, hookvoice, i18n, intonation, lexicon, numbers, pacing,
+from ideo import (align, common, config, eleven, fidelity, hookvoice, intonation, lexicon, numbers, pacing,
                    prosody, transcribe)
 
 TICKS = 1e7
@@ -253,22 +253,11 @@ def _regroup(words: list[dict], shown: list[str], units: list) -> list[dict]:
 
 
 def segments(plan: dict, part: dict) -> list[tuple[str, str]]:
-    lang = plan["lang"]
-    parts = plan["parts"]
-    index = parts.index(part)
-    if len(parts) == 1:
-        outro = i18n.t("outro_single", lang)
-    elif index + 1 < len(parts):
-        nxt = parts[index + 1]
-        outro = i18n.t("outro_next", lang, n=nxt["n"], title=nxt["title"])
-    else:
-        outro = i18n.t("outro_last", lang)
     segments = [("seg_00_hook", part["hook"])]
     segments += [(f"seg_{i:02d}", scene["say"]) for i, scene in enumerate(part["scenes"], start=1)]
     question = part.get("question")
     if isinstance(question, str) and question.strip():
-        outro = f"{question.strip()} {outro}"
-    segments.append(("seg_99_outro", outro))
+        segments.append(("seg_99_outro", question.strip()))
     return segments
 
 
@@ -451,14 +440,6 @@ def _cut_after(wav: Path, end: float, next_start: float | None) -> bool:
 
 
 OUTRO = "seg_99_outro"
-QUESTION_SPLIT = re.compile(r"^(.+?\?)\s+(\S.*)$", re.S)
-
-
-def _pieces(name: str, text: str) -> list[str]:
-    match = QUESTION_SPLIT.match(text) if name == OUTRO else None
-    return [match.group(1), match.group(2)] if match else [text]
-
-
 def _paid_piece(backend, name: str, text: str, lang: str, wav: Path, before, after, log: Path,
                 tag: str | None = None) -> tuple[list[dict], float]:
     said = f"[{tag}] {text}" if tag and getattr(backend, "tags", False) else text
@@ -490,27 +471,6 @@ def _paid_piece(backend, name: str, text: str, lang: str, wav: Path, before, aft
     return words, score
 
 
-JOIN_PAUSE = pacing.QUESTION_GAP
-
-
-def _join_wavs(paths: list[Path], target: Path) -> list[float]:
-    chunks, starts, cursor = [], [], 0.0
-    for k, path in enumerate(paths):
-        with wave.open(str(path), "rb") as w:
-            params = w.getparams()
-            data = w.readframes(w.getnframes())
-        if k:
-            chunks.append(bytes(round(JOIN_PAUSE * params.framerate) * 2 * params.nchannels))
-            cursor += JOIN_PAUSE
-        starts.append(cursor)
-        cursor += len(data) / 2 / params.nchannels / params.framerate
-        chunks.append(data)
-    with wave.open(str(target), "wb") as w:
-        w.setparams(params)
-        w.writeframes(b"".join(chunks))
-    return starts
-
-
 def _retouch(wav: Path, words: list[dict], lang: str, name: str, log: Path) -> None:
     try:
         changes = intonation.adjust(wav, words, lang, hook=name == HOOK)
@@ -536,21 +496,7 @@ def _settle_paid(backend, pending: list[tuple[str, str]], items: list[tuple[str,
         before = spoken[order[index - 1]] if index else None
         after = spoken[order[index + 1]] if index + 1 < len(order) else None
         wav = out_dir / f"{name}.wav"
-        pieces = _pieces(name, spoken[name])
-        if len(pieces) == 1:
-            words, score = _paid_piece(backend, name, pieces[0], lang, wav, before, after, log, tags.get(name))
-        else:
-            work = out_dir / f"{name}.pieces"
-            parts = [work / str(k) / f"{name}.wav" for k in range(len(pieces))]
-            for path in parts:
-                path.parent.mkdir(parents=True, exist_ok=True)
-            results = [_paid_piece(backend, name, piece, lang, path, before if k == 0 else None,
-                                   pieces[1] if k == 0 else after, log, tags.get(name) if k == 0 else None)
-                       for k, (piece, path) in enumerate(zip(pieces, parts))]
-            starts = _join_wavs(parts, wav)
-            shutil.rmtree(work)
-            words = [{**w, "s": w["s"] + at, "e": w["e"] + at} for (ws, _), at in zip(results, starts) for w in ws]
-            score = min(sc for _, sc in results)
+        words, score = _paid_piece(backend, name, spoken[name], lang, wav, before, after, log, tags.get(name))
         _retouch(wav, words, lang, name, log)
         heard_by_name[name] = words
         scores[name] = score

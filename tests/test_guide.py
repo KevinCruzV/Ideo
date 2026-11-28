@@ -144,10 +144,12 @@ def test_no_em_dash_in_any_tracked_file():
     assert hits == []
 
 
-def test_guide_and_skill_document_mood_and_photo():
+def test_guide_and_skill_document_photo_and_no_paper_look():
     guide = (common.REPO_ROOT / "skills" / "ideo" / "references" / "plan-guide.md").read_text(encoding="utf-8")
     skill = (common.REPO_ROOT / "skills" / "ideo" / "SKILL.md").read_text(encoding="utf-8")
-    assert '"mood": "dark"' in guide and '"mood": "dark"' in skill
+    for text in (guide, skill):
+        for word in ("picto", "papier", "paper", "mood", "buste"):
+            assert word not in text.lower(), word
     assert 'ideo photo JOB' in guide and "ideo photo JOB" in skill and "aucune photo libre" in guide and "aucune photo libre" in skill
     assert "par acte" in guide and "par acte" in skill
 
@@ -179,3 +181,76 @@ def test_collages_respectent_l_interdiction_des_faits_divers():
     guide = (Path(__file__).resolve().parent.parent / "skills" / "ideo" / "references" / "plan-guide.md").read_text(encoding="utf-8")
     line = next(l for l in guide.splitlines() if l.startswith("Collages"))
     assert "fait divers" in line and "personne privée" in line
+
+
+DOCU_RULES = {
+    "R1": "Récit d'histoire, de complot, d'horreur ou d'enquête",
+    "R2": "Ou ouverture sur une scène",
+    "R3": "Le sujet (qui ou quoi) est nommé au plus tard dans la scène 3",
+    "R4": "en annonce le nombre et l'ordre",
+    "R5": "finit sur une phrase qui pousse vers la suite",
+    "R6": "peut dire d'où il vient dans le `say`",
+    "R7": "Particulier mis en cause : son rôle, jamais son nom ni son prénom",
+    "R8": "Évite les adjectifs de jugement",
+    "R9": "Dans un récit, parle peu au spectateur",
+    "E1": "une dans les scènes 2 à 5 (la preuve d'entrée)",
+    "E2": "dis qui parle et à quel titre, ou quel document et sa date",
+    "E3": "Une `quote` peut être un document que la source lit",
+}
+
+
+@pytest.mark.parametrize("rule", sorted(DOCU_RULES))
+def test_guide_carries_each_documentary_writing_rule(rule):
+    assert DOCU_RULES[rule] in GUIDE.read_text(encoding="utf-8")
+
+
+def test_guide_dropped_the_replaced_lines():
+    text = GUIDE.read_text(encoding="utf-8")
+    assert "Récit d'histoire, de complot ou d'horreur seulement" not in text
+    assert "Une `quote` toutes les 8 à 10 scènes" not in text
+    assert "présente la citation sans la répéter" not in text
+    assert "Une `quote` n'est jamais le présentateur" not in text
+
+
+ENDING_RULES = {
+    "fin1": "une seule phrase dit ce que l'histoire change ou ce qu'on en retient",
+    "fin2": "reprend en miroir la promesse ou l'image de l'accroche",
+    "fin3": "Préfère une question où le spectateur doit prendre parti",
+    "fin4": "pas de point d'exclamation, pas de formule enthousiaste de clôture",
+    "fin5": "ouvre la suivante par un rappel de 5 à 10 secondes",
+    "fin6": "une même courte phrase de clôture peut revenir à la fin de toutes les vidéos d'une série",
+}
+
+
+@pytest.mark.parametrize("rule", sorted(ENDING_RULES))
+def test_guide_carries_each_ending_advice(rule):
+    assert ENDING_RULES[rule] in GUIDE.read_text(encoding="utf-8")
+
+
+def test_guide_duration_advice_and_no_subscribe_call():
+    text = GUIDE.read_text(encoding="utf-8")
+    assert "Vise 150 à 190 s, 210 s au plus en général" in text
+    assert "ne rémunère" not in text
+    assert "+ 2,7 s de fin" in text and "+ 3 s de fin" not in text
+    assert "avant l'appel à s'abonner du code" not in text
+    assert plan_check.OUTRO_SECONDS == 2.7
+
+
+def test_guide_says_the_illustration_tag_is_required():
+    text = GUIDE.read_text(encoding="utf-8")
+    row = next(l for l in text.splitlines() if l.startswith("| `illustration` |"))
+    assert "`tag`* [28 caractères]" in row
+    assert "si elle n'a pas pu être générée" in row
+
+
+def test_guide_says_place_photos_alternate_frame_and_full_screen():
+    line = next(l for l in GUIDE.read_text(encoding="utf-8").splitlines() if l.startswith("Photos de lieux et d'objets"))
+    assert "jamais en plein écran" not in line
+    assert "une sur deux en plein écran" in line
+
+
+def test_guide_says_how_to_credit_an_extract_a_witness_and_a_recording():
+    line = next(l for l in GUIDE.read_text(encoding="utf-8").splitlines() if l.startswith("- Personne nommée"))
+    assert "speaker vide pour un journal ou un reportage (étiquette « Extrait »)" in line
+    assert "témoin anonyme : « Témoin anonyme »" in line
+    assert "enregistrement à l'insu : « Enregistrement téléphonique »" in line

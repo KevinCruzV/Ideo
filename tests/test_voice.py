@@ -31,20 +31,15 @@ def test_voice_part_texts_and_lang(job_with_plan, fake_backend, fake_whisper):
     part = plan["parts"][0]
     assert fake_backend.calls[0][:2] == (voice.hookvoice.shape(part["hook"], "fr"), "fr")
     assert fake_backend.calls[1][0] == part["scenes"][0]["say"]
-    assert fake_backend.calls[-1][0] == "Et toi, tu relis tes cours ou tu les oublies ? Si ça t'a plu, abonne-toi pour la prochaine !"
+    assert fake_backend.calls[-1][0] == "Et toi, tu relis tes cours ou tu les oublies ?"
     assert all(lang == "fr" for _, lang in fake_whisper)
 
 
-def test_voice_part_outro_next(job_with_plan, fake_backend, fake_whisper):
+def test_voice_part_ends_on_the_question_whatever_the_series(job_with_plan, fake_backend, fake_whisper):
     set_next_part(job_with_plan)
     voice.voice_part(job_with_plan, 1, backend=fake_backend)
-    assert fake_backend.calls[-1][0] == "Et toi, tu relis tes cours ou tu les oublies ? Si ça t'a plu, abonne-toi pour la partie deux : Le sommeil !"
-
-
-def test_voice_part_outro_last_of_several_parts(job_with_plan, fake_backend, fake_whisper):
-    set_next_part(job_with_plan)
-    voice.voice_part(job_with_plan, 2, backend=fake_backend)
-    assert fake_backend.calls[-1][0] == "Si ça t'a plu, abonne-toi pour la prochaine série !"
+    assert fake_backend.calls[-1][0] == "Et toi, tu relis tes cours ou tu les oublies ?"
+    assert not any("abonne" in call[0].lower() for call in fake_backend.calls)
 
 
 def test_voice_part_skips_existing_segments(job_with_plan, fake_backend, fake_whisper):
@@ -68,14 +63,8 @@ def test_voice_part_uses_plan_language(job_with_plan, fake_backend, fake_whisper
     common.save_json(job_with_plan / "plan.json", plan)
     voice.voice_part(job_with_plan, 1, backend=fake_backend)
     assert {c[1] for c in fake_backend.calls} == {"de"}
-    assert fake_backend.calls[-1][0] == "Et toi, tu relis tes cours ou tu les oublies ? " + i18n_last("de")
+    assert fake_backend.calls[-1][0] == "Et toi, tu relis tes cours ou tu les oublies ?"
     assert all(lang == "de" for _, lang in fake_whisper)
-
-
-def i18n_last(lang):
-    from ideo import i18n
-
-    return i18n.t("outro_single", lang)
 
 
 def test_voice_part_unknown_part(job_with_plan, fake_backend, fake_whisper):
@@ -393,16 +382,17 @@ def test_segments_without_numbers_have_nothing_stale(job_with_plan, fake_backend
     assert voice.stale(job_with_plan, 1) == []
 
 
-def test_question_is_said_in_one_breath_with_the_call_to_subscribe(job_with_plan):
+def test_the_last_segment_is_the_question_alone_without_a_call_to_subscribe(job_with_plan):
     plan = common.load_json(job_with_plan / "plan.json")
     segments = voice.segments(plan, plan["parts"][0])
-    assert segments[-1] == ("seg_99_outro", "Et toi, tu relis tes cours ou tu les oublies ? Si ça t'a plu, abonne-toi pour la prochaine !")
+    assert segments[-1] == ("seg_99_outro", "Et toi, tu relis tes cours ou tu les oublies ?")
+    assert not any("abonne" in text.lower() for _, text in segments)
 
 
-def test_old_plan_without_question_still_produces(job_with_plan):
+def test_old_plan_without_question_ends_on_the_last_scene(job_with_plan):
     plan = common.load_json(job_with_plan / "plan.json")
     plan["parts"][0].pop("question")
-    assert voice.segments(plan, plan["parts"][0])[-1] == ("seg_99_outro", "Si ça t'a plu, abonne-toi pour la prochaine !")
+    assert [name for name, _ in voice.segments(plan, plan["parts"][0])][-1] == "seg_05"
 
 
 def test_paid_voice_reuses_existing_segments_without_calling_the_service(job_with_plan, fake_backend, fake_whisper):
@@ -464,26 +454,6 @@ def test_finish_segment_garde_la_pause_de_fin_de_phrase_avec_des_mots_sans_ponct
     with wave.open(str(wav), "rb") as w:
         duration = w.getnframes() / rate
     assert duration >= 2.0 + 0.45 - 0.02
-
-
-def test_the_question_and_the_subscribe_call_are_joined_with_a_pause(tmp_path):
-    import numpy as np
-
-    parts = []
-    for k in range(2):
-        path = tmp_path / f"p{k}.wav"
-        with wave.open(str(path), "wb") as w:
-            w.setnchannels(1)
-            w.setsampwidth(2)
-            w.setframerate(48000)
-            w.writeframes((np.ones(48000) * 1000).astype("<i2").tobytes())
-        parts.append(path)
-    target = tmp_path / "joined.wav"
-    starts = voice._join_wavs(parts, target)
-    with wave.open(str(target), "rb") as w:
-        total = w.getnframes() / 48000
-    assert starts[1] == pytest.approx(1.0 + voice.JOIN_PAUSE)
-    assert total == pytest.approx(2.0 + voice.JOIN_PAUSE)
 
 
 class _PaidVoice:

@@ -380,6 +380,13 @@ def test_a_hook_chosen_by_hand_raises_no_alert(made):
     assert not [c for c, _ in qc.run_coded(job) if c == "accroche-imparfaite"]
 
 
+def test_closing_tail_silence_is_not_an_alert(made, monkeypatch):
+    job, _ = made
+    end = common.load_json(job / "parts" / "01" / "offsets.json")[-1]["end"]
+    monkeypatch.setattr(qc, "_silences", lambda wav: [(end - 1.45, end)])
+    assert not [c for c, _ in qc.run_coded(job) if c == "silence-long"]
+
+
 def test_suspense_silence_is_wanted_not_an_alert(job_with_voice_fixtures):
     from ideo import assemble
 

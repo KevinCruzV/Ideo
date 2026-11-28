@@ -1,29 +1,32 @@
 import React from "react";
-import { PaperStrip } from "../paper/PaperStrip";
+import { DOCU } from "../docu/tokens";
 import { fitText } from "../text/fit";
-import { BOX_L, BOX_W } from "./Stage";
-import { BRAND_WIDE, fonts } from "../theme";
+import { BOX_L, BOX_W, SAFE_L, SAFE_W } from "./Stage";
+import { fonts } from "../theme";
 
-export const KICKER_SIZE = 38;
+export const KICKER_SIZE = 46;
 
-export const Kicker: React.FC<{ text: string }> = ({ text }) => {
+export const Kicker: React.FC<{ text: string; left?: number; center?: boolean }> = ({ text, left = BOX_L, center = false }) => {
   const clean = text.trim().slice(0, 28);
   if (!clean) return null;
-  const fit = fitText(clean.toUpperCase(), { maxWidth: (BOX_W * 0.9) / BRAND_WIDE, maxLines: 1, max: KICKER_SIZE, min: 28 });
+  const fit = fitText(clean, { maxWidth: BOX_W * 0.9, maxLines: 1, max: KICKER_SIZE, min: 26 });
   return (
-    <div style={{ position: "absolute", left: BOX_L, top: 0 }}>
-      <PaperStrip
-        text={fit.lines[0] ?? clean}
-        color="ink"
-        fontSize={fit.size}
-        rotate={-1.5}
-        seed={`kicker-${clean}`}
-        enterAt={-3}
-        float={1.5}
-        spacing={2}
-        family={fonts.brand}
-        motion={{ dx: -50, dy: 0, spin: -3 }}
-      />
+    <div
+      style={{
+        position: "absolute",
+        left: center ? SAFE_L : left,
+        width: center ? SAFE_W : undefined,
+        textAlign: center ? "center" : undefined,
+        top: 0,
+        color: DOCU.mute,
+        fontFamily: fonts.text,
+        fontWeight: 600,
+        fontSize: fit.size,
+        lineHeight: 1.2,
+        whiteSpace: "nowrap",
+      }}
+    >
+      {fit.lines[0] ?? clean}
     </div>
   );
 };

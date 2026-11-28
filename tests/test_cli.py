@@ -426,15 +426,29 @@ def test_changing_the_music_redoes_assembly_and_render_but_not_the_voice(produce
     assert len(renders) == rendered + 3 and len(backend.calls) == calls
 
 
-def test_prepare_lists_the_drawings_of_the_last_videos(tmp_path, monkeypatch, capsys):
+
+
+@pytest.mark.parametrize("state,fragment", [
+    ({"possible": True, "raison": ""}, "Illustrations : possibles"),
+    ({"possible": False, "raison": "mémoire de 8 Go, il en faut 24"},
+     "Illustrations : impossibles (mémoire de 8 Go, il en faut 24)"),
+])
+def test_prepare_writes_illustrations_json(tmp_path, monkeypatch, capsys, state, fragment):
+    from ideo import illustration
+
     monkeypatch.setenv("IDEO_HOME", str(tmp_path))
-    from ideo import history
-    history.note_drawings("a", ["object:scale", "knife"])
-    history.note_drawings("b", ["object:scale"])
     url = "https://www.youtube.com/watch?v=abcdefghijk"
     monkeypatch.setattr(fetch, "fetch", lambda u: common.job_dir(u))
     monkeypatch.setattr(transcribe, "transcribe", lambda job: [{"w": "a", "s": 0, "e": 1}] * 300)
-    monkeypatch.setattr(compact, "prepare_transcript", lambda job: {"words": 300, "paragraphs": 7, "sfx": 1, "lang": "fr"})
+    monkeypatch.setattr(compact, "prepare_transcript",
+                        lambda job: {"words": 300, "paragraphs": 7, "sfx": 1, "lang": "fr"})
+    monkeypatch.setattr(illustration, "capability", lambda: state)
     assert cli.main(["prepare", url]) == 0
-    out = capsys.readouterr().out.strip()
-    assert "à éviter : object:scale, knife." in out
+    out = capsys.readouterr().out.strip().splitlines()
+    assert len(out) == 1 and fragment in out[0]
+    assert json.loads((tmp_path / "jobs" / "abcdefghijk" / "illustrations.json").read_text(encoding="utf-8")) == state
+
+
+def test_setup_images_command_listed():
+    assert "setup-images" in cli.COMMANDS
+    assert cli.parse(["setup-images"])[0] == "setup-images"

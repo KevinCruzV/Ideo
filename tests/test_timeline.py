@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from ideo import align, common, timeline
+from ideo import align, common, illustration, timeline
 
 
 def test_anchor_found_with_normalisation():
@@ -54,13 +54,40 @@ def test_anchor_occurring_twice_first_wins():
     assert timeline.anchor_frame(words, "chat", 0.0, 2.0, "chat et chat") == 6
 
 
-def test_caption_groups_1_to_2_words_and_break_on_pause():
-    words = [{"w": f"m{i}", "s": i * 0.3, "e": i * 0.3 + 0.2} for i in range(5)]
-    words += [{"w": "apres", "s": 3.0, "e": 3.2}, {"w": "la", "s": 3.3, "e": 3.5}, {"w": "pause", "s": 3.6, "e": 3.9}]
+def test_sous_titre_garde_une_phrase_courte_entiere():
+    texte = "Le 19 novembre, l'Arcom secoue les influenceurs.".split()
+    words = [{"w": w, "s": i * 0.3, "e": i * 0.3 + 0.2} for i, w in enumerate(texte)]
     groups = timeline.caption_groups(words)
-    sizes = [len(g["words"]) for g in groups]
-    assert sizes == [2, 2, 1, 2, 1]
-    assert [g["words"][0]["w"] for g in groups][3] == "apres"
+    assert len(groups) == 1
+    assert [w["w"] for w in groups[0]["words"]] == texte
+
+
+def test_sous_titre_coupe_une_longue_phrase_sans_depasser_64():
+    texte = [f"mot{i:02d}" for i in range(25)]
+    words = [{"w": w, "s": i * 0.3, "e": i * 0.3 + 0.2} for i, w in enumerate(texte)]
+    groups = timeline.caption_groups(words)
+    assert len(groups) > 1
+    rendus = [[w["w"] for w in g["words"]] for g in groups]
+    assert all(rendus)
+    assert all(len(" ".join(g)) <= timeline.MAX_GROUP_CHARS for g in rendus)
+    assert [w for g in rendus for w in g] == texte
+
+
+def test_sous_titre_ajoute_des_groupes_quand_les_mots_ordinaires_depassent_64():
+    tailles = [11, 10, 10, 12, 7, 6, 8, 10, 14, 9, 10, 9]
+    texte = ["a" * t for t in tailles]
+    words = [{"w": w, "s": i * 0.3, "e": i * 0.3 + 0.2} for i, w in enumerate(texte)]
+    groups = timeline.caption_groups(words)
+    rendus = [[w["w"] for w in g["words"]] for g in groups]
+    assert all(len(" ".join(g)) <= timeline.MAX_GROUP_CHARS for g in rendus)
+    assert [w for g in rendus for w in g] == texte
+
+
+def test_caption_groups_break_on_pause():
+    words = [{"w": "avant", "s": 0.0, "e": 0.2}, {"w": "la", "s": 0.3, "e": 0.5},
+             {"w": "apres", "s": 3.0, "e": 3.2}, {"w": "pause", "s": 3.3, "e": 3.5}]
+    groups = timeline.caption_groups(words)
+    assert [[w["w"] for w in g["words"]] for g in groups] == [["avant", "la"], ["apres", "pause"]]
 
 
 def test_caption_groups_break_on_final_punctuation():
@@ -92,7 +119,7 @@ def build(job):
 
 def test_timeline_has_hook_first_outro_last_and_watermark(job_with_offsets):
     tl = build(job_with_offsets)
-    assert tl["segments"][0]["kind"] == "hook" and tl["segments"][-1]["kind"] == "outro"
+    assert tl["segments"][0]["kind"] == "hook" and tl["segments"][-1]["kind"] == "hook"
     assert tl["watermark"] == "@idevideos" and tl["width"] == 1080 and tl["height"] == 1920
     assert tl["chapter"] == {"part": 1, "total": 3, "title": "L'oubli", "label": "Partie"}
     assert tl["fps"] == 30 and tl["lang"] == "fr" and tl["audio"] == "part.wav"
@@ -121,13 +148,12 @@ def test_timeline_segments_are_contiguous_and_cover_the_part(job_with_offsets):
     assert segs[-1]["to"] == tl["durationInFrames"]
     offsets = common.load_json(job_with_offsets / "parts" / "01" / "offsets.json")
     assert tl["durationInFrames"] == math.ceil(round(offsets[-1]["end"] * 30, 6))
-    assert [s["kind"] for s in segs] == ["hook", "scene", "scene", "scene", "scene", "scene", "hook", "outro"]
-    assert [s.get("type") for s in segs[1:-2]] == ["key-title", "shape-diagram", "fact-chips", "stack-list", "quote"]
-    assert segs[-2]["props"]["text"] == "Et toi, tu relis tes cours ou tu les oublies ?"
-    assert segs[-1]["props"]["text"] == "Si ça t'a plu, abonne-toi pour la prochaine !"
-    assert segs[-2]["to"] - segs[-2]["from"] > segs[-1]["to"] - segs[-1]["from"]
+    assert [s["kind"] for s in segs] == ["hook", "scene", "scene", "scene", "scene", "scene", "hook"]
+    assert [s.get("type") for s in segs[1:-1]] == ["key-title", "shape-diagram", "fact-chips", "stack-list", "quote"]
+    assert segs[-1]["props"]["text"] == "Et toi, tu relis tes cours ou tu les oublies ?"
     assert segs[0]["props"]["text"].startswith("Dis-moi")
-    assert segs[-1]["props"]["text"] == "Si ça t'a plu, abonne-toi pour la prochaine !"
+    assert all(s["kind"] != "outro" for s in segs)
+    assert not any("abonne" in str(s["props"]).lower() for s in segs)
 
 
 def test_timeline_items_anchor_on_found_and_missing_words(job_with_offsets):
@@ -142,14 +168,13 @@ def test_timeline_items_anchor_on_found_and_missing_words(job_with_offsets):
     assert scene["props"]["shape"] == "circle"
 
 
-def test_timeline_captions_use_source_words_during_quote_and_none_during_sfx(job_with_offsets):
+def test_timeline_has_no_captions_during_quote_or_sfx(job_with_offsets):
     tl = build(job_with_offsets)
     offsets = common.load_json(job_with_offsets / "parts" / "01" / "offsets.json")
     quote_clip = offsets[5]["clip"]
     sfx_clip = offsets[3]["clip"]
     in_quote = [g for g in tl["captions"] if quote_clip["start"] * 30 <= g["from"] < quote_clip["end"] * 30]
-    texts = [w["w"] for g in in_quote for w in g["words"]]
-    assert texts[0] == "Nous" and texts[-1] == "journée"
+    assert in_quote == []
     assert not [g for g in tl["captions"] if sfx_clip["start"] * 30 <= g["from"] < sfx_clip["end"] * 30]
     first = tl["captions"][0]
     assert first["words"][0]["w"] == "Dis-moi" and first["from"] == 0
@@ -192,17 +217,9 @@ def test_captions_show_the_written_words(job_with_offsets):
     assert not any(w.startswith("'") or w == "-" for w in shown)
 
 
-def test_quote_captions_use_the_text_of_the_plan(job_with_offsets):
-    from ideo import common as c
-
-    plan = c.load_json(job_with_offsets / "plan.json")
-    text = plan["parts"][0]["scenes"][4]["props"]["text"]
+def test_caption_groups_stay_short(job_with_offsets):
     tl = build(job_with_offsets)
-    offsets = c.load_json(job_with_offsets / "parts" / "01" / "offsets.json")
-    clip = offsets[5]["clip"]
-    in_quote = [g for g in tl["captions"] if clip["start"] * 30 <= g["from"] < clip["end"] * 30]
-    assert [w["w"] for g in in_quote for w in g["words"]] == text.split()
-    assert all(1 <= len(g["words"]) <= 4 for g in tl["captions"])
+    assert all(g["words"] and len(" ".join(w["w"] for w in g["words"])) <= timeline.MAX_GROUP_CHARS for g in tl["captions"])
 
 
 def test_object_state_first_item_keeps_its_own_word(job_with_offsets):
@@ -346,6 +363,23 @@ def test_stamps_and_counters_take_turns_between_variants(job_with_offsets):
     assert all("variant" not in s["props"] for s in saved)
 
 
+def test_les_scenes_image_alternent_cadre_et_plein(job_with_offsets):
+    plan = common.load_json(job_with_offsets / "plan.json")
+    scenes = plan["parts"][0]["scenes"]
+    scenes[0].update(type="image", props={"query": "a"}, items=[])
+    scenes[1].update(type="stamp", props={"text": "Un"}, items=[])
+    scenes[2].update(type="image", props={"query": "b"}, items=[])
+    scenes[3].update(type="counter", props={"to": 9}, items=[])
+    scenes[4].update(type="image", props={"query": "c"}, items=[])
+    common.save_json(job_with_offsets / "plan.json", plan)
+    tl = build(job_with_offsets)
+    frames = [s["props"]["frame"] for s in tl["segments"] if s.get("type") == "image"]
+    assert frames == ["cadre", "plein", "cadre"]
+    assert all("frame" not in s["props"] for s in tl["segments"] if s.get("type") not in ("image",) and s.get("kind") == "scene")
+    saved = common.load_json(job_with_offsets / "plan.json")["parts"][0]["scenes"]
+    assert all("frame" not in s["props"] for s in saved)
+
+
 def test_other_scene_types_get_no_variant(job_with_offsets):
     assert all("variant" not in s.get("props", {}) for s in build(job_with_offsets)["segments"]
                if s.get("type") not in timeline.VARIED)
@@ -394,3 +428,247 @@ def test_paper_passe_dans_la_timeline(job_with_offsets):
     plan["paper"] = "journal"
     common.save_json(job_with_offsets / "plan.json", plan)
     assert build(job_with_offsets)["paper"] == "journal"
+
+
+def test_the_hook_opens_on_the_first_photo_and_the_question_ends_on_the_main_person():
+    scenes = {
+        "seg_01": {"type": "stamp", "props": {"text": "x"}},
+        "seg_02": {"type": "person-card", "props": {"name": "A B", "photo": True}},
+        "seg_03": {"type": "image", "props": {"query": "oil rig"}},
+        "seg_04": {"type": "counter", "props": {"to": 3}},
+    }
+    staged = [{"person": "A B", "image": "photo-a-b.jpg"}, {"person": "oil rig", "image": "photo-img-oil-rig.jpg", "kind": "image"}]
+    assert timeline._bookend_photos(scenes, staged) == ("photo-img-oil-rig.jpg", "photo-a-b.jpg")
+    card_first = {"seg_01": scenes["seg_02"], "seg_02": scenes["seg_03"], "seg_03": scenes["seg_04"]}
+    assert timeline._bookend_photos(card_first, staged) == ("photo-img-oil-rig.jpg", "photo-a-b.jpg")
+    assert timeline._bookend_photos(scenes, []) == (None, None)
+    no_card = {k: v for k, v in scenes.items() if k != "seg_02"}
+    assert timeline._bookend_photos(no_card, staged) == ("photo-img-oil-rig.jpg", "photo-img-oil-rig.jpg")
+
+
+def test_the_question_is_never_written_big_at_the_end(job_with_offsets):
+    segs = build(job_with_offsets)["segments"]
+    assert segs[-1]["props"]["role"] == "question"
+    assert "role" not in segs[0]["props"]
+
+
+def test_only_segments_that_show_a_photo_get_clicks():
+    assert timeline._shows_photo({"kind": "scene", "type": "image", "props": {"image": "photo-img-x.jpg"}})
+    assert timeline._shows_photo({"kind": "scene", "type": "person-card", "props": {"photo": "photo-a.jpg"}})
+    assert timeline._shows_photo({"kind": "hook", "props": {"text": "x", "photo": "photo-a.jpg"}})
+    assert not timeline._shows_photo({"kind": "scene", "type": "image", "props": {"query": "x"}})
+    assert not timeline._shows_photo({"kind": "scene", "type": "person-card", "props": {"photo": True}})
+    assert not timeline._shows_photo({"kind": "scene", "type": "counter", "props": {"to": 3}})
+
+
+def test_text_scenes_have_no_clicks_and_the_shutter_sound_is_staged(job_with_offsets):
+    segs = build(job_with_offsets)["segments"]
+    assert all("clicks" not in s for s in segs if s["kind"] == "scene")
+    assert (job_with_offsets / "parts" / "01" / "clic.wav").exists()
+
+
+def test_board_nodes_take_the_stored_photo_of_their_person():
+    scene = {"type": "board", "props": {"nodes": [{"label": "Claude Guéant", "photo": True}, {"label": "Un avocat", "photo": True}, {"label": "Panama"}]}}
+    staged = [{"person": "Claude Guéant", "image": "photo-claude-gueant.jpg"}]
+    nodes = timeline._with_photo(scene, staged)["props"]["nodes"]
+    assert nodes[0]["photo"] == "photo-claude-gueant.jpg"
+    assert "photo" not in nodes[1] and "photo" not in nodes[2]
+    assert nodes[1]["person"] is True
+    assert "person" not in nodes[0] and "person" not in nodes[2]
+
+
+
+def test_a_generated_illustration_is_copied_into_the_part_dir(tmp_path):
+    job, out = tmp_path / "job", tmp_path / "out"
+    (job / "illustrations").mkdir(parents=True)
+    out.mkdir()
+    name = illustration.key("a room", "argile")
+    (job / "illustrations" / f"{name}.png").write_bytes(b"png")
+    scene = {"type": "illustration", "props": {"prompt": "a room", "style": "argile", "tag": "Le créateur"}}
+    props = timeline._with_illustration(scene, job, out)["props"]
+    assert props["image"] == f"illus-{name}.png" and props["tag"] == "Le créateur"
+    assert (out / f"illus-{name}.png").read_bytes() == b"png"
+
+
+def test_a_missing_illustration_leaves_the_props_without_image(tmp_path):
+    job, out = tmp_path / "job", tmp_path / "out"
+    job.mkdir()
+    out.mkdir()
+    scene = {"type": "illustration", "props": {"prompt": "a room", "style": "argile"}}
+    assert timeline._with_illustration(scene, job, out) == scene
+    assert list(out.iterdir()) == []
+
+
+def test_illustrations_get_no_clicks():
+    assert not timeline._shows_photo({"kind": "scene", "type": "illustration", "props": {"image": "illus-a.png"}})
+
+
+def test_the_card_length_follows_the_renderer_rounding():
+    assert timeline.card_length(200) == 45
+    assert timeline.card_length(10) == 5
+    assert timeline.card_length(50) == 23
+    assert timeline.card_length(1) == 0
+
+
+def test_the_card_constants_match_the_renderer():
+    source = (common.REPO_ROOT / "render" / "src" / "chrome" / "ChapterCard.tsx").read_text(encoding="utf-8")
+    assert f"export const CARD_MAX = {timeline.CARD_MAX};" in source
+    assert f"export const CARD_SHARE = {timeline.CARD_SHARE};" in source
+
+
+def test_clicks_start_after_the_act_card():
+    segment = {"kind": "scene", "type": "image", "from": 100, "to": 300, "break": True, "props": {"kicker": "Acte 2 : la fuite", "image": "photo-img-x.jpg"}}
+    assert timeline.click_start(segment) == 145
+    assert timeline.click_start({**segment, "from": 100, "to": 110}) == 105
+    assert timeline.click_start({**segment, "props": {"kicker": "   ", "image": "photo-img-x.jpg"}}) == 100
+    assert timeline.click_start({**segment, "props": {"image": "photo-img-x.jpg"}}) == 100
+    no_break = {k: v for k, v in segment.items() if k != "break"}
+    assert timeline.click_start(no_break) == 100
+    assert timeline.click_start({**segment, "break": "oui"}) == 100
+
+
+def _photo(kind_type, photo, frm, to, **extra):
+    key = "photo" if kind_type == "person-card" else "image"
+    return {"kind": "scene", "type": kind_type, "from": frm, "to": to, "props": {key: photo}, "items": [], **extra}
+
+
+def _hook(frm, to, photo="photo-a.jpg", role=None):
+    props = {"text": "x", "photo": photo, **({"role": role} if role else {})}
+    return {"kind": "hook", "from": frm, "to": to, "props": props, "items": []}
+
+
+def test_clicks_only_on_the_hook_the_first_card_of_each_person_and_act_openings():
+    segments = [
+        _hook(0, 100),
+        _photo("person-card", "photo-a.jpg", 100, 200),
+        _photo("image", "photo-img-1.jpg", 200, 300),
+        _photo("person-card", "photo-a.jpg", 300, 400),
+        _photo("person-card", "photo-b.jpg", 400, 500),
+        _photo("artwork", "photo-img-2.jpg", 500, 600),
+        _photo("image", "photo-img-3.jpg", 600, 700, **{"break": True}),
+        _hook(700, 800, "photo-a.jpg", "question"),
+    ]
+    timeline.assign_clicks(segments)
+    flags = ["clicks" in s for s in segments]
+    assert flags == [True, True, False, False, True, False, True, False]
+
+
+def test_an_act_opening_photo_clicks_after_its_card():
+    segment = _photo("image", "photo-img-x.jpg", 100, 300, **{"break": True})
+    segment["props"]["kicker"] = "Acte 2 : la fuite"
+    timeline.assign_clicks([segment])
+    assert segment["clicks"][0] == 145
+
+
+def test_no_burst_without_a_main_person_or_an_act_opening_photo():
+    segments = [
+        _photo("image", "photo-img-1.jpg", 0, 100),
+        _photo("artwork", "photo-img-2.jpg", 100, 200),
+        _photo("illustration", "illus-a.png", 200, 300),
+    ]
+    segments[2]["props"] = {"image": "illus-a.png"}
+    timeline.assign_clicks(segments)
+    assert all("clicks" not in s for s in segments)
+
+
+def test_at_most_five_bursts_per_part_the_first_ones_in_order():
+    segments = [_photo("image", f"photo-img-{i}.jpg", i * 100, i * 100 + 100, **{"break": True}) for i in range(8)]
+    timeline.assign_clicks(segments)
+    assert [("clicks" in s) for s in segments] == [True] * 5 + [False] * 3
+
+
+def test_photo_and_illustration_scenes_alternate_the_drift_direction():
+    segments = [
+        _hook(0, 100),
+        _photo("person-card", "photo-a.jpg", 100, 200),
+        {"kind": "scene", "type": "counter", "from": 200, "to": 250, "props": {"to": 3}, "items": []},
+        _photo("image", "photo-img-1.jpg", 250, 300),
+        {"kind": "scene", "type": "illustration", "from": 300, "to": 400, "props": {"image": "illus-a.png"}, "items": []},
+        _hook(400, 500, "photo-a.jpg", "question"),
+    ]
+    timeline.assign_drift(segments)
+    assert [s["props"].get("drift") for s in segments] == [0, 1, None, 2, 3, 4]
+
+
+def pic(name):
+    return {"type": "illustration", "props": {"image": name}}
+
+
+def text(kind, **extra):
+    return {"type": kind, "props": {}, **extra}
+
+
+def img(kind, name):
+    return {"type": kind, "props": {"image": name}}
+
+
+def card(name):
+    return {"type": "person-card", "props": {"photo": name}}
+
+
+def test_le_fond_est_l_illustration_la_plus_proche_dans_la_partie():
+    scenes = [pic("a.png"), text("counter"), text("stamp"), text("quote"), pic("b.png")]
+    assert timeline._backdrops(scenes) == [None, "a.png", "a.png", "b.png", None]
+
+
+def test_a_egalite_l_illustration_d_avant_gagne():
+    scenes = [pic("a.png"), text("counter"), pic("b.png")]
+    assert timeline._backdrops(scenes) == [None, "a.png", None]
+
+
+def test_les_actes_ne_coupent_pas_la_partie():
+    scenes = [pic("a.png"), text("counter"), {**text("stamp"), "break": True}, text("quote")]
+    assert timeline._backdrops(scenes) == [None, "a.png", "a.png", "a.png"]
+
+
+def test_une_illustration_lointaine_passe_avant_une_image_proche():
+    scenes = [img("image", "i.jpg"), text("counter"), text("stamp"), text("quote"), pic("a.png")]
+    assert timeline._backdrops(scenes)[1] == "a.png"
+
+
+def test_repli_sur_l_image_ou_le_tableau_le_plus_proche():
+    scenes = [img("image", "i.jpg"), text("counter"), text("stamp"), img("artwork", "w.jpg")]
+    assert timeline._backdrops(scenes) == [None, "i.jpg", "w.jpg", None]
+
+
+def test_jamais_la_photo_d_une_fiche():
+    scenes = [card("p.jpg"), text("counter"), text("versus")]
+    assert timeline._backdrops(scenes) == [None, None, None]
+    scenes = [card("p.jpg"), text("counter"), img("image", "i.jpg")]
+    assert timeline._backdrops(scenes) == [None, "i.jpg", None]
+
+
+def test_pas_de_fond_sans_image():
+    assert timeline._backdrops([text("counter"), text("quote")]) == [None, None]
+
+
+def test_les_types_sans_fond_n_en_recoivent_pas():
+    scenes = [pic("a.png"), text("board"), text("list")]
+    assert timeline._backdrops(scenes) == [None, None, None]
+
+
+def test_le_fond_arrive_dans_les_props_de_la_timeline(job_with_offsets):
+    plan = common.load_json(job_with_offsets / "plan.json")
+    scenes = plan["parts"][0]["scenes"]
+    name = illustration.key("a room", "argile")
+    (job_with_offsets / "illustrations").mkdir(exist_ok=True)
+    (job_with_offsets / "illustrations" / f"{name}.png").write_bytes(b"png")
+    scenes[0].update(type="counter", props={"to": 9}, items=[])
+    scenes[1].update(type="illustration", props={"prompt": "a room", "style": "argile"}, items=[])
+    scenes[2].update(type="shape-diagram", props={"values": [1, 2]}, items=[])
+    common.save_json(job_with_offsets / "plan.json", plan)
+    tl = build(job_with_offsets)
+    found = {s["type"]: s["props"] for s in tl["segments"] if s.get("kind") == "scene"}
+    assert found["counter"]["backdrop"] == f"illus-{name}.png"
+    assert found["shape-diagram"]["backdrop"] == f"illus-{name}.png"
+    assert "backdrop" not in found["illustration"]
+    saved = common.load_json(job_with_offsets / "plan.json")["parts"][0]["scenes"]
+    assert all("backdrop" not in s["props"] for s in saved)
+
+
+def test_une_reconstitution_passe_avant_un_dessin_au_trait():
+    trait = {"type": "illustration", "props": {"image": "t.png", "style": "trait"}}
+    argile = {"type": "illustration", "props": {"image": "a.png", "style": "argile"}}
+    scenes = [trait, text("counter"), text("stamp"), text("quote"), argile]
+    assert timeline._backdrops(scenes)[1] == "a.png"
+    assert timeline._backdrops([trait, text("counter")]) == [None, "t.png"]

@@ -4,7 +4,7 @@ export type CaptionGroup = { words: CaptionWord[]; from: number; to: number };
 export type TimelineItem = { el: string; at: number };
 
 export type Segment = {
-  kind: "hook" | "scene" | "outro";
+  kind: "hook" | "scene";
   type?: string;
   from: number;
   to: number;
@@ -12,6 +12,7 @@ export type Segment = {
   items?: TimelineItem[];
   beats?: number[];
   break?: boolean;
+  clicks?: number[];
   audio?: { kind: string; from: number; to: number; levels: number[] };
 };
 

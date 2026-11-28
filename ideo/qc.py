@@ -54,6 +54,10 @@ def _clip_windows(offsets: list) -> list[tuple[float, float]]:
     return [(o["clip"]["start"] - CLIP_WINDOW, o["clip"]["end"] + CLIP_WINDOW) for o in offsets if o.get("clip")]
 
 
+def _tail_windows(offsets: list) -> list[tuple[float, float]]:
+    return [(offsets[-1]["end"] - assemble.TAIL, offsets[-1]["end"] + CLIP_WINDOW)] if offsets else []
+
+
 def _suspense_windows(part: dict, offsets: list) -> list[tuple[float, float]]:
     held = {f"seg_{i:02d}" for i, scene in enumerate(part.get("scenes") or [], start=1)
             if isinstance(scene, dict) and scene.get("suspense") is True}
@@ -73,9 +77,9 @@ def _scene_alerts(where: str, timeline: dict, offsets: list) -> list[tuple[str, 
         at = f"{where}, scène {number} (à {_sec(seg['from'] / fps)})"
         if items:
             delay = (items[0]["at"] - seg["from"]) / fps
-            if delay > FIRST_ITEM_SECONDS and not (props.get("kicker") or props.get("picto")):
+            if delay > FIRST_ITEM_SECONDS and not props.get("kicker"):
                 alerts.append(("premier-element-tardif", f"{at} : le premier élément arrive {_sec(delay)} après le début, écran vide. "
-                              "Ancre le premier item sur un mot du début de « say » ou ajoute un « kicker » ou un « picto »."))
+                              "Ancre le premier item sur un mot du début de « say » ou ajoute un « kicker »."))
         has_clip = index < len(offsets) and offsets[index].get("clip")
         if seg.get("type") == "quote" or has_clip:
             continue
@@ -163,7 +167,7 @@ def _part_alerts(job: Path, plan: dict, n: int) -> list[tuple[str, str]]:
     offsets = common.load_json(offsets_path) if offsets_path.exists() else []
     alerts = []
     part = next((p for p in plan["parts"] if p["n"] == n), {})
-    windows = _clip_windows(offsets) + _suspense_windows(part, offsets)
+    windows = _clip_windows(offsets) + _suspense_windows(part, offsets) + _tail_windows(offsets)
     for start, end in _silences(wav):
         if not any(start < b and end > a for a, b in windows):
             alerts.append(("silence-long", f"{where}, à {_sec(start)} : silence de {_sec(end - start)} dans la voix. "

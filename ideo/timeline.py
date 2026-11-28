@@ -8,22 +8,26 @@ import shutil
 
 import numpy as np
 
-from ideo import align, plan_check, common, i18n, openverse, photo, textmatch, voice
+from ideo import align, clic, face, illustration, plan_check, common, i18n, openverse, photo, textmatch, voice
 
 FPS = 30
 WIDTH = 1080
 HEIGHT = 1920
 PAUSE = 0.5
-MAX_GROUP = 2
+MAX_GROUP_CHARS = 64
 FIRST_ITEM_FRAMES = 9
 UNCAPPED = frozenset({"object-state"})
 VARIED = frozenset({"stamp", "counter"})
+BACKDROP_TYPES = frozenset({"counter", "shape-diagram", "quote", "stamp", "key-title", "fact-chips", "stack-list",
+                            "timeline", "object-state", "mascot", "versus"})
 VARIANTS = 3
 SENTENCE_END = (".", "!", "?", "…")
 CLOSERS = "»”\"')]"
 BEAT_GAP = round(2.5 * FPS)
 BEAT_MARGIN = 20
 FINAL_PUNCT = (".", "!", "?", "…", ";", ":")
+CARD_MAX = 45
+CARD_SHARE = 0.45
 APOSTROPHES = re.compile("['’‘ʼ`´]")
 
 
@@ -106,14 +110,28 @@ def _runs(words: list[dict]) -> list[list[dict]]:
 
 
 def _split_run(run: list[dict]) -> list[list[dict]]:
-    count = math.ceil(len(run) / MAX_GROUP)
-    base, extra = divmod(len(run), count)
-    out, pos = [], 0
-    for k in range(count):
-        size = base + (1 if k < extra else 0)
-        out.append(run[pos:pos + size])
-        pos += size
-    return out
+    lengths = [len(w["w"]) for w in run]
+    total = sum(lengths) + len(run) - 1
+    count = min(len(run), max(1, math.ceil(total / MAX_GROUP_CHARS)))
+
+    def span(i: int, j: int) -> int:
+        return sum(lengths[i:j]) + (j - i - 1)
+
+    best = {(0, 0): (0, 0, [])}
+    for k in range(1, len(run) + 1):
+        for j in range(k, len(run) + 1):
+            options = []
+            for i in range(k - 1, j):
+                prev = best.get((k - 1, i))
+                if prev is None:
+                    continue
+                size = span(i, j)
+                options.append((max(prev[0], size), prev[1] + size * size, prev[2] + [(i, j)]))
+            if options:
+                best[(k, j)] = min(options, key=lambda o: (o[0], o[1]))
+        if k >= count and best[(k, len(run))][0] <= MAX_GROUP_CHARS:
+            return [run[i:j] for i, j in best[(k, len(run))][2]]
+    return [run[i:j] for i, j in best[(len(run), len(run))][2]]
 
 
 def audio_levels(wav: Path, start: float, end: float, fps: int = FPS) -> list[float]:
@@ -156,17 +174,6 @@ def caption_groups(words: list[dict], fps: int = FPS) -> list[dict]:
     return groups
 
 
-def _outro_segments(part: dict, text: str, seg_words: list[dict], start: float, begin: int, finish: int) -> list[dict]:
-    question = part.get("question").strip() if isinstance(part.get("question"), str) else ""
-    count = len(align.script_words(question)) if question and text.startswith(question) else 0
-    if 0 < count < len(seg_words):
-        cut = min(max(_frame(start + seg_words[count]["s"]), begin + 1), finish - 1)
-        if begin < cut < finish:
-            return [{"kind": "hook", "from": begin, "to": cut, "props": {"text": question}, "items": []},
-                    {"kind": "outro", "from": cut, "to": finish, "props": {"text": text[len(question):].strip()}}]
-    return [{"kind": "outro", "from": begin, "to": finish, "props": {"text": text}}]
-
-
 def _shift(words: list[dict], offset: float) -> list[dict]:
     return [{"w": w["w"], "s": w["s"] + offset, "e": w["e"] + offset} for w in words]
 
@@ -190,12 +197,29 @@ def _share_looks(scenes: dict) -> dict:
     return out
 
 
+def _backfill_face(job: Path, entry: dict) -> dict:
+    if entry.get("kind", photo.PERSON) != photo.PERSON or "face" in entry:
+        return entry
+    try:
+        found = face.detect(Path(job) / entry["image"])
+        if not found:
+            return entry
+        meta = (Path(job) / entry["image"]).with_suffix(".json")
+        common.save_json(meta, {**common.load_json(meta), "face": found})
+    except Exception:
+        return entry
+    return {**entry, "face": found}
+
+
 def _stage_photo(job: Path, out_dir: Path) -> list[dict]:
     for stale in out_dir.glob("photo*.*"):
         stale.unlink()
-    staged = photo.all_stored(job)
-    for entry in staged:
+    staged = []
+    for entry in photo.all_stored(job):
+        entry = _backfill_face(job, entry)
         shutil.copyfile(Path(job) / entry["image"], out_dir / entry["image"])
+        found = face.size(Path(job) / entry["image"]) if "face" in entry else None
+        staged.append({**entry, "photo_size": found} if found else entry)
     return staged
 
 
@@ -208,13 +232,144 @@ def _with_photo(scene: dict, staged: list[dict]) -> dict:
         title = props.get("title")
         found = photo.match(photo.of_kind(staged, (photo.ARTWORK, photo.LOGO)), title) if isinstance(title, str) else None
         return {**scene, "props": {**props, "image": found["image"]}} if found else scene
+    if scene.get("type") == "board" and isinstance(props.get("nodes"), list):
+        people = photo.of_kind(staged, photo.PERSON)
+        nodes = []
+        for node in props["nodes"]:
+            if not isinstance(node, dict):
+                nodes.append(node)
+                continue
+            found = photo.match(people, node["label"]) if node.get("photo") is True and isinstance(node.get("label"), str) else None
+            rest = {k: v for k, v in node.items() if k != "photo"}
+            if found:
+                nodes.append({**rest, "photo": found["image"]})
+            else:
+                nodes.append({**rest, "person": True} if node.get("photo") is True else rest)
+        return {**scene, "props": {**props, "nodes": nodes}}
     if scene.get("type") != "person-card" or props.get("photo") is not True:
         return scene
     name = props.get("name")
     found = photo.match(photo.of_kind(staged, photo.PERSON), name) if isinstance(name, str) else None
     if found is None:
         return {**scene, "props": {k: v for k, v in props.items() if k != "photo"}}
-    return {**scene, "props": {**props, "photo": found["image"]}}
+    return {**scene, "props": {**props, "photo": found["image"], **_face_of(found)}}
+
+
+def _numbers(value, count: int) -> bool:
+    return isinstance(value, list) and len(value) == count and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in value)
+
+
+def _face_of(found: dict) -> dict:
+    if not _numbers(found.get("face"), 4) or not _numbers(found.get("photo_size"), 2):
+        return {}
+    return {"face": found["face"], "photo_size": found["photo_size"]}
+
+
+def _with_illustration(scene: dict, job: Path, out_dir: Path) -> dict:
+    props = scene.get("props", {})
+    if scene.get("type") != "illustration" or not isinstance(props.get("prompt"), str) or not isinstance(props.get("style"), str):
+        return scene
+    name = illustration.key(props["prompt"], props["style"])
+    source = Path(job) / "illustrations" / f"{name}.png"
+    if not source.exists():
+        return scene
+    shutil.copyfile(source, out_dir / f"illus-{name}.png")
+    return {**scene, "props": {**props, "image": f"illus-{name}.png"}}
+
+
+def _bookend_photos(scenes: dict, staged: list[dict]) -> tuple[str | None, str | None]:
+    found = []
+    person = None
+    for scene in scenes.values():
+        props = _with_photo(scene, staged).get("props", {})
+        image = props.get("image") if scene.get("type") in ("image", "artwork") else props.get("photo")
+        if isinstance(image, str):
+            found.append(image)
+            if person is None and scene.get("type") == "person-card":
+                person = image
+    if not found:
+        return (None, None)
+    other = next((image for image in found if image != person), None)
+    return (other or person, person or found[-1])
+
+
+def _picture_of(scene: dict, kinds: tuple[str, ...]) -> str | None:
+    image = scene.get("props", {}).get("image")
+    return image if scene.get("type") in kinds and isinstance(image, str) else None
+
+
+def _nearest(pictures: list[str | None], i: int) -> str | None:
+    for distance in range(1, len(pictures)):
+        for at in (i - distance, i + distance):
+            if 0 <= at < len(pictures) and pictures[at]:
+                return pictures[at]
+    return None
+
+
+def _backdrops(scenes: list[dict]) -> list[str | None]:
+    clay = [_picture_of(scene, ("illustration",)) if scene.get("props", {}).get("style") != "trait" else None for scene in scenes]
+    drawn = [_picture_of(scene, ("illustration",)) for scene in scenes]
+    shot = [_picture_of(scene, ("image", "artwork")) for scene in scenes]
+    return [_nearest(clay, i) or _nearest(drawn, i) or _nearest(shot, i) if scene.get("type") in BACKDROP_TYPES else None
+            for i, scene in enumerate(scenes)]
+
+
+def _shows_photo(segment: dict) -> bool:
+    props = segment.get("props", {})
+    if segment.get("kind") == "hook":
+        return isinstance(props.get("photo"), str)
+    if segment.get("type") in ("image", "artwork"):
+        return isinstance(props.get("image"), str)
+    return segment.get("type") == "person-card" and isinstance(props.get("photo"), str)
+
+
+MAX_BURSTS = 5
+
+
+def card_length(duration: int) -> int:
+    return min(CARD_MAX, math.floor(duration * CARD_SHARE + 0.5))
+
+
+def click_start(segment: dict) -> int:
+    kicker = segment.get("props", {}).get("kicker")
+    if segment.get("break") is not True or not isinstance(kicker, str) or not kicker.strip():
+        return segment["from"]
+    return segment["from"] + card_length(max(1, segment["to"] - segment["from"]))
+
+
+def _moves(segment: dict) -> bool:
+    return _shows_photo(segment) or (
+        segment.get("type") == "illustration" and isinstance(segment.get("props", {}).get("image"), str))
+
+
+def assign_drift(segments: list[dict]) -> None:
+    index = 0
+    for segment in segments:
+        if _moves(segment):
+            segment["props"] = {**segment["props"], "drift": index}
+            index += 1
+
+
+def assign_clicks(segments: list[dict]) -> None:
+    seen: set[str] = set()
+    bursts = 0
+    for segment in segments:
+        if not _shows_photo(segment):
+            continue
+        props = segment.get("props", {})
+        if segment.get("kind") == "hook":
+            wanted = props.get("role") != "question"
+        elif segment.get("type") == "person-card":
+            wanted = props["photo"] not in seen
+            seen.add(props["photo"])
+        else:
+            wanted = False
+        if segment.get("break") is True:
+            wanted = True
+        if wanted and bursts < MAX_BURSTS:
+            gap = clic.TENSION_GAP if segment.get("tension") else clic.BURST_GAP
+            segment["clicks"] = clic.click_frames(click_start(segment), segment["to"], gap)
+            bursts += 1
 
 
 def _first_variant(title: str, kind: str) -> int:
@@ -250,7 +405,6 @@ def _build(job: Path, n: int, total: int) -> Path:
     offsets = common.load_json(offsets_path)
     texts = dict(voice.segments(plan, part))
     scenes = {f"seg_{i:02d}": scene for i, scene in enumerate(part["scenes"], start=1)}
-    source_words = common.load_json(job / "words.json") if (job / "words.json").exists() else []
 
     expected = list(texts)
     if [o["seg"] for o in offsets] != expected:
@@ -264,9 +418,15 @@ def _build(job: Path, n: int, total: int) -> Path:
 
     scenes = _share_looks(scenes)
     staged = _stage_photo(job, out_dir)
+    for stale in out_dir.glob("illus-*.png"):
+        stale.unlink()
+    first_photo, last_photo = _bookend_photos(scenes, staged)
     segments = []
     captions = []
     turns = {kind: _first_variant(part["title"], kind) for kind in VARIED}
+    images_seen = 0
+    resolved = {key: _with_illustration(_with_photo(scene, staged), job, out_dir) for key, scene in scenes.items()}
+    backdrops = dict(zip(resolved, _backdrops(list(resolved.values()))))
     for entry, begin, finish in zip(offsets, starts, ends):
         name = entry["seg"]
         words_path = out_dir / f"{name}.words.json"
@@ -276,18 +436,14 @@ def _build(job: Path, n: int, total: int) -> Path:
         seg_dur = entry["end"] - entry["start"]
         captions.extend(caption_groups(_shift(seg_words, entry["start"])))
         clip = entry["clip"]
-        if clip and clip["kind"] == "quote":
-            inside = [w for w in source_words if w["s"] >= clip["src_start"] - 1e-6 and w["e"] <= clip["src_end"] + 1e-6]
-            relative = _shift(inside, -clip["src_start"])
-            written = align.align_words(align.script_words(scenes[name]["props"]["text"]), relative,
-                                        clip["end"] - clip["start"])
-            captions.extend(caption_groups(_shift(written, clip["start"])))
         if name == "seg_00_hook":
-            segments.append({"kind": "hook", "from": begin, "to": finish, "props": {"text": texts[name]}, "items": []})
+            props = {"text": texts[name], **({"photo": first_photo} if first_photo else {})}
+            segments.append({"kind": "hook", "from": begin, "to": finish, "props": props, "items": []})
         elif name == "seg_99_outro":
-            segments.extend(_outro_segments(part, texts[name], seg_words, entry["start"], begin, finish))
+            props = {"text": texts[name], "role": "question", **({"photo": last_photo} if last_photo else {})}
+            segments.append({"kind": "hook", "from": begin, "to": finish, "props": props, "items": []})
         else:
-            scene = _with_photo(scenes[name], staged)
+            scene = resolved[name]
             items = []
             for item in scene.get("items", []):
                 at = anchor_frame(seg_words, item["on"], entry["start"], seg_dur, scene["say"])
@@ -296,9 +452,14 @@ def _build(job: Path, n: int, total: int) -> Path:
                     at = min(at, begin + FIRST_ITEM_FRAMES)
                 items.append({"el": item["el"], "at": at})
             props = scene.get("props", {})
+            if backdrops.get(name):
+                props = {**props, "backdrop": backdrops[name]}
             if scene["type"] in VARIED:
                 props = {**props, "variant": turns[scene["type"]] % VARIANTS}
                 turns[scene["type"]] += 1
+            if scene["type"] == "image":
+                props = {**props, "frame": "cadre" if images_seen % 2 == 0 else "plein"}
+                images_seen += 1
             segment = {"kind": "scene", "type": scene["type"], "from": begin, "to": finish,
                        "props": props, "items": items}
             limit = min(_frame(clip["start"]), finish) if clip else finish
@@ -307,12 +468,18 @@ def _build(job: Path, n: int, total: int) -> Path:
                 segment["beats"] = beats
             if scene.get("break") is True:
                 segment["break"] = True
+            if scene.get("tension") is True:
+                segment["tension"] = True
             if clip:
                 start, stop = max(_frame(clip["start"]), begin), min(_frame(clip["end"]), finish)
                 if stop > start and (out_dir / "part.wav").exists():
                     segment["audio"] = {"kind": clip["kind"], "from": start, "to": stop,
                                         "levels": audio_levels(out_dir / "part.wav", start / FPS, stop / FPS)}
             segments.append(segment)
+
+    assign_clicks(segments)
+    assign_drift(segments)
+    clic.write_shutter(out_dir / "clic.wav")
 
     timeline = {
         "fps": FPS,

@@ -1,63 +1,79 @@
 import React from "react";
-import { interpolate, useCurrentFrame } from "remotion";
-import { tornEdge } from "../paper/Sheet";
+import { Img, staticFile, useCurrentFrame } from "remotion";
+import { Grain } from "../docu/Grain";
+import { photoSource } from "../scenes/coerce";
+import { DOCU } from "../docu/tokens";
 import { fitText } from "../text/fit";
-import { AccentColor, colors, fonts, layout, onPaper, shade } from "../theme";
+import { splitLabel } from "../scenes/coerce";
+import { fonts, layout } from "../theme";
 
 export const CARD_MAX = 45;
 export const CARD_SHARE = 0.45;
-export const CARD_EXIT = 7;
-export const CARD_CAPS_WIDE = 1.15;
-const CARD_W = layout.width + 80;
 const CARD_PAD = 110;
+export const CARD_SIZE = 104;
+
+type ActSegment = { props?: unknown; break?: boolean };
+
+const segmentPhoto = (segment: ActSegment): string | null => {
+  const props = segment.props && typeof segment.props === "object" ? (segment.props as Record<string, unknown>) : {};
+  return photoSource(props.photo) ?? photoSource(props.image);
+};
+
+export const actPhoto = (segments: ActSegment[], index: number): string | null => {
+  for (let i = index; i < segments.length; i++) {
+    if (i > index && segments[i].break === true) return null;
+    const found = segmentPhoto(segments[i]);
+    if (found) return found;
+  }
+  return null;
+};
 
 export const cardLength = (duration: number): number => Math.min(CARD_MAX, Math.round(duration * CARD_SHARE));
 
-export const cardFit = (text: string) =>
-  fitText(text.toUpperCase(), { maxWidth: (layout.width - 2 * CARD_PAD) / CARD_CAPS_WIDE, maxLines: 3, max: 150, min: 70 });
+export const cardParts = (kicker: string): { label: string; title: string } => {
+  const { label, rest } = splitLabel(kicker);
+  return { label, title: rest.charAt(0).toUpperCase() + rest.slice(1) };
+};
 
-export const ChapterCard: React.FC<{ text: string; accent: AccentColor; duration: number }> = ({ text, accent, duration }) => {
+export const cardFit = (text: string) =>
+  fitText(text, { maxWidth: layout.width - 2 * CARD_PAD, maxLines: 3, max: CARD_SIZE, min: 56 });
+
+export const ChapterCard: React.FC<{ text: string; duration: number; photo?: string | null }> = ({ text, duration, photo }) => {
   const frame = useCurrentFrame();
   const length = cardLength(duration);
   if (frame >= length) return null;
-  const fit = cardFit(text);
-  const lift = interpolate(frame, [length - CARD_EXIT, length], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const pop = interpolate(frame, [0, 5], [0.92, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const height = fit.lines.length * fit.size * 1.02 + 2 * CARD_PAD;
-  const edge = tornEdge(`card-${text}`, 16, 3.5);
+  const parts = cardParts(text);
+  const fit = cardFit(parts.title);
   return (
-    <div style={{ position: "absolute", inset: 0, background: colors.ink, transform: `translateY(${-layout.height * lift * lift}px)` }}>
-      <div
-        style={{
-          position: "absolute",
-          left: -40,
-          top: (layout.height - height) / 2 - 80,
-          width: CARD_W,
-          height,
-          transform: `rotate(-4deg) scale(${pop})`,
-        }}
-      >
-        <div style={{ position: "absolute", inset: 0, transform: "translate(10px, 14px)", background: shade, clipPath: edge }} />
-        <div style={{ position: "absolute", inset: 0, background: colors[accent], clipPath: edge }} />
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        background: DOCU.bg,
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        padding: `0 ${CARD_PAD}px`,
+      }}
+    >
+      {photo ? (
+        <>
+          <Img
+            src={staticFile(photo)}
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: "grayscale(.8) brightness(.38)" }}
+          />
+          <Grain />
+        </>
+      ) : null}
+      {parts.label ? <div style={{ position: "relative", color: DOCU.mute, fontFamily: fonts.text, fontWeight: 500, fontSize: 36, marginBottom: 28 }}>{parts.label}</div> : null}
+      {fit.lines.map((line, i) => (
         <div
-          style={{
-            position: "relative",
-            padding: `${CARD_PAD}px ${CARD_PAD + 40}px`,
-            color: onPaper[accent],
-            fontFamily: fonts.brand,
-            fontWeight: 900,
-            fontSize: fit.size,
-            lineHeight: 1.02,
-            letterSpacing: -fit.size * 0.03,
-          }}
+          key={`card-${i}`}
+          style={{ position: "relative", color: DOCU.ink, fontFamily: fonts.brand, fontWeight: 600, fontSize: fit.size, lineHeight: 1.1, whiteSpace: "nowrap" }}
         >
-          {fit.lines.map((line, i) => (
-            <div key={`card-${i}`} style={{ whiteSpace: "nowrap" }}>{line}</div>
-          ))}
+          {line}
         </div>
-        <div style={{ position: "absolute", left: 70, top: -34, width: 230, height: 64, background: colors.cream, opacity: 0.8, transform: "rotate(-16deg)" }} />
-        <div style={{ position: "absolute", right: 110, bottom: -30, width: 230, height: 64, background: colors.cream, opacity: 0.8, transform: "rotate(-12deg)" }} />
-      </div>
+      ))}
     </div>
   );
 };

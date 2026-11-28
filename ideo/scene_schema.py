@@ -2,7 +2,7 @@ import math
 import re
 import unicodedata
 
-TIMELINE_PROPS = frozenset({"variant"})
+TIMELINE_PROPS = frozenset({"variant", "image", "face", "photo_size", "frame", "backdrop", "drift"})
 TEXT = "text"
 NUMBER = "number"
 LABEL = "label"
@@ -67,6 +67,7 @@ BODY_POSES = ("standing", "sitting", "walking", "running", "lying-back", "lying-
 BODY_SETTINGS = ("none", "bed", "chair", "desk", "outdoor")
 BODY_PARTS = ("head", "brain", "neck", "throat", "shoulders", "chest", "heart", "lungs", "stomach", "back", "spine", "hips",
               "arms", "hands", "knees", "legs", "feet")
+ILLUSTRATION_STYLES = ("argile", "trait")
 BODY_TONES = ("good", "bad", "neutral")
 PICTO_KINDS = ("key-title", "person-card", "fact-chips", "stack-list", "counter", "timeline", "stamp", "quote")
 FLAG_EXAMPLES = ("fr", "us", "cn", "de", "br", "za")
@@ -80,6 +81,7 @@ GENDERS = ("woman", "man")
 AGES = ("child", "adult", "old")
 JOBS = ("police", "firefighter", "doctor", "judge", "soldier", "worker", "journalist", "lawyer")
 KICKER_CAP = 28
+SOURCE_CAP = 40
 
 
 def text_list(most: int) -> dict:
@@ -124,7 +126,7 @@ SCHEMA = {
     },
     "stamp": {"required": {"text": TEXT}, "optional": {}, "el": ("text",)},
     "quote": {"required": {"text": TEXT}, "optional": {"speaker": OPTIONAL_TEXT}, "el": ("text", "speaker")},
-    "object-state": {"required": {"object": OBJECTS, "states": text_list(6)}, "optional": {}, "el": ("states.<i>",)},
+    "object-state": {"required": {"states": text_list(6)}, "optional": {"object": OBJECTS}, "el": ("states.<i>",)},
     "shape-diagram": {
         "required": {"values": number_list(8)},
         "optional": {"shape": DIAGRAM_SHAPES, "labels": text_list(8), "unit": TEXT},
@@ -142,6 +144,16 @@ SCHEMA = {
                      "marks": object_list(4, {"part": BODY_PARTS, "label": TEXT}, ("part",), least=0)},
         "el": ("marks.<i>",),
     },
+    "board": {
+        "required": {"nodes": object_list(4, {"label": TEXT, "photo": BOOL}, ("label",), least=2)},
+        "optional": {"links": text_list(3)},
+        "el": ("nodes.<i>", "links.<i>"),
+    },
+    "illustration": {
+        "required": {"prompt": TEXT, "style": ILLUSTRATION_STYLES, "tag": TEXT},
+        "optional": {},
+        "el": ("tag",),
+    },
     "versus": {
         "required": {"left": TEXT, "right": TEXT},
         "optional": {"left_picto": PICTO, "right_picto": PICTO},
@@ -150,10 +162,22 @@ SCHEMA = {
 }
 for _kind, _schema in SCHEMA.items():
     _schema["optional"]["kicker"] = TEXT
+    _schema["optional"]["source"] = TEXT
     if _kind in PICTO_KINDS:
         _schema["optional"]["picto"] = PICTO
 
-PART_CAPS = {"hook": 60, "title": 40, "question": 60}
+LOOK_PROPS = frozenset({"hair", "hair_color", "facial", "hat", "glasses", "outfit", "skin", "gender", "age", "job"})
+LEGACY_PROPS = {
+    **{kind: frozenset({"picto"}) for kind in PICTO_KINDS},
+    "person-card": frozenset({"picto"}) | LOOK_PROPS,
+    "object-state": frozenset({"object"}),
+    "shape-diagram": frozenset({"shape"}),
+    "mascot": frozenset({"pose"}),
+    "body": frozenset({"setting", "tone"}),
+    "versus": frozenset({"left_picto", "right_picto"}),
+}
+
+PART_CAPS = {"hook": 60, "title": 40, "question": 60, "accent": 40}
 TEXT_CAPS = {
     "key-title": {"text": 90, "accent": 40},
     "person-card": {"name": 48, "role": 100},
@@ -172,9 +196,12 @@ TEXT_CAPS = {
     "versus": {"left": 24, "right": 24},
     "map": {"places.label": 24},
     "body": {"marks.label": 28},
+    "board": {"nodes.label": 24, "links": 20},
+    "illustration": {"tag": 28},
 }
 for _kind, _fields in TEXT_CAPS.items():
     _fields["kicker"] = KICKER_CAP
+    _fields["source"] = SOURCE_CAP
 TEXT_CAPS["shape-diagram"]["unit"] = 8
 CHARS_PER_WORD = 6
 
@@ -376,6 +403,12 @@ def _caps(kind: str, props: dict, where: str) -> list[str]:
     return errors
 
 
+MISSING_HINTS = {
+    ("illustration", "tag"): " C'est le texte affiché à la place de l'image si elle n'a pas pu être générée : "
+                             "écris qui ou quoi désigner (« Le créateur »).",
+}
+
+
 def accepted_props(kind: str) -> str:
     schema = SCHEMA[kind]
     return ", ".join(list(schema["required"]) + list(schema["optional"]))
@@ -390,7 +423,8 @@ def check_props(kind: str, props: dict, where: str) -> list[str]:
             errors.append(f"{where} : prop inconnue « {key} » pour « {kind} ». Props acceptées : {accepted_props(kind)}.")
     for key in schema["required"]:
         if key not in props:
-            errors.append(f"{where} : prop « {key} » manquante pour « {kind} ». Props acceptées : {accepted_props(kind)}.")
+            hint = MISSING_HINTS.get((kind, key), "")
+            errors.append(f"{where} : prop « {key} » manquante pour « {kind} ».{hint} Props acceptées : {accepted_props(kind)}.")
     map_problems = _map_problems(kind, props)
     bad_codes = {code for _, code in map_problems}
     for field, value in map_problems:

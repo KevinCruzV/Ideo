@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from ideo import plan_check, speed
+from ideo import illustration, plan_check, speed
 
 EM = chr(0x2014)
 
@@ -111,7 +111,7 @@ def expected_estimate(job, says, exact=False):
     first = next(i for i, w in enumerate(words) if w["w"] == "Nous" and words[i + 1]["w"] == "oublions")
     clip = words[first + len(quote) - 1]["e"] - words[first]["s"]
     hook = len(plan["parts"][0]["hook"].split()) + len(plan["parts"][0]["question"].split())
-    seconds = (hook + sum(len(s.split()) for s in says)) / speed.rate('fr') + 0.66 + 0.56 * len(says) + clip + 2.5 + 3.0
+    seconds = (hook + sum(len(s.split()) for s in says)) / speed.rate('fr') + 0.66 + 0.36 * len(says) + clip + 2.5 + plan_check.OUTRO_SECONDS
     return seconds if exact else round(seconds)
 
 
@@ -499,11 +499,11 @@ def test_quote_in_the_end_of_the_video_is_an_error(job_with_fixtures):
 
 
 def test_pause_seconds_follow_the_position_of_each_gap():
-    assert plan_check.pause_seconds([{}]) == pytest.approx(0.66 + 0.56)
-    assert plan_check.pause_seconds([{}, {}, {}]) == pytest.approx(0.66 + 2 * 0.56 + 0.56)
-    assert plan_check.pause_seconds([{}, {"break": True}, {}]) == pytest.approx(0.66 + 0.96 + 0.56 + 0.56)
-    assert plan_check.pause_seconds([{"break": True}, {}]) == pytest.approx(0.96 + 0.56 + 0.56)
-    assert plan_check.pause_seconds([{"break": "oui"}, {}]) == pytest.approx(0.66 + 0.56 + 0.56)
+    assert plan_check.pause_seconds([{}]) == pytest.approx(0.66 + 0.36)
+    assert plan_check.pause_seconds([{}, {}, {}]) == pytest.approx(0.66 + 2 * 0.36 + 0.36)
+    assert plan_check.pause_seconds([{}, {"break": True}, {}]) == pytest.approx(0.66 + 0.96 + 0.36 + 0.36)
+    assert plan_check.pause_seconds([{"break": True}, {}]) == pytest.approx(0.96 + 0.36 + 0.36)
+    assert plan_check.pause_seconds([{"break": "oui"}, {}]) == pytest.approx(0.66 + 0.36 + 0.36)
 
 
 def test_say_copied_from_source_is_an_error(job_with_fixtures):
@@ -543,7 +543,7 @@ def test_part_following_source_too_closely_is_an_error(job_with_fixtures, monkey
 
 
 def test_suspense_adds_a_two_second_silence_to_the_estimate():
-    assert plan_check.pause_seconds([{}, {"suspense": True}, {}]) == pytest.approx(0.66 + 2.06 + 0.56 + 0.56)
+    assert plan_check.pause_seconds([{}, {"suspense": True}, {}]) == pytest.approx(0.66 + 2.06 + 0.36 + 0.36)
 
 
 def test_suspense_is_limited_and_never_on_the_first_scene(job_with_fixtures):
@@ -562,6 +562,17 @@ def test_suspense_must_be_a_boolean(job_with_fixtures):
     plan["parts"][0]["scenes"][2]["suspense"] = "oui"
     write(job_with_fixtures, plan)
     assert any("« suspense » doit être true ou false" in e for e in plan_check.check_plan(job_with_fixtures))
+
+
+def test_tension_shortens_the_pause_in_the_estimate():
+    assert plan_check.pause_seconds([{}, {"tension": True}, {}]) == pytest.approx(0.66 + 0.16 + 0.36 + 0.36)
+
+
+def test_tension_must_be_a_boolean(job_with_fixtures):
+    plan = load(job_with_fixtures)
+    plan["parts"][0]["scenes"][2]["tension"] = "oui"
+    write(job_with_fixtures, plan)
+    assert any("« tension » doit être true ou false" in e for e in plan_check.check_plan(job_with_fixtures))
 
 
 def test_soixante_dix_scenes_courtes_sont_permises():
@@ -608,3 +619,163 @@ def test_jeu_accepte_une_balise_connue_et_refuse_le_reste(job_with_fixtures):
     write(job_with_fixtures, plan)
     errors = [e for e in plan_check.check_plan(job_with_fixtures) if "jeu" in e]
     assert len(errors) == 2
+
+
+def test_accent_de_couverture_absent_du_titre_est_refuse(job_with_fixtures):
+    plan = load(job_with_fixtures)
+    plan["parts"][0]["title"] = "Pourquoi l'État a peur des influenceurs"
+    plan["parts"][0]["accent"] = "crainte"
+    write(job_with_fixtures, plan)
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("accent" in e for e in errors), errors
+    plan["parts"][0]["accent"] = "peur"
+    write(job_with_fixtures, plan)
+    assert not any("accent" in e for e in plan_check.check_plan(job_with_fixtures))
+
+
+def test_ancien_plan_papier_passe_toujours(job_with_fixtures):
+    plan = load(job_with_fixtures)
+    scenes = plan["parts"][0]["scenes"]
+    scenes[0]["props"]["picto"] = "brain"
+    scenes.append({"type": "versus", "say": "x", "props": {"left": "A", "right": "B", "left_picto": "eye", "right_picto": "sun"}})
+    scenes.append({"type": "mascot", "say": "x", "props": {"bubble": "Et alors ?", "pose": "surprise"}})
+    plan["paper"] = "kraft"
+    plan["mood"] = "dark"
+    write(job_with_fixtures, plan)
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert not any(w in e for e in errors for w in ("picto", "pose", "paper", "mood")), errors
+
+
+def test_accent_avec_espaces_autour_est_accepte(job_with_fixtures):
+    plan = load(job_with_fixtures)
+    plan["parts"][0]["title"] = "Pourquoi l'État a peur des influenceurs"
+    plan["parts"][0]["accent"] = "  peur " + " " * 40
+    write(job_with_fixtures, plan)
+    assert not any("accent" in e for e in plan_check.check_plan(job_with_fixtures))
+
+
+def illus(prompt="a quiet study room lit by a single lamp", style="argile", **extra):
+    props = {"prompt": prompt, "style": style, "tag": "Le bureau", **extra}
+    return {"type": "illustration", "say": "Une pièce silencieuse, une lampe, un cahier ouvert.",
+            "props": {k: v for k, v in props.items() if v is not None}, "items": [], "src": "0:02"}
+
+
+def put_illustrations(job, slots, **kwargs):
+    (job / "illustrations.json").write_text(json.dumps({"possible": True, "raison": ""}), encoding="utf-8")
+    plan = load(job)
+    for slot in slots:
+        say = plan["parts"][0]["scenes"][slot]["say"]
+        plan["parts"][0]["scenes"][slot] = {**illus(**kwargs), "say": say}
+    write(job, plan)
+    return plan
+
+
+def test_a_valid_illustration_plan_passes(job_with_fixtures):
+    put_illustrations(job_with_fixtures, [1, 3], tag="Le créateur")
+    assert plan_check.check_plan(job_with_fixtures) == []
+
+
+def test_too_many_illustrations_in_a_part(job_with_fixtures):
+    put_illustrations(job_with_fixtures, [0, 2, 4])
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("3 illustrations" in e and "2 au plus" in e for e in errors), errors
+
+
+def test_two_illustrations_in_a_row(job_with_fixtures):
+    put_illustrations(job_with_fixtures, [1, 2])
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("deux illustrations de suite" in e for e in errors), errors
+
+
+def test_a_prompt_with_a_digit_is_refused(job_with_fixtures):
+    put_illustrations(job_with_fixtures, [1], prompt="a clock showing 3 in the morning")
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("chiffre" in e and e.startswith("Partie 1, scène 2 : ") for e in errors), errors
+
+
+def test_a_prompt_longer_than_300_characters_is_refused(job_with_fixtures):
+    put_illustrations(job_with_fixtures, [1], prompt="a room " * 50)
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("300" in e and "prompt" in e for e in errors), errors
+
+
+def test_a_prompt_naming_a_person_card_family_name_is_refused(job_with_fixtures):
+    plan = put_illustrations(job_with_fixtures, [3], prompt="Portrait of Ebbinghaus in his lab")
+    plan["parts"][0]["scenes"][1] = {"type": "person-card", "say": "Voici un chercheur.",
+                                     "props": {"name": "Hermann Ébbinghaus", "role": "Psychologue"}, "items": [], "src": "0:02"}
+    write(job_with_fixtures, plan)
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("Ébbinghaus" in e and "nom" in e and e.startswith("Partie 1, scène 4 : ") for e in errors), errors
+
+
+def test_a_prompt_naming_a_board_label_is_refused(job_with_fixtures):
+    plan = put_illustrations(job_with_fixtures, [3], prompt="A villa in Panama at dusk")
+    plan["parts"][0]["scenes"][1] = {"type": "board", "say": "Le circuit de l'argent.",
+                                     "props": {"nodes": [{"label": "Un compte"}, {"label": "Panama"}]}, "items": [], "src": "0:02"}
+    write(job_with_fixtures, plan)
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("Panama" in e and "nom" in e for e in errors), errors
+
+
+def test_illustrations_are_refused_on_a_machine_that_cannot_generate(job_with_fixtures):
+    put_illustrations(job_with_fixtures, [1])
+    (job_with_fixtures / "illustrations.json").write_text(json.dumps({"possible": False, "raison": "Mac 8 Go"}), encoding="utf-8")
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("cette machine ne peut pas générer d'illustrations : retire les scènes illustration" in e for e in errors), errors
+
+
+def test_a_capable_machine_accepts_illustrations(job_with_fixtures):
+    put_illustrations(job_with_fixtures, [1])
+    (job_with_fixtures / "illustrations.json").write_text(json.dumps({"possible": True, "raison": ""}), encoding="utf-8")
+    assert plan_check.check_plan(job_with_fixtures) == []
+
+
+def test_an_unknown_style_is_refused(job_with_fixtures):
+    put_illustrations(job_with_fixtures, [1], style="aquarelle")
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("style" in e and "argile, trait" in e for e in errors), errors
+
+
+def test_an_illustration_without_tag_is_refused(job_with_fixtures):
+    put_illustrations(job_with_fixtures, [1], tag=None)
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any(e.startswith("Partie 1, scène 2 : ") and "« tag » manquante" in e and "si elle n'a pas pu être générée" in e
+               for e in errors), errors
+
+
+def test_an_illustration_with_an_empty_tag_is_refused(job_with_fixtures):
+    put_illustrations(job_with_fixtures, [1], tag="  ")
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("« props.tag »" in e for e in errors), errors
+
+
+@pytest.mark.parametrize("content", [None, "[]", "\"oui\"", "pas du json"])
+@pytest.mark.parametrize("possible", [True, False])
+def test_without_a_usable_illustrations_json_the_machine_is_asked(job_with_fixtures, monkeypatch, content, possible):
+    put_illustrations(job_with_fixtures, [1])
+    target = job_with_fixtures / "illustrations.json"
+    if content is None:
+        target.unlink()
+    else:
+        target.write_text(content, encoding="utf-8")
+    monkeypatch.setattr(illustration, "capability", lambda: {"possible": possible, "raison": "Mac 8 Go"})
+    errors = plan_check.check_plan(job_with_fixtures)
+    refused = any("cette machine ne peut pas générer d'illustrations" in e for e in errors)
+    assert refused is not possible, errors
+
+
+def test_a_failing_capability_never_breaks_check(job_with_fixtures, monkeypatch):
+    put_illustrations(job_with_fixtures, [1])
+    (job_with_fixtures / "illustrations.json").unlink()
+
+    def boom():
+        raise RuntimeError("sysctl")
+
+    monkeypatch.setattr(illustration, "capability", boom)
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("cette machine ne peut pas générer d'illustrations" in e for e in errors), errors
+
+
+def test_a_plan_without_illustration_never_asks_the_machine(job_with_fixtures, monkeypatch):
+    monkeypatch.setattr(illustration, "capability", lambda: (_ for _ in ()).throw(AssertionError("appelé")))
+    assert plan_check.check_plan(job_with_fixtures) == []

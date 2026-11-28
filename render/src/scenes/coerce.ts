@@ -81,3 +81,29 @@ export const variantOf = (value: unknown, count: number): number => {
   if (n === null || count <= 0) return 0;
   return ((Math.round(n) % count) + count) % count;
 };
+
+export const listRows = (items: unknown[], max = 6): string[] =>
+  items
+    .map((v) => (typeof v === "number" ? "" : str(v)))
+    .filter((v) => v.length > 0)
+    .slice(0, max);
+
+export const biggestIndex = (values: unknown[]): number => {
+  let best = -1;
+  let top = -Infinity;
+  values.forEach((v, i) => {
+    const n = typeof v === "number" ? (Number.isFinite(v) ? v : null) : num(v);
+    if (n !== null && n > top) {
+      top = n;
+      best = i;
+    }
+  });
+  return best;
+};
+
+export const splitLabel = (text: string): { label: string; rest: string } => {
+  const clean = text.trim();
+  const at = clean.indexOf(":");
+  if (at < 0) return { label: "", rest: clean };
+  return { label: clean.slice(0, at).trim(), rest: clean.slice(at + 1).trim() };
+};

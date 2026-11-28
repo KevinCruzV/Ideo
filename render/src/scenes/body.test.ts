@@ -1,7 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { BODY_PARTS, BODY_POSES, BODY_SETTINGS, BODY_TONES, bodyPose, bodySetting, bodyTone } from "./bodyOptions";
-import { anchorOf, rigOf } from "./bodyRig";
-import { marksOf } from "./BodyScene";
+import { marksOf, postureLabel } from "./BodyScene";
 
 describe("scène body", () => {
   test("les valeurs suivent le contrat", () => {
@@ -18,15 +17,9 @@ describe("scène body", () => {
     expect(marksOf([{ part: "heart", label: "Cœur" }, { part: "aile" }, "knees", 1, 2, 3]).map((m) => m.part)).toEqual(["heart", "knees"]);
   });
 
-  test("chaque zone a un point d'ancrage dans chaque posture", () => {
-    BODY_POSES.forEach((pose) => {
-      const rig = rigOf(pose);
-      BODY_PARTS.forEach((part) => {
-        const a = anchorOf(rig, part);
-        expect(Number.isFinite(a.at[0]) && Number.isFinite(a.at[1])).toBe(true);
-        expect(a.at[0]).toBeGreaterThan(0);
-        expect(a.at[0]).toBeLessThan(400);
-      });
-    });
+  test("libellé de posture", () => {
+    expect(postureLabel("lying-fetal")).toBe("Sur le côté, en chien de fusil");
+    expect(postureLabel("lying-back")).toBe("Sur le dos");
+    expect(postureLabel("inconnu")).toBe("");
   });
 });

@@ -9,15 +9,17 @@ from pathlib import Path
 
 import numpy as np
 
-from ideo import common, music, pacing, textmatch, transitions, voice
+from ideo import common, music, pacing, textmatch, voice
 
 RATE = 48000
 GAP_HOOK = 0.60
-GAP_SCENE = 0.50
+GAP_SCENE = 0.30
+GAP_TENSION = 0.10
 GAP_BREAK = 0.90
 GAP_SUSPENSE = 2.0
 GAP_QUESTION = 1.2
 CLIP_PAD = 0.25
+TAIL = 1.5
 FADE = 0.08
 QUOTE_WINDOW = 90.0
 QUOTE_MARGIN = 0.15
@@ -202,10 +204,6 @@ def _mix_music(raw: Path, offsets: list, job: Path, out_dir: Path, work: Path, l
         raise
     except Exception as err:
         info = {"signature": music.signature(job), "track": None, "error": str(err)}
-    try:
-        info["transitions"] = transitions.mix(raw, rounded)
-    except Exception as err:
-        info["transitions"] = {"enabled": False, "count": 0, "error": str(err)}
     return info
 
 
@@ -220,6 +218,10 @@ def _gap(names: list[str], index: int, scenes: dict, after_clip: bool) -> float:
         return GAP_SUSPENSE - CLIP_PAD if after_clip else GAP_SUSPENSE
     if scene and scene.get("break") is True:
         return GAP_BREAK - CLIP_PAD if after_clip else GAP_BREAK
+    if index > 0 and names[index - 1] == "seg_00_hook" and names[index] != "seg_99_outro" and not after_clip:
+        return GAP_HOOK
+    if scene and scene.get("tension") is True:
+        return 0.0 if after_clip else GAP_TENSION
     if names[index] == "seg_99_outro":
         return GAP_QUESTION - CLIP_PAD if after_clip else GAP_QUESTION
     if after_clip:
@@ -310,6 +312,7 @@ def _assemble(job: Path, n: int) -> Path:
                                  "src_start": s, "src_end": e}
             offsets.append(entry)
 
+        chunks.append(_silence(TAIL))
         raw = work / "raw.wav"
         with wave.open(str(raw), "wb") as w:
             w.setnchannels(1)
@@ -317,6 +320,7 @@ def _assemble(job: Path, n: int) -> Path:
             w.setframerate(RATE)
             w.writeframes(b"".join(chunks))
         music_info = _mix_music(raw, offsets, job, out_dir, work, log)
+        offsets[-1]["end"] += TAIL
         tmp_out = work / "part.wav"
         common.run(
             [_ffmpeg(), "-y", "-i", str(raw), "-af", _loudnorm_filter(raw), "-ar", str(RATE), "-ac", "1", "-c:a", "pcm_s16le",

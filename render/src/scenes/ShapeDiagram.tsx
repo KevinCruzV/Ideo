@@ -1,28 +1,15 @@
 import React from "react";
-import { interpolate, spring, useCurrentFrame } from "remotion";
-import { PaperCut, PaperShape, ShapeKind } from "../paper/PaperShape";
-import { SUPPORT_AT } from "../paper/motion";
-import { colors, fonts } from "../theme";
-import { useAccent } from "./accent";
-import { formatCount } from "./Counter";
-import { list, num, str, strList } from "./coerce";
-import { fitText, textWidth } from "../text/fit";
+import { interpolate, useCurrentFrame } from "remotion";
+import { DOCU } from "../docu/tokens";
+import { fonts } from "../theme";
+import { biggestIndex, list, num, str, strList } from "./coerce";
+import { Column } from "./Column";
+import { commonFit } from "./FactChips";
+import { brandEm, COUNTER_FILL, formatCount } from "./Counter";
 import type { SceneProps } from "./registry";
-import { areaTop, BOX_CX, BOX_L, BOX_W, Stage, STAGE_H, STAGE_W } from "./Stage";
-import { areaFor, FitBox } from "./FitBox";
-import { Strips, stripsHeight } from "./Strips";
+import { BLOCK_TOP, BOX_W, SAFE_L, SAFE_W, Stage } from "./Stage";
 import { enterFor } from "./timing";
-import { useBeat } from "./beats";
-
-type Mode = "circle" | "square" | "triangle" | "bar";
-
-const modeOf = (value: unknown): Mode => {
-  const key = str(value).toLowerCase();
-  if (["square", "carre", "carré"].includes(key)) return "square";
-  if (key === "triangle") return "triangle";
-  if (["bar", "bars", "strip", "barre", "column"].includes(key)) return "bar";
-  return "circle";
-};
+import { fitText, textWidth } from "../text/fit";
 
 export const MIN_BAR = 22;
 
@@ -39,200 +26,166 @@ export const valueText = (value: number | null, unit: string): string => {
   return unit === "%" ? `${n} %` : `${n} ${unit}`;
 };
 
-const grow = (frame: number, at: number): number =>
-  frame < at ? 0 : spring({ frame: frame - at, fps: 30, config: { damping: 15, stiffness: 90, mass: 0.9 } });
+export const COMPARE_MAX = 260;
+export const COMPARE_LABEL = 54;
+const FRAME_PAD = { top: 12, right: 34, bottom: 16, left: 22 };
+const COMPARE_BORDER = 5;
+const COMPARE_INSET = FRAME_PAD.left + COMPARE_BORDER;
+const COMPARE_ROOM = SAFE_W - COMPARE_BORDER * 2 - FRAME_PAD.left - FRAME_PAD.right;
+
+export const compareView = (values: unknown[]): { view: "compare" | "bars"; biggest: number } => ({
+  view: values.length === 2 ? "compare" : "bars",
+  biggest: values.length > 1 ? biggestIndex(values) : -1,
+});
+
+export const perRowLabels = (labels: string[]): boolean => labels.length === 2;
+
+export const compareLayout = (texts: string[]): { size: number; left: number; width: number } => ({
+  size: Math.max(40, Math.min(COMPARE_MAX, ...texts.map((t) => Math.floor((COMPARE_ROOM * COUNTER_FILL) / brandEm(t))))),
+  left: SAFE_L,
+  width: SAFE_W,
+});
+
+const GROW_FRAMES = 14;
+const FRAME_GAP = 14;
+const FRAME_W = 4;
+const CHART_H = 520;
+
+const grow = (frame: number, at: number): number => {
+  const t = interpolate(frame, [at, at + GROW_FRAMES], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return 1 - Math.pow(1 - t, 3);
+};
 
 export const ShapeDiagram: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const frame = useCurrentFrame();
-  const accent = useAccent();
-  const beat = useBeat();
-  const mode = modeOf(props.shape);
   const raw = list(props.values, 8).map((v) => num(v));
   const values = raw.length > 0 ? raw.map((v) => Math.max(0, v ?? 0)) : [1];
   const unit = str(props.unit).slice(0, 8);
   const labels = strList(props.labels, 8);
   const n = values.length;
-  const beatOrder = values.map((v, i) => [v, i] as const).sort((a, b) => b[0] - a[0]).map(([, i]) => i);
-  const perShape = labels.length === n;
-  const showValues = mode === "bar" || unit.length > 0;
-  const top = areaTop(props);
-  const slot0 = (mode === "bar" ? Math.min(BOX_W / n, 330) : BOX_W / n) - 16;
-  const fitsIn = (width: number) => (l: string) => {
-    const f = fitText(l, { maxWidth: width, maxLines: 2, max: 56, min: 44, prefer: true });
-    return f.lines.every((line) => !line.includes("…") && textWidth(line, f.size) + f.size * 0.6 <= width);
-  };
-  const slotSpan = slot0 + 16;
-  const labelRows = !perShape || n === 1 ? 1 : [1, 2, 3].find((r) => r >= n || labels.every(fitsIn(Math.min(BOX_W, slotSpan * r) - 16))) ?? 3;
-  const labelW = Math.min(BOX_W, slotSpan * labelRows) - 16;
-  const labelFits = perShape
-    ? (() => {
-        const fits = labels.map((l) => fitText(l, { maxWidth: labelW, maxLines: 2, max: 56, min: 44, prefer: true }));
-        const size = Math.min(...fits.map((f) => f.size));
-        return labels.map((l) => fitText(l, { maxWidth: labelW, maxLines: 2, max: size, min: Math.min(size, 44), prefer: true }));
-      })()
-    : [];
-  const rowH = perShape ? Math.max(...labelFits.map((f) => stripsHeight(f.lines.length, f.size, 6))) : 0;
-  const sharedFit = !perShape && labels.length > 0 ? fitText(labels.join(" · "), { maxWidth: BOX_W, maxLines: 2, max: 56, min: 38 }) : null;
-  const labelH = perShape
-    ? rowH * labelRows + 12 * (labelRows - 1)
-    : sharedFit
-      ? stripsHeight(sharedFit.lines.length, sharedFit.size, 6)
-      : 0;
+  const perBar = labels.length === n;
+  const biggest = n > 1 ? biggestIndex(values) : -1;
+  const slotW = Math.min(BOX_W / n, 330);
+  const barW = Math.min(190, slotW * 0.62);
   const valueTexts = values.map((_, i) => valueText(raw[i] ?? null, unit));
   const valueSize = Math.min(
-    60,
-    ...valueTexts.map((t) => (t ? Math.floor(((BOX_W / n - 12) / Math.max(1, textWidth(t, 100))) * 100) : 60)),
+    56,
+    ...valueTexts.map((t) => (t ? Math.floor(((slotW - 12) / Math.max(1, textWidth(t, 100))) * 100) : 56)),
   );
-  const valueH = showValues ? valueSize * 1.3 + 18 : 0;
-  const baseGap = 34;
-  const avail = STAGE_H - top - 40;
-  const chartH = Math.max(260, Math.min(mode === "bar" ? 620 : 420, avail - labelH - valueH - baseGap - 20));
+  const compare = compareView(values);
+  const heights = barHeights(values, CHART_H);
+  const labelFits = perBar ? commonFit(labels, slotW - 8, 3, 44, 28, true) : [];
+  const shared = !perBar && labels.length > 0 ? fitText(labels.join(" · "), { maxWidth: BOX_W, maxLines: 2, max: 44, min: 30 }) : null;
 
-  const slotW = mode === "bar" ? Math.min(BOX_W / n, 330) : BOX_W / n;
-  const rowLeft = BOX_CX - (slotW * n) / 2;
-  const top1 = Math.sqrt(Math.max(...values, 0.0001));
-  const unitSize = Math.min(chartH, slotW - 18) / top1;
-  const barW = Math.min(190, slotW * 0.62);
-  const sizes = mode === "bar" ? values.map(() => barW) : values.map((v) => Math.max(18, unitSize * Math.sqrt(v)));
-  const heights = mode === "bar" ? barHeights(values, chartH) : sizes;
-  const placed = sizes.map((w, i) => {
-    const cx = rowLeft + slotW * i + slotW / 2;
-    return { x: cx - w / 2, w, h: heights[i], cx };
-  });
-  const labelCenters = placed.map((p) => p.cx);
-  const drawnH = mode === "bar" ? chartH : Math.max(...heights);
-  const blockH = valueH + drawnH + 14 + baseGap + labelH;
-  const baseline = valueH + drawnH;
-  const blockTop = 0;
-  const kind: ShapeKind = mode === "bar" ? "square" : mode;
-  const baseIn = interpolate(frame, [-4, 8], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-
-  return (
-    <Stage>
-      <FitBox area={areaFor(top + 10, BOX_L, BOX_W)} maxScale={1.3}>
-        <div style={{ position: "relative", width: Math.min(BOX_W, slotW * n + 40), height: blockH }}>
-          <div style={{ position: "absolute", left: -Math.max(BOX_L, rowLeft - 20), top: -blockTop, width: STAGE_W, height: blockH }}>
-      <div
-        style={{
-          position: "absolute",
-          left: rowLeft - 20,
-          top: baseline,
-          width: (slotW * n + 40) * baseIn,
-          height: 14,
-        }}
-      >
-        <PaperCut kind="strip" color="ink" seed="sd-base" />
-      </div>
-      {placed.map((p, i) => {
-        const at = enterFor(`values.${i}`, items, from, to);
-        const hit = beat && beatOrder[beat.index % n] === i ? beat.wave : 0;
-        if (mode === "bar") {
-          const g = grow(frame, at);
-          const h = Math.max(0, p.h * g);
-          const visible = frame >= at;
-          const valueIn = interpolate(frame - at, [4, 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-          return (
-            <React.Fragment key={`bar-${i}`}>
-              {visible ? (
-                <div style={{ position: "absolute", left: p.x, top: baseline - h + 2, width: p.w, height: h, transform: `scaleY(${1 + 0.1 * hit}) scaleX(${1 + 0.06 * hit})`, transformOrigin: "50% 100%" }}>
-                  <PaperCut kind="square" color={accent} seed={`sd-bar-${i}`} />
-                </div>
-              ) : null}
-              {valueTexts[i] ? (
+  if (compare.view === "compare") {
+    const texts = valueTexts.map((t) => t || "0");
+    const { size, left, width } = compareLayout(texts);
+    const perRow = perRowLabels(labels);
+    return (
+      <Stage>
+        <div style={{ position: "absolute", left, top: BLOCK_TOP, width }}>
+          {texts.map((text, i) => {
+            const g = grow(frame, enterFor(`values.${i}`, items, from, to));
+            const framed = i === compare.biggest;
+            return (
+              <div key={`row-${i}`} style={{ opacity: g }}>
+                {i === 1 ? <div style={{ height: 2, background: "rgba(236,232,225,.22)", margin: "44px 0 40px" }} /> : null}
+                {perRow && labels[i] ? (
+                  <div style={{ paddingLeft: COMPARE_INSET, fontFamily: fonts.text, fontWeight: 500, fontSize: COMPARE_LABEL, lineHeight: 1.2, color: DOCU.mute, marginBottom: 14 }}>
+                    {labels[i]}
+                  </div>
+                ) : null}
                 <div
                   style={{
-                    position: "absolute",
-                    left: p.cx - slotW / 2,
-                    width: slotW,
-                    top: baseline - h - valueSize * 1.3 - 14,
-                    textAlign: "center",
-                    fontFamily: fonts.text,
-                    fontWeight: 800,
-                    fontSize: valueSize,
-                    lineHeight: 1.3,
-                    color: colors.ink,
+                    display: "inline-block",
+                    boxSizing: "border-box",
+                    border: `${COMPARE_BORDER}px solid ${framed ? DOCU.accent : "transparent"}`,
+                    padding: `${FRAME_PAD.top}px ${FRAME_PAD.right}px ${FRAME_PAD.bottom}px ${FRAME_PAD.left}px`,
+                    fontFamily: fonts.brand,
+                    fontWeight: 700,
+                    fontSize: size,
+                    lineHeight: 1.1,
+                    color: DOCU.ink,
+                    fontVariantNumeric: "tabular-nums",
                     whiteSpace: "nowrap",
-                    opacity: valueIn,
-                    transform: `translateY(${-0.1 * h * hit}px) scale(${1 + 0.22 * hit})`,
                   }}
                 >
-                  {valueTexts[i]}
+                  {text}
                 </div>
-              ) : null}
-            </React.Fragment>
-          );
-        }
-        return (
-          <React.Fragment key={`shape-${i}`}>
-            <PaperShape
-              kind={kind}
-              color={accent}
-              size={p.w}
-              x={p.x}
-              y={baseline - p.h}
-              enterAt={at}
-              seed={`sd-${i}`}
-              float={0}
-              spin={0}
-              origin="50% 100%"
-              motion={{ dy: 0, spin: 0, from: 0.9 }}
-              style={{ scale: String(1 + 0.12 * hit) }}
-            />
-            {showValues && valueTexts[i] ? (
-              <div
-                style={{
-                  position: "absolute",
-                  left: p.cx - slotW / 2,
-                  width: slotW,
-                  top: baseline - p.h - valueSize * 1.3 - 14,
-                  textAlign: "center",
-                  fontFamily: fonts.text,
-                  fontWeight: 800,
-                  fontSize: valueSize,
-                  lineHeight: 1.3,
-                  color: colors.ink,
-                  opacity: interpolate(frame - at, [4, 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
-                }}
-              >
-                {valueTexts[i]}
               </div>
-            ) : null}
-          </React.Fragment>
-        );
-      })}
-      {perShape
-        ? labelFits.map((fit, i) => (
-            <div
-              key={`label-${i}`}
-              style={{
-                position: "absolute",
-                top: baseline + 14 + baseGap + (i % labelRows) * (rowH + 12),
-                left: labelCenters[i] - (labelW + 16) / 2,
-                width: labelW + 16,
-                display: "flex",
-                justifyContent: "center",
-              }}
-            >
-              <Strips
-                lines={fit.lines}
-                size={fit.size}
-                enterAt={SUPPORT_AT + i * 2}
-                seed={`sd-label-${i}`}
-                gap={6}
-                tilt={0}
-              />
+            );
+          })}
+          {!perRow && labels.length > 0 ? (
+            <div style={{ marginTop: 28, paddingLeft: COMPARE_INSET, fontFamily: fonts.text, fontWeight: 500, fontSize: COMPARE_LABEL, lineHeight: 1.2, color: DOCU.mute }}>
+              {labels.join(" · ")}
             </div>
-          ))
-        : sharedFit
-          ? (
-              <div style={{ position: "absolute", top: baseline + 14 + baseGap, left: BOX_L, width: BOX_W, display: "flex", justifyContent: "center" }}>
-                <Strips lines={sharedFit.lines} size={sharedFit.size} enterAt={SUPPORT_AT} seed="sd-label" gap={6} />
-              </div>
-            )
-          : null}
-          </div>
+          ) : null}
         </div>
-      </FitBox>
-    </Stage>
+      </Stage>
+    );
+  }
+
+  return (
+    <Column props={props}>
+      <div style={{ width: slotW * n, paddingTop: FRAME_GAP + FRAME_W }}>
+        <div style={{ display: "flex", alignItems: "flex-end", height: CHART_H + valueSize * 1.3 + 2 * (FRAME_GAP + FRAME_W) }}>
+          {values.map((_, i) => {
+            const at = enterFor(`values.${i}`, items, from, to);
+            const g = grow(frame, at);
+            const h = heights[i] * g;
+            return (
+              <div key={`bar-${i}`} style={{ width: slotW, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end" }}>
+                {valueTexts[i] ? (
+                  <div
+                    style={{
+                      fontFamily: fonts.text,
+                      fontWeight: 700,
+                      fontSize: valueSize,
+                      lineHeight: 1.3,
+                      color: DOCU.ink,
+                      whiteSpace: "nowrap",
+                      marginBottom: FRAME_GAP + FRAME_W + 8,
+                      opacity: interpolate(frame - at, [4, 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+                    }}
+                  >
+                    {valueTexts[i]}
+                  </div>
+                ) : null}
+                <div style={{ position: "relative", width: barW, height: h, background: DOCU.ink }}>
+                  {i === biggest ? (
+                    <div
+                      style={{
+                        position: "absolute",
+                        inset: -(FRAME_GAP + FRAME_W),
+                        border: `${FRAME_W}px solid ${DOCU.accent}`,
+                        opacity: g,
+                      }}
+                    />
+                  ) : null}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <div style={{ height: 3, background: "rgba(236,232,225,.35)", marginTop: 2 * (FRAME_GAP + FRAME_W) }} />
+        {perBar ? (
+          <div style={{ display: "flex", marginTop: 22 }}>
+            {labelFits.map((fit, i) => (
+              <div key={`label-${i}`} style={{ width: slotW, textAlign: "center", fontFamily: fonts.text, fontWeight: 500, fontSize: fit.size, lineHeight: 1.2, color: DOCU.mute }}>
+                {fit.lines.map((line, j) => (
+                  <div key={j}>{line}</div>
+                ))}
+              </div>
+            ))}
+          </div>
+        ) : shared ? (
+          <div style={{ marginTop: 22, fontFamily: fonts.text, fontWeight: 500, fontSize: shared.size, lineHeight: 1.2, color: DOCU.mute }}>
+            {shared.lines.map((line, j) => (
+              <div key={j}>{line}</div>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    </Column>
   );
 };

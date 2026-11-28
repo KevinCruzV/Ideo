@@ -1,7 +1,13 @@
 import { describe, expect, test } from "vitest";
-import { cleanItems, initials, photoSource, str, strList, unitList } from "./coerce";
+import { biggestIndex, cleanItems, initials, listRows, photoSource, str, strList, unitList } from "./coerce";
 import { fitText, splitKey, textWidth } from "../text/fit";
-import { splitOutro } from "./Outro";
+import { cellAts } from "./IconGrid";
+import { rowSize } from "./Rows";
+import { QUOTE_SIZE } from "./Quote";
+import { CAPTION_FONT } from "../chrome/Captions";
+import { layout } from "../theme";
+import { fadeOf } from "./Fade";
+import { sideParts } from "./Versus";
 import { enterFor, stateIndex, stateTimes } from "./timing";
 
 describe("coerce", () => {
@@ -20,6 +26,42 @@ describe("coerce", () => {
     expect(initials("Hermann Ebbinghaus")).toBe("HE");
     expect(initials("Marie Curie-Skłodowska")).toBe("MS");
     expect(initials("")).toBe("?");
+  });
+});
+
+describe("listRows", () => {
+  test("garde les textes non vides, nettoyés", () => {
+    expect(listRows(["A", "", " B ", 3, "C"])).toEqual(["A", "B", "C"]);
+  });
+
+  test("coupe à six lignes", () => {
+    expect(listRows(["1", "2", "3", "4", "5", "6", "7", "8"])).toHaveLength(6);
+  });
+
+  test("accepte un maximum choisi, neuf pour la grille d'icônes", () => {
+    const nine = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
+    expect(listRows(nine, 9)).toHaveLength(9);
+    expect(listRows(nine)).toHaveLength(6);
+  });
+
+  test("lit le libellé des objets", () => {
+    expect(listRows([{ label: "X" }])).toEqual(["X"]);
+  });
+});
+
+describe("taille des lignes", () => {
+  test("une liste courte s'affiche nettement plus gros que les sous-titres", () => {
+    for (const n of [1, 2, 3]) expect(rowSize(n) * layout.safeScale).toBeGreaterThanOrEqual(CAPTION_FONT * 1.4);
+  });
+
+  test("même six lignes restent plus grosses que les sous-titres", () => {
+    expect(rowSize(6) * layout.safeScale).toBeGreaterThan(CAPTION_FONT);
+    expect(rowSize(9)).toBe(rowSize(6));
+    for (let n = 1; n < 9; n++) expect(rowSize(n + 1)).toBeLessThanOrEqual(rowSize(n));
+  });
+
+  test("une citation s'affiche plus gros que les sous-titres", () => {
+    expect(QUOTE_SIZE * layout.safeScale).toBeGreaterThan(CAPTION_FONT);
   });
 });
 
@@ -58,14 +100,6 @@ describe("timing", () => {
   });
 });
 
-describe("outro", () => {
-  test("la fin met les derniers mots sur la bande d'accent", () => {
-    expect(splitOutro("Abonne-toi pour la prochaine vidéo")).toEqual({ head: "Abonne-toi pour la", tail: "prochaine vidéo" });
-    expect(splitOutro("Abonne-toi pour la partie 2 : le sommeil")).toEqual({ head: "Abonne-toi pour la partie 2", tail: "le sommeil" });
-    expect(splitOutro("À suivre")).toEqual({ head: "À suivre", tail: "" });
-  });
-});
-
 describe("photoSource", () => {
   test("accepte un nom de fichier image du job et rien d'autre", () => {
     expect(photoSource("photo.jpg")).toBe("photo.jpg");
@@ -75,5 +109,45 @@ describe("photoSource", () => {
     expect(photoSource("../secret.jpg")).toBeNull();
     expect(photoSource("http://x/y.jpg")).toBeNull();
     expect(photoSource("photo.gif")).toBeNull();
+  });
+});
+
+describe("grille", () => {
+  test("la première cellule est visible dès l'image 0", () => {
+    const ats = cellAts(3, [{ el: "cells.0", at: 140 }, { el: "cells.1", at: 160 }], 100, 190);
+    expect(ats[0]).toBeLessThanOrEqual(0);
+    expect(fadeOf(0, ats[0])).toBeGreaterThanOrEqual(0.5);
+    expect(ats[1]).toBe(60);
+  });
+});
+
+describe("biggestIndex", () => {
+  test("donne l'indice de la plus grande valeur numérique", () => {
+    expect(biggestIndex([1, 2])).toBe(1);
+    expect(biggestIndex([3, "x", 3])).toBe(0);
+    expect(biggestIndex([])).toBe(-1);
+    expect(biggestIndex(["a", null])).toBe(-1);
+  });
+});
+
+describe("sideParts", () => {
+  test("sépare le libellé de la valeur au premier deux-points", () => {
+    expect(sideParts("Presse : 16 M€ d'aides")).toEqual({ label: "Presse", value: "16 M€ d'aides" });
+    expect(sideParts("Equity: by weight")).toEqual({ label: "Equity", value: "by weight" });
+    expect(sideParts("Créateurs")).toEqual({ label: "", value: "Créateurs" });
+  });
+
+  test("le plafond de 24 caractères ne porte que sur la valeur", () => {
+    const value = "a".repeat(24);
+    expect(sideParts(`Presse : ${value}`)).toEqual({ label: "Presse", value });
+    expect(sideParts(`Presse : ${value}bcd`).value).toBe(value);
+  });
+});
+
+describe("apparitions", () => {
+  test("un élément apparaît d'un coup, sans fondu", () => {
+    expect(fadeOf(9, 10)).toBe(0);
+    expect(fadeOf(10, 10)).toBe(1);
+    expect(fadeOf(11, 10)).toBe(1);
   });
 });

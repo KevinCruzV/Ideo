@@ -1,18 +1,19 @@
+import math
 from pathlib import Path
 
-from ideo import config, openverse, photo, scene_schema, speed, voice
+from ideo import config, illustration, openverse, photo, scene_schema, speed, voice
 from ideo.common import fmt_ts, load_json, parse_ts
 from ideo.textmatch import SPLIT, anchor_text, closest_passage, copied_tokens, find_span, normalize, source_grams
 
 SCENE_TYPES = frozenset({
     "key-title", "person-card", "fact-chips", "stack-list", "counter", "timeline",
-    "icon-grid", "stamp", "quote", "object-state", "shape-diagram", "mascot", "versus", "map", "body", "artwork", "image",
+    "icon-grid", "stamp", "quote", "object-state", "shape-diagram", "mascot", "versus", "map", "body", "artwork", "image", "board", "illustration",
 })
 MAX_PARTS = 8
 MAX_SCENES = 80
 MIN_SECONDS = 65
 MAX_SECONDS = 300
-OUTRO_SECONDS = 3.0
+OUTRO_SECONDS = 2.7
 QUOTE_WINDOW = 90.0
 QUOTE_MAX_SECONDS = 8.0
 EM_DASH = chr(0x2014)
@@ -21,7 +22,8 @@ CHANNEL_MAX_SPOKEN = 3
 RATES = {"fr": 2.6, "en": 2.8}
 TRIM = 0.06
 GAP_HOOK = 0.60 + TRIM
-GAP_SCENE = 0.50 + TRIM
+GAP_SCENE = 0.30 + TRIM
+GAP_TENSION = 0.10 + TRIM
 GAP_BREAK = 0.90 + TRIM
 GAP_SUSPENSE = 2.0 + TRIM
 MAX_SUSPENSE = 2
@@ -38,7 +40,10 @@ def pause_seconds(scenes: list) -> float:
         return isinstance(scene, dict) and scene.get("suspense") is True
 
     total = GAP_BREAK if broken(scenes[0]) else GAP_HOOK
-    total += sum(GAP_SUSPENSE if held(s) else GAP_BREAK if broken(s) else GAP_SCENE for s in scenes[1:])
+    def tense(scene) -> bool:
+        return isinstance(scene, dict) and scene.get("tension") is True
+
+    total += sum(GAP_SUSPENSE if held(s) else GAP_BREAK if broken(s) else GAP_TENSION if tense(s) else GAP_SCENE for s in scenes[1:])
     return total + GAP_SCENE
 
 
@@ -222,6 +227,81 @@ def _image_errors(props: dict, where: str, ctx: dict) -> list[str]:
     return []
 
 
+PROMPT_MAX = 300
+ILLUSTRATION_IMPOSSIBLE = "cette machine ne peut pas générer d'illustrations : retire les scènes illustration"
+
+
+def _prompt_errors(props: dict, where: str, ctx: dict) -> list[str]:
+    prompt = props.get("prompt")
+    if not isinstance(prompt, str):
+        return []
+    errors = []
+    if len(prompt) > PROMPT_MAX:
+        errors.append(f"{where} : « props.prompt » fait {len(prompt)} caractères, {PROMPT_MAX} au plus. Raccourcis la consigne.")
+    if any(c.isdigit() for c in prompt):
+        errors.append(f"{where} : « props.prompt » contient un chiffre : le générateur invente des chiffres faux. "
+                      "Décris la scène sans nombre, en toutes lettres si besoin (« a single clock »).")
+    words = {normalize(w) for w in SPLIT.split(prompt)}
+    for name in ctx.get("names", ()):
+        parts = [p for p in SPLIT.split(name) if p]
+        if parts and len(normalize(parts[-1])) >= 3 and normalize(parts[-1]) in words:
+            errors.append(f"{where} : « props.prompt » contient le nom « {name} » : le générateur ne dessine jamais une personne "
+                          "réelle. Décris un rôle ou une silhouette anonyme (« a lawyer », « a man in a suit »).")
+            break
+    return errors
+
+
+def _plan_names(plan: dict) -> list[str]:
+    names = []
+    for part in plan.get("parts") or []:
+        for scene in (part.get("scenes") or []) if isinstance(part, dict) else []:
+            props = scene.get("props") if isinstance(scene, dict) else None
+            if not isinstance(props, dict):
+                continue
+            if scene.get("type") == "person-card" and isinstance(props.get("name"), str):
+                names.append(props["name"])
+            if scene.get("type") == "board" and isinstance(props.get("nodes"), list):
+                names += [n["label"] for n in props["nodes"] if isinstance(n, dict) and isinstance(n.get("label"), str)]
+    return names
+
+
+def _list(value) -> list:
+    return value if isinstance(value, list) else []
+
+
+def _has_illustrations(plan: dict) -> bool:
+    return any(isinstance(scene, dict) and scene.get("type") == "illustration"
+               for part in _list(plan.get("parts")) if isinstance(part, dict)
+               for scene in _list(part.get("scenes")))
+
+
+def _illustrations_possible(job: Path) -> bool:
+    saved = read_json(job, "illustrations.json", None)
+    if isinstance(saved, dict):
+        return bool(saved.get("possible", True))
+    try:
+        return bool(illustration.capability()["possible"])
+    except Exception:
+        return False
+
+
+def _illustration_errors(scenes: list, where: str, ctx: dict) -> list[str]:
+    slots = [k for k, s in enumerate(scenes, 1) if isinstance(s, dict) and s.get("type") == "illustration"]
+    if not slots:
+        return []
+    errors = []
+    if not ctx.get("illustrations", True):
+        errors.append(f"{where} : {ILLUSTRATION_IMPOSSIBLE}.")
+    most = math.ceil(len(scenes) / 3)
+    if len(slots) > most:
+        errors.append(f"{where} : {len(slots)} illustrations pour {len(scenes)} scènes, {most} au plus (une pour trois scènes). "
+                      f"Remplace-en {len(slots) - most} par une autre scène.")
+    for a, b in zip(slots, slots[1:]):
+        if b == a + 1:
+            errors.append(f"{where}, scène {b} : deux illustrations de suite (scènes {a} et {b}). Intercale une autre scène.")
+    return errors
+
+
 def _check_scene(scene, where: str, ctx: dict, errors: list[str], part_state: dict) -> None:
     if not isinstance(scene, dict):
         errors.append(f"{where} : la scène doit être un objet JSON avec « type », « say » et « props ».")
@@ -250,6 +330,8 @@ def _check_scene(scene, where: str, ctx: dict, errors: list[str], part_state: di
         errors.extend(_artwork_errors(props, where, ctx))
     if kind == "image" and known:
         errors.extend(_image_errors(props, where, ctx))
+    if kind == "illustration" and known:
+        errors.extend(_prompt_errors(props, where, ctx))
     quoted = ("props.text",) if kind == "quote" else ()
     _check_channel([("say", say)] + list(_prop_strings(kind, props)), where, ctx, errors, quoted)
     _check_copy(say, where, "say", ctx, errors, part_state)
@@ -257,6 +339,8 @@ def _check_scene(scene, where: str, ctx: dict, errors: list[str], part_state: di
     _check_tag(scene, "jeu", where, errors)
     if "break" in scene and not isinstance(scene["break"], bool):
         errors.append(f"{where} : « break » doit être true ou false (nouvel acte, pause avant la scène). Retire-le ou corrige-le.")
+    if "tension" in scene and not isinstance(scene["tension"], bool):
+        errors.append(f"{where} : « tension » doit être true ou false (passage tendu : phrases courtes, pause presque nulle). Retire-le ou corrige-le.")
     if "suspense" in scene and not isinstance(scene["suspense"], bool):
         errors.append(f"{where} : « suspense » doit être true ou false (silence de 2 s avant une révélation). Retire-le ou corrige-le.")
 
@@ -383,6 +467,22 @@ def _check_quote(scene, props, src_seconds, where, ctx, errors, part_state) -> N
     part_state["clips"].append(("citation", fmt_ts(window[span[0]]["s"]), text, speaker or "voix non identifiée"))
 
 
+def _check_accent(part: dict, where: str, errors: list[str]) -> None:
+    accent = part.get("accent")
+    if accent is None:
+        return
+    if not isinstance(accent, str) or not accent.strip():
+        errors.append(f"{where} : « accent » doit être un texte non vide, le mot du titre à surligner sur la couverture.")
+        return
+    accent = accent.strip()
+    error = scene_schema.cap_error(where, "accent", accent, scene_schema.PART_CAPS["accent"])
+    if error:
+        errors.append(error)
+    title = part.get("title")
+    if isinstance(title, str) and accent.lower() not in title.lower():
+        errors.append(f"{where} : « accent » ({accent!r}) doit apparaître dans « title » ({title!r}). Choisis un mot du titre.")
+
+
 def _check_part(part, index: int, ctx: dict, errors: list[str]) -> tuple[list, float | None]:
     where = f"Partie {index}"
     if not isinstance(part, dict):
@@ -402,7 +502,7 @@ def _check_part(part, index: int, ctx: dict, errors: list[str]) -> tuple[list, f
     question = part.get("question")
     if not isinstance(question, str) or not question.strip():
         errors.append(f"{where} : la « question » au spectateur est manquante. Écris une question courte et engageante sur le sujet, "
-                      "posée juste avant l'appel à s'abonner, par exemple « Et toi, dans quelle position tu dors ? ».")
+                      "qui termine la vidéo, par exemple « Et toi, dans quelle position tu dors ? ».")
     else:
         state["seconds"] += estimate_seconds(question, ctx["lang"])
         _check_dash([question], where, errors)
@@ -417,6 +517,7 @@ def _check_part(part, index: int, ctx: dict, errors: list[str]) -> tuple[list, f
             error = scene_schema.cap_error(where, field, part[field], scene_schema.PART_CAPS[field])
             if error:
                 errors.append(error)
+    _check_accent(part, where, errors)
     _check_channel([("title", part.get("title")), ("hook", hook), ("question", question)], where, ctx, errors)
     _check_copy(hook, where, "hook", ctx, errors, state)
     _check_copy(question, where, "question", ctx, errors, state)
@@ -428,6 +529,7 @@ def _check_part(part, index: int, ctx: dict, errors: list[str]) -> tuple[list, f
         errors.append(f"{where} : {len(scenes)} scènes, {MAX_SCENES} au plus par vidéo. Retire ou fusionne {len(scenes) - MAX_SCENES} scène(s), ou découpe en plusieurs parties.")
     for k, scene in enumerate(scenes, 1):
         _check_scene(scene, f"{where}, scène {k}", ctx, errors, state)
+    errors.extend(_illustration_errors(scenes, where, ctx))
     held = [k for k, scene in enumerate(scenes, 1) if isinstance(scene, dict) and scene.get("suspense") is True]
     if held[:1] == [1]:
         errors.append(f"{where}, scène 1 : pas de « suspense » sur la première scène, l'accroche vient d'être dite. Retire-le.")
@@ -499,12 +601,12 @@ def _check_wishes(plan: dict, errors: list[str]) -> None:
         return
     wishes = plan["wishes"]
     if not isinstance(wishes, list) or len(wishes) > MAX_WISHES:
-        errors.append(f"Plan : « wishes » doit être une liste de 0 à {MAX_WISHES} textes courts (les dessins qui t'ont manqué). "
+        errors.append(f"Plan : « wishes » doit être une liste de 0 à {MAX_WISHES} textes courts (les images qui t'ont manqué). "
                       "Retire les souhaits en trop ou supprime le champ.")
         return
     for i, wish in enumerate(wishes):
         if not isinstance(wish, str) or not wish.strip():
-            errors.append(f"Plan : « wishes.{i} » doit être un texte non vide. Écris le dessin voulu en quelques mots ou retire-le.")
+            errors.append(f"Plan : « wishes.{i} » doit être un texte non vide. Écris l'image voulue en quelques mots ou retire-le.")
             continue
         _check_dash([wish], "Plan", errors)
         error = scene_schema.cap_error("Plan", f"wishes.{i}", wish, WISH_CAP)
@@ -575,6 +677,8 @@ def _analyze(job: Path) -> tuple[list[str], dict | None]:
         "grams": source_grams(words, COPY_GRAM),
         "photos": photo.all_stored(job),
         "mood": plan.get("mood"),
+        "names": _plan_names(plan),
+        "illustrations": _illustrations_possible(job) if _has_illustrations(plan) else True,
     }
     _check_channel([("series_title", plan.get("series_title"))], "Plan", ctx, errors)
     results = [_check_part(part, i, ctx, errors) for i, part in enumerate(parts, 1)]

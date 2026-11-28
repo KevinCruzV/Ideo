@@ -34,7 +34,7 @@ Limites :
 - Fond plein cadre en version **adoucie** de la couleur de la scène (15 % de crème, `GROUNDS` dans `render/src/theme.ts`). Il change à chaque scène, et il est assombri en ambiance sombre. La version vive prenait trop de place, 45 % puis 28 % étaient trop pastel : voir `fonds-compares.jpg` (de haut en bas : 28 %, 15 %, 8 %).
 - Le contenu est posé sur une feuille crème déchirée et scotchée (`render/src/paper/Sheet.tsx`). Le texte n'est jamais posé directement sur la couleur.
 - Les mots-clés (accroche, titres, étiquettes) sont en Unbounded.
-- Sous-titres : 1 à 2 mots (`MAX_GROUP = 2`), très gros, dans une étiquette noire, avec le mot prononcé en jaune.
+- Sous-titres : phrases de 64 caractères au plus (`MAX_GROUP_CHARS = 64`), sur 2 lignes, discrets, sans étiquette ni mot coloré.
 - Cover : titre géant sur la feuille, suite de l'accroche dans une étiquette noire, dessin qui déborde, le tout centré dans le recadrage 3:4 de la grille du profil.
 - Personnage historique ou connu : la vraie photo (`ideo photo`) reste utilisée. Dans les scènes, elle est encadrée sur la feuille (carte de personnage). Sur la cover, elle est épinglée sous le titre sans le recouvrir. Les deux cas ont été rendus avec une image de test.
 

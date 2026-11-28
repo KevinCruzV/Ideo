@@ -3,23 +3,18 @@ import math
 import re
 from pathlib import Path
 
-from ideo import countries, history, plan_check, scene_schema, slop, speed, target, textmatch
+from ideo import countries, plan_check, scene_schema, slop, speed, target, textmatch
 from ideo.common import load_json
 
 LIMIT = 8
 MAX_PASSES = 3
 YEAR = re.compile(r"(?<!\d)(1\d{3}|20\d{2}|2100)(?!\d)")
-DRAWING_TYPES = frozenset({"object-state", "versus", "shape-diagram", "timeline", "mascot", "artwork", "image"})
 LIST_FIELDS = {"fact-chips": "chips", "stack-list": "items"}
-LONG_SAY = 20
+LONG_SAY = 14
 BARE_WORDS = 3
 MAX_VERSUS = 2
 PERSON_NAME_WORDS = 5
 COUNTER_EARLY_SHARE = 3
-MAX_SAME_PICTO = 2
-REUSED_DRAWING = 2
-APPEARANCE = ("hair", "hair_color", "facial", "hat", "glasses", "outfit", "skin", "gender", "age", "job")
-MIN_CITED = 3
 ROUTE_WORDS = frozenset({"route", "routes", "trajet", "trajets", "chemin", "chemins", "traverse", "traversent", "traversant",
                          "frontiere", "frontieres", "canal", "canaux"})
 BODY_MIN_SCENES = 5
@@ -54,10 +49,10 @@ CLOSERS = "»\"'"
 SENTENCE_PAUSE = 0.45
 BREAK_MIN_SCENES = 10
 PERCENT = re.compile(r"%|pour cent|percent|prozent|por ciento|per cento|procent|yuzde")
-SHORT_SAY = 8
+SHORT_SAY = 4
 MAX_MASCOTS = 4
 KEY_TITLE_SPAN = 6
-MAX_SCENES_PER_MINUTE = 20
+MAX_SCENES_PER_MINUTE = 30
 SURVEY_SHARE = 0.6
 SURVEY_MINIMUM_SHARE = 0.6
 GRAVE = {
@@ -115,18 +110,7 @@ def _bare_names(scene: dict) -> bool:
     texts = _list_texts(scene)
     if len(texts) < 2:
         return False
-    if scene.get("type") == "icon-grid" and not _has_drawing(scene):
-        return True
     return all(isinstance(t, str) and len(t.split()) <= BARE_WORDS and not re.search(r"\d", t) for t in texts)
-
-
-def _has_drawing(scene: dict) -> bool:
-    props = scene.get("props") or {}
-    if scene.get("type") in DRAWING_TYPES or props.get("picto"):
-        return True
-    cells = props.get("cells")
-    return scene.get("type") == "icon-grid" and isinstance(cells, list) and any(
-        isinstance(c, dict) and c.get("picto") for c in cells)
 
 
 def _texts_of(props: dict, path: str) -> list[str]:
@@ -145,32 +129,6 @@ def _crowded(scene: dict) -> bool:
     caps = scene_schema.TEXT_CAPS[scene["type"]]
     ratios = [scene_schema.screen_length(t.strip()) / caps[path] for path in paths for t in _texts_of(props, path)]
     return bool(ratios) and sum(ratios) / len(ratios) > CROWDED_RATIO
-
-
-def _flag_codes(props: dict) -> set:
-    values = [props.get(k) for k in ("picto", "left_picto", "right_picto")]
-    cells = props.get("cells")
-    values += [c.get("picto") for c in cells if isinstance(c, dict)] if isinstance(cells, list) else []
-    return {v[len("flag:"):] for v in values if isinstance(v, str) and v.startswith("flag:")}
-
-
-def _country_labels(scene: dict) -> list[str]:
-    props = scene.get("props") or {}
-    kind = scene.get("type")
-    if kind == "versus":
-        return [props.get(k) for k in ("left", "right")]
-    return _list_texts(scene) if kind in ("icon-grid", "fact-chips", "stack-list") else []
-
-
-def _missing_flags(scene: dict) -> list[tuple[str, str]]:
-    props = scene.get("props") or {}
-    have = _flag_codes(props) if isinstance(props, dict) else set()
-    missing = []
-    for label in _country_labels(scene):
-        code = countries.code_of(label)
-        if code and code not in have and (label, code) not in missing:
-            missing.append((label, code))
-    return missing
 
 
 def _tokens_of(say: str) -> list[str]:
@@ -268,50 +226,6 @@ def _scene_list(indexes: list[int]) -> str:
     return ", ".join(str(i) for i in indexes)
 
 
-def _look(props: dict) -> tuple:
-    return tuple((k, str(props[k]).strip().lower()) for k in APPEARANCE if props.get(k) not in (None, "", False))
-
-
-def _unseen_cards(scenes: list) -> list[tuple[int, dict]]:
-    return [(i, s.get("props") or {}) for i, s in enumerate(scenes, 1)
-            if s.get("type") == "person-card" and isinstance(s.get("props"), dict) and s["props"].get("photo") is not True]
-
-
-def _same_look(cards: list[tuple[int, dict]]) -> tuple[int, int] | None:
-    seen: dict = {}
-    for i, props in cards:
-        look = _look(props)
-        if not look:
-            continue
-        name = str(props.get("name", "")).strip().lower()
-        for other, other_name in seen.get(look, []):
-            if other_name != name:
-                return other, i
-        seen.setdefault(look, []).append((i, name))
-    return None
-
-
-def _pictos_of(scene: dict) -> list[str]:
-    props = scene.get("props") or {}
-    if not isinstance(props, dict):
-        return []
-    found = [props.get(k) for k in ("picto", "left_picto", "right_picto")]
-    cells = props.get("cells")
-    found += [c.get("picto") for c in cells if isinstance(c, dict)] if isinstance(cells, list) else []
-    return [v for v in found if isinstance(v, str) and v and not v.startswith(scene_schema.FLAG_PREFIX)]
-
-
-def drawings_of(plan: dict) -> list[str]:
-    found: set[str] = set()
-    for part in plan.get("parts") or []:
-        for scene in part.get("scenes") or []:
-            found.update(name.strip().lower() for name in _pictos_of(scene))
-            props = scene.get("props")
-            if scene.get("type") == "object-state" and isinstance(props, dict) and isinstance(props.get("object"), str):
-                found.add(f"object:{props['object']}")
-    return sorted(found)
-
-
 def _part_findings(part: dict, n: int, out: list, lang: str = "fr") -> None:
     for code, where, finding, todo in slop.findings(part, n, lang):
         out.append((3, *_line(code, where, finding, todo)))
@@ -331,20 +245,6 @@ def _part_findings(part: dict, n: int, out: list, lang: str = "fr") -> None:
         if kind == "counter" and not props.get("unit") and PERCENT.search(say.lower()):
             out.append((2, *_line("compteur-sans-unite", _scene_where(n, i), "compteur sans unité alors que le « say » parle de pourcentage",
                                   "Ajoute « unit » (par exemple « % ») sur le compteur")))
-        missing = _missing_flags(scene)
-        if missing:
-            names = ", ".join(f"« {label} » (flag:{code})" for label, code in missing)
-            where_to = {"versus": "dans « left_picto » ou « right_picto »", "icon-grid": "dans le « picto » de la cellule"}.get(
-                kind, "dans le « picto » de la scène")
-            out.append((2, *_line("pays-sans-drapeau", _scene_where(n, i), f"nom de pays sans son drapeau : {names}",
-                                  f"Ajoute le drapeau {where_to}")))
-        cited = countries.mentions(say) if not _flag_codes(props) else []
-        if len(cited) >= MIN_CITED:
-            names = ", ".join(name for _, name in cited)
-            cells = ", ".join(json.dumps({"picto": f"flag:{code}", "label": name}, ensure_ascii=False) for code, name in cited[:9])
-            out.append((2, *_line("pays-cites-sans-drapeaux", _scene_where(n, i),
-                                  f"le texte cite {len(cited)} pays ({names}) sans montrer leurs drapeaux",
-                                  f"Fais une « icon-grid » avec une cellule par pays : {cells}")))
         if _crowded(scene):
             out.append((2, *_line("scene-trop-chargee", _scene_where(n, i),
                                   f"scène « {kind} » chargée de textes longs",
@@ -372,40 +272,14 @@ def _part_findings(part: dict, n: int, out: list, lang: str = "fr") -> None:
                 out.append((2, *_line("compteur-tardif", _scene_where(n, i),
                                       f"le chiffre du compteur n'apparaît qu'au mot {at + 1} sur {total}, le cadre reste vide jusque-là",
                                       "Ancre « to » sur un des premiers mots du « say »")))
-        if kind == "shape-diagram" and props.get("shape") == "bar" and not props.get("unit"):
+        if kind == "shape-diagram" and not props.get("unit"):
             out.append((2, *_line("barres-sans-unite", _scene_where(n, i), "un diagramme en barres sans unité",
                                  "Ajoute « unit » (par exemple « Md$ » ou « % ») pour que les valeurs aient un sens")))
         if kind in ("fact-chips", "stack-list", "icon-grid") and _bare_names(scene):
             out.append((3, *_line("liste-nue", _scene_where(n, i), "une liste de noms nus, sans chiffre ni explication",
-                                 "Ajoute un chiffre ou un détail à chaque entrée, ou remplace la scène par un dessin")))
-    cards = _unseen_cards(scenes)
-    bare = [i for i, props in cards if not _look(props)]
-    if bare:
-        out.append((2, *_line("personnage-sans-apparence", f"{where}, scène{'s' if len(bare) > 1 else ''} {_scene_list(bare)}",
-                              "« person-card » sans aucune prop d'apparence",
-                              "Ajoute gender, age, job ou hair, outfit, hat pour que le personnage ressemble à la personne")))
-    twins = _same_look(cards)
-    if twins:
-        out.append((2, *_line("personnages-identiques", f"{where}, scènes {twins[0]} et {twins[1]}",
-                              "deux personnes différentes ont exactement la même apparence",
-                              "Change gender, age, job, hair, hat ou outfit de l'une des deux")))
-    counts: dict = {}
-    for scene in scenes:
-        for name in _pictos_of(scene):
-            counts[name.strip().lower()] = counts.get(name.strip().lower(), 0) + 1
-    repeated = sorted(n for n, c in counts.items() if c > MAX_SAME_PICTO)
-    if repeated:
-        listing = ", ".join(f"« {n} » ({counts[n]} fois)" for n in repeated[:3])
-        out.append((3, *_line("picto-repete", where, f"un même picto revient plus de {MAX_SAME_PICTO} fois : {listing}",
-                              "Remplace les répétitions par d'autres pictos de la liste ou retire-les")))
-    drawn = sum(1 for s in scenes if _has_drawing(s))
-    if count and drawn * 2 < count:
-        bare = sorted((i for i, s in enumerate(scenes, 1) if not _has_drawing(s)),
-                      key=lambda i: -len(_say(scenes[i - 1]).split()))[:3]
-        out.append((2, *_line("peu-de-dessins", where, f"seulement {drawn} scène(s) sur {count} montrent un dessin",
-                             f"Ajoute un « picto » ou un dessin aux scènes sans dessin les plus longues : {_scene_list(sorted(bare))}")))
+                                 "Ajoute un chiffre ou un détail à chaque entrée, ou remplace la scène par un chiffre ou une citation")))
     for a, b in zip(range(1, count), range(2, count + 1)):
-        if scenes[a - 1].get("type") == scenes[b - 1].get("type"):
+        if scenes[a - 1].get("type") == scenes[b - 1].get("type") != "image":
             out.append((3, *_line("meme-type-suite", f"{where}, scènes {a} et {b}", f"deux scènes de suite du même type « {scenes[a - 1].get('type')} »",
                                  "Change le type d'une des deux pour varier le visuel")))
             break
@@ -493,11 +367,6 @@ def coded(plan: dict, job: Path, seconds: int) -> list[tuple[str, str]]:
         if seconds < SURVEY_MINIMUM_SHARE * low and _coverage(plan, float(duration)) > SURVEY_SHARE:
             scored.append((1, *_line("survol", "Plan", f"durée estimée {seconds} s, bien sous les {low} s conseillés, alors que les « src » couvrent plus de {round(SURVEY_SHARE * 100)} % de la source",
                                     "Tu survoles toute la source : garde moins de sujets et explique bien chacun, une vidéo courte convient")))
-    seen = history.recent_drawings(job)
-    reused = [n for n in drawings_of(plan) if seen.get(n, 0) >= REUSED_DRAWING]
-    if reused:
-        scored.append((3, *_line("dessin-deja-vu", "Plan", f"dessins déjà utilisés dans {REUSED_DRAWING} des 3 dernières vidéos : {', '.join(reused[:4])}",
-                                "Remplace-les par d'autres dessins de la liste ou d'un autre type de scène, pour varier d'une vidéo à l'autre")))
     kickers = any(isinstance(s.get("props"), dict) and s["props"].get("kicker")
                   for p in plan["parts"] for s in p["scenes"])
     if not kickers:

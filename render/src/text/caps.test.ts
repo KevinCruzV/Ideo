@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { chapterFit } from "../chrome/ChapterLabel";
+import { coverTitleFit } from "../Cover";
 import { layout } from "../theme";
 import { FitOptions, fitText, splitKey, textWidth } from "./fit";
 
@@ -38,10 +38,14 @@ const CAPS: Record<string, Cap> = {
   "quote.text": { cap: 200, fit: { maxWidth: BOX_W, maxLines: 8, max: 80, min: 56 } },
   "quote.speaker": { cap: 32, fit: { maxWidth: BOX_W - 100, maxLines: 1, max: 54, min: 44 } },
   "object-state.states": { cap: 36, fit: { maxWidth: BOX_W, maxLines: 1, max: 72, min: 40 } },
+  "board.nodes.label": { cap: 24, fit: { maxWidth: (BOX_W - 246) / 1.3, maxLines: 2, max: 64, min: 36 } },
+  "board.links": { cap: 20, fit: { maxWidth: BOX_W - 246 - 40, maxLines: 1, max: 44, min: 44 } },
+  "illustration.tag": { cap: 28, fit: { maxWidth: BOX_W, maxLines: 1, max: 40, min: 32 } },
   "versus.side": { cap: 24, fit: { maxWidth: (BOX_W - 56) / 2 - 10, maxLines: 2, max: 80, min: 48 } },
   "body.marks.label": { cap: 28, fit: { maxWidth: BOX_W * 0.46, maxLines: 3, max: 52, min: 44 } },
   "map.places.label": { cap: 24, fit: { maxWidth: 680, maxLines: 1, max: 52, min: 44 } },
   kicker: { cap: 28, fit: { maxWidth: BOX_W * 0.9, maxLines: 1, max: 38, min: 28 }, upper: true },
+  source: { cap: 40, fit: { maxWidth: BOX_W, maxLines: 1, max: 40, min: 28 } },
 };
 
 const SPLIT_CAPS: Record<string, { cap: number; head: FitOptions; key: FitOptions; tail: FitOptions }> = {
@@ -66,7 +70,6 @@ const SPLIT_CAPS: Record<string, { cap: number; head: FitOptions; key: FitOption
 };
 
 const TITLE_CAP = 40;
-const OUTRO_TAIL: FitOptions = { maxWidth: BOX_W - 30, maxLines: 2, max: 136, min: 60 };
 
 const sized = (sample: string, n: number): string => {
   let text = "";
@@ -108,13 +111,11 @@ describe("plafonds de texte à l'écran", () => {
     }
   });
 
-  test("le titre tient dans le bandeau et dans la fin de vidéo", () => {
+  test("le titre tient sur la couverture", () => {
     for (const sample of SAMPLES) {
       for (const n of lengths(TITLE_CAP)) {
         const title = sized(sample, n);
-        const fit = chapterFit({ part: 8, total: 8, title, label: "Partie" });
-        expect(fit.lines.every((line) => !line.includes("…")), title).toBe(true);
-        expect(fits(title, OUTRO_TAIL), title).toBe(true);
+        expect(coverTitleFit(title).lines.every((line) => !line.includes("…")), title).toBe(true);
       }
     }
   });

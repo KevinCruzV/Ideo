@@ -85,4 +85,4 @@ def write() -> tuple[Path, tuple[int, int, int, int]]:
 def report_line() -> str:
     file, (since, defects, wishes, lessons) = write()
     return (f"OK entretien : {file} ({since} vidéos depuis le dernier entretien, {defects} défauts, "
-            f"{wishes} dessins manquants, {lessons} leçons)")
+            f"{wishes} images manquantes, {lessons} leçons)")
