@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { biggestIndex, cleanItems, initials, listRows, photoSource, str, strList, unitList } from "./coerce";
 import { fitText, splitKey, textWidth } from "../text/fit";
 import { cellAts } from "./IconGrid";
+import { rowSize } from "./Rows";
 import { fadeOf } from "./Fade";
 import { sideParts } from "./Versus";
 import { enterFor, stateIndex, stateTimes } from "./timing";
@@ -42,6 +43,17 @@ describe("listRows", () => {
 
   test("lit le libellé des objets", () => {
     expect(listRows([{ label: "X" }])).toEqual(["X"]);
+  });
+});
+
+describe("taille des lignes", () => {
+  test("peu de lignes sont plus grosses, six restent à 52", () => {
+    expect(rowSize(1)).toBeGreaterThanOrEqual(64);
+    expect(rowSize(3)).toBeGreaterThanOrEqual(64);
+    expect(rowSize(1)).toBeLessThanOrEqual(72);
+    expect(rowSize(6)).toBe(52);
+    expect(rowSize(9)).toBe(52);
+    for (let n = 1; n < 9; n++) expect(rowSize(n + 1)).toBeLessThanOrEqual(rowSize(n));
   });
 });
 
