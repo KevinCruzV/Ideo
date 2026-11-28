@@ -135,3 +135,38 @@ def test_an_incomplete_face_is_not_copied(extra):
 
 def test_the_face_is_a_timeline_prop():
     assert {"face", "photo_size"} <= scene_schema.TIMELINE_PROPS
+
+
+def test_staging_backfills_the_face_of_older_portraits(job, tmp_path, monkeypatch):
+    out = tmp_path / "part"
+    out.mkdir()
+    common.save_json(job / "photo-a-b.json", {"person": "A B", "extension": "jpg", "title": "t"})
+    (job / "photo-a-b.jpg").write_bytes(b"jpg")
+    common.save_json(job / "photo-c-d.json", {"kind": photo.ARTWORK, "person": "C D", "extension": "jpg"})
+    (job / "photo-c-d.jpg").write_bytes(b"jpg")
+    common.save_json(job / "photo-e-f.json", {"person": "E F", "extension": "jpg", "face": [0.5, 0.5, 0.1, 0.1]})
+    (job / "photo-e-f.jpg").write_bytes(b"jpg")
+    seen = []
+    monkeypatch.setattr(face, "_boxes", lambda path: seen.append(path.name) or [(0.2, 0.4, 0.4, 0.3)])
+    monkeypatch.setattr(face, "size", lambda path: [800, 1200])
+    staged = {p["person"]: p for p in timeline._stage_photo(job, out)}
+    assert seen == ["photo-a-b.jpg"]
+    assert staged["A B"]["face"] == [0.2, 0.3, 0.4, 0.3] and staged["A B"]["photo_size"] == [800, 1200]
+    assert common.load_json(job / "photo-a-b.json") == {"person": "A B", "extension": "jpg", "title": "t", "face": [0.2, 0.3, 0.4, 0.3]}
+    assert "face" not in staged["C D"]
+    assert staged["E F"]["face"] == [0.5, 0.5, 0.1, 0.1]
+
+
+def test_staging_backfill_never_raises(job, tmp_path, monkeypatch):
+    out = tmp_path / "part"
+    out.mkdir()
+    common.save_json(job / "photo-a-b.json", {"person": "A B", "extension": "jpg"})
+    (job / "photo-a-b.jpg").write_bytes(b"jpg")
+
+    def boom(path):
+        raise RuntimeError("vision")
+
+    monkeypatch.setattr(face, "_boxes", boom)
+    staged = timeline._stage_photo(job, out)
+    assert len(staged) == 1 and "face" not in staged[0]
+    assert "face" not in common.load_json(job / "photo-a-b.json")

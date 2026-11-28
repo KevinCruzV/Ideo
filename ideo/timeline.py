@@ -193,11 +193,26 @@ def _share_looks(scenes: dict) -> dict:
     return out
 
 
+def _backfill_face(job: Path, entry: dict) -> dict:
+    if entry.get("kind", photo.PERSON) != photo.PERSON or "face" in entry:
+        return entry
+    try:
+        found = face.detect(Path(job) / entry["image"])
+        if not found:
+            return entry
+        meta = (Path(job) / entry["image"]).with_suffix(".json")
+        common.save_json(meta, {**common.load_json(meta), "face": found})
+    except Exception:
+        return entry
+    return {**entry, "face": found}
+
+
 def _stage_photo(job: Path, out_dir: Path) -> list[dict]:
     for stale in out_dir.glob("photo*.*"):
         stale.unlink()
     staged = []
     for entry in photo.all_stored(job):
+        entry = _backfill_face(job, entry)
         shutil.copyfile(Path(job) / entry["image"], out_dir / entry["image"])
         found = face.size(Path(job) / entry["image"]) if "face" in entry else None
         staged.append({**entry, "photo_size": found} if found else entry)
@@ -222,7 +237,10 @@ def _with_photo(scene: dict, staged: list[dict]) -> dict:
                 continue
             found = photo.match(people, node["label"]) if node.get("photo") is True and isinstance(node.get("label"), str) else None
             rest = {k: v for k, v in node.items() if k != "photo"}
-            nodes.append({**rest, "photo": found["image"]} if found else rest)
+            if found:
+                nodes.append({**rest, "photo": found["image"]})
+            else:
+                nodes.append({**rest, "person": True} if node.get("photo") is True else rest)
         return {**scene, "props": {**props, "nodes": nodes}}
     if scene.get("type") != "person-card" or props.get("photo") is not True:
         return scene

@@ -127,6 +127,8 @@ Recopie exactement les noms de props et de `el`. * = obligatoire ; omets une pro
 
 `person-card` : biographie ou histoire, la personne principale a une seule `person-card` (pas une par acte) ; ne répète ni son nom ni sa photo.
 
+Personne anonyme ou sans photo (le gérant, un témoin, un avocat) : `person-card` sans `photo`, ou nœud de `board` avec `"photo": true` : une fiche de police façon John Doe s'affiche.
+
 Collages : personne historique connue (savant, chef d'État, artiste), jamais dans un fait divers ni pour une personne privée : `ideo photo JOB "<nom>"` une fois par personne avant d'écrire. Si la réponse n'est pas « aucune photo libre », `"photo": true` sur ses cartes (`name` = son nom), sinon la carte reste sans photo. Œuvre citée : `ideo photo JOB "<titre>"`, scène `artwork` seulement si l'image est trouvée, ce titre dans `title`. Marque citée : `ideo photo JOB "<marque>"`, scène `artwork` avec son nom dans `title`, sans `artist`.
 
 Photos de lieux et d'objets : elles s'affichent dans un cadre horizontal à liseré rouge, avec la `caption` en étiquette rouge, jamais en plein écran. Seulement quand le lieu ou l'objet compte dans l'histoire (là où ça se passe, la preuve), 1 ou 2 par acte au plus. Avant d'écrire, une seule commande pour toutes les recherches : `ideo image JOB "eiffel tower" "oil rig"` (2 à 4 mots anglais concrets par recherche). Chaque ligne `OK image : « <recherche> » : aucune image` : pas de scène `image` pour elle. Sinon, scène `image` avec cette recherche dans `query`. Jamais pour montrer une personne (c'est `person-card`), jamais deux fois la même recherche. Le reste alterne photos de personnes et écrans texte.

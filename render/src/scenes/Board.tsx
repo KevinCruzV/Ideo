@@ -1,5 +1,6 @@
 import React from "react";
 import { Img, staticFile } from "remotion";
+import { JohnDoe } from "../docu/JohnDoe";
 import { DOCU } from "../docu/tokens";
 import { fitText } from "../text/fit";
 import { BRAND_WIDE, fonts } from "../theme";
@@ -17,12 +18,12 @@ export const LINE = 6;
 export const LABEL_ROOM = BOX_W - NODE_PHOTO - NODE_GAP;
 export const MAX_NODES = 4;
 
-export type BoardNode = { label: string; photo: string | null };
+export type BoardNode = { label: string; photo: string | null; person: boolean };
 
 export const boardNodes = (value: unknown): BoardNode[] =>
   (Array.isArray(value) ? value : [])
     .filter((n): n is Record<string, unknown> => !!n && typeof n === "object")
-    .map((n) => ({ label: str(n.label).slice(0, 24), photo: photoSource(n.photo) }))
+    .map((n) => ({ label: str(n.label).slice(0, 24), photo: photoSource(n.photo), person: n.person === true }))
     .filter((n) => n.label !== "")
     .slice(0, MAX_NODES);
 
@@ -38,7 +39,7 @@ const Arrow: React.FC = () => (
 export const Board: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const nodes = boardNodes(props.nodes);
   const links = (Array.isArray(props.links) ? props.links : []).map((l) => str(l).slice(0, 20));
-  const shown = nodes.length > 0 ? nodes : [{ label: "…", photo: null }];
+  const shown = nodes.length > 0 ? nodes : [{ label: "…", photo: null, person: false }];
   return (
     <Column props={props}>
       {shown.map((node, i) => {
@@ -66,6 +67,10 @@ export const Board: React.FC<SceneProps> = ({ props, items, from, to }) => {
                   style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 25%", filter: "grayscale(1) contrast(1.1) brightness(.85)" }}
                 />
               </div>
+              ) : node.person ? (
+                <div style={{ width: NODE_PHOTO, height: NODE_PHOTO, flex: "none", border: `${LINE}px solid ${DOCU.accent}`, boxSizing: "border-box", overflow: "hidden" }}>
+                  <JohnDoe width={NODE_PHOTO - 2 * LINE} height={NODE_PHOTO - 2 * LINE} plate="" />
+                </div>
               ) : null}
               <div
                 style={{
@@ -74,8 +79,8 @@ export const Board: React.FC<SceneProps> = ({ props, items, from, to }) => {
                   fontSize: fit.size,
                   lineHeight: 1.1,
                   color: DOCU.ink,
-                  border: node.photo ? undefined : `${LINE}px solid ${DOCU.accent}`,
-                  padding: node.photo ? undefined : "20px 28px",
+                  border: node.photo || node.person ? undefined : `${LINE}px solid ${DOCU.accent}`,
+                  padding: node.photo || node.person ? undefined : "20px 28px",
                 }}
               >
                 {fit.lines.map((line, j) => (

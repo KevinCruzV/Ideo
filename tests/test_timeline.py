@@ -456,6 +456,8 @@ def test_board_nodes_take_the_stored_photo_of_their_person():
     nodes = timeline._with_photo(scene, staged)["props"]["nodes"]
     assert nodes[0]["photo"] == "photo-claude-gueant.jpg"
     assert "photo" not in nodes[1] and "photo" not in nodes[2]
+    assert nodes[1]["person"] is True
+    assert "person" not in nodes[0] and "person" not in nodes[2]
 
 
 

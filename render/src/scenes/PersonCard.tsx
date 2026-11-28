@@ -1,5 +1,6 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
+import { JohnDoe } from "../docu/JohnDoe";
 import { FaceFrame, faceBox, faceCenter } from "../docu/FaceFrame";
 import { Photo } from "../docu/Photo";
 import { DOCU } from "../docu/tokens";
@@ -15,6 +16,7 @@ const WIDTH = RIGHT - layout.safeLeft;
 const PHOTO_H = 1280;
 const PHOTO_FRAME = { width: layout.width, height: PHOTO_H } as const;
 const BLOCK_GAP = 28;
+const SHEET_GAP = 24;
 const ROLE_GAP = 18;
 const NAME_LEAD = 1.1;
 const ROLE_LEAD = 1.25;
@@ -73,9 +75,13 @@ export const PersonCard: React.FC<SceneProps> = ({ props, items, from, to }) => 
   );
 
   if (!photo) {
+    const sheetH = Math.min(PHOTO_H, top - SHEET_GAP);
     return (
       <AbsoluteFill style={{ background: DOCU.bg }}>
-        <div style={{ position: "absolute", left: layout.safeLeft, width: WIDTH, top: layout.captionTop / 2, transform: "translateY(-50%)" }}>{block}</div>
+        <Fade at={photoAt} style={{ position: "absolute", left: 0, top: 0, width: layout.width, height: sheetH }}>
+          <JohnDoe width={layout.width} height={sheetH} plate="" />
+        </Fade>
+        <div style={{ position: "absolute", left: layout.safeLeft, width: WIDTH, top, height }}>{block}</div>
       </AbsoluteFill>
     );
   }
