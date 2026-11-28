@@ -28,7 +28,7 @@ export const Short: React.FC<Timeline> = (timeline) => {
               <SegmentAudioContext.Provider value={segment.audio && Array.isArray(segment.audio.levels) ? { kind: segment.audio.kind, start: segment.audio.from - segment.from, levels: segment.audio.levels } : null}>
               <ClicksContext.Provider value={(segment.clicks ?? []).map((c) => c - segment.from)}>
               <BeatsContext.Provider value={beats}>
-              <SceneFrame props={props} type={segment.kind === "scene" ? segment.type : hookFrameType(props)}>
+              <SceneFrame props={props} type={segment.kind === "scene" ? segment.type : hookFrameType(props)} span={duration}>
                 <Scene props={props} items={segment.type === "object-state" ? cleanItems(segment.items) : earlyItems(cleanItems(segment.items), segment.from)} from={segment.from} to={segment.to} />
               </SceneFrame>
               </BeatsContext.Provider>

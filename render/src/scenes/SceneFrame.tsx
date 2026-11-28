@@ -2,7 +2,7 @@ import React from "react";
 import { Backdrop } from "../docu/Backdrop";
 import { DOCU } from "../docu/tokens";
 import { fonts, layout, visibleStageTop } from "../theme";
-import { photoSource, str } from "./coerce";
+import { num, photoSource, str } from "./coerce";
 import { quoteView } from "./Quote";
 import { IMAGE_FRAME } from "./ImageScene";
 import { Kicker } from "./Kicker";
@@ -81,14 +81,14 @@ const Source: React.FC<{ text: string; bleed: boolean; top?: number; center?: bo
   </div>
 );
 
-export const SceneFrame: React.FC<{ props: Record<string, unknown>; type?: string; children: React.ReactNode }> = ({ props, type, children }) => {
+export const SceneFrame: React.FC<{ props: Record<string, unknown>; type?: string; span?: number; children: React.ReactNode }> = ({ props, type, span = 1, children }) => {
   const bleed = frameScale(type) === 1;
   const kicker = str(props.kicker);
   const source = str(props.source).slice(0, 40);
   const dated = bleed && kicker !== "" && bigDate(kicker);
   return (
     <div style={{ position: "absolute", inset: 0 }}>
-      {showsBackdrop(type, props) ? <Backdrop src={photoSource(props.backdrop)} /> : null}
+      {showsBackdrop(type, props) ? <Backdrop src={photoSource(props.backdrop)} span={span} seed={num(props.drift) ?? 0} /> : null}
       <div
         style={{
           position: "absolute",
