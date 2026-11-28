@@ -231,6 +231,6 @@ def test_guide_duration_advice_and_no_subscribe_call():
     text = GUIDE.read_text(encoding="utf-8")
     assert "Vise 150 à 190 s, 210 s au plus en général" in text
     assert "ne rémunère" not in text
-    assert "+ 1,2 s de fin" in text and "+ 3 s de fin" not in text
+    assert "+ 2,7 s de fin" in text and "+ 3 s de fin" not in text
     assert "avant l'appel à s'abonner du code" not in text
-    assert plan_check.OUTRO_SECONDS == 1.2
+    assert plan_check.OUTRO_SECONDS == 2.7

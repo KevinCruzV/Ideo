@@ -18,6 +18,7 @@ GAP_BREAK = 0.90
 GAP_SUSPENSE = 2.0
 GAP_QUESTION = 1.2
 CLIP_PAD = 0.25
+TAIL = 1.5
 FADE = 0.08
 QUOTE_WINDOW = 90.0
 QUOTE_MARGIN = 0.15
@@ -306,6 +307,7 @@ def _assemble(job: Path, n: int) -> Path:
                                  "src_start": s, "src_end": e}
             offsets.append(entry)
 
+        chunks.append(_silence(TAIL))
         raw = work / "raw.wav"
         with wave.open(str(raw), "wb") as w:
             w.setnchannels(1)
@@ -313,6 +315,7 @@ def _assemble(job: Path, n: int) -> Path:
             w.setframerate(RATE)
             w.writeframes(b"".join(chunks))
         music_info = _mix_music(raw, offsets, job, out_dir, work, log)
+        offsets[-1]["end"] += TAIL
         tmp_out = work / "part.wav"
         common.run(
             [_ffmpeg(), "-y", "-i", str(raw), "-af", _loudnorm_filter(raw), "-ar", str(RATE), "-ac", "1", "-c:a", "pcm_s16le",

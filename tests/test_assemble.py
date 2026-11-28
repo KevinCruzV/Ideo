@@ -40,8 +40,9 @@ def test_assemble_inserts_quote_and_sfx_clips_and_writes_offsets(job_with_voice_
     assert (rate, channels, width) == (48000, 1, 2)
     offsets = common.load_json(job / "parts" / "01" / "offsets.json")
     assert [o["seg"] for o in offsets] == NAMES
-    for o, d in zip(offsets, DURATIONS):
+    for o, d in zip(offsets[:-1], DURATIONS[:-1]):
         assert o["end"] - o["start"] == pytest.approx(d, abs=0.05)
+    assert offsets[-1]["end"] - offsets[-1]["start"] == pytest.approx(DURATIONS[-1] + assemble.TAIL, abs=0.05)
     starts = [o["start"] for o in offsets]
     assert starts[:4] == pytest.approx([0.0, 1.4, 2.9, 4.4], abs=0.05)
     assert starts[4:] == pytest.approx([8.4, 9.9, 16.87], abs=0.05)
