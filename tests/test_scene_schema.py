@@ -14,8 +14,9 @@ COMPONENTS = {
     "key-title": "KeyTitle", "person-card": "PersonCard", "fact-chips": "FactChips", "stack-list": "StackList",
     "counter": "Counter", "timeline": "Timeline", "icon-grid": "IconGrid", "stamp": "Stamp", "quote": "Quote",
     "object-state": "ObjectState", "shape-diagram": "ShapeDiagram", "mascot": "Mascot", "versus": "Versus",
-    "map": "MapScene", "body": "BodyScene", "board": "Board",
+    "map": "MapScene", "body": "BodyScene", "board": "Board", "illustration": "Illustration",
 }
+NOT_READ = {"illustration": {"prompt"}}
 PENDING_FIXTURES = {"map", "body"}
 SHARED = {"kicker": REPO / "render" / "src" / "scenes" / "SceneFrame.tsx", "source": REPO / "render" / "src" / "scenes" / "SceneFrame.tsx"}
 SHORT = REPO / "render" / "src" / "Short.tsx"
@@ -67,7 +68,7 @@ def test_schema_props_are_the_ones_the_component_reads(kind):
     legacy = set(scene_schema.LEGACY_PROPS.get(kind, ()))
     assert legacy <= accepted
     assert not legacy & read
-    assert read - scene_schema.TIMELINE_PROPS == accepted - legacy
+    assert read - scene_schema.TIMELINE_PROPS == accepted - legacy - NOT_READ.get(kind, set())
     assert not scene_schema.TIMELINE_PROPS & (set(schema["required"]) | set(schema["optional"]))
 
 

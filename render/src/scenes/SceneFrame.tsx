@@ -13,7 +13,7 @@ export const DATE_TOP = 262;
 export const SOURCE_SIZE = 40;
 const SHADOW = "0 2px 14px rgba(0,0,0,.85)";
 
-export const BLEED_TYPES: ReadonlySet<string> = new Set(["image", "artwork", "person-card"]);
+export const BLEED_TYPES: ReadonlySet<string> = new Set(["image", "artwork", "person-card", "illustration"]);
 
 export const frameScale = (type?: string): number => (type && BLEED_TYPES.has(type) ? 1 : layout.safeScale);
 

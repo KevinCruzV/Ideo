@@ -20,6 +20,7 @@ import { BodyScene } from "./BodyScene";
 import { Artwork } from "./Artwork";
 import { Board } from "./Board";
 import { ImageScene } from "./ImageScene";
+import { Illustration } from "./Illustration";
 
 export type SceneType =
   | "hook"
@@ -40,7 +41,8 @@ export type SceneType =
   | "body"
   | "artwork"
   | "board"
-  | "image";
+  | "image"
+  | "illustration";
 
 export type SceneProps = {
   props: Record<string, unknown>;
@@ -69,6 +71,7 @@ export const SCENES: Record<SceneType, React.FC<SceneProps>> = {
   artwork: Artwork,
   board: Board,
   image: ImageScene,
+  illustration: Illustration,
 };
 
 export const sceneKey = (segment: Segment): string =>

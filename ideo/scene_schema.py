@@ -2,7 +2,7 @@ import math
 import re
 import unicodedata
 
-TIMELINE_PROPS = frozenset({"variant"})
+TIMELINE_PROPS = frozenset({"variant", "image"})
 TEXT = "text"
 NUMBER = "number"
 LABEL = "label"
