@@ -1,8 +1,8 @@
 import React from "react";
 import { Mark } from "../docu/Mark";
 import { DOCU, markParts } from "../docu/tokens";
-import { textWidth } from "../text/fit";
-import { BRAND_WIDE, fonts } from "../theme";
+import { unboundedEm } from "../text/unbounded";
+import { fonts } from "../theme";
 import { BOX_W } from "./Stage";
 import { str } from "./coerce";
 import { Column } from "./Column";
@@ -13,10 +13,23 @@ import { enterFor } from "./timing";
 export const KEY_TITLE_MAX = 108;
 export const KEY_TITLE_MIN = 40;
 
-export const keyTitleSize = (text: string, width: number = BOX_W): number => {
-  const words = text.split(/\s+/).filter(Boolean);
+export const MARK_PAD_EM = 0.28;
+
+const wordEms = (text: string, accent?: string): number[] => {
+  const wanted = accent?.trim() ?? "";
+  const at = wanted ? text.toLowerCase().indexOf(wanted.toLowerCase()) : -1;
+  const end = at + wanted.length;
+  return Array.from(text.matchAll(/\S+/g), (m) => {
+    const start = m.index ?? 0;
+    const marked = at >= 0 && start < end && start + m[0].length > at;
+    return unboundedEm(m[0]) + (marked ? MARK_PAD_EM : 0);
+  });
+};
+
+export const keyTitleSize = (text: string, width: number = BOX_W, accent?: string): number => {
+  const widest = Math.max(0, ...wordEms(text, accent));
   let size = KEY_TITLE_MAX;
-  while (size > KEY_TITLE_MIN && words.some((w) => textWidth(w, size) * BRAND_WIDE > width * 0.96)) size -= 2;
+  while (size > KEY_TITLE_MIN && widest * size > width * 0.96) size -= 2;
   return size;
 };
 
@@ -26,7 +39,7 @@ export const KeyTitle: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const textAt = Math.min(enterFor("text", items, from, to), enterFor("accent", items, from, to));
   return (
     <Column props={props}>
-      <div style={{ fontFamily: fonts.brand, fontWeight: 700, fontSize: keyTitleSize(text), lineHeight: 1.16, color: DOCU.ink }}>
+      <div style={{ fontFamily: fonts.brand, fontWeight: 700, fontSize: keyTitleSize(text, BOX_W, parts ? parts.mark : undefined), lineHeight: 1.16, color: DOCU.ink }}>
         {parts ? (
           <>
             <FadeSpan at={textAt}>{parts.before}</FadeSpan>
