@@ -455,3 +455,12 @@ def test_text_scenes_have_no_clicks_and_the_shutter_sound_is_staged(job_with_off
     segs = build(job_with_offsets)["segments"]
     assert all("clicks" not in s for s in segs if s["kind"] == "scene")
     assert (job_with_offsets / "parts" / "01" / "clic.wav").exists()
+
+
+def test_board_nodes_take_the_stored_photo_of_their_person():
+    scene = {"type": "board", "props": {"nodes": [{"label": "Claude Guéant", "photo": True}, {"label": "Un avocat", "photo": True}, {"label": "Panama"}]}}
+    staged = [{"person": "Claude Guéant", "image": "photo-claude-gueant.jpg"}]
+    nodes = timeline._with_photo(scene, staged)["props"]["nodes"]
+    assert nodes[0]["photo"] == "photo-claude-gueant.jpg"
+    assert "photo" not in nodes[1] and "photo" not in nodes[2]
+

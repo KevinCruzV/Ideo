@@ -143,6 +143,11 @@ SCHEMA = {
                      "marks": object_list(4, {"part": BODY_PARTS, "label": TEXT}, ("part",), least=0)},
         "el": ("marks.<i>",),
     },
+    "board": {
+        "required": {"nodes": object_list(4, {"label": TEXT, "photo": BOOL}, ("label",), least=2)},
+        "optional": {"links": text_list(3)},
+        "el": ("nodes.<i>", "links.<i>"),
+    },
     "versus": {
         "required": {"left": TEXT, "right": TEXT},
         "optional": {"left_picto": PICTO, "right_picto": PICTO},
@@ -185,6 +190,7 @@ TEXT_CAPS = {
     "versus": {"left": 24, "right": 24},
     "map": {"places.label": 24},
     "body": {"marks.label": 28},
+    "board": {"nodes.label": 24, "links": 20},
 }
 for _kind, _fields in TEXT_CAPS.items():
     _fields["kicker"] = KICKER_CAP

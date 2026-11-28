@@ -211,6 +211,17 @@ def _with_photo(scene: dict, staged: list[dict]) -> dict:
         title = props.get("title")
         found = photo.match(photo.of_kind(staged, (photo.ARTWORK, photo.LOGO)), title) if isinstance(title, str) else None
         return {**scene, "props": {**props, "image": found["image"]}} if found else scene
+    if scene.get("type") == "board" and isinstance(props.get("nodes"), list):
+        people = photo.of_kind(staged, photo.PERSON)
+        nodes = []
+        for node in props["nodes"]:
+            if not isinstance(node, dict):
+                nodes.append(node)
+                continue
+            found = photo.match(people, node["label"]) if node.get("photo") is True and isinstance(node.get("label"), str) else None
+            rest = {k: v for k, v in node.items() if k != "photo"}
+            nodes.append({**rest, "photo": found["image"]} if found else rest)
+        return {**scene, "props": {**props, "nodes": nodes}}
     if scene.get("type") != "person-card" or props.get("photo") is not True:
         return scene
     name = props.get("name")

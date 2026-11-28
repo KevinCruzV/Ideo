@@ -14,7 +14,7 @@ COMPONENTS = {
     "key-title": "KeyTitle", "person-card": "PersonCard", "fact-chips": "FactChips", "stack-list": "StackList",
     "counter": "Counter", "timeline": "Timeline", "icon-grid": "IconGrid", "stamp": "Stamp", "quote": "Quote",
     "object-state": "ObjectState", "shape-diagram": "ShapeDiagram", "mascot": "Mascot", "versus": "Versus",
-    "map": "MapScene", "body": "BodyScene",
+    "map": "MapScene", "body": "BodyScene", "board": "Board",
 }
 PENDING_FIXTURES = {"map", "body"}
 SHARED = {"kicker": REPO / "render" / "src" / "scenes" / "SceneFrame.tsx", "source": REPO / "render" / "src" / "scenes" / "SceneFrame.tsx"}

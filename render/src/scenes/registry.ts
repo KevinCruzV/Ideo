@@ -18,6 +18,7 @@ import { Versus } from "./Versus";
 import { MapScene } from "./MapScene";
 import { BodyScene } from "./BodyScene";
 import { Artwork } from "./Artwork";
+import { Board } from "./Board";
 import { ImageScene } from "./ImageScene";
 
 export type SceneType =
@@ -38,6 +39,7 @@ export type SceneType =
   | "map"
   | "body"
   | "artwork"
+  | "board"
   | "image";
 
 export type SceneProps = {
@@ -65,6 +67,7 @@ export const SCENES: Record<SceneType, React.FC<SceneProps>> = {
   map: MapScene,
   body: BodyScene,
   artwork: Artwork,
+  board: Board,
   image: ImageScene,
 };
 
