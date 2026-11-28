@@ -12,12 +12,12 @@ import { RULE } from "./Rows";
 
 export const sideParts = (text: string): { label: string; value: string } => {
   const { label, rest } = splitLabel(text);
-  return { label, value: rest };
+  return { label, value: rest.slice(0, 24) };
 };
 
 export const Versus: React.FC<SceneProps> = ({ props, items, from, to }) => {
-  const left = sideParts(str(props.left, "…").slice(0, 24));
-  const right = sideParts(str(props.right, "…").slice(0, 24));
+  const left = sideParts(str(props.left, "…"));
+  const right = sideParts(str(props.right, "…"));
   const [leftFit, rightFit] = commonFit([left.value || "…", right.value || "…"], BOX_W / BRAND_WIDE, 2, 150, 60);
   const leftAt = enterFor("left", items, from, to);
   const rightAt = Math.max(leftAt + 6, enterFor("right", items, from, to));

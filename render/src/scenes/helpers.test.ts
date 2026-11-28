@@ -119,4 +119,10 @@ describe("sideParts", () => {
     expect(sideParts("Equity: by weight")).toEqual({ label: "Equity", value: "by weight" });
     expect(sideParts("Créateurs")).toEqual({ label: "", value: "Créateurs" });
   });
+
+  test("le plafond de 24 caractères ne porte que sur la valeur", () => {
+    const value = "a".repeat(24);
+    expect(sideParts(`Presse : ${value}`)).toEqual({ label: "Presse", value });
+    expect(sideParts(`Presse : ${value}bcd`).value).toBe(value);
+  });
 });
