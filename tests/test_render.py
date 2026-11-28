@@ -449,3 +449,12 @@ def test_cover_look_keeps_the_first_card_when_the_hook_names_nobody():
         {"type": "person-card", "props": {"name": "Sylvain Durif"}},
     ]}
     assert render.cover_look(part) == {"name": "Nathalie Arthaud"}
+
+
+def test_cover_props_recopie_accent(job_sources):
+    plan = common.load_json(job_sources / "plan.json")
+    plan["parts"][0]["accent"] = "peur"
+    props = render.cover_props(plan, plan["parts"][0])
+    assert props["accent"] == "peur"
+    plan["parts"][0].pop("accent")
+    assert "accent" not in render.cover_props(plan, plan["parts"][0])

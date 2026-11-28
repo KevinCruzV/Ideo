@@ -45,6 +45,8 @@ Récit d'histoire, de complot ou d'horreur seulement (jamais pour une explicatio
 
 `question` (obligatoire) : question courte au spectateur en fin de partie, avant l'appel à s'abonner du code, sur le sujet et sur lui, pour qu'il réponde en commentaire. 60 caractères au plus, finit par « ? ». « Et toi, » sur ses habitudes (« Et toi, dans quelle position tu dors ? »), « Pour toi, » sur son avis (« Pour toi, quel pays aurait pu dominer à sa place ? »). Pas de question générale ("Ça t'a plu ?") ni de quiz dont la réponse est dans la vidéo.
 
+`accent` (facultatif) : le mot du titre à surligner sur la couverture, 40 caractères au plus, présent tel quel dans `title`. Un seul mot ou groupe court, celui qui porte le sujet (« peur » dans « Pourquoi l'État a peur des influenceurs »).
+
 ## 4. Écrire pour la voix
 
 `say` est lu par une voix de synthèse : écris comme on parle.

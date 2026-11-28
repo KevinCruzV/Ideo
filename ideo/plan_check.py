@@ -383,6 +383,21 @@ def _check_quote(scene, props, src_seconds, where, ctx, errors, part_state) -> N
     part_state["clips"].append(("citation", fmt_ts(window[span[0]]["s"]), text, speaker or "voix non identifiée"))
 
 
+def _check_accent(part: dict, where: str, errors: list[str]) -> None:
+    accent = part.get("accent")
+    if accent is None:
+        return
+    if not isinstance(accent, str) or not accent.strip():
+        errors.append(f"{where} : « accent » doit être un texte non vide, le mot du titre à surligner sur la couverture.")
+        return
+    error = scene_schema.cap_error(where, "accent", accent, scene_schema.PART_CAPS["accent"])
+    if error:
+        errors.append(error)
+    title = part.get("title")
+    if isinstance(title, str) and accent.strip().lower() not in title.lower():
+        errors.append(f"{where} : « accent » ({accent!r}) doit apparaître dans « title » ({title!r}). Choisis un mot du titre.")
+
+
 def _check_part(part, index: int, ctx: dict, errors: list[str]) -> tuple[list, float | None]:
     where = f"Partie {index}"
     if not isinstance(part, dict):
@@ -417,6 +432,7 @@ def _check_part(part, index: int, ctx: dict, errors: list[str]) -> tuple[list, f
             error = scene_schema.cap_error(where, field, part[field], scene_schema.PART_CAPS[field])
             if error:
                 errors.append(error)
+    _check_accent(part, where, errors)
     _check_channel([("title", part.get("title")), ("hook", hook), ("question", question)], where, ctx, errors)
     _check_copy(hook, where, "hook", ctx, errors, state)
     _check_copy(question, where, "question", ctx, errors, state)

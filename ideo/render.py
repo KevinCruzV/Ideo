@@ -133,6 +133,8 @@ def cover_props(plan: dict, part: dict, job: Path | None = None) -> dict:
         "total": len(plan["parts"]),
         "label": i18n.t("part_label", lang),
     }
+    if part.get("accent"):
+        props["accent"] = part["accent"]
     if plan.get("mood") == "dark":
         props["mood"] = "dark"
     if job is not None:

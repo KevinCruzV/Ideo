@@ -608,3 +608,15 @@ def test_jeu_accepte_une_balise_connue_et_refuse_le_reste(job_with_fixtures):
     write(job_with_fixtures, plan)
     errors = [e for e in plan_check.check_plan(job_with_fixtures) if "jeu" in e]
     assert len(errors) == 2
+
+
+def test_accent_de_couverture_absent_du_titre_est_refuse(job_with_fixtures):
+    plan = load(job_with_fixtures)
+    plan["parts"][0]["title"] = "Pourquoi l'État a peur des influenceurs"
+    plan["parts"][0]["accent"] = "crainte"
+    write(job_with_fixtures, plan)
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("accent" in e for e in errors), errors
+    plan["parts"][0]["accent"] = "peur"
+    write(job_with_fixtures, plan)
+    assert not any("accent" in e for e in plan_check.check_plan(job_with_fixtures))
