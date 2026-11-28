@@ -64,6 +64,7 @@ Photo de la personne citée si elle existe, sinon reconstitution (plan 3), sinon
 ## Reconstitutions (plan 3)
 
 - Capacité vérifiée par `prepare` : Mac Apple Silicon, 24 Go de mémoire au moins, modèle présent, `config.json` ne les coupe pas. Le résultat est écrit dans le dossier de la vidéo et lu par le skill avant le plan.
+- Si la machine le permet, le skill demande « avec ou sans reconstitutions ? » au moment du choix de la musique ; sinon il n'en parle pas. Sans reconstitution, le plan n'en contient aucune.
 - Génération locale (mflux, FLUX.1 schnell 4 bits), une image à la fois, avant le rendu, environ 30 s chacune.
 - `check` refuse : plus de 4, deux d'affilée, une personne connue, un chiffre.
 - Image ratée deux fois : la scène passe en écran texte.
