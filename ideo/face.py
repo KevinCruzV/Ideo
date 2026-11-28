@@ -4,6 +4,7 @@ from pathlib import Path
 
 SIPS_TIMEOUT = 20
 DIGITS = 4
+SECOND_FACE_SHARE = 0.5
 WIDTH = re.compile(r"pixelWidth:\s*(\d+)")
 HEIGHT = re.compile(r"pixelHeight:\s*(\d+)")
 
@@ -36,7 +37,10 @@ def detect(path: Path) -> list[float] | None:
         return None
     if not boxes:
         return None
-    x, y, w, h = max(boxes, key=lambda b: b[2] * b[3])
+    ranked = sorted(boxes, key=lambda b: b[2] * b[3], reverse=True)
+    x, y, w, h = ranked[0]
+    if len(ranked) > 1 and ranked[1][2] * ranked[1][3] >= SECOND_FACE_SHARE * w * h:
+        return None
     left, top = _clamp(x), _clamp(1 - y - h)
     right, bottom = _clamp(x + w), _clamp(1 - y)
     if right <= left or bottom <= top:

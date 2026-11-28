@@ -170,3 +170,15 @@ def test_staging_backfill_never_raises(job, tmp_path, monkeypatch):
     staged = timeline._stage_photo(job, out)
     assert len(staged) == 1 and "face" not in staged[0]
     assert "face" not in common.load_json(job / "photo-a-b.json")
+
+
+def test_two_faces_of_similar_size_give_none(monkeypatch):
+    monkeypatch.setattr(face, "_boxes", lambda path: [(0.1, 0.1, 0.5, 0.5), (0.6, 0.1, 0.25, 0.5)])
+    assert face.detect(Path("x.jpg")) is None
+    monkeypatch.setattr(face, "_boxes", lambda path: [(0.6, 0.1, 0.4, 0.4), (0.1, 0.1, 0.5, 0.5)])
+    assert face.detect(Path("x.jpg")) is None
+
+
+def test_a_small_face_in_the_background_does_not_hide_the_main_one(monkeypatch):
+    monkeypatch.setattr(face, "_boxes", lambda path: [(0.1, 0.5, 0.5, 0.5), (0.6, 0.1, 0.25, 0.25), (0.7, 0.7, 0.1, 0.1)])
+    assert face.detect(Path("x.jpg")) == pytest.approx([0.1, 0.0, 0.5, 0.5])
