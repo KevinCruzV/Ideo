@@ -168,14 +168,13 @@ def test_timeline_items_anchor_on_found_and_missing_words(job_with_offsets):
     assert scene["props"]["shape"] == "circle"
 
 
-def test_timeline_captions_use_source_words_during_quote_and_none_during_sfx(job_with_offsets):
+def test_timeline_has_no_captions_during_quote_or_sfx(job_with_offsets):
     tl = build(job_with_offsets)
     offsets = common.load_json(job_with_offsets / "parts" / "01" / "offsets.json")
     quote_clip = offsets[5]["clip"]
     sfx_clip = offsets[3]["clip"]
     in_quote = [g for g in tl["captions"] if quote_clip["start"] * 30 <= g["from"] < quote_clip["end"] * 30]
-    texts = [w["w"] for g in in_quote for w in g["words"]]
-    assert texts[0] == "Nous" and texts[-1] == "journée"
+    assert in_quote == []
     assert not [g for g in tl["captions"] if sfx_clip["start"] * 30 <= g["from"] < sfx_clip["end"] * 30]
     first = tl["captions"][0]
     assert first["words"][0]["w"] == "Dis-moi" and first["from"] == 0
@@ -218,16 +217,8 @@ def test_captions_show_the_written_words(job_with_offsets):
     assert not any(w.startswith("'") or w == "-" for w in shown)
 
 
-def test_quote_captions_use_the_text_of_the_plan(job_with_offsets):
-    from ideo import common as c
-
-    plan = c.load_json(job_with_offsets / "plan.json")
-    text = plan["parts"][0]["scenes"][4]["props"]["text"]
+def test_caption_groups_stay_short(job_with_offsets):
     tl = build(job_with_offsets)
-    offsets = c.load_json(job_with_offsets / "parts" / "01" / "offsets.json")
-    clip = offsets[5]["clip"]
-    in_quote = [g for g in tl["captions"] if clip["start"] * 30 <= g["from"] < clip["end"] * 30]
-    assert [w["w"] for g in in_quote for w in g["words"]] == text.split()
     assert all(g["words"] and len(" ".join(w["w"] for w in g["words"])) <= timeline.MAX_GROUP_CHARS for g in tl["captions"])
 
 

@@ -286,7 +286,6 @@ def _build(job: Path, n: int, total: int) -> Path:
     offsets = common.load_json(offsets_path)
     texts = dict(voice.segments(plan, part))
     scenes = {f"seg_{i:02d}": scene for i, scene in enumerate(part["scenes"], start=1)}
-    source_words = common.load_json(job / "words.json") if (job / "words.json").exists() else []
 
     expected = list(texts)
     if [o["seg"] for o in offsets] != expected:
@@ -313,12 +312,6 @@ def _build(job: Path, n: int, total: int) -> Path:
         seg_dur = entry["end"] - entry["start"]
         captions.extend(caption_groups(_shift(seg_words, entry["start"])))
         clip = entry["clip"]
-        if clip and clip["kind"] == "quote":
-            inside = [w for w in source_words if w["s"] >= clip["src_start"] - 1e-6 and w["e"] <= clip["src_end"] + 1e-6]
-            relative = _shift(inside, -clip["src_start"])
-            written = align.align_words(align.script_words(scenes[name]["props"]["text"]), relative,
-                                        clip["end"] - clip["start"])
-            captions.extend(caption_groups(_shift(written, clip["start"])))
         if name == "seg_00_hook":
             props = {"text": texts[name], **({"photo": first_photo} if first_photo else {})}
             segments.append({"kind": "hook", "from": begin, "to": finish, "props": props, "items": []})
