@@ -1,11 +1,11 @@
 import React from "react";
 import { interpolate, useCurrentFrame } from "remotion";
 import { DOCU } from "../docu/tokens";
-import { BRAND_WIDE, fonts } from "../theme";
+import { fonts } from "../theme";
 import { biggestIndex, list, num, str, strList } from "./coerce";
 import { Column } from "./Column";
 import { commonFit } from "./FactChips";
-import { formatCount } from "./Counter";
+import { brandEm, COUNTER_FILL, formatCount } from "./Counter";
 import type { SceneProps } from "./registry";
 import { BLOCK_TOP, BOX_W, SAFE_L, SAFE_W, Stage } from "./Stage";
 import { enterFor } from "./timing";
@@ -26,8 +26,8 @@ export const valueText = (value: number | null, unit: string): string => {
   return unit === "%" ? `${n} %` : `${n} ${unit}`;
 };
 
-export const COMPARE_MAX = 170;
-export const COMPARE_LABEL = 42;
+export const COMPARE_MAX = 260;
+export const COMPARE_LABEL = 54;
 const FRAME_PAD = { top: 12, right: 34, bottom: 16, left: 22 };
 const COMPARE_BORDER = 5;
 const COMPARE_INSET = FRAME_PAD.left + COMPARE_BORDER;
@@ -38,8 +38,10 @@ export const compareView = (values: unknown[]): { view: "compare" | "bars"; bigg
   biggest: values.length > 1 ? biggestIndex(values) : -1,
 });
 
+export const perRowLabels = (labels: string[]): boolean => labels.length === 2;
+
 export const compareLayout = (texts: string[]): { size: number; left: number; width: number } => ({
-  size: Math.min(COMPARE_MAX, ...texts.map((t) => fitText(t, { maxWidth: COMPARE_ROOM / BRAND_WIDE, maxLines: 1, max: COMPARE_MAX, min: 40 }).size)),
+  size: Math.max(40, Math.min(COMPARE_MAX, ...texts.map((t) => Math.floor((COMPARE_ROOM * COUNTER_FILL) / brandEm(t))))),
   left: SAFE_L,
   width: SAFE_W,
 });
@@ -78,6 +80,7 @@ export const ShapeDiagram: React.FC<SceneProps> = ({ props, items, from, to }) =
   if (compare.view === "compare") {
     const texts = valueTexts.map((t) => t || "0");
     const { size, left, width } = compareLayout(texts);
+    const perRow = perRowLabels(labels);
     return (
       <Stage>
         <div style={{ position: "absolute", left, top: BLOCK_TOP, width }}>
@@ -87,7 +90,7 @@ export const ShapeDiagram: React.FC<SceneProps> = ({ props, items, from, to }) =
             return (
               <div key={`row-${i}`} style={{ opacity: g }}>
                 {i === 1 ? <div style={{ height: 2, background: "rgba(236,232,225,.22)", margin: "44px 0 40px" }} /> : null}
-                {labels[i] ? (
+                {perRow && labels[i] ? (
                   <div style={{ paddingLeft: COMPARE_INSET, fontFamily: fonts.text, fontWeight: 500, fontSize: COMPARE_LABEL, lineHeight: 1.2, color: DOCU.mute, marginBottom: 14 }}>
                     {labels[i]}
                   </div>
@@ -103,6 +106,7 @@ export const ShapeDiagram: React.FC<SceneProps> = ({ props, items, from, to }) =
                     fontSize: size,
                     lineHeight: 1.1,
                     color: DOCU.ink,
+                    fontVariantNumeric: "tabular-nums",
                     whiteSpace: "nowrap",
                   }}
                 >
@@ -111,6 +115,11 @@ export const ShapeDiagram: React.FC<SceneProps> = ({ props, items, from, to }) =
               </div>
             );
           })}
+          {!perRow && labels.length > 0 ? (
+            <div style={{ marginTop: 28, paddingLeft: COMPARE_INSET, fontFamily: fonts.text, fontWeight: 500, fontSize: COMPARE_LABEL, lineHeight: 1.2, color: DOCU.mute }}>
+              {labels.join(" · ")}
+            </div>
+          ) : null}
         </div>
       </Stage>
     );

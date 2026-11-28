@@ -1,9 +1,8 @@
 import React from "react";
 import { interpolate, useCurrentFrame } from "remotion";
 import { DOCU } from "../docu/tokens";
-import { BRAND_WIDE, fonts } from "../theme";
+import { fonts } from "../theme";
 import { num, str, suffixOf } from "./coerce";
-import { fitText } from "../text/fit";
 import type { SceneProps } from "./registry";
 import { BLOCK_TOP, SAFE_L, SAFE_W, Stage } from "./Stage";
 import { enterFor } from "./timing";
@@ -22,15 +21,25 @@ export const formatCount = (value: number, places: number): string =>
 export const numberIn = (frame: number): number =>
   interpolate(frame, [-3, 3], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
-export const COUNTER_MAX = 200;
+export const COUNTER_MAX = 320;
+export const COUNTER_FILL = 0.95;
+const DIGIT_EM = 0.78;
+const SPACE_EM = 0.2476;
+const SIGN_EM = 0.62;
 export const RULE_W = 160;
 export const RULE_H = 6;
 export const RULE_GAP = 46;
-export const LABEL_SIZE = 52;
+export const LABEL_SIZE = 64;
 export const LABEL_GAP = 40;
 
+export const brandEm = (text: string): number => {
+  let em = 0;
+  for (const c of text) em += /\d/.test(c) ? DIGIT_EM : /\s/.test(c) ? SPACE_EM : SIGN_EM;
+  return em;
+};
+
 export const counterLayout = (widest: string): { size: number; width: number; left: number } => ({
-  size: fitText(widest, { maxWidth: SAFE_W / BRAND_WIDE, maxLines: 1, max: COUNTER_MAX, min: 40 }).size,
+  size: Math.max(40, Math.min(COUNTER_MAX, Math.floor((SAFE_W * COUNTER_FILL) / brandEm(widest)))),
   width: SAFE_W,
   left: SAFE_L,
 });

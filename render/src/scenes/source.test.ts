@@ -3,7 +3,7 @@ import { layout, visibleStageTop } from "../theme";
 import { columnArea } from "./Column";
 import { AREA_BOTTOM_GAP } from "./FitBox";
 import { IMAGE_FRAME } from "./ImageScene";
-import { bleedSourceTop, DATE_SIZE, DATE_TOP, framedImage, SOURCE_LINE, SOURCE_TOP } from "./SceneFrame";
+import { bleedSourceTop, centersText, DATE_SIZE, DATE_TOP, framedImage, SOURCE_LINE, SOURCE_TOP } from "./SceneFrame";
 import { STAGE_H } from "./Stage";
 
 const DATE_BOTTOM = DATE_TOP + 2 * DATE_SIZE * 1.05;
@@ -46,5 +46,14 @@ describe("source au bas des écrans texte", () => {
     const area = columnArea({});
     expect(area.top + area.height).toBe(STAGE_H - AREA_BOTTOM_GAP);
     expect(columnArea({ source: "   " })).toEqual(area);
+  });
+});
+
+describe("surtitre et source du compteur", () => {
+  test("sont centrés pour le compteur seulement", () => {
+    expect(centersText("counter")).toBe(true);
+    expect(centersText("shape-diagram")).toBe(false);
+    expect(centersText("quote")).toBe(false);
+    expect(centersText(undefined)).toBe(false);
   });
 });

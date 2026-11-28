@@ -1,7 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { BRAND_WIDE, layout } from "../theme";
-import { textWidth } from "../text/fit";
-import { counterLayout, formatCount, numberIn } from "./Counter";
+import { layout } from "../theme";
+import { brandEm, counterLayout, formatCount, numberIn } from "./Counter";
 
 describe("compteur", () => {
   test("le chiffre est déjà visible à la première image, même quand le compte part de 0", () => {
@@ -23,16 +22,23 @@ describe("mise en page du compteur", () => {
   test.each([
     ["717 500 €", 717500],
     ["10 140 000 €", 10140000],
-  ])("le nombre %s tient sur une ligne dans la largeur utile, sans dépasser 200 px", (text) => {
+  ])("le nombre %s tient sur une ligne dans la largeur utile, sans dépasser 320 px", (text) => {
     const { size, width } = counterLayout(text);
-    expect(size).toBeLessThanOrEqual(200);
+    expect(size).toBeLessThanOrEqual(320);
     expect(size).toBeGreaterThan(60);
     expect(width).toBeLessThanOrEqual(usable);
-    expect(textWidth(text, size) * BRAND_WIDE).toBeLessThanOrEqual(usable);
+    expect(brandEm(text) * size).toBeLessThanOrEqual(usable);
   });
 
-  test("un nombre court prend 200 px", () => {
-    expect(counterLayout("12").size).toBe(200);
+  test("« 717 500 € » remplit au moins 85 % de la largeur utile sans la dépasser", () => {
+    const { size } = counterLayout("717 500 €");
+    const taken = (brandEm("717 500 €") * size) / usable;
+    expect(taken).toBeGreaterThanOrEqual(0.85);
+    expect(taken).toBeLessThanOrEqual(1);
+  });
+
+  test("un nombre court prend 320 px", () => {
+    expect(counterLayout("12").size).toBe(320);
   });
 
   test("le bloc est centré sur toute la largeur utile", () => {
