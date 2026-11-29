@@ -22,7 +22,7 @@ const ROLE_GAP = 18;
 const NAME_LEAD = 1.1;
 const ROLE_LEAD = 1.25;
 export const UNKNOWN_SHEET = 440;
-export const FACE_TOP = 300;
+export const FACE_TOP = 250;
 export const MAX_DROP = 240;
 
 export const photoDrop = (face: unknown, photoSize: unknown): number => {
