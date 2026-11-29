@@ -164,7 +164,8 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
 - [ ] [2026-11-27] (eEVUQ4Wn0ek) La phrase « annonce sa candidature dans une vidéo de 20 secondes. » juste avant une citation est dite sans intonation de fin de phrase, comme si le point manquait.
   Entretien du 2026-11-29 : piste du texte voisin écartée : avec eleven_v3, eleven._body n'envoie ni previous_text ni next_text, donc la phrase suivante ne peut plus influencer l'intonation. voix et modèle remplacés le 28/11 (voix clonée, eleven_v3, vue dans voix-finale.json de 5v0gz2zkqXQ) ; le défaut venait de l'ancienne voix en eleven_multilingual_v2, à réécouter sur une vidéo de la nouvelle. Non corrigé.
   Entretien du 2026-11-27 (c) : seg_16 : le texte se termine bien par un point, le filtre ne touche que 20 ms de bruit à -44 dB à la toute fin, aucune parole coupée ; l'intonation de fin de phrase est celle de la voix. Non corrigé.
-- [ ] [2026-11-29] (N6Thgwh8nR0) La carte (map) est toute petite et mal placée à l’écran.
+- [x] [2026-11-29] (N6Thgwh8nR0) La carte (map) est toute petite et mal placée à l’écran.
+  Réglé par le passage de l’antiméridien (PR 56) : le trajet Auckland-Mururoa remplit maintenant la largeur, vérifié sur le rendu.
 - [ ] [2026-11-29] (N6Thgwh8nR0) Les cartes fact-chips à icônes font IA, en décalage avec le style documentaire.
 - [ ] [2026-11-29] (N6Thgwh8nR0) Un écran de phrase seule sur fond noir fait vide, même avec le surlignage orange.
 - [ ] [2026-11-29] (N6Thgwh8nR0) Il manque trois types de scènes documentaires : coupure de presse (une de journal, article surligné), photo d’archive de l’événement, document original présenté comme pièce à conviction.
