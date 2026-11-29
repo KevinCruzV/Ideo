@@ -685,3 +685,15 @@ def test_une_reconstitution_passe_avant_un_dessin_au_trait():
     scenes = [trait, text("counter"), text("stamp"), text("quote"), argile]
     assert timeline._backdrops(scenes)[1] == "a.png"
     assert timeline._backdrops([trait, text("counter"), text("stamp"), text("quote")]) == [None, None, None, "t.png"]
+
+
+def test_une_photo_qui_ouvre_une_partie_est_en_plein_ecran(job_with_offsets):
+    plan = common.load_json(job_with_offsets / "plan.json")
+    scenes = plan["parts"][0]["scenes"]
+    scenes[1].update(type="image", props={"query": "eiffel tower", "kicker": "Mai 2007"}, items=[], **{"break": True})
+    common.save_json(job_with_offsets / "plan.json", plan)
+    (job_with_offsets / "photo-img-eiffel-tower.jpg").write_bytes(b"jpg")
+    (job_with_offsets / "photo-img-eiffel-tower.json").write_text('{"kind": "image", "person": "eiffel tower", "extension": "jpg"}', encoding="utf-8")
+    tl = build(job_with_offsets)
+    images = [s for s in tl["segments"] if s.get("type") == "image"]
+    assert images and all(s["props"].get("frame") == "plein" for s in images if s.get("break"))

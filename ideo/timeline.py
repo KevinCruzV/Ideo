@@ -481,7 +481,7 @@ def _build(job: Path, n: int, total: int) -> Path:
             if scene["type"] in VARIED:
                 props = {**props, "variant": turns[scene["type"]] % VARIANTS}
                 turns[scene["type"]] += 1
-            if scene["type"] == "image" and opening and props.get("image") == opening and name == "seg_01":
+            if scene["type"] == "image" and (scene.get("break") is True or (opening and props.get("image") == opening and name == "seg_01")):
                 props = {**props, "frame": "plein"}
             elif scene["type"] == "image":
                 props = {**props, "frame": "cadre" if images_seen % 2 == 0 else "plein"}
