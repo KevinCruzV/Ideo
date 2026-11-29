@@ -506,3 +506,9 @@ def test_too_many_people_are_flagged_but_scale_with_length(job):
     many = [scene(kind="image", props={"query": "x"}, say="Une autre scène qui raconte la suite des faits.") for _ in range(45)]
     review.reset(job)
     assert not any("personnes présentées" in line for line in review.relire(job, plan_of(*cards, *many), 300))
+
+
+def test_fact_chips_are_flagged_as_off_style(job):
+    plan = plan_of(scene(kind="fact-chips", props={"chips": ["Un", "Deux"]}), scene(kind="stamp"))
+    assert only(plan, job, "fact-chips")
+    assert not only(plan_of(scene(kind="stamp"), scene(kind="quote", props={"text": "t"})), job, "fact-chips")

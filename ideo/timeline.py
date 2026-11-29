@@ -311,6 +311,7 @@ NEAR = 3
 def _neighbours(pictures: list[str | None], i: int) -> set[str]:
     return {pictures[at] for at in range(i - NEAR, i + NEAR + 1) if at != i and 0 <= at < len(pictures) and pictures[at]}
 MAX_BACKDROP_DISTANCE = 5
+TEXT_ALONE = frozenset({"key-title", "mascot"})
 
 
 def _backdrops(scenes: list[dict]) -> list[str | None]:
@@ -328,6 +329,12 @@ def _backdrops(scenes: list[dict]) -> list[str | None]:
             and pictures[at] not in _neighbours(pictures, i) and pictures[at] not in out[-1:]
             and uses.get(pictures[at], 0) < MAX_BACKDROP_USES)
         choice = ranked[0][2] if ranked else None
+        if not choice and scene.get("type") in TEXT_ALONE:
+            farther = sorted(
+                (uses.get(pictures[at], 0), i - at, pictures[at]) for at in range(i)
+                if i - at > NEAR and pictures[at]
+                and pictures[at] not in _neighbours(pictures, i) and pictures[at] not in out[-1:])
+            choice = farther[0][2] if farther else None
         if choice:
             uses[choice] = uses.get(choice, 0) + 1
         out.append(choice)

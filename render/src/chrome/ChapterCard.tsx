@@ -5,6 +5,7 @@ import { DOCU } from "../docu/tokens";
 import { fitText } from "../text/fit";
 import { ACT_LABEL, splitLabel } from "../scenes/coerce";
 import { fonts, layout } from "../theme";
+import { BLEED_TYPES } from "../scenes/SceneFrame";
 
 export const CARD_MAX = 45;
 export const CARD_SHARE = 0.45;
@@ -40,7 +41,9 @@ export const cardFit = (text: string) =>
 
 export const CARD_SCRIM = 0.62;
 
-export const ChapterCard: React.FC<{ text: string; duration: number; photo?: string | null }> = ({ text, duration }) => {
+export const cardScrim = (type?: string): number => (type && BLEED_TYPES.has(type) ? CARD_SCRIM : 1);
+
+export const ChapterCard: React.FC<{ text: string; duration: number; photo?: string | null; type?: string }> = ({ text, duration, type }) => {
   const frame = useCurrentFrame();
   const length = cardLength(duration);
   if (frame >= length) return null;
@@ -52,7 +55,7 @@ export const ChapterCard: React.FC<{ text: string; duration: number; photo?: str
       style={{
         position: "absolute",
         inset: 0,
-        background: `rgba(13,15,18,${CARD_SCRIM})`,
+        background: `rgba(13,15,18,${cardScrim(type)})`,
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
