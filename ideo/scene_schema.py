@@ -160,11 +160,6 @@ SCHEMA = {
         "optional": {"tag": TEXT},
         "el": ("tag",),
     },
-    "versus": {
-        "required": {"left": TEXT, "right": TEXT},
-        "optional": {"left_picto": PICTO, "right_picto": PICTO},
-        "el": ("left", "right"),
-    },
 }
 for _kind, _schema in SCHEMA.items():
     _schema["optional"]["kicker"] = TEXT
@@ -180,7 +175,6 @@ LEGACY_PROPS = {
     "shape-diagram": frozenset({"shape"}),
     "mascot": frozenset({"pose"}),
     "body": frozenset({"setting", "tone"}),
-    "versus": frozenset({"left_picto", "right_picto"}),
 }
 
 PART_CAPS = {"hook": 60, "title": 40, "question": 60, "accent": 40}
@@ -199,7 +193,6 @@ TEXT_CAPS = {
     "object-state": {"states": 36},
     "shape-diagram": {"labels": 14},
     "mascot": {"bubble": 80},
-    "versus": {"left": 24, "right": 24},
     "map": {"places.label": 24},
     "body": {"marks.label": 28},
     "board": {"nodes.label": 24, "links": 20},

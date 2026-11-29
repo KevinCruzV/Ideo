@@ -13,7 +13,7 @@ GUIDE = REPO / "skills" / "ideo" / "references" / "plan-guide.md"
 COMPONENTS = {
     "key-title": "KeyTitle", "person-card": "PersonCard", "fact-chips": "FactChips", "stack-list": "StackList",
     "counter": "Counter", "timeline": "Timeline", "icon-grid": "IconGrid", "stamp": "Stamp", "quote": "Quote",
-    "object-state": "ObjectState", "shape-diagram": "ShapeDiagram", "mascot": "Mascot", "versus": "Versus",
+    "object-state": "ObjectState", "shape-diagram": "ShapeDiagram", "mascot": "Mascot",
     "map": "MapScene", "body": "BodyScene", "board": "Board", "illustration": "Illustration",
 }
 NOT_READ = {"illustration": {"prompt"}}
@@ -46,7 +46,6 @@ def test_legacy_props_are_still_accepted_but_ignored_by_the_render():
         "shape-diagram": {"values": [1, 2], "shape": "bar"},
         "mascot": {"bubble": "Et alors ?", "pose": "surprise"},
         "body": {"pose": "sitting", "setting": "bed", "tone": "neutral"},
-        "versus": {"left": "A", "right": "B", "left_picto": "eye", "right_picto": "sun"},
     }
     for kind, props in samples.items():
         assert scene_schema.check_props(kind, props, "x") == [], kind
@@ -164,8 +163,6 @@ def ts_caps() -> dict:
     caps = {key: int(cap) for key, cap in re.findall(r'^\s+"?([\w.-]+)"?: \{\s*cap: (\d+)', text, re.M)}
     caps["title"] = int(re.search(r"TITLE_CAP = (\d+)", text).group(1))
     caps["accent"] = caps["title"]
-    side = caps.pop("versus.side")
-    caps["versus.left"] = caps["versus.right"] = side
     for shared in ("kicker", "source"):
         cap = caps.pop(shared)
         caps.update({f"{kind}.{shared}": cap for kind in scene_schema.SCHEMA})

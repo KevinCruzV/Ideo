@@ -636,7 +636,6 @@ def test_ancien_plan_papier_passe_toujours(job_with_fixtures):
     plan = load(job_with_fixtures)
     scenes = plan["parts"][0]["scenes"]
     scenes[0]["props"]["picto"] = "brain"
-    scenes.append({"type": "versus", "say": "x", "props": {"left": "A", "right": "B", "left_picto": "eye", "right_picto": "sun"}})
     scenes.append({"type": "mascot", "say": "x", "props": {"bubble": "Et alors ?", "pose": "surprise"}})
     plan["paper"] = "kraft"
     plan["mood"] = "dark"
@@ -791,3 +790,12 @@ def test_too_many_number_screens_are_refused():
     errors = plan_check._number_errors(scenes, "Partie 1", 180)
     assert len(errors) == 1 and "8 écrans de chiffres" in errors[0] and "6 au plus" in errors[0]
     assert plan_check._number_errors(scenes, "Partie 1", 240) == []
+
+
+def test_versus_est_refuse_avec_une_alternative(job_with_fixtures):
+    plan = load(job_with_fixtures)
+    plan["parts"][0]["scenes"].append({"type": "versus", "say": "x", "props": {"left": "A", "right": "B"}})
+    write(job_with_fixtures, plan)
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("versus n'existe plus" in e and "shape-diagram" in e for e in errors), errors
+    assert "versus" not in plan_check.SCENE_TYPES

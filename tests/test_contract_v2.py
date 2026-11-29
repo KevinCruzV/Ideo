@@ -37,7 +37,7 @@ KICKER_KINDS = {
     "stack-list": {"items": ["a"]}, "counter": {"to": 3}, "timeline": {"marks": [{"at": "1900"}]},
     "icon-grid": {"cells": [{"label": "a"}]}, "stamp": {"text": "T"}, "quote": {"text": "T"},
     "object-state": {"object": "jar", "states": ["a"]}, "shape-diagram": {"values": [1]},
-    "mascot": {"bubble": "B"}, "versus": {"left": "A", "right": "B"},
+    "mascot": {"bubble": "B"},
 }
 
 
@@ -57,7 +57,7 @@ def test_picto_accepted_on_its_types_and_checked(kind):
     assert len(errors) == 1 and "picto" in errors[0] and "globe" in errors[0]
 
 
-@pytest.mark.parametrize("kind", ["icon-grid", "object-state", "shape-diagram", "mascot", "versus"])
+@pytest.mark.parametrize("kind", ["icon-grid", "object-state", "shape-diagram", "mascot"])
 def test_picto_is_refused_on_other_types(kind):
     errors = scene_schema.check_props(kind, {**KICKER_KINDS[kind], "picto": "globe"}, "x")
     assert errors and "prop inconnue" in errors[0]
@@ -76,18 +76,7 @@ def test_shape_diagram_unit_cap_8():
     assert len(errors) == 1 and "unit" in errors[0] and "8" in errors[0]
 
 
-def test_versus_props_caps_and_el():
-    props = {"left": "Nord", "right": "Sud", "left_picto": "flag", "right_picto": "ship"}
-    assert scene_schema.check_props("versus", props, "x") == []
-    assert scene_schema.check_props("versus", {"left": "Nord"}, "x")
-    assert scene_schema.check_props("versus", {"left": "x" * 25, "right": "Sud"}, "x")
-    assert scene_schema.check_el("versus", props, "left", "x") == []
-    assert scene_schema.check_el("versus", props, "right", "x") == []
-    assert scene_schema.check_el("versus", props, "middle", "x")
-
-
-def test_versus_is_a_scene_type():
-    assert "versus" in plan_check.SCENE_TYPES
+def test_schema_matches_scene_types():
     assert set(scene_schema.SCHEMA) == set(plan_check.SCENE_TYPES)
 
 
@@ -180,7 +169,6 @@ def test_break_must_be_a_boolean(job_with_fixtures):
 def test_flags_are_accepted_wherever_a_picto_is():
     assert scene_schema.check_props("key-title", {"text": "T", "picto": "flag:cn"}, "x") == []
     assert scene_schema.check_props("person-card", {"name": "N", "picto": "flag:fr"}, "x") == []
-    assert scene_schema.check_props("versus", {"left": "a", "right": "b", "left_picto": "flag:us", "right_picto": "flag:su"}, "x") == []
     assert scene_schema.check_props("icon-grid", {"cells": [{"label": "a", "picto": "flag:in"}, {"label": "b", "picto": "globe"}]}, "x") == []
 
 

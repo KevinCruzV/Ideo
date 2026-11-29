@@ -12,7 +12,6 @@ YEAR = re.compile(r"(?<!\d)(1\d{3}|20\d{2}|2100)(?!\d)")
 LIST_FIELDS = {"fact-chips": "chips", "stack-list": "items"}
 LONG_SAY = 14
 BARE_WORDS = 3
-MAX_VERSUS = 2
 PERSON_NAME_WORDS = 5
 COUNTER_EARLY_SHARE = 3
 ROUTE_WORDS = frozenset({"route", "routes", "trajet", "trajets", "chemin", "chemins", "traverse", "traversent", "traversant",
@@ -330,9 +329,6 @@ def _part_findings(part: dict, n: int, out: list, lang: str = "fr") -> None:
         marks = ", ".join(json.dumps({"part": p}) for p in top)
         out.append((2, *_line("corps-sans-dessin", where, f"{len(talking)} scènes parlent du corps ou d'une posture sans scène « body »",
                               f"Ajoute une scène « body » : {{\"pose\": \"{_pose_for(scenes)}\", \"marks\": [{marks}]}}")))
-    versus = sum(1 for s in scenes if s.get("type") == "versus")
-    if versus > MAX_VERSUS:
-        out.append((3, *_line("trop-de-versus", where, f"{versus} scènes « versus »", f"Garde-en {MAX_VERSUS} au plus, remplace les autres")))
     mascots = sum(1 for s in scenes if s.get("type") == "mascot")
     if mascots > MAX_MASCOTS:
         out.append((3, *_line("trop-de-mascot", where, f"{mascots} scènes « mascot »", f"Garde-en {MAX_MASCOTS} au plus, remplace les autres")))
