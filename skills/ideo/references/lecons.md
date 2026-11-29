@@ -31,3 +31,5 @@ Une règle par ligne, au format `- [AAAA-MM-JJ] règle`. Le skill relit ces leç
 - [2026-11-27] Dans un say, sujet et verbe en tête, complément après (« Ces podcasteurs lâchent Trump, lassés par ses tarifs ») : un long complément avant le sujet fait marquer une pause bizarre à la voix.
 - [2026-11-27] Une accroche-titre reste seule : n’y colle pas de question au spectateur après deux-points (« Les 7 niveaux de richesse », pas « … : où es-tu ? »).
 - [2026-11-27] Une liste de pistes, de solutions ou de causes dit d’abord à quoi elles servent (« plusieurs pistes pour réformer les parrainages »), jamais « des pistes existent » seul.
+- [2026-11-28] (auto:items-espaces) Ne laisse pas plus de 5 secondes de voix (une douzaine de mots) entre deux items : ancre un élément vers le milieu du say.
+- [2026-11-29] Relie toujours les phrases par des petits mots (donc, car, mais, alors, pourtant, puis, ainsi) : jamais deux phrases sèches posées l’une après l’autre, comme « La France défend le Tchad. »
