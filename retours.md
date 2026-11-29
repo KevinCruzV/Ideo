@@ -1,6 +1,6 @@
 # Retours
 
-Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signalés viennent de `python -m ideo learn --bug`, les défauts détectés du contrôle après fabrication, les dessins manquants du champ `wishes` des plans.
+Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signalés viennent de `python -m ideo learn --bug`, les défauts détectés du contrôle après fabrication, les images manquantes du champ `wishes` des plans.
 
 ## Défauts signalés
 
@@ -164,6 +164,12 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
 - [ ] [2026-11-27] (eEVUQ4Wn0ek) La phrase « annonce sa candidature dans une vidéo de 20 secondes. » juste avant une citation est dite sans intonation de fin de phrase, comme si le point manquait.
   Entretien du 2026-11-29 : piste du texte voisin écartée : avec eleven_v3, eleven._body n'envoie ni previous_text ni next_text, donc la phrase suivante ne peut plus influencer l'intonation. voix et modèle remplacés le 28/11 (voix clonée, eleven_v3, vue dans voix-finale.json de 5v0gz2zkqXQ) ; le défaut venait de l'ancienne voix en eleven_multilingual_v2, à réécouter sur une vidéo de la nouvelle. Non corrigé.
   Entretien du 2026-11-27 (c) : seg_16 : le texte se termine bien par un point, le filtre ne touche que 20 ms de bruit à -44 dB à la toute fin, aucune parole coupée ; l'intonation de fin de phrase est celle de la voix. Non corrigé.
+- [ ] [2026-11-29] (N6Thgwh8nR0) La carte (map) est toute petite et mal placée à l’écran.
+- [ ] [2026-11-29] (N6Thgwh8nR0) Les cartes fact-chips à icônes font IA, en décalage avec le style documentaire.
+- [ ] [2026-11-29] (N6Thgwh8nR0) Un écran de phrase seule sur fond noir fait vide, même avec le surlignage orange.
+- [ ] [2026-11-29] (N6Thgwh8nR0) Il manque trois types de scènes documentaires : coupure de presse (une de journal, article surligné), photo d’archive de l’événement, document original présenté comme pièce à conviction.
+- [ ] [2026-11-29] (N6Thgwh8nR0) ideo photo a renvoyé le portrait d’un autre Fernando Pereira : vérifier que la photo trouvée est la bonne personne.
+- [ ] [2026-11-29] (N6Thgwh8nR0) Le carton de début d’acte (kicker en grand) se superpose au texte d’un key-title ou au document d’un counter pendant la première seconde : les deux textes se chevauchent.
 
 ## Défauts détectés
 
@@ -213,6 +219,7 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
   Entretien du 2026-11-27 (b) : voice-prosody.json toujours absent de la partie, qc ne signale aucune voix plate sur ce job. Non reproduit.
   Entretien du 2026-11-27 : rien de nouveau, voice-prosody.json toujours absent de la partie. Non reproduit.
   Entretien du 2026-11-26 (b) : voice-prosody.json absent de la partie, effacé quand ElevenLabs a refait la voix ; le constat venait de la voix locale précédente. Non reproduit.
+- [ ] `voix-infidele` (N6Thgwh8nR0) Partie 1, segment seg_02 : la voix s'écarte du texte (ressemblance 0,79). Relance la voix de cette partie ou reformule le texte.
 
 ## Dessins manquants
 

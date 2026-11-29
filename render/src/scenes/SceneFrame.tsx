@@ -10,6 +10,10 @@ import { BOX_CX, BOX_L, SAFE_L, SAFE_W, STAGE_H, Stage } from "./Stage";
 
 const SAFE_SHIFT = layout.safeCenterX - BOX_CX;
 
+export const TEXT_ONLY_TYPES: ReadonlySet<string> = new Set(["key-title", "stamp"]);
+
+export const frameShift = (type?: string): number => (type && TEXT_ONLY_TYPES.has(type) ? layout.width / 2 - BOX_CX : SAFE_SHIFT);
+
 export const BLEED_KICKER_SHIFT = visibleStageTop - layout.stageTop;
 export const DATE_SIZE = 56;
 export const DATE_TOP = 262;
@@ -95,7 +99,7 @@ export const SceneFrame: React.FC<{ props: Record<string, unknown>; type?: strin
         style={{
           position: "absolute",
           inset: 0,
-          transform: bleed ? undefined : `translateX(${SAFE_SHIFT}px) scale(${frameScale(type)})`,
+          transform: bleed ? undefined : `translateX(${frameShift(type)}px) scale(${frameScale(type)})`,
           transformOrigin: `${BOX_CX}px ${(layout.stageTop + layout.stageBottom) / 2}px`,
         }}
       >

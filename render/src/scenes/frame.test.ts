@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { layout, visibleStageTop } from "../theme";
 import * as sceneFrame from "./SceneFrame";
-import { BLEED_KICKER_SHIFT, BLEED_TYPES, frameScale } from "./SceneFrame";
+import { BLEED_KICKER_SHIFT, BLEED_TYPES, frameScale, frameShift } from "./SceneFrame";
+import { BOX_CX, BOX_W } from "./Stage";
 
 describe("cadre de scène", () => {
   test("les coupes sont franches, sans fondu de sortie", () => {
@@ -22,6 +23,14 @@ describe("cadre de scène", () => {
   test("les autres scènes tiennent dans la zone sûre", () => {
     expect(frameScale("counter")).toBe(layout.safeScale);
     expect(frameScale(undefined)).toBe(layout.safeScale);
+  });
+
+  test("un texte seul est centré sur le milieu de l'écran sans toucher les boutons de TikTok", () => {
+    ["key-title", "stamp"].forEach((type) => {
+      expect(BOX_CX + frameShift(type)).toBe(layout.width / 2);
+      expect(BOX_CX + frameShift(type) + (BOX_W / 2) * frameScale(type)).toBeLessThanOrEqual(900);
+    });
+    expect(BOX_CX + frameShift("counter")).toBe(layout.safeCenterX);
   });
 
   test("le surtitre des scènes plein cadre descend sous l'en-tête", () => {

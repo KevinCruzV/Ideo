@@ -344,6 +344,12 @@ def _check_scene(scene, where: str, ctx: dict, errors: list[str], part_state: di
         errors.append(f"{where} : « break » doit être true ou false (nouvel acte, pause avant la scène). Retire-le ou corrige-le.")
     if "tension" in scene and not isinstance(scene["tension"], bool):
         errors.append(f"{where} : « tension » doit être true ou false (passage tendu : phrases courtes, pause presque nulle). Retire-le ou corrige-le.")
+    if "fondu_fin" in scene and not isinstance(scene["fondu_fin"], bool):
+        errors.append(f"{where} : « fondu_fin » doit être true ou false (fondu sur la fin de phrase coupée par la voix). Retire-le ou corrige-le.")
+    if "fond" in scene and (not isinstance(scene["fond"], str) or scene["fond"] not in {e.get("image") for e in ctx.get("photos", [])}):
+        errors.append(f"{where} : « fond » doit être le nom d'une photo déjà téléchargée pour ce job (ex. photo-img-....jpg). Retire-le ou corrige-le.")
+    if "coupe_debut" in scene and not isinstance(scene["coupe_debut"], bool):
+        errors.append(f"{where} : « coupe_debut » doit être true ou false (retire un claquement avant le premier mot). Retire-le ou corrige-le.")
     if "suspense" in scene and not isinstance(scene["suspense"], bool):
         errors.append(f"{where} : « suspense » doit être true ou false (silence de 2 s avant une révélation). Retire-le ou corrige-le.")
 

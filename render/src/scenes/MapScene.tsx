@@ -15,7 +15,7 @@ const OCEAN = "#0b0e12";
 const LAND = "#20252c";
 const BORDER = "#3a414b";
 const ROUTE = "#e8e2d6";
-export const MAP_BOX = { cx: layout.safeCenterX, cy: 800, w: 680, h: 760 };
+export const MAP_BOX = { cx: layout.safeCenterX, cy: 820, w: 900, h: 900 };
 export const MAP_PAD = 0.22;
 export const LABEL_SIZE = 42;
 const PIN = 22;
@@ -44,9 +44,23 @@ export const routeOf = (value: unknown): string[] =>
 
 export type MapView = { scale: number; x0: number; y0: number };
 
-export const mapView = (codes: string[], focus: MapFocus): MapView => {
+export const WRAP = 2 * Math.PI * 0.8707 * 200;
+
+export const wrapShifts = (codes: string[]): Record<string, number> => {
+  const known = [...new Set(codes)].filter((c) => COUNTRIES[c]);
+  if (known.length < 2) return {};
+  const span = (xs: number[]) => Math.max(...xs) - Math.min(...xs);
+  const plain = known.map((c) => COUNTRIES[c].cx);
+  const moved = plain.map((x) => (x < WRAP / 2 ? x + WRAP : x));
+  if (span(moved) >= span(plain)) return {};
+  return Object.fromEntries(known.filter((c) => COUNTRIES[c].cx < WRAP / 2).map((c) => [c, WRAP]));
+};
+
+const shiftOf = (shifts: Record<string, number>, code: string): number => shifts[code] ?? 0;
+
+export const mapView = (codes: string[], focus: MapFocus, shifts: Record<string, number> = wrapShifts(codes)): MapView => {
   const [fx, fy, fw, fh] = VIEWS[focus];
-  const marks = codes.map((c) => COUNTRIES[c]).filter(Boolean);
+  const marks = codes.filter((c) => COUNTRIES[c]).map((c) => ({ ...COUNTRIES[c], cx: COUNTRIES[c].cx + shiftOf(shifts, c) }));
   const boxes = marks.length ? marks.map((c) => [c.cx - c.size / 2, c.cy - c.size / 2, c.cx + c.size / 2, c.cy + c.size / 2]) : [[fx, fy, fx + fw, fy + fh]];
   const minX = Math.min(...boxes.map((b) => b[0]));
   const minY = Math.min(...boxes.map((b) => b[1]));
@@ -73,15 +87,18 @@ export const MapScene: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const frame = useCurrentFrame();
   const places = placesOf(props.places);
   const route = routeOf(props.route);
-  const view = mapView([...places.map((p) => p.code), ...route], focusOf(props.focus));
+  const codes = [...places.map((p) => p.code), ...route];
+  const shifts = wrapShifts(codes);
+  const wraps = Object.keys(shifts).length > 0;
+  const view = mapView(codes, focusOf(props.focus), shifts);
   const vw = layout.width / view.scale;
   const vh = layout.height / view.scale;
   const pins = places.map((p, i) => {
     const c = COUNTRIES[p.code];
-    const [x, y] = toScreen(view, c.cx, c.cy);
+    const [x, y] = toScreen(view, c.cx + shiftOf(shifts, p.code), c.cy);
     return { ...p, x, y, at: enterFor(`places.${i}`, items, from, to) };
   });
-  const routePts = route.map((code) => toScreen(view, COUNTRIES[code].cx, COUNTRIES[code].cy));
+  const routePts = route.map((code) => toScreen(view, COUNTRIES[code].cx + shiftOf(shifts, code), COUNTRIES[code].cy));
   const routeAt = items.some((i) => i.el === "route") ? enterFor("route", items, from, to) : Math.max(0, ...pins.map((p) => p.at)) + 8;
   const routeD = routePts
     .map(([x, y], i) => {
@@ -104,14 +121,17 @@ export const MapScene: React.FC<SceneProps> = ({ props, items, from, to }) => {
   return (
     <AbsoluteFill style={{ background: OCEAN, overflow: "hidden" }}>
       <svg width={layout.width} height={layout.height} viewBox={`${view.x0} ${view.y0} ${vw} ${vh}`} style={{ position: "absolute", inset: 0 }}>
-        <g fill={LAND} stroke={BORDER} strokeWidth={stroke} strokeLinejoin="round">
-          {Object.entries(COUNTRIES).map(([code, c]) => (
-            <path key={code} d={c.d} />
-          ))}
-        </g>
+        {(wraps ? [0, WRAP] : [0]).map((dx) => (
+          <g key={`land-${dx}`} transform={`translate(${dx} 0)`} fill={LAND} stroke={BORDER} strokeWidth={stroke} strokeLinejoin="round">
+            {Object.entries(COUNTRIES).map(([code, c]) => (
+              <path key={code} d={c.d} />
+            ))}
+          </g>
+        ))}
         {pins.map((p) => (
           <path
             key={`hl-${p.code}`}
+            transform={`translate(${shiftOf(shifts, p.code)} 0)`}
             d={COUNTRIES[p.code].d}
             fill="rgba(201,83,63,.28)"
             stroke={DOCU.accent}

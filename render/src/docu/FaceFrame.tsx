@@ -101,14 +101,16 @@ type FaceFrameProps = {
   from: number;
   to: number;
   seed?: number;
+  drop?: number;
 };
 
-export const FaceFrame: React.FC<FaceFrameProps> = ({ face, photoSize, frame, name, role, at, from, to, seed = 0 }) => {
+export const FaceFrame: React.FC<FaceFrameProps> = ({ face, photoSize, frame, name, role, at, from, to, seed = 0, drop = 0 }) => {
   const box = faceBox(face, frame, "cover", photoSize);
   const center = faceCenter(face, frame, "cover", photoSize);
   const motion = usePhotoMotion(from, to, seed, 1, center ? center.x / layout.width : 0.5);
   if (!box || !center) return null;
-  const shown = zoomBox(box, motion.scale, center, frame, motion.x * frame.width);
+  const zoomed = zoomBox(box, motion.scale, center, frame, motion.x * frame.width);
+  const shown = { ...zoomed, top: zoomed.top + drop };
   const label = faceLabel(name, role, shown);
   return (
     <Fade at={at} style={{ position: "absolute", inset: 0 }}>

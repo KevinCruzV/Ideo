@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { FLAGS } from "./flags";
-import { focusOf, placesOf, routeOf } from "../scenes/MapScene";
+import { focusOf, mapView, placesOf, routeOf, WRAP, wrapShifts } from "../scenes/MapScene";
 import { MAP_CODES, MAP_FOCUS } from "./codes";
 import { COUNTRIES, VIEWS } from "./world";
 
@@ -19,6 +19,13 @@ describe("carte", () => {
   test("les zones suivent le contrat et ont chacune un cadre", () => {
     expect([...MAP_FOCUS]).toEqual(["world", "europe", "africa", "asia", "north-america", "south-america", "middle-east", "oceania", "arctic"]);
     MAP_FOCUS.forEach((f) => expect(VIEWS[f]).toHaveLength(4));
+  });
+
+  test("un trajet qui traverse le Pacifique passe par l'océan au lieu de faire le tour du monde", () => {
+    expect(wrapShifts(["nz", "pf"])).toEqual({ pf: WRAP });
+    expect(wrapShifts(["fr", "de"])).toEqual({});
+    expect(wrapShifts(["us", "fr"])).toEqual({});
+    expect(mapView(["nz", "pf"], "oceania").scale).toBeGreaterThan(mapView(["nz", "pf"], "oceania", {}).scale * 3);
   });
 
   test("les props mal formées sont filtrées", () => {
