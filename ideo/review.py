@@ -329,6 +329,10 @@ def _part_findings(part: dict, n: int, out: list, lang: str = "fr") -> None:
         marks = ", ".join(json.dumps({"part": p}) for p in top)
         out.append((2, *_line("corps-sans-dessin", where, f"{len(talking)} scènes parlent du corps ou d'une posture sans scène « body »",
                               f"Ajoute une scène « body » : {{\"pose\": \"{_pose_for(scenes)}\", \"marks\": [{marks}]}}")))
+    chips = [i for i, s in enumerate(scenes, 1) if s.get("type") == "fact-chips"]
+    if chips:
+        out.append((2, *_line("fact-chips-ia", f"{where}, scène(s) {_scene_list(chips)}", "des cartes « fact-chips » à icônes, qui font IA dans un docu",
+                              "Remplace-les par une photo, un document (counter) ou une citation")))
     mascots = sum(1 for s in scenes if s.get("type") == "mascot")
     if mascots > MAX_MASCOTS:
         out.append((3, *_line("trop-de-mascot", where, f"{mascots} scènes « mascot »", f"Garde-en {MAX_MASCOTS} au plus, remplace les autres")))
