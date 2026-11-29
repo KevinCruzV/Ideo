@@ -14,11 +14,11 @@ Une règle par ligne, au format `- [AAAA-MM-JJ] règle`. Le skill relit ces leç
 - [2026-11-26] Ne prends une scène body que pour parler du corps (posture, organe, santé) ; pour des métiers ou des tâches, prends une liste de tâches (fact-chips, stack-list) ou une photo, un chiffre ou une citation.
 - [2026-11-26] Ne prends un object-state (balance, bocal, écran) que si la scène parle vraiment de cet objet, jamais un téléphone pour une comparaison ; sinon une liste, une photo ou un chiffre précis, pour varier les vidéos.
 - [2026-11-26] Nomme et explique tout avant de t’en servir : « signer un contrat d’enregistrement », pas « il ne peut pas signer » ; « achat compensatoire » expliqué en quelques mots, pas « achat inutile ».
-- [2026-11-26] Titre de couverture choc (« X ou Y, qui … le plus ? »), jamais plat ; l’accroche le reprend tel quel, le title peut le raccourcir à 40 caractères ; en biographie, le sous-titre est choc.
+- [2026-11-26] Titre de couverture choc (« X ou Y, qui … le plus ? »), jamais plat ; l’accroche le reprend tel quel, le title peut le raccourcir à 40 caractères.
 - [2026-11-26] (auto:annee-sans-kicker) Dès qu'un say donne une année, mets cette date dans le kicker de la scène.
 - [2026-11-26] Ne dis jamais « l’auteur » ou « le présentateur » dans le say : un avis de la source se dit comme un pari ou une prédiction, sans dire qui le dit.
 - [2026-11-27] Dans un say, sujet et verbe en tête, complément après (« Ces podcasteurs lâchent Trump, lassés par ses tarifs ») : un long complément avant le sujet fait marquer une pause bizarre à la voix.
 - [2026-11-27] Une accroche-titre reste seule : n’y colle pas de question au spectateur après deux-points (« Les 7 niveaux de richesse », pas « … : où es-tu ? »).
 - [2026-11-27] Une liste de pistes, de solutions ou de causes dit d’abord à quoi elles servent (« plusieurs pistes pour réformer les parrainages »), jamais « des pistes existent » seul.
 - [2026-11-28] (auto:items-espaces) Ne laisse pas plus de 5 secondes de voix (une douzaine de mots) entre deux items : ancre un élément vers le milieu du say.
-- [2026-11-29] Relie toujours les phrases par des petits mots (donc, car, mais, alors, pourtant, puis, ainsi) : jamais deux phrases sèches posées l’une après l’autre, comme « La France défend le Tchad. »
+- [2026-11-29] Relie les phrases d’un say par un petit mot (donc, car, mais, alors) : « Le prix monte, donc les clients partent », pas « Le prix monte. Les clients partent. » Seule la pointe de fin reste sèche.
