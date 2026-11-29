@@ -12,7 +12,6 @@ Une règle par ligne, au format `- [AAAA-MM-JJ] règle`. Le skill relit ces leç
 - [2026-11-25] Biographie d’un artiste musical : quand le say parle d’une chanson, joue un court extrait avec sfx (lignes [son] de la source), 3 au plus par vidéo.
 - [2026-11-25] Biographie d’un artiste musical : chaque chanson ou disque important a sa propre scène, avec une photo ou une œuvre (scène image ou artwork) du disque, son titre et sa date, avant d’en raconter le succès.
 - [2026-11-25] Ne choisis jamais une image métaphorique qui ne montre pas l’objet exact (ex. satellite pour une galaxie de boutiques) : prends une vraie photo, un chiffre ou une citation, ou note-le dans wishes.
-- [2026-11-25] Quand l’accroche pose un mystère, la question au spectateur le relance au lieu de demander un simple avis : « Pour toi, qui a vraiment fait tomber X ? ».
 - [2026-11-25] Sur une scène « counter », ancre « label » peu après « to », jamais sur le tout dernier mot du say : sinon le nombre reste sans légende trop longtemps à l’écran.
 - [2026-11-25] Chaque chip ou item affiché à l’écran doit être repris, même brièvement, dans le say : jamais un fait visible que la voix ne dit jamais.
 - [2026-11-26] Sur une scène versus, mets un chiffre ou une photo de chaque côté : jamais deux colonnes de texte seules.
@@ -31,5 +30,4 @@ Une règle par ligne, au format `- [AAAA-MM-JJ] règle`. Le skill relit ces leç
 - [2026-11-26] Ne dis jamais « l’auteur » ou « le présentateur » dans le say : un avis de la source se dit comme un pari ou une prédiction, sans dire qui le dit.
 - [2026-11-27] Dans un say, sujet et verbe en tête, complément après (« Ces podcasteurs lâchent Trump, lassés par ses tarifs ») : un long complément avant le sujet fait marquer une pause bizarre à la voix.
 - [2026-11-27] Une accroche-titre reste seule : n’y colle pas de question au spectateur après deux-points (« Les 7 niveaux de richesse », pas « … : où es-tu ? »).
-- [2026-11-27] La question de fin fait prendre parti au spectateur sur le cœur du sujet (« Et pour toi, quel est le meilleur candidat ? »), même pour un programme, pas sur un point technique du système.
 - [2026-11-27] Une liste de pistes, de solutions ou de causes dit d’abord à quoi elles servent (« plusieurs pistes pour réformer les parrainages »), jamais « des pistes existent » seul.

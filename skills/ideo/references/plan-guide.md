@@ -6,12 +6,12 @@ Lis ce guide une seule fois, en entier, avant d'écrire.
 
 D'après la transcription compacte d'une vidéo YouTube, tu écris `plan.json` : une vidéo verticale courte qui réexplique les idées principales (voix off, images et textes sobres). Chaque scène a un texte lu (`say`), un visuel (`type` + `props`) et des éléments qui apparaissent sur des mots du texte (`items`). Le code fait voix, minutage et rendu.
 
-Langue : `"lang"` = la valeur de la ligne `Langue :`. TOUS les textes (`title`, `hook`, `question`, `say`, `props`) sont dans cette langue.
+Langue : `"lang"` = la valeur de la ligne `Langue :`. TOUS les textes (`title`, `hook`, `say`, `props`) sont dans cette langue.
 
 ## 2. Choisir et construire
 
 - Une seule partie dans `parts`, sauf si le contenu utile dépasse nettement 5 minutes de voix off (environ 750 mots de `say`) ou si l'utilisateur demande des parties : 8 au plus, chacune compréhensible seule.
-- Durée : `Durée conseillée :` est un repère. Vise 150 à 190 s, 210 s au plus en général : plus court si l'histoire tient, jamais haché. Au-delà de 210 s (300 s au plus), seulement si l'histoire a vraiment besoin de plus de quatre ou cinq événements, jamais en les survolant : pour faire court, garde moins d'événements (les quatre ou cinq qui font l'histoire), ne les survole jamais tous. Durée estimée = mots de `hook`, `question` et des `say` / 3,0 (3,2 en anglais) + 0,3 s par scène (0,1 s en tension) + 2,7 s de fin + extraits audio. Entre 65 et 300 s.
+- Durée : `Durée conseillée :` est un repère. Vise 150 à 190 s, 210 s au plus en général : plus court si l'histoire tient, jamais haché. Au-delà de 210 s (300 s au plus), seulement si l'histoire a vraiment besoin de plus de quatre ou cinq événements, jamais en les survolant : pour faire court, garde moins d'événements (les quatre ou cinq qui font l'histoire), ne les survole jamais tous. Durée estimée = mots de `hook` et des `say` / 3,0 (3,2 en anglais) + 0,3 s par scène (0,1 s en tension) + 2,7 s de fin + extraits audio. Entre 65 et 300 s.
 - Longueur, avant d'écrire : compte les idées nécessaires à la réponse de l'accroche (3 à 6 en général), 6 à 8 scènes chacune (d'où on part, ce qui se passe, ce que ça change), environ 25 s (4 idées, 100 s ; 6, 150 s). Au-delà de 180 s, retire l'idée la moins utile plutôt que de raccourcir chaque scène. Une idée qui ne tient pas en 3 scènes en prend une de plus.
 - Une scène = une idée, 2 à 3 s (6 à 10 mots, 14 au plus) : l'image change au moins 20 fois par minute. 80 scènes au plus. Une idée plus longue se coupe en deux scènes qui se suivent, chacune son visuel.
 - Alterne deux rythmes : posé pour expliquer (phrases de 6 à 10 mots), tendu quand l'histoire se resserre. `"tension": true` (à côté de `"type"`) sur 3 à 8 scènes qui se suivent, une ou deux fois par vidéo : la révélation, le circuit de l'argent, l'enquête qui se referme, un compte à rebours. Phrases de 4 à 7 mots, presque pas de pause, clics photo plus rapides. Jamais toute la vidéo en tension.
@@ -26,8 +26,8 @@ UNE histoire, pas des faits alignés :
 - Chaque `say` dit son lien avec la scène d'avant (cause, conséquence, opposition, temps passé : "Résultat", "Mais dix ans plus tard", "C'est là que", "Face à ça", "Le problème"). Deux scènes qu'on peut échanger sans que ça se voie : il manque le lien.
 - Date ou lieu dans la source : dans `kicker`, et l'année dans `say` si elle aide.
 - Chaque personne est présentée la première fois avec son lien à l'histoire, dans la même scène (« Alexandre Djouhri, l'intermédiaire qui a vendu la villa »), et seulement quand elle sert : jamais un nom lâché en passant (« Mouammar Kadhafi. Tout ça touche l'affaire ») qu'on ne comprend que trois actes plus tard.
-- Dernière scène : la réponse à l'accroche en une phrase claire, pas une ouverture vague.
-- Fin sans précipitation : les trois dernières scènes jamais en `tension`, phrases posées ; l'avant-dernière revient à l'objet de l'accroche (les tableaux, la maison) ; la dernière dit la réponse en deux moitiés opposées, sur une image (photo, `illustration` ou `person-card`), pas sur un écran de texte. Le code laisse un temps avant elle, puis avant la question, et finit en fondu au noir.
+- Dernière scène : une phrase en pointe tirée de la source, jamais une formule vague ni une question. Ironie sèche (une citation ou une promesse de la personne retournée contre elle, un fait qui la contredit), retournement, ou deux moitiés qui s'opposent. Exemple : « "La France doit parler avec tout le monde", disait-il en 2007. Les juges l'ont pris au mot. » Ironie jamais sur des morts ni en horreur.
+- Fin sans précipitation : les trois dernières scènes jamais en `tension`, phrases posées ; l'avant-dernière revient à l'objet de l'accroche (les tableaux, la maison) ; la dernière porte la pointe, sur une image (photo, `illustration` ou `person-card`), pas sur un écran de texte. Le code laisse un temps avant elle et finit en fondu au noir.
 - `title` : écrit sur la couverture, 40 caractères au plus (espaces compris).
 - `src` de chaque scène : le `[mm:ss]` du paragraphe qui la justifie. Rien que la source : aucun fait, chiffre, nom ou date ajouté.
 - Transcription automatique : un nom propre seulement si tu le reconnais avec certitude, bien orthographié, sinon le rôle ("le président de l'époque").
@@ -44,17 +44,15 @@ Récit d'histoire, de complot, d'horreur ou d'enquête (fraude, affaire judiciai
 - Au moment clé, place le spectateur dans la scène : un détail concret du lieu ou de l'heure, puis « Mets-toi à sa place » ou « Imagine : tu es le guetteur ». Un compte à rebours tiré de la source tient bien (« Il lui reste 14 minutes »).
 - Annonce une conséquence avant de la montrer (« Cette bagarre va lui coûter la vie »). En histoire ou en complot, une ironie sèche peut souligner un fait (« Et tout ça était parfaitement légal ») ; jamais en horreur ni sur des morts.
 - Dernière phrase en deux moitiés qui s'opposent, pour qu'on la retienne : « Pour le tribunal, l'affaire est close. Pour les habitants, elle dure encore. »
-- Dans un récit, parle peu au spectateur : en général l'accroche, la question de fin et quelques `say` (« Regarde bien la date », « Retiens ce nom », « Mets-toi à sa place ») ; le reste raconte, au présent pour une scène datée. Pour une explication (ciel, corps, quotidien), le tutoiement reste la règle.
+- Dans un récit, parle peu au spectateur : en général l'accroche et quelques `say` (« Regarde bien la date », « Retiens ce nom », « Mets-toi à sa place ») ; le reste raconte, au présent pour une scène datée. Pour une explication (ciel, corps, quotidien), le tutoiement reste la règle.
 
 ## 3. L'accroche (`hook`)
 
 - 6 à 10 mots, 60 caractères au plus (espaces compris), en général une question qui donne envie de connaître la réponse. Vraie, la vidéo y répond, aucun chiffre hors source. "Dis-moi pourquoi..." par défaut quand elle colle, sinon "Pourquoi... ?", "Tu sais ce qui se passe quand... ?", "Et si... ?", "Personne ne t'explique que...". En anglais : "Tell me why...?", "Why...?". Plusieurs parties : pas la même formule deux parties de suite. Exemples : "Pourquoi les avions ne volent pas en ligne droite ?", "Personne ne t'explique pourquoi la mer est salée." À éviter : chiffre inventé ("97 % des gens se trompent"), promesse vide sans sujet ("Le secret incroyable...").
-- L'accroche est dite sur la première photo du plan qui ne montre pas la personne principale, et la question de fin sur la photo de la personne principale (première `person-card` avec photo), sous-titres seulement, pas de grand texte.
-- Série : finis une partie sur une question restée ouverte (pas un suspense gratuit), et ouvre la suivante par un rappel de 5 à 10 secondes de ce qui s'est passé avant, sans nouvelle accroche à formule.
+- L'accroche est dite sur la première photo du plan qui ne montre pas la personne principale, sous-titres seulement, pas de grand texte.
+- Série : finis une partie sur un point resté ouvert (pas un suspense gratuit), et ouvre la suivante par un rappel de 5 à 10 secondes de ce qui s'est passé avant, sans nouvelle accroche à formule.
 - Histoire, fait divers, horreur ou biographie : pas de question, mais « Voici l'histoire de... » ou une phrase choc complète (« Il a fait croire à tout un pays qu'il était innocent »).
 - Couverture : le `title` de la partie s'écrit sur la photo de la personne principale (première `person-card` avec `photo`) s'il y en a une, sinon sur fond noir. Le mot `accent` du `title`, recopié exactement, y est surligné. Pour une histoire, le sujet dans le `title` (« L'histoire de Marvin Gaye, partie 1 : de l'église à Motown »).
-
-`question` (obligatoire) : question courte au spectateur qui termine la partie (aucun appel à s'abonner après elle), sur le sujet et sur lui, pour qu'il réponde en commentaire. 60 caractères au plus, finit par « ? ». « Et toi, » sur ses habitudes (« Et toi, dans quelle position tu dors ? »), « Pour toi, » sur son avis (« Pour toi, quel pays aurait pu dominer à sa place ? »). Pas de question générale ("Ça t'a plu ?") ni de quiz dont la réponse est dans la vidéo. Préfère une question où le spectateur doit prendre parti entre deux ou trois options réelles de l'histoire ("Pour toi, c'était un piège ou une erreur ?"), ou donner son avis sur un dilemme du sujet : un choix se tranche plus vite en commentaire qu'une opinion vague. Sur une série, la question peut promettre la suite ("la réponse dans la partie suivante").
 
 `accent` (facultatif) : le mot du titre à surligner sur la couverture, 40 caractères au plus, présent tel quel dans `title`. Un seul mot ou groupe court, celui qui porte le sujet (« peur » dans « Pourquoi l'État a peur des influenceurs »).
 
@@ -78,7 +76,7 @@ Récit d'histoire, de complot, d'horreur ou d'enquête (fraude, affaire judiciai
 
 - Mêmes chiffres, dates, noms et faits que la source ; autres mots, autre construction : « En moyenne, on change de position entre 10 et 40 fois par nuit » devient « Chaque nuit, ton corps bouge 10 à 40 fois sans que tu le saches ».
 - Pas phrase par phrase : regroupe deux idées, coupe les détails, change l'ordre quand le sens le permet.
-- `check` refuse 10 mots de suite identiques à la source dans `say`, `hook` ou `question`, et une partie dont plus de 20 % du texte reprend des suites de 5 mots de la source. Une liste de lieux, un nom propre long ou une date passent si le reste de la phrase est à toi.
+- `check` refuse 10 mots de suite identiques à la source dans `say` ou `hook`, et une partie dont plus de 20 % du texte reprend des suites de 5 mots de la source. Une liste de lieux, un nom propre long ou une date passent si le reste de la phrase est à toi.
 - Seule la citation (`quote`, `props.text`) reprend la source mot pour mot.
 
 ### Écrire sans tics d'IA (filtre anti-slop)
@@ -92,7 +90,7 @@ Dans `hook`, `say` et les textes à l'écran :
 - Pas de liste forcée à trois : autant d'éléments que la source. Une reprise du même début de phrase sur des scènes qui se suivent (« Elle qui l'a repéré. Elle qui l'a fait nommer. ») : une fois par vidéo au plus, sur des faits de la source.
 - « Spoiler » reste interdit, mais dans un récit d'histoire, de complot ou d'horreur, annoncer une conséquence précise avant de la montrer est permis (section 2).
 - Pas de conclusion vague (« L'avenir nous le dira », « Une chose est sûre », « À méditer ») : finis sur la réponse concrète.
-- Après le dernier fait, une seule phrase dit ce que l'histoire change ou ce qu'on en retient (une image, une comparaison, un constat), puis la vidéo s'arrête. Pas de résumé de tout ce qui a été dit, pas de nouveau fait.
+- Après le dernier fait, une seule phrase dit ce que l'histoire change ou ce qu'on en retient (ironie sèche, retournement, constat), puis la vidéo s'arrête. Pas de résumé de tout ce qui a été dit, pas de nouveau fait.
 - Quand c'est naturel, la dernière phrase reprend en miroir la promesse ou l'image de l'accroche (même mot, même objet, sens changé), pour fermer la boucle. Sinon, finis sur le fait le plus fort, pas sur une formule.
 - Pas de majuscules pour crier dans `say`, pas de guillemets pour souligner.
 - Un sujet qui agit : « les chercheurs ont mesuré », pas « il a été montré ».
@@ -139,7 +137,7 @@ Photos de lieux et d'objets : elles s'affichent une sur deux dans un cadre horiz
 Premier niveau du plan, à côté de `"parts"`, seulement si ça s'applique :
 - `"ton": "pose"` (biographie, histoire, fait divers, sujet grave) : voix posée en version finale. Sinon, voix dynamique.
 
-Jeu de la voix finale (balise ElevenLabs v3, en anglais) : `"jeu"` sur une scène, `"jeu_hook"` et `"jeu_question"` sur la partie, une seule balise parmi `curious`, `excited`, `whispers`, `sighs`, `laughs`, `sarcastic`, `surprised`, `serious`, `mischievously`, `sad`. Elle joue tout le `say`. Mets `jeu_hook` (souvent `curious`) et `jeu_question` (souvent `curious` ou `excited`), puis 2 à 4 scènes au plus, là où l'émotion change vraiment : `whispers` avant un secret, `surprised` sur un chiffre qui choque, `sighs` sur un constat triste, `laughs` sur une absurdité. Sujet grave : `serious` ou `sad`, jamais `laughs`. Pas de balise dans le texte lui-même.
+Jeu de la voix finale (balise ElevenLabs v3, en anglais) : `"jeu"` sur une scène, `"jeu_hook"` sur la partie, une seule balise parmi `curious`, `excited`, `whispers`, `sighs`, `laughs`, `sarcastic`, `surprised`, `serious`, `mischievously`, `sad`. Elle joue tout le `say`. Mets `jeu_hook` (souvent `curious`), puis 2 à 4 scènes au plus, là où l'émotion change vraiment : `whispers` avant un secret, `surprised` sur un chiffre qui choque, `sighs` sur un constat triste, `laughs` sur une absurdité. Sujet grave : `serious` ou `sad`, jamais `laughs`. Pas de balise dans le texte lui-même.
 
 Un écran apprend quelque chose seul, sans le son : chaque texte d'une liste (`chips`, `items`, `label` de cellule) dit un fait complet avec un chiffre ou un verbe ("8 % dorment sur le dos", pas "Sur le dos" ; "BRICS, créés en 2011", pas "Russie", "Inde", "Chine").
 
@@ -218,7 +216,6 @@ Source : une vidéo française de 3 min 49 sur la couleur du ciel. Une vidéo de
       "n": 1,
       "title": "Pourquoi le ciel est bleu",
       "hook": "Dis-moi pourquoi le ciel est bleu et pas violet ?",
-      "question": "Et toi, tu regardes souvent le ciel au coucher du soleil ?",
       "scenes": [
         {
           "type": "illustration",

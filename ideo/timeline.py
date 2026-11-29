@@ -304,7 +304,12 @@ def _picture_of(scene: dict, kinds: tuple[str, ...]) -> str | None:
     return image if scene.get("type") in kinds and isinstance(image, str) else None
 
 
-MAX_BACKDROP_USES = 2
+MAX_BACKDROP_USES = 1
+NEAR = 2
+
+
+def _neighbours(pictures: list[str | None], i: int) -> set[str]:
+    return {pictures[at] for at in range(i - NEAR, i + NEAR + 1) if at != i and 0 <= at < len(pictures) and pictures[at]}
 MAX_BACKDROP_DISTANCE = 4
 
 
@@ -319,7 +324,8 @@ def _backdrops(scenes: list[dict]) -> list[str | None]:
             continue
         ranked = sorted(
             (abs(at - i), drawn[at], at > i, pictures[at]) for at in range(len(scenes))
-            if at != i and 0 < abs(at - i) <= MAX_BACKDROP_DISTANCE and pictures[at]
+            if NEAR < abs(at - i) <= MAX_BACKDROP_DISTANCE and pictures[at]
+            and pictures[at] not in _neighbours(pictures, i) and pictures[at] not in out[-1:]
             and uses.get(pictures[at], 0) < MAX_BACKDROP_USES)
         choice = ranked[0][3] if ranked else None
         if choice:
@@ -475,7 +481,9 @@ def _build(job: Path, n: int, total: int) -> Path:
             if scene["type"] in VARIED:
                 props = {**props, "variant": turns[scene["type"]] % VARIANTS}
                 turns[scene["type"]] += 1
-            if scene["type"] == "image":
+            if scene["type"] == "image" and opening and props.get("image") == opening and name == "seg_01":
+                props = {**props, "frame": "plein"}
+            elif scene["type"] == "image":
                 props = {**props, "frame": "cadre" if images_seen % 2 == 0 else "plein"}
                 images_seen += 1
             segment = {"kind": "scene", "type": scene["type"], "from": begin, "to": finish,

@@ -217,7 +217,7 @@ def test_guide_dropped_the_replaced_lines():
 ENDING_RULES = {
     "fin1": "une seule phrase dit ce que l'histoire change ou ce qu'on en retient",
     "fin2": "reprend en miroir la promesse ou l'image de l'accroche",
-    "fin3": "Préfère une question où le spectateur doit prendre parti",
+    "fin3": "une phrase en pointe tirée de la source, jamais une formule vague ni une question",
     "fin4": "pas de point d'exclamation, pas de formule enthousiaste de clôture",
     "fin5": "ouvre la suivante par un rappel de 5 à 10 secondes",
     "fin6": "une même courte phrase de clôture peut revenir à la fin de toutes les vidéos d'une série",

@@ -225,7 +225,8 @@ def _gap(names: list[str], index: int, scenes: dict, after_clip: bool) -> float:
         return 0.0 if after_clip else GAP_TENSION
     if names[index] == "seg_99_outro":
         return GAP_QUESTION - CLIP_PAD if after_clip else GAP_QUESTION
-    if index == len(names) - 2 and names[-1] == "seg_99_outro":
+    last = len(names) - 2 if names[-1] == "seg_99_outro" else len(names) - 1
+    if index == last and names[index] != "seg_00_hook":
         return GAP_LAST - CLIP_PAD if after_clip else GAP_LAST
     if after_clip:
         return 0.0
@@ -323,7 +324,7 @@ def _assemble(job: Path, n: int) -> Path:
             w.setframerate(RATE)
             w.writeframes(b"".join(chunks))
         music_info = _mix_music(raw, offsets, job, out_dir, work, log)
-        offsets[-1]["end"] += TAIL
+        offsets[-1]["end"] = cursor + TAIL
         tmp_out = work / "part.wav"
         common.run(
             [_ffmpeg(), "-y", "-i", str(raw), "-af", _loudnorm_filter(raw), "-ar", str(RATE), "-ac", "1", "-c:a", "pcm_s16le",

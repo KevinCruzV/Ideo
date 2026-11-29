@@ -97,7 +97,7 @@ export const PersonCard: React.FC<SceneProps> = ({ props, items, from, to }) => 
             boxShadow: "0 30px 70px rgba(0,0,0,.6)",
           }}
         >
-          <JohnDoe width={UNKNOWN_SHEET - 12} height={UNKNOWN_SHEET - 12} plate="" />
+          <JohnDoe width={UNKNOWN_SHEET - 12} height={UNKNOWN_SHEET - 12} plate={personPlate(props)} />
         </Fade>
         <div style={{ position: "absolute", left: layout.safeLeft, width: WIDTH, top: UNKNOWN_TOP + UNKNOWN_SHEET + 44, textAlign: "center" }}>
           <Fade at={nameAt} style={center}>

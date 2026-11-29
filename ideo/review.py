@@ -350,7 +350,7 @@ def _part_findings(part: dict, n: int, out: list, lang: str = "fr") -> None:
                              "Fusionne avec une scène voisine ou développe le texte")))
     if scenes and _say(scenes[-1]).strip().endswith("?"):
         out.append((1, *_line("fin-en-question", _scene_where(n, count), "la dernière scène est une question",
-                             "Finis par la réponse à l'accroche, pas par une question")))
+                             "Finis sur une phrase en pointe tirée de la source (ironie sèche, retournement), pas par une question")))
     for i in range(count - 2):
         firsts = [(_words(_say(scenes[i + k])) or [""])[0] for k in range(3)]
         if firsts[0] and firsts[0] == firsts[1] == firsts[2]:

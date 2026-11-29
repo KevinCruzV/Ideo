@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from ideo import align, common, illustration, timeline
+from ideo import align, assemble, common, illustration, timeline
 
 
 def test_anchor_found_with_normalisation():
@@ -117,9 +117,9 @@ def build(job):
     return common.load_json(timeline.build_timeline(job, 1, 3))
 
 
-def test_timeline_has_hook_first_outro_last_and_watermark(job_with_offsets):
+def test_timeline_has_hook_first_last_scene_last_and_watermark(job_with_offsets):
     tl = build(job_with_offsets)
-    assert tl["segments"][0]["kind"] == "hook" and tl["segments"][-1]["kind"] == "hook"
+    assert tl["segments"][0]["kind"] == "hook" and tl["segments"][-1]["kind"] == "scene"
     assert tl["watermark"] == "@idevideos" and tl["width"] == 1080 and tl["height"] == 1920
     assert tl["chapter"] == {"part": 1, "total": 3, "title": "L'oubli", "label": "Partie"}
     assert tl["fps"] == 30 and tl["lang"] == "fr" and tl["audio"] == "part.wav"
@@ -148,9 +148,8 @@ def test_timeline_segments_are_contiguous_and_cover_the_part(job_with_offsets):
     assert segs[-1]["to"] == tl["durationInFrames"]
     offsets = common.load_json(job_with_offsets / "parts" / "01" / "offsets.json")
     assert tl["durationInFrames"] == math.ceil(round(offsets[-1]["end"] * 30, 6))
-    assert [s["kind"] for s in segs] == ["hook", "scene", "scene", "scene", "scene", "scene", "hook"]
-    assert [s.get("type") for s in segs[1:-1]] == ["key-title", "shape-diagram", "fact-chips", "stack-list", "quote"]
-    assert segs[-1]["props"]["text"] == "Et toi, tu relis tes cours ou tu les oublies ?"
+    assert [s["kind"] for s in segs] == ["hook", "scene", "scene", "scene", "scene", "scene"]
+    assert [s.get("type") for s in segs[1:]] == ["key-title", "shape-diagram", "fact-chips", "stack-list", "quote"]
     assert segs[0]["props"]["text"].startswith("Dis-moi")
     assert all(s["kind"] != "outro" for s in segs)
     assert not any("abonne" in str(s["props"]).lower() for s in segs)
@@ -446,8 +445,13 @@ def test_the_hook_opens_on_the_first_photo_and_the_question_ends_on_the_main_per
     assert timeline._bookend_photos(no_card, staged) == ("photo-img-oil-rig.jpg", "photo-img-oil-rig.jpg")
 
 
-def test_the_question_is_never_written_big_at_the_end(job_with_offsets):
+def test_an_old_plan_question_is_never_written_big_at_the_end(job_with_offsets):
+    plan = common.load_json(job_with_offsets / "plan.json")
+    plan["parts"][0]["question"] = "Et toi, tu relis tes cours ou tu les oublies ?"
+    common.save_json(job_with_offsets / "plan.json", plan)
+    assemble.assemble_part(job_with_offsets, 1)
     segs = build(job_with_offsets)["segments"]
+    assert segs[-1]["props"]["text"] == "Et toi, tu relis tes cours ou tu les oublies ?"
     assert segs[-1]["props"]["role"] == "question"
     assert "role" not in segs[0]["props"]
 
@@ -608,22 +612,26 @@ def card(name):
 
 def test_le_fond_est_l_illustration_la_plus_proche_dans_la_partie():
     scenes = [pic("a.png"), text("counter"), text("stamp"), text("quote"), pic("b.png")]
-    assert timeline._backdrops(scenes) == [None, "a.png", "a.png", "b.png", None]
+    assert timeline._backdrops(scenes) == [None, "b.png", None, "a.png", None]
 
 
 def test_a_egalite_l_illustration_d_avant_gagne():
-    scenes = [pic("a.png"), text("counter"), pic("b.png")]
-    assert timeline._backdrops(scenes) == [None, "a.png", None]
+    scenes = [pic("a.png"), text("counter"), text("stamp"), text("quote"), text("versus"), text("mascot"), pic("b.png")]
+    assert timeline._backdrops(scenes)[3] == "a.png"
 
 
-def test_une_image_sert_de_fond_a_deux_scenes_au_plus():
+def test_une_image_sert_de_fond_une_seule_fois_et_jamais_juste_a_cote():
     scenes = [pic("a.png"), text("counter"), {**text("stamp"), "break": True}, text("quote")]
-    assert timeline._backdrops(scenes) == [None, "a.png", "a.png", None]
+    assert timeline._backdrops(scenes) == [None, None, None, "a.png"]
 
 
-def test_l_image_la_plus_proche_passe_avant_une_illustration_lointaine():
-    scenes = [img("image", "i.jpg"), text("counter"), text("stamp"), text("quote"), pic("a.png")]
-    assert timeline._backdrops(scenes) == [None, "i.jpg", "i.jpg", "a.png", None]
+def test_deux_scenes_de_suite_n_ont_jamais_le_meme_dessin():
+    scenes = [img("image", "i.jpg"), text("counter"), text("stamp"), text("quote"), pic("a.png"), text("key-title")]
+    backdrops = timeline._backdrops(scenes)
+    pictures = ["i.jpg", None, None, None, "a.png", None]
+    for k in range(1, len(scenes)):
+        shown = {backdrops[k - 1], pictures[k - 1]} - {None}
+        assert backdrops[k] is None or backdrops[k] not in shown
 
 
 def test_pas_de_fond_venu_de_trop_loin():
@@ -633,14 +641,14 @@ def test_pas_de_fond_venu_de_trop_loin():
 
 def test_repli_sur_l_image_ou_le_tableau_le_plus_proche():
     scenes = [img("image", "i.jpg"), text("counter"), text("stamp"), img("artwork", "w.jpg")]
-    assert timeline._backdrops(scenes) == [None, "i.jpg", "w.jpg", None]
+    assert timeline._backdrops(scenes) == [None, None, None, None]
 
 
 def test_jamais_la_photo_d_une_fiche():
     scenes = [card("p.jpg"), text("counter"), text("versus")]
     assert timeline._backdrops(scenes) == [None, None, None]
-    scenes = [card("p.jpg"), text("counter"), img("image", "i.jpg")]
-    assert timeline._backdrops(scenes) == [None, "i.jpg", None]
+    scenes = [card("p.jpg"), text("counter"), text("stamp"), text("quote"), img("image", "i.jpg")]
+    assert timeline._backdrops(scenes) == [None, "i.jpg", None, None, None]
 
 
 def test_pas_de_fond_sans_image():
@@ -652,7 +660,7 @@ def test_les_types_sans_fond_n_en_recoivent_pas():
     assert timeline._backdrops(scenes) == [None, None, None]
 
 
-def test_le_fond_arrive_dans_les_props_de_la_timeline(job_with_offsets):
+def test_pas_de_fond_avec_l_illustration_voisine(job_with_offsets):
     plan = common.load_json(job_with_offsets / "plan.json")
     scenes = plan["parts"][0]["scenes"]
     name = illustration.key("a room", "argile")
@@ -664,8 +672,8 @@ def test_le_fond_arrive_dans_les_props_de_la_timeline(job_with_offsets):
     common.save_json(job_with_offsets / "plan.json", plan)
     tl = build(job_with_offsets)
     found = {s["type"]: s["props"] for s in tl["segments"] if s.get("kind") == "scene"}
-    assert found["counter"]["backdrop"] == f"illus-{name}.png"
-    assert found["shape-diagram"]["backdrop"] == f"illus-{name}.png"
+    assert "backdrop" not in found["counter"]
+    assert "backdrop" not in found["shape-diagram"]
     assert "backdrop" not in found["illustration"]
     saved = common.load_json(job_with_offsets / "plan.json")["parts"][0]["scenes"]
     assert all("backdrop" not in s["props"] for s in saved)
@@ -674,6 +682,6 @@ def test_le_fond_arrive_dans_les_props_de_la_timeline(job_with_offsets):
 def test_une_reconstitution_passe_avant_un_dessin_au_trait():
     trait = {"type": "illustration", "props": {"image": "t.png", "style": "trait"}}
     argile = {"type": "illustration", "props": {"image": "a.png", "style": "argile"}}
-    scenes = [trait, text("counter"), argile]
+    scenes = [trait, text("counter"), text("stamp"), text("quote"), argile]
     assert timeline._backdrops(scenes)[1] == "a.png"
-    assert timeline._backdrops([trait, text("counter")]) == [None, "t.png"]
+    assert timeline._backdrops([trait, text("counter"), text("stamp"), text("quote")]) == [None, None, None, "t.png"]
