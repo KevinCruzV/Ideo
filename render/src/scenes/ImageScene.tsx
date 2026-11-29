@@ -48,7 +48,7 @@ export const ImageScene: React.FC<SceneProps> = ({ props, items, from, to }) => 
   if (props.frame === "plein") {
     return (
       <AbsoluteFill style={{ background: DOCU.bg }}>
-        <Photo src={image} seed={seed} from={from} to={to} fit="cover" focus="50% 50%" scrims />
+        <Photo src={image} seed={seed} from={from} to={to} fit="cover" focus="50% 28%" scrims />
         {caption ? (
           <Fade
             at={captionAt}
