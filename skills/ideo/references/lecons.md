@@ -2,18 +2,7 @@
 
 Une règle par ligne, au format `- [AAAA-MM-JJ] règle`. Le skill relit ces leçons avant d'écrire un plan : ajoute-les avec `python -m ideo learn "<leçon>"`.
 
-- [2026-11-25] Sur une person-card, le say commence par le nom de la personne et l’avatar s’ancre sur ses premiers mots ; le lien avec la scène précédente vient après le nom.
-- [2026-11-25] Le texte d’un key-title ne recopie pas le say : say « Le même panier coûte 12 € de plus », écran « +12 € », pas la phrase entière ; sinon prends un autre type de scène.
 - [2026-11-25] (auto:say-trop-long) Coupe tout say de plus de 14 mots en deux scènes.
-- [2026-11-25] Quand quelqu’un change de nom ou de vie, dis qui le décide et pourquoi : « son label le rebaptise pour sonner plus américain », pas seulement « il prend un nouveau nom ».
-- [2026-11-25] Dans une liste de faits, chaque fait a de l’impact et dit pourquoi il compte (« son premier grand succès »), pas seulement qu’il arrive.
-- [2026-11-25] Après un moment triste, la scène suivante reste grave (« Il ne s’en remettra pas »), pas légère.
-- [2026-11-25] Biographie en plusieurs parties : l’accroche de chaque partie suit « L’histoire de X, partie N : sous-titre », sans révéler la fin ; la couverture met « L’histoire de X » en gros jaune et le sous-titre en bande noire.
-- [2026-11-25] Biographie d’un artiste musical : quand le say parle d’une chanson, joue un court extrait avec sfx (lignes [son] de la source), 3 au plus par vidéo.
-- [2026-11-25] Biographie d’un artiste musical : chaque chanson ou disque important a sa propre scène, avec une photo ou une œuvre (scène image ou artwork) du disque, son titre et sa date, avant d’en raconter le succès.
-- [2026-11-25] Ne choisis jamais une image métaphorique qui ne montre pas l’objet exact (ex. satellite pour une galaxie de boutiques) : prends une vraie photo, un chiffre ou une citation, ou note-le dans wishes.
-- [2026-11-25] Sur une scène « counter », ancre « label » peu après « to », jamais sur le tout dernier mot du say : sinon le nombre reste sans légende trop longtemps à l’écran.
-- [2026-11-25] Chaque chip ou item affiché à l’écran doit être repris, même brièvement, dans le say : jamais un fait visible que la voix ne dit jamais.
 - [2026-11-26] Sur une scène versus, mets un chiffre ou une photo de chaque côté : jamais deux colonnes de texte seules.
 - [2026-11-26] Une comparaison entre enseignes ou produits s’annonce d’abord (« Comparons le même panier ») et reste nuancée : cite aussi des produits équivalents au prix proche.
 - [2026-11-26] Ne finis pas une phrase du say sur un mot très court (« plus », « là ») : la voix y remonte le ton.
