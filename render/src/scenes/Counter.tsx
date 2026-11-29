@@ -21,6 +21,7 @@ export const numberIn = (frame: number): number =>
   interpolate(frame, [-3, 3], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
 export const COUNTER_FILL = 0.95;
+export const SMALL_COUNT = 10;
 export const brandEm = ledgerEm;
 export const COUNTER_MAX = 320;
 
@@ -40,7 +41,7 @@ export const Counter: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const duration = Math.max(1, to - from);
   const runAt = enterFor("to", items, from, to);
   const runFor = countRun(duration, runAt);
-  const progress = interpolate(frame - runAt, [0, runFor], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const progress = Math.abs(end - start) <= SMALL_COUNT ? (frame >= runAt ? 1 : 0) : interpolate(frame - runAt, [0, runFor], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const eased = 1 - Math.pow(1 - progress, 3);
   const factor = Math.pow(10, places);
   const value = Math.round((start + (end - start) * eased) * factor) / factor;

@@ -610,54 +610,24 @@ def card(name):
     return {"type": "person-card", "props": {"photo": name}}
 
 
-def test_le_fond_est_l_illustration_la_plus_proche_dans_la_partie():
-    scenes = [pic("a.png"), text("counter"), text("stamp"), text("quote"), pic("b.png")]
-    assert timeline._backdrops(scenes) == [None, "b.png", None, "a.png", None]
 
 
-def test_a_egalite_l_illustration_d_avant_gagne():
-    scenes = [pic("a.png"), text("counter"), text("stamp"), text("quote"), text("versus"), text("mascot"), pic("b.png")]
-    assert timeline._backdrops(scenes)[3] == "a.png"
 
 
-def test_une_image_sert_de_fond_une_seule_fois_et_jamais_juste_a_cote():
-    scenes = [pic("a.png"), text("counter"), {**text("stamp"), "break": True}, text("quote")]
-    assert timeline._backdrops(scenes) == [None, None, None, "a.png"]
 
 
-def test_deux_scenes_de_suite_n_ont_jamais_le_meme_dessin():
-    scenes = [img("image", "i.jpg"), text("counter"), text("stamp"), text("quote"), pic("a.png"), text("key-title")]
-    backdrops = timeline._backdrops(scenes)
-    pictures = ["i.jpg", None, None, None, "a.png", None]
-    for k in range(1, len(scenes)):
-        shown = {backdrops[k - 1], pictures[k - 1]} - {None}
-        assert backdrops[k] is None or backdrops[k] not in shown
 
 
-def test_pas_de_fond_venu_de_trop_loin():
-    scenes = [pic("a.png"), text("counter"), img("image", "i.jpg"), text("stamp"), text("quote"), text("versus"), text("mascot"), text("key-title")]
-    assert timeline._backdrops(scenes)[-1] is None
 
 
-def test_repli_sur_l_image_ou_le_tableau_le_plus_proche():
-    scenes = [img("image", "i.jpg"), text("counter"), text("stamp"), img("artwork", "w.jpg")]
-    assert timeline._backdrops(scenes) == [None, None, None, None]
 
 
-def test_jamais_la_photo_d_une_fiche():
-    scenes = [card("p.jpg"), text("counter"), text("versus")]
-    assert timeline._backdrops(scenes) == [None, None, None]
-    scenes = [card("p.jpg"), text("counter"), text("stamp"), text("quote"), img("image", "i.jpg")]
-    assert timeline._backdrops(scenes) == [None, "i.jpg", None, None, None]
 
 
 def test_pas_de_fond_sans_image():
     assert timeline._backdrops([text("counter"), text("quote")]) == [None, None]
 
 
-def test_les_types_sans_fond_n_en_recoivent_pas():
-    scenes = [pic("a.png"), text("board"), text("list")]
-    assert timeline._backdrops(scenes) == [None, None, None]
 
 
 def test_pas_de_fond_avec_l_illustration_voisine(job_with_offsets):
@@ -679,12 +649,6 @@ def test_pas_de_fond_avec_l_illustration_voisine(job_with_offsets):
     assert all("backdrop" not in s["props"] for s in saved)
 
 
-def test_une_reconstitution_passe_avant_un_dessin_au_trait():
-    trait = {"type": "illustration", "props": {"image": "t.png", "style": "trait"}}
-    argile = {"type": "illustration", "props": {"image": "a.png", "style": "argile"}}
-    scenes = [trait, text("counter"), text("stamp"), text("quote"), argile]
-    assert timeline._backdrops(scenes)[1] == "a.png"
-    assert timeline._backdrops([trait, text("counter"), text("stamp"), text("quote")]) == [None, None, None, "t.png"]
 
 
 def test_une_photo_qui_ouvre_une_partie_est_en_plein_ecran(job_with_offsets):
@@ -697,3 +661,42 @@ def test_une_photo_qui_ouvre_une_partie_est_en_plein_ecran(job_with_offsets):
     tl = build(job_with_offsets)
     images = [s for s in tl["segments"] if s.get("type") == "image"]
     assert images and all(s["props"].get("frame") == "plein" for s in images if s.get("break"))
+
+
+
+def test_le_fond_vient_d_une_image_deja_vue_au_moins_trois_scenes_avant():
+    scenes = [pic("a.png"), text("counter"), text("stamp"), text("quote"), text("versus"), text("mascot")]
+    assert timeline._backdrops(scenes) == [None, None, None, None, "a.png", None]
+
+
+def test_jamais_une_image_qui_arrive_plus_tard():
+    scenes = [text("counter"), text("stamp"), text("quote"), text("versus"), pic("a.png")]
+    assert timeline._backdrops(scenes) == [None, None, None, None, None]
+
+
+def test_pas_de_fond_venu_de_trop_loin():
+    scenes = [pic("a.png")] + [text("counter"), text("stamp")] * 4
+    assert all(b is None for b in timeline._backdrops(scenes)[6:])
+
+
+def test_une_image_sert_de_fond_une_seule_fois():
+    scenes = [pic("a.png"), text("counter"), text("stamp"), text("quote"), text("versus"), text("mascot")]
+    assert timeline._backdrops(scenes).count("a.png") == 1
+
+
+def test_une_reconstitution_passe_avant_un_dessin_au_trait():
+    trait = {"type": "illustration", "props": {"image": "t.png", "style": "trait"}}
+    argile = {"type": "illustration", "props": {"image": "a.png", "style": "argile"}}
+    scenes = [argile, trait, text("counter"), text("stamp"), text("quote"), text("versus")]
+    assert timeline._backdrops(scenes)[5] == "t.png"
+    assert timeline._backdrops([trait, argile, text("counter"), text("stamp"), text("quote"), text("versus")])[5] == "a.png"
+
+
+def test_jamais_la_photo_d_une_fiche():
+    scenes = [card("p.jpg"), text("counter"), text("stamp"), text("quote"), text("versus")]
+    assert timeline._backdrops(scenes) == [None] * 5
+
+
+def test_les_types_sans_fond_n_en_recoivent_pas():
+    scenes = [pic("a.png"), text("board"), text("list"), text("board"), text("list")]
+    assert timeline._backdrops(scenes) == [None] * 5

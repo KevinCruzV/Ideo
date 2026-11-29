@@ -305,12 +305,12 @@ def _picture_of(scene: dict, kinds: tuple[str, ...]) -> str | None:
 
 
 MAX_BACKDROP_USES = 1
-NEAR = 2
+NEAR = 3
 
 
 def _neighbours(pictures: list[str | None], i: int) -> set[str]:
     return {pictures[at] for at in range(i - NEAR, i + NEAR + 1) if at != i and 0 <= at < len(pictures) and pictures[at]}
-MAX_BACKDROP_DISTANCE = 4
+MAX_BACKDROP_DISTANCE = 5
 
 
 def _backdrops(scenes: list[dict]) -> list[str | None]:
@@ -323,11 +323,11 @@ def _backdrops(scenes: list[dict]) -> list[str | None]:
             out.append(None)
             continue
         ranked = sorted(
-            (abs(at - i), drawn[at], at > i, pictures[at]) for at in range(len(scenes))
-            if NEAR < abs(at - i) <= MAX_BACKDROP_DISTANCE and pictures[at]
+            (i - at, drawn[at], pictures[at]) for at in range(i)
+            if NEAR < i - at <= MAX_BACKDROP_DISTANCE and pictures[at]
             and pictures[at] not in _neighbours(pictures, i) and pictures[at] not in out[-1:]
             and uses.get(pictures[at], 0) < MAX_BACKDROP_USES)
-        choice = ranked[0][3] if ranked else None
+        choice = ranked[0][2] if ranked else None
         if choice:
             uses[choice] = uses.get(choice, 0) + 1
         out.append(choice)
