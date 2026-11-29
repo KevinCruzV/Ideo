@@ -40,7 +40,7 @@ def test_a_change_in_the_voice_code_redoes_a_free_voice(produce_job, monkeypatch
     calls = len(backend.calls)
     monkeypatch.setattr(pipeline, "voice_code_version", lambda: "autre version de la voix")
     assert cli.main(["produce", str(job)]) == 0
-    assert len(backend.calls) == calls + 7 and renders == [1, 1]
+    assert len(backend.calls) == calls + 6 and renders == [1, 1]
 
 
 def test_a_change_in_the_voice_code_never_rebuys_a_paid_voice(produce_job, server, monkeypatch):
@@ -70,7 +70,7 @@ def test_one_corrected_sentence_redoes_only_that_sentence_on_the_paid_voice(prod
     go_paid(job, monkeypatch)
     assert cli.main(["produce", str(job)]) == 0
     first = len(server.requests)
-    assert first >= 7
+    assert first >= 6
     edit_first_say(job, "Aujourd'hui nous allons voir pourquoi notre mémoire laisse filer presque tout ce que "
                         "nous venons de lire ou d'apprendre, en quelques jours à peine seulement.")
     assert cli.main(["produce", str(job)]) == 0
@@ -86,7 +86,7 @@ def test_a_new_voice_setting_drops_the_old_voice(produce_job, monkeypatch):
     calls = len(backend.calls)
     monkeypatch.setattr(config, "rate", lambda: "+15%")
     assert cli.main(["produce", str(job)]) == 0
-    assert len(backend.calls) == calls + 7
+    assert len(backend.calls) == calls + 6
 
 
 def test_removed_scenes_leave_no_stale_voice_files(produce_job):
@@ -161,7 +161,7 @@ def test_an_old_free_job_without_voice_hash_gets_its_voice_redone(produce_job):
     edit_first_say(job, "Aujourd'hui nous allons voir pourquoi notre mémoire laisse filer presque tout ce que "
                         "nous venons de lire ou d'apprendre, en quelques jours à peine seulement.")
     assert cli.main(["produce", str(job)]) == 0
-    assert len(backend.calls) == calls + 7
+    assert len(backend.calls) == calls + 6
 
 
 def test_an_old_paid_job_without_voice_hash_keeps_its_paid_voice(produce_job, server, monkeypatch):

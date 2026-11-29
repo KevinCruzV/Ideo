@@ -7,7 +7,6 @@
       "n": 1,
       "title": "L'oubli",
       "hook": "Dis-moi pourquoi tu oublies ce que tu viens de lire ?",
-      "question": "Et toi, tu relis tes cours ou tu les oublies ?",
       "scenes": [
         {
           "type": "key-title",
@@ -19,7 +18,7 @@
         },
         {
           "type": "shape-diagram",
-          "say": "Le lundi tout est clair dans la tête, mais dès le jeudi il ne reste presque rien de la leçon, et la courbe de l'oubli descend très vite chaque jour.",
+          "say": "Le lundi tout est clair dans la tête, mais dès le jeudi il ne reste presque rien de la leçon, et la courbe de l'oubli descend très vite chaque jour, surtout quand on ne révise jamais.",
           "props": {
             "shape": "circle",
             "values": [

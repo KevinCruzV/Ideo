@@ -45,9 +45,8 @@ def test_invalid_plan_writes_no_plan_md(job_with_fixtures):
     (lambda p: p.update(version=2), "version"),
     (lambda p: p["parts"][0].update(n=3), "numéro"),
     (lambda p: p["parts"][0].update(hook=" "), "accroche"),
-    (lambda p: p["parts"][0].pop("question"), "question"),
-    (lambda p: p["parts"][0].update(question="Et toi, tu relis tes cours."), "point d'interrogation"),
-    (lambda p: p["parts"][0].update(question="Et toi " + EM + " tu relis ?"), "tiret cadratin"),
+    (lambda p: p["parts"][0].update(question="Et toi, tu relis tes cours ?"), "plus de question de fin : retire « question » et finis sur la dernière scène"),
+    (lambda p: p["parts"][0].update(jeu_question="excited"), "plus de question de fin : retire « question » et finis sur la dernière scène"),
     (lambda p: p["parts"][0]["scenes"][1].update(src="99:00"), "durée de la vidéo"),
     (lambda p: p["parts"][0]["scenes"][1].update(src="abc"), "minutage invalide"),
     (lambda p: p["parts"][0]["scenes"][2].update(sfx="5:55"), "sfx.json"),
@@ -110,7 +109,7 @@ def expected_estimate(job, says, exact=False):
     quote = plan["parts"][0]["scenes"][4]["props"]["text"].split()
     first = next(i for i, w in enumerate(words) if w["w"] == "Nous" and words[i + 1]["w"] == "oublions")
     clip = words[first + len(quote) - 1]["e"] - words[first]["s"]
-    hook = len(plan["parts"][0]["hook"].split()) + len(plan["parts"][0]["question"].split())
+    hook = len(plan["parts"][0]["hook"].split())
     seconds = (hook + sum(len(s.split()) for s in says)) / speed.rate('fr') + 0.66 + 0.36 * len(says) + clip + 2.5 + plan_check.OUTRO_SECONDS
     return seconds if exact else round(seconds)
 
@@ -450,7 +449,7 @@ def test_non_latin_language_is_refused_by_check(job_with_fixtures, lang):
     assert any(f"« {lang} »" in e and "alphabet latin" in e for e in errors), errors
 
 
-@pytest.mark.parametrize("field,cap", [("hook", 60), ("title", 40), ("question", 60)])
+@pytest.mark.parametrize("field,cap", [("hook", 60), ("title", 40)])
 def test_hook_and_title_caps(job_with_fixtures, field, cap):
     plan = load(job_with_fixtures)
     plan["parts"][0][field] = "Dis-moi pourquoi " + "x" * (cap + 1 - 17)
@@ -615,7 +614,7 @@ def test_jeu_accepte_une_balise_connue_et_refuse_le_reste(job_with_fixtures):
     write(job_with_fixtures, plan)
     assert not any("jeu" in e for e in plan_check.check_plan(job_with_fixtures))
     plan["parts"][0]["scenes"][1]["jeu"] = "[whispers]"
-    plan["parts"][0]["jeu_question"] = "crie"
+    plan["parts"][0]["jeu_hook"] = "crie"
     write(job_with_fixtures, plan)
     errors = [e for e in plan_check.check_plan(job_with_fixtures) if "jeu" in e]
     assert len(errors) == 2
@@ -736,11 +735,10 @@ def test_an_unknown_style_is_refused(job_with_fixtures):
     assert any("style" in e and "argile, trait" in e for e in errors), errors
 
 
-def test_an_illustration_without_tag_is_refused(job_with_fixtures):
+def test_an_illustration_without_tag_is_accepted(job_with_fixtures):
     put_illustrations(job_with_fixtures, [1], tag=None)
     errors = plan_check.check_plan(job_with_fixtures)
-    assert any(e.startswith("Partie 1, scène 2 : ") and "« tag » manquante" in e and "si elle n'a pas pu être générée" in e
-               for e in errors), errors
+    assert not any("tag" in e for e in errors), errors
 
 
 def test_an_illustration_with_an_empty_tag_is_refused(job_with_fixtures):
@@ -779,3 +777,17 @@ def test_a_failing_capability_never_breaks_check(job_with_fixtures, monkeypatch)
 def test_a_plan_without_illustration_never_asks_the_machine(job_with_fixtures, monkeypatch):
     monkeypatch.setattr(illustration, "capability", lambda: (_ for _ in ()).throw(AssertionError("appelé")))
     assert plan_check.check_plan(job_with_fixtures) == []
+
+
+def test_number_screen_limit_grows_with_the_video():
+    assert plan_check.number_screen_limit(100) == 6
+    assert plan_check.number_screen_limit(180) == 6
+    assert plan_check.number_screen_limit(240) == 8
+    assert plan_check.number_screen_limit(300) == 10
+
+
+def test_too_many_number_screens_are_refused():
+    scenes = [{"type": "counter" if i % 2 else "image"} for i in range(16)]
+    errors = plan_check._number_errors(scenes, "Partie 1", 180)
+    assert len(errors) == 1 and "8 écrans de chiffres" in errors[0] and "6 au plus" in errors[0]
+    assert plan_check._number_errors(scenes, "Partie 1", 240) == []

@@ -1,4 +1,5 @@
 import math
+import re
 from pathlib import Path
 
 from ideo import config, illustration, openverse, photo, scene_schema, speed, voice
@@ -483,6 +484,55 @@ def _check_accent(part: dict, where: str, errors: list[str]) -> None:
         errors.append(f"{where} : « accent » ({accent!r}) doit apparaître dans « title » ({title!r}). Choisis un mot du titre.")
 
 
+TEXT_SCREENS = frozenset({"key-title", "mascot", "stamp", "object-state", "versus", "stack-list"})
+ACT_KICKER = re.compile(r"^\s*(actes?|acts?|chapitres?|chapters?|parties|partie|parts?)\s+[\w]+\s*(:|$)", re.IGNORECASE)
+STAMP_MIN_WORDS = 4
+MAX_TIMELINES = 1
+NUMBER_SCREENS = frozenset({"counter", "shape-diagram", "timeline"})
+MIN_NUMBER_SCREENS = 6
+SECONDS_PER_NUMBER_SCREEN = 30
+
+
+def number_screen_limit(seconds: float) -> int:
+    return max(MIN_NUMBER_SCREENS, round(seconds / SECONDS_PER_NUMBER_SCREEN))
+
+
+def _number_errors(scenes: list, where: str, seconds: float) -> list[str]:
+    found = [k for k, scene in enumerate(scenes, 1) if isinstance(scene, dict) and scene.get("type") in NUMBER_SCREENS]
+    limit = number_screen_limit(seconds)
+    if len(found) <= limit:
+        return []
+    return [f"{where} : {len(found)} écrans de chiffres ou de dates (counter, shape-diagram, timeline : scènes "
+            f"{', '.join(map(str, found))}), {limit} au plus pour cette durée. Le spectateur ne suit plus : garde les montants "
+            "et les dates qui font l'histoire, dis les autres dans les « say » sur des images, ou réunis deux montants "
+            "dans un seul shape-diagram."]
+
+
+def _flow_errors(scenes: list, where: str) -> list[str]:
+    errors = []
+    kinds = [scene.get("type") if isinstance(scene, dict) else None for scene in scenes]
+    for k in range(1, len(kinds)):
+        if kinds[k] in TEXT_SCREENS and kinds[k - 1] in TEXT_SCREENS:
+            errors.append(f"{where}, scène {k + 1} : deux écrans de texte seul de suite ({kinds[k - 1]} puis {kinds[k]}). "
+                          "Intercale une photo, une illustration, un chiffre sur document, une citation ou un schéma, ou fusionne les deux scènes.")
+    timelines = [k for k, kind in enumerate(kinds, 1) if kind == "timeline"]
+    if len(timelines) > MAX_TIMELINES:
+        errors.append(f"{where} : {len(timelines)} scènes « timeline » (scènes {', '.join(map(str, timelines))}), une seule par vidéo. "
+                      "Réunis les dates dans une seule frise, ou dis-les dans les « say » sur d'autres visuels.")
+    for k, scene in enumerate(scenes, 1):
+        if not isinstance(scene, dict) or not isinstance(scene.get("props"), dict):
+            continue
+        kicker = scene["props"].get("kicker")
+        if isinstance(kicker, str) and ACT_KICKER.match(kicker):
+            errors.append(f"{where}, scène {k} : pas de numéro d'acte dans « kicker » ({kicker!r}). Garde seulement le titre court "
+                          "(« Les tableaux ») ou une date.")
+        text = scene["props"].get("text")
+        if scene.get("type") == "stamp" and isinstance(text, str) and len(text.split()) < STAMP_MIN_WORDS:
+            errors.append(f"{where}, scène {k} : le tampon {text!r} ne se comprend pas seul. Écris une phrase complète de "
+                          f"{STAMP_MIN_WORDS} mots au moins, avec un verbe ou un sujet (« PAYÉ EN MOINS D'UN MOIS », « LE MÊME COMPTE SAOUDIEN »).")
+    return errors
+
+
 def _check_part(part, index: int, ctx: dict, errors: list[str]) -> tuple[list, float | None]:
     where = f"Partie {index}"
     if not isinstance(part, dict):
@@ -499,28 +549,19 @@ def _check_part(part, index: int, ctx: dict, errors: list[str]) -> tuple[list, f
     else:
         state["seconds"] += estimate_seconds(hook, ctx["lang"])
         _check_dash([hook], where, errors)
-    question = part.get("question")
-    if not isinstance(question, str) or not question.strip():
-        errors.append(f"{where} : la « question » au spectateur est manquante. Écris une question courte et engageante sur le sujet, "
-                      "qui termine la vidéo, par exemple « Et toi, dans quelle position tu dors ? ».")
-    else:
-        state["seconds"] += estimate_seconds(question, ctx["lang"])
-        _check_dash([question], where, errors)
-        if not question.rstrip().endswith("?"):
-            errors.append(f"{where} : la « question » doit finir par un point d'interrogation, c'est une question posée au spectateur.")
+    if any(isinstance(part.get(key), str) and part[key].strip() for key in ("question", "jeu_question")):
+        errors.append(f"{where} : plus de question de fin : retire « question » et finis sur la dernière scène.")
     if isinstance(part.get("title"), str):
         _check_dash([part["title"]], where, errors)
     _check_tag(part, "jeu_hook", where, errors)
-    _check_tag(part, "jeu_question", where, errors)
-    for field in ("title", "hook", "question"):
+    for field in ("title", "hook"):
         if isinstance(part.get(field), str):
             error = scene_schema.cap_error(where, field, part[field], scene_schema.PART_CAPS[field])
             if error:
                 errors.append(error)
     _check_accent(part, where, errors)
-    _check_channel([("title", part.get("title")), ("hook", hook), ("question", question)], where, ctx, errors)
+    _check_channel([("title", part.get("title")), ("hook", hook)], where, ctx, errors)
     _check_copy(hook, where, "hook", ctx, errors, state)
-    _check_copy(question, where, "question", ctx, errors, state)
     scenes = part.get("scenes")
     if not isinstance(scenes, list) or not scenes:
         errors.append(f"{where} : « scenes » doit être une liste d'au moins une scène.")
@@ -530,6 +571,7 @@ def _check_part(part, index: int, ctx: dict, errors: list[str]) -> tuple[list, f
     for k, scene in enumerate(scenes, 1):
         _check_scene(scene, f"{where}, scène {k}", ctx, errors, state)
     errors.extend(_illustration_errors(scenes, where, ctx))
+    errors.extend(_flow_errors(scenes, where))
     held = [k for k, scene in enumerate(scenes, 1) if isinstance(scene, dict) and scene.get("suspense") is True]
     if held[:1] == [1]:
         errors.append(f"{where}, scène 1 : pas de « suspense » sur la première scène, l'accroche vient d'être dite. Retire-le.")
@@ -544,6 +586,7 @@ def _check_part(part, index: int, ctx: dict, errors: list[str]) -> tuple[list, f
     if not state["usable"]:
         return state["clips"], None
     total = round(state["seconds"])
+    errors.extend(_number_errors(scenes, where, state["seconds"]))
     note = ""
     if state["unresolved"]:
         note = f" (sans la durée de {state['unresolved']} extrait(s) source non résolu(s), corrige-les d'abord)"

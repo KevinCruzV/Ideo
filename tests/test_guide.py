@@ -38,7 +38,7 @@ def guide_example() -> dict:
 def guide_job(tmp_path):
     job = tmp_path / "job"
     job.mkdir()
-    for name in ("words.json", "sfx.json", "info.json", "lang.txt", "transcript_compact.md"):
+    for name in ("words.json", "sfx.json", "info.json", "lang.txt", "transcript_compact.md", "illustrations.json"):
         shutil.copy(FIXTURE / name, job / name)
     (job / "plan.json").write_text(json.dumps(guide_example(), ensure_ascii=False), encoding="utf-8")
     return job
@@ -105,6 +105,8 @@ def all_example_scenes() -> list[dict]:
 
 @pytest.mark.parametrize("scene", all_example_scenes(), ids=lambda s: s["type"] + ":" + s["src"])
 def test_first_item_is_in_the_first_sentence(scene):
+    if not scene["items"]:
+        return
     first = SENTENCE_END.split(scene["say"])[0]
     assert plan_check.find_span(first.split(), scene["items"][0]["on"]) is not None, (first, scene["items"][0])
 
@@ -215,7 +217,7 @@ def test_guide_dropped_the_replaced_lines():
 ENDING_RULES = {
     "fin1": "une seule phrase dit ce que l'histoire change ou ce qu'on en retient",
     "fin2": "reprend en miroir la promesse ou l'image de l'accroche",
-    "fin3": "Préfère une question où le spectateur doit prendre parti",
+    "fin3": "une phrase en pointe tirée de la source, jamais une formule vague ni une question",
     "fin4": "pas de point d'exclamation, pas de formule enthousiaste de clôture",
     "fin5": "ouvre la suivante par un rappel de 5 à 10 secondes",
     "fin6": "une même courte phrase de clôture peut revenir à la fin de toutes les vidéos d'une série",
@@ -236,11 +238,11 @@ def test_guide_duration_advice_and_no_subscribe_call():
     assert plan_check.OUTRO_SECONDS == 2.7
 
 
-def test_guide_says_the_illustration_tag_is_required():
+def test_guide_says_the_illustration_tag_only_points_at_an_object():
     text = GUIDE.read_text(encoding="utf-8")
     row = next(l for l in text.splitlines() if l.startswith("| `illustration` |"))
-    assert "`tag`* [28 caractères]" in row
-    assert "si elle n'a pas pu être générée" in row
+    assert "`tag` [28 caractères]" in row
+    assert "jamais pour un groupe" in row
 
 
 def test_guide_says_place_photos_alternate_frame_and_full_screen():

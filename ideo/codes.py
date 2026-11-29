@@ -36,7 +36,7 @@ LESSONS = {
     "barres-sans-unite": "Donne toujours un unit à un shape-diagram en barres, par exemple Md$ ou %.",
     "compteur-sujet-grave": "Pas de compteur animé pour des morts ou un drame : prends un stamp ou un key-title sobre.",
     "compteur-sans-unite": "Quand le say parle de pourcentage, mets unit sur le counter, par exemple %.",
-    "fin-en-question": "Finis la vidéo par la réponse à l'accroche, jamais par une question.",
+    "fin-en-question": "Finis la vidéo sur une phrase en pointe tirée de la source (ironie sèche, retournement), jamais par une question.",
     "meme-type-suite": "Ne mets pas deux scènes du même type de suite : alterne les types.",
     "trop-de-mascot": "Garde 4 scènes mascot au plus par vidéo.",
     "trop-de-key-title": "Garde au plus un key-title toutes les 6 scènes.",

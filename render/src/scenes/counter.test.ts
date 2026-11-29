@@ -1,3 +1,4 @@
+import { FIELD_W, LEDGER_MAX, LEDGER_PAD, LEDGER_W, ledgerEm, ledgerSize } from "./Ledger";
 import { describe, expect, test } from "vitest";
 import { layout } from "../theme";
 import { brandEm, counterLayout, formatCount, numberIn } from "./Counter";
@@ -41,10 +42,11 @@ describe("mise en page du compteur", () => {
     expect(counterLayout("12").size).toBe(320);
   });
 
-  test("le bloc est centré sur toute la largeur utile", () => {
-    const { left, width } = counterLayout("42");
-    const center = layout.safeCenterX + (left + width / 2 - (layout.contentLeft + layout.contentRight) / 2) * layout.safeScale;
-    expect(Math.abs(center - (layout.safeLeft + layout.width - layout.safeRight) / 2)).toBeLessThanOrEqual(6);
+  test("le montant tient dans la feuille, même long", () => {
+    for (const text of ["42 €", "717 500 €", "1 234 567 890 €"]) {
+      expect(ledgerSize([text]) * ledgerEm(text)).toBeLessThanOrEqual(LEDGER_W - 2 * LEDGER_PAD - FIELD_W);
+    }
+    expect(ledgerSize(["42 €"])).toBeLessThanOrEqual(LEDGER_MAX);
   });
 
   test("le format français garde les espaces entre les milliers", () => {

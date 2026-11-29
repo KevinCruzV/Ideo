@@ -231,7 +231,7 @@ def tree_text(root):
 def test_voice_part_with_elevenlabs_writes_script_words_and_costs(eleven_job, server):
     job = eleven_job
     paths = voice.voice_part(job, 1)
-    assert len(paths) == 7 and len(server.requests) == 7
+    assert len(paths) == 6 and len(server.requests) == 6
     info = common.load_json(job / "parts" / "01" / "voice-info.json")
     plan = common.load_json(job / "plan.json")
     total = sum(len(t) for _, t in voice.segments(plan, plan["parts"][0]))
@@ -286,7 +286,7 @@ def test_at_most_one_retry_and_only_under_080(eleven_job, server, monkeypatch):
 
     monkeypatch.setattr(voice, "retranscribe", fake)
     voice.voice_part(eleven_job, 1)
-    assert len(server.requests) == 7
+    assert len(server.requests) == 6
     server.requests.clear()
     import shutil
 
@@ -295,7 +295,7 @@ def test_at_most_one_retry_and_only_under_080(eleven_job, server, monkeypatch):
 
     monkeypatch.setattr(voice.fidelity, "similarity", lambda a, b: next(scores))
     voice.voice_part(eleven_job, 1, pay=True)
-    assert len(server.requests) == 8
+    assert len(server.requests) == 7
     quality = common.load_json(eleven_job / "parts" / "01" / "voice-quality.json")
     assert quality["seg_00_hook"] == 0.3
     info = common.load_json(eleven_job / "parts" / "01" / "voice-info.json")
@@ -308,7 +308,7 @@ def test_an_added_word_triggers_one_retry_and_is_flagged_when_it_stays(eleven_jo
     monkeypatch.setattr(voice, "retranscribe", lambda wav, lang, log=None: [{"w": texts[Path(wav).stem] + " tout", "s": 0.0, "e": 1.0}]
                         if Path(wav).stem == "seg_01" else [{"w": texts[Path(wav).stem], "s": 0.0, "e": 1.0}])
     voice.voice_part(eleven_job, 1)
-    assert len(server.requests) == 8
+    assert len(server.requests) == 7
     quality = common.load_json(eleven_job / "parts" / "01" / "voice-quality.json")
     assert quality["seg_01"] == eleven.ADDED_WORD_SCORE < 0.80
     assert quality["seg_02"] > 0.9
@@ -321,7 +321,7 @@ def test_failure_falls_back_to_the_online_voice_and_says_so(eleven_job, server, 
     monkeypatch.setattr(voice, "get_backend", lambda log=None: fake_backend)
     voice.voice_part(eleven_job, 1)
     info = common.load_json(eleven_job / "parts" / "01" / "voice-info.json")
-    assert info["engine"] == "edge" and "quota" in info["fallback"] and len(fake_backend.calls) == 7
+    assert info["engine"] == "edge" and "quota" in info["fallback"] and len(fake_backend.calls) == 6
     assert KEY not in tree_text(eleven_job)
 
 
@@ -432,7 +432,7 @@ def test_produce_line_carries_the_character_count(produce_job, server, monkeypat
     assert cli.main(["produce", str(job)]) == 0
     line = capsys.readouterr().out.strip().splitlines()[0]
     assert f" ; Voix : ElevenLabs, {total} caractères" in line and KEY not in line
-    assert len(server.requests) == 7
+    assert len(server.requests) == 6
 
 
 def test_produce_line_says_the_fallback(produce_job, server, monkeypatch, capsys):
@@ -506,7 +506,7 @@ def test_a_paid_voice_drops_the_hook_and_pitch_files_left_by_the_local_voice(ele
     out_dir = eleven_job / "parts" / "01"
     out_dir.mkdir(parents=True, exist_ok=True)
     common.save_json(out_dir / "voice-hook.json", {"passed": False, "failed": ["fidelity"], "takes": 12})
-    common.save_json(out_dir / "voice-prosody.json", {"seg_00_hook": 1.2, "seg_01": 1.4, "seg_99_outro": 1.9})
+    common.save_json(out_dir / "voice-prosody.json", {"seg_00_hook": 1.2, "seg_01": 1.4, "seg_02": 1.9})
     voice.voice_part(eleven_job, 1)
     assert not (out_dir / "voice-hook.json").exists()
     assert not (out_dir / "voice-prosody.json").exists()

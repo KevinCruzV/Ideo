@@ -15,8 +15,7 @@ def set_next_part(job):
 def test_voice_part_creates_one_wav_per_segment(job_with_plan, fake_backend, fake_whisper):
     paths = voice.voice_part(job_with_plan, 1, backend=fake_backend)
     names = [p.name for p in paths]
-    assert names == ["seg_00_hook.wav", "seg_01.wav", "seg_02.wav", "seg_03.wav", "seg_04.wav", "seg_05.wav",
-                     "seg_99_outro.wav"]
+    assert names == ["seg_00_hook.wav", "seg_01.wav", "seg_02.wav", "seg_03.wav", "seg_04.wav", "seg_05.wav"]
     assert all(p.parent == job_with_plan / "parts" / "01" for p in paths)
     assert all(p.with_suffix(".words.json").exists() for p in paths)
     hook = common.load_json(paths[0].with_suffix(".words.json"))
@@ -31,14 +30,15 @@ def test_voice_part_texts_and_lang(job_with_plan, fake_backend, fake_whisper):
     part = plan["parts"][0]
     assert fake_backend.calls[0][:2] == (voice.hookvoice.shape(part["hook"], "fr"), "fr")
     assert fake_backend.calls[1][0] == part["scenes"][0]["say"]
-    assert fake_backend.calls[-1][0] == "Et toi, tu relis tes cours ou tu les oublies ?"
+    assert fake_backend.calls[-1][0] == part["scenes"][-1]["say"]
     assert all(lang == "fr" for _, lang in fake_whisper)
 
 
-def test_voice_part_ends_on_the_question_whatever_the_series(job_with_plan, fake_backend, fake_whisper):
+def test_voice_part_ends_on_the_last_scene_whatever_the_series(job_with_plan, fake_backend, fake_whisper):
     set_next_part(job_with_plan)
     voice.voice_part(job_with_plan, 1, backend=fake_backend)
-    assert fake_backend.calls[-1][0] == "Et toi, tu relis tes cours ou tu les oublies ?"
+    plan = common.load_json(job_with_plan / "plan.json")
+    assert fake_backend.calls[-1][0] == plan["parts"][0]["scenes"][-1]["say"]
     assert not any("abonne" in call[0].lower() for call in fake_backend.calls)
 
 
@@ -46,15 +46,15 @@ def test_voice_part_skips_existing_segments(job_with_plan, fake_backend, fake_wh
     voice.voice_part(job_with_plan, 1, backend=fake_backend)
     first = len(fake_backend.calls)
     voice.voice_part(job_with_plan, 1, backend=fake_backend)
-    assert len(fake_backend.calls) == first == 7
-    assert len(fake_whisper) == 7
+    assert len(fake_backend.calls) == first == 6
+    assert len(fake_whisper) == 6
 
 
 def test_voice_part_regenerates_segment_missing_words(job_with_plan, fake_backend, fake_whisper):
     paths = voice.voice_part(job_with_plan, 1, backend=fake_backend)
     paths[2].with_suffix(".words.json").unlink()
     voice.voice_part(job_with_plan, 1, backend=fake_backend)
-    assert len(fake_backend.calls) == 8
+    assert len(fake_backend.calls) == 7
 
 
 def test_voice_part_uses_plan_language(job_with_plan, fake_backend, fake_whisper):
@@ -63,7 +63,7 @@ def test_voice_part_uses_plan_language(job_with_plan, fake_backend, fake_whisper
     common.save_json(job_with_plan / "plan.json", plan)
     voice.voice_part(job_with_plan, 1, backend=fake_backend)
     assert {c[1] for c in fake_backend.calls} == {"de"}
-    assert fake_backend.calls[-1][0] == "Et toi, tu relis tes cours ou tu les oublies ?"
+    assert fake_backend.calls[-1][0] == plan["parts"][0]["scenes"][-1]["say"]
     assert all(lang == "de" for _, lang in fake_whisper)
 
 
@@ -382,16 +382,16 @@ def test_segments_without_numbers_have_nothing_stale(job_with_plan, fake_backend
     assert voice.stale(job_with_plan, 1) == []
 
 
-def test_the_last_segment_is_the_question_alone_without_a_call_to_subscribe(job_with_plan):
+def test_an_old_plan_with_a_question_still_ends_on_it_alone(job_with_plan):
     plan = common.load_json(job_with_plan / "plan.json")
+    plan["parts"][0]["question"] = "Et toi, tu relis tes cours ou tu les oublies ?"
     segments = voice.segments(plan, plan["parts"][0])
     assert segments[-1] == ("seg_99_outro", "Et toi, tu relis tes cours ou tu les oublies ?")
     assert not any("abonne" in text.lower() for _, text in segments)
 
 
-def test_old_plan_without_question_ends_on_the_last_scene(job_with_plan):
+def test_a_plan_without_question_ends_on_the_last_scene(job_with_plan):
     plan = common.load_json(job_with_plan / "plan.json")
-    plan["parts"][0].pop("question")
     assert [name for name, _ in voice.segments(plan, plan["parts"][0])][-1] == "seg_05"
 
 

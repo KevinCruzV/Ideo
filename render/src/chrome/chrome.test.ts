@@ -51,8 +51,8 @@ describe("ponctuation isolée", () => {
 
 describe("carton de chapitre", () => {
   test("le libellé et le titre viennent du kicker, dans n'importe quelle langue", () => {
-    expect(cardParts("Acte 3 : ce que ça révèle")).toEqual({ label: "Acte 3", title: "Ce que ça révèle" });
-    expect(cardParts("Act 2: the rules")).toEqual({ label: "Act 2", title: "The rules" });
+    expect(cardParts("Acte 3 : ce que ça révèle")).toEqual({ label: "", title: "Ce que ça révèle" });
+    expect(cardParts("Act 2: the rules")).toEqual({ label: "", title: "The rules" });
     expect(cardParts("Le dénouement")).toEqual({ label: "", title: "Le dénouement" });
   });
 });

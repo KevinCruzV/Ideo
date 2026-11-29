@@ -199,7 +199,7 @@ def test_review_stops_after_three_emissions_and_is_recorded(job):
 
 
 def test_clean_plan_has_no_findings_and_records_nothing(job):
-    ok = plan_of(*[scene(props={"text": "T", "picto": ["globe", "sun", "moon", "leaf"][i]}, kind="stamp" if i % 2 else "quote",
+    ok = plan_of(*[scene(props={"text": "T", "picto": ["globe", "sun", "moon", "leaf"][i]}, kind="stamp" if i % 2 else ("image" if i == 0 else "quote"),
                          say="En 1991 le bloc de l'Est s'est effondré proprement." if i == 0 else
                          ["Alors le monde a changé de visage pour tous.", "Voici la suite de cette longue histoire commune."][i % 2])
                   for i in range(4)])
@@ -509,3 +509,13 @@ def test_vingt_cinq_scenes_par_minute_ne_sont_pas_hachees(job):
     assert only(plan_of(*[scene() for _ in range(70)]), job, "rythme haché", seconds=120)
 
 
+
+
+def test_too_many_people_are_flagged_but_scale_with_length(job):
+    cards = [scene(kind="person-card", props={"name": f"Personne {i}"}, say="Une personne de plus dans cette histoire.") for i in range(5)]
+    fillers = [scene(kind="image", props={"query": "x"}, say="Une autre scène qui raconte la suite des faits.") for _ in range(5)]
+    lines = review.relire(job, plan_of(*cards, *fillers), 120)
+    assert any("5 personnes" in line for line in lines)
+    many = [scene(kind="image", props={"query": "x"}, say="Une autre scène qui raconte la suite des faits.") for _ in range(45)]
+    review.reset(job)
+    assert not any("personnes présentées" in line for line in review.relire(job, plan_of(*cards, *many), 300))

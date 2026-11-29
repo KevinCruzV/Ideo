@@ -4,8 +4,8 @@ import pytest
 
 from ideo import assemble, common, plan_check
 
-DURATIONS = [0.8, 1.0, 1.0, 1.0, 1.0, 0.6, 0.8]
-NAMES = ["seg_00_hook", "seg_01", "seg_02", "seg_03", "seg_04", "seg_05", "seg_99_outro"]
+DURATIONS = [0.8, 1.0, 1.0, 1.0, 1.0, 0.6]
+NAMES = ["seg_00_hook", "seg_01", "seg_02", "seg_03", "seg_04", "seg_05"]
 
 
 def wav_info(path):
@@ -42,17 +42,17 @@ def test_assemble_inserts_quote_and_sfx_clips_and_writes_offsets(job_with_voice_
     assert [o["seg"] for o in offsets] == NAMES
     for o, d in zip(offsets[:-1], DURATIONS[:-1]):
         assert o["end"] - o["start"] == pytest.approx(d, abs=0.05)
-    assert offsets[-1]["end"] - offsets[-1]["start"] == pytest.approx(DURATIONS[-1] + assemble.TAIL, abs=0.05)
+    assert offsets[-1]["end"] == pytest.approx(offsets[-1]["clip"]["end"] + assemble.CLIP_PAD + assemble.TAIL, abs=0.05)
     starts = [o["start"] for o in offsets]
     assert starts[:4] == pytest.approx([0.0, 1.4, 2.7, 4.0], abs=0.05)
-    assert starts[4:] == pytest.approx([8.0, 9.3, 16.27], abs=0.05)
+    assert starts[4:] == pytest.approx([8.0, 9.9], abs=0.05)
     sfx = offsets[3]["clip"]
     assert sfx["kind"] == "sfx"
     assert sfx["start"] == pytest.approx(5.25, abs=0.05) and sfx["end"] - sfx["start"] == pytest.approx(2.5, abs=0.05)
     quote = offsets[5]["clip"]
     assert quote["kind"] == "quote"
-    assert quote["start"] == pytest.approx(10.15, abs=0.05) and quote["end"] - quote["start"] == pytest.approx(4.92, abs=0.05)
-    assert [o["clip"] for i, o in enumerate(offsets) if i not in (3, 5)] == [None] * 5
+    assert quote["start"] == pytest.approx(10.75, abs=0.05) and quote["end"] - quote["start"] == pytest.approx(4.92, abs=0.05)
+    assert [o["clip"] for i, o in enumerate(offsets) if i not in (3, 5)] == [None] * 4
     assert total == pytest.approx(offsets[-1]["end"], abs=0.05)
 
 
@@ -206,7 +206,18 @@ def test_temps_d_arret_avant_la_question_de_fin():
     names = ["seg_00_hook", "seg_01", "seg_02", "seg_99_outro"]
     assert assemble._gap(names, 3, {}, False) == assemble.GAP_QUESTION
     assert assemble.GAP_QUESTION >= 1.0
+    assert assemble._gap(names, 2, {}, False) == assemble.GAP_LAST
+    assert assemble.GAP_LAST > assemble.GAP_SCENE
+    longer = ["seg_00_hook", "seg_01", "seg_02", "seg_03", "seg_99_outro"]
+    assert assemble._gap(longer, 2, {}, False) == assemble.GAP_SCENE
+
+
+def test_temps_d_arret_avant_la_derniere_scene_sans_question():
+    names = ["seg_00_hook", "seg_01", "seg_02", "seg_03"]
+    assert assemble._gap(names, 3, {}, False) == assemble.GAP_LAST
+    assert assemble._gap(names, 3, {}, True) == pytest.approx(assemble.GAP_LAST - assemble.CLIP_PAD)
     assert assemble._gap(names, 2, {}, False) == assemble.GAP_SCENE
+    assert assemble._gap(["seg_00_hook", "seg_01"], 1, {}, False) == assemble.GAP_HOOK
 
 
 def test_a_tense_scene_follows_almost_without_pause():

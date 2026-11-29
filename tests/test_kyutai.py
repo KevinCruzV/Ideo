@@ -190,7 +190,7 @@ def test_all_segments_to_redo_share_one_call_per_pass(kyutai, job_with_plan, mon
     texts.update(script_words(job_with_plan))
     voice.voice_part(job_with_plan, 1, backend=voice.KyutaiBackend(job_with_plan / "logs" / "v.log"))
     ids = [[r["id"] for r in call["requests"]] for call in kyutai.calls]
-    assert len(ids) == 3 and len(ids[0]) == 7
+    assert len(ids) == 3 and len(ids[0]) == 6
     assert ids[1] == ["seg_01", "seg_03", "seg_04"] and ids[2] == ["seg_03"]
 
 
@@ -217,6 +217,9 @@ def test_temperature_rises_pass_after_pass(kyutai, job_with_plan, monkeypatch):
 
 
 def test_outro_needs_2_4_and_the_hook_is_chosen_among_takes(kyutai, job_with_plan, monkeypatch):
+    plan = common.load_json(job_with_plan / "plan.json")
+    plan["parts"][0]["question"] = "Et toi, tu relis tes cours ou tu les oublies ?"
+    common.save_json(job_with_plan / "plan.json", plan)
     ids, _ = run_part(kyutai, job_with_plan, monkeypatch, pitch={"seg_00_hook": [2.2, 2.5], "seg_99_outro": [2.3, 2.45], "seg_01": [2.2]})
     assert len(ids) == 2 and ids[1] == ["seg_99_outro"]
 

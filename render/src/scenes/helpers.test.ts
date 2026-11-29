@@ -3,7 +3,7 @@ import { biggestIndex, cleanItems, initials, listRows, photoSource, str, strList
 import { fitText, splitKey, textWidth } from "../text/fit";
 import { cellAts } from "./IconGrid";
 import { rowSize } from "./Rows";
-import { QUOTE_SIZE } from "./Quote";
+import { quoteSize } from "./Quote";
 import { CAPTION_FONT } from "../chrome/Captions";
 import { layout } from "../theme";
 import { fadeOf } from "./Fade";
@@ -61,7 +61,7 @@ describe("taille des lignes", () => {
   });
 
   test("une citation s'affiche plus gros que les sous-titres", () => {
-    expect(QUOTE_SIZE * layout.safeScale).toBeGreaterThan(CAPTION_FONT);
+    expect(quoteSize("x".repeat(200)) * layout.safeScale).toBeGreaterThan(CAPTION_FONT);
   });
 });
 

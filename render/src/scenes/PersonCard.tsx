@@ -3,6 +3,7 @@ import { AbsoluteFill } from "remotion";
 import { JohnDoe } from "../docu/JohnDoe";
 import { FaceFrame, faceBox, faceCenter } from "../docu/FaceFrame";
 import { Photo } from "../docu/Photo";
+import { Grain } from "../docu/Grain";
 import { DOCU } from "../docu/tokens";
 import { fitText } from "../text/fit";
 import { BRAND_WIDE, fonts, layout } from "../theme";
@@ -20,6 +21,8 @@ const SHEET_GAP = 24;
 const ROLE_GAP = 18;
 const NAME_LEAD = 1.1;
 const ROLE_LEAD = 1.25;
+export const UNKNOWN_SHEET = 440;
+export const UNKNOWN_TOP = 430;
 
 export const personBlock = (name: string, role: string) => {
   const nameFit = fitText(name.toUpperCase(), { maxWidth: WIDTH / BRAND_WIDE, maxLines: 1, max: 88, min: 28, prefer: true });
@@ -77,13 +80,39 @@ export const PersonCard: React.FC<SceneProps> = ({ props, items, from, to }) => 
   );
 
   if (!photo) {
-    const sheetH = Math.min(PHOTO_H, top - SHEET_GAP);
+    const center = { ...nameStyle, textAlign: "center" as const };
     return (
       <AbsoluteFill style={{ background: DOCU.bg }}>
-        <Fade at={photoAt} style={{ position: "absolute", left: 0, top: 0, width: layout.width, height: sheetH }}>
-          <JohnDoe width={layout.width} height={sheetH} plate={personPlate(props)} />
+        <Grain />
+        <Fade
+          at={photoAt}
+          style={{
+            position: "absolute",
+            left: layout.safeCenterX - UNKNOWN_SHEET / 2,
+            top: UNKNOWN_TOP,
+            width: UNKNOWN_SHEET,
+            height: UNKNOWN_SHEET,
+            boxSizing: "border-box",
+            border: `6px solid ${DOCU.accent}`,
+            boxShadow: "0 30px 70px rgba(0,0,0,.6)",
+          }}
+        >
+          <JohnDoe width={UNKNOWN_SHEET - 12} height={UNKNOWN_SHEET - 12} plate={personPlate(props)} />
         </Fade>
-        <div style={{ position: "absolute", left: layout.safeLeft, width: WIDTH, top, height }}>{block}</div>
+        <div style={{ position: "absolute", left: layout.safeLeft, width: WIDTH, top: UNKNOWN_TOP + UNKNOWN_SHEET + 44, textAlign: "center" }}>
+          <Fade at={nameAt} style={center}>
+            {nameFit.lines.map((l, i) => (
+              <div key={i}>{l}</div>
+            ))}
+          </Fade>
+          {role ? (
+            <Fade at={roleAt} style={{ ...roleStyle, textAlign: "center" }}>
+              {roleFit.lines.map((l, i) => (
+                <div key={i}>{l}</div>
+              ))}
+            </Fade>
+          ) : null}
+        </div>
       </AbsoluteFill>
     );
   }

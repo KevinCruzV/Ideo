@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, Sequence, staticFile } from "remotion";
+import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { SegmentAudioContext, SfxWave } from "./chrome/AudioWave";
 import { CLICK_FRAMES, CLICK_VOLUME, ClicksContext } from "./docu/Clicks";
 import { Background } from "./chrome/Background";
@@ -11,8 +11,25 @@ import { hookFrameType } from "./scenes/Hook";
 import { resolveScene } from "./scenes/registry";
 import { SceneFrame } from "./scenes/SceneFrame";
 import { Timeline } from "./types";
+import { backdropCues, dissolveIn, sceneSpan } from "./docu/flow";
+
+const Dissolve: React.FC<{ index: number; children: React.ReactNode }> = ({ index, children }) => {
+  const frame = useCurrentFrame();
+  return <AbsoluteFill style={{ opacity: dissolveIn(frame, index) }}>{children}</AbsoluteFill>;
+};
+
+export const END_FADE = 36;
+
+export const endFade = (frame: number, total: number): number =>
+  Math.min(1, Math.max(0, (frame - (total - END_FADE)) / (END_FADE - 6)));
+
+const EndFade: React.FC<{ total: number }> = ({ total }) => {
+  const opacity = endFade(useCurrentFrame(), total);
+  return opacity > 0 ? <AbsoluteFill style={{ background: "#000", opacity }} /> : null;
+};
 
 export const Short: React.FC<Timeline> = (timeline) => {
+  const cues = backdropCues(timeline.segments);
   return (
     <AbsoluteFill>
       <Background />
@@ -21,20 +38,23 @@ export const Short: React.FC<Timeline> = (timeline) => {
         const Scene = resolveScene(segment);
         const props = segment.props && typeof segment.props === "object" ? segment.props : {};
         const duration = Math.max(1, segment.to - segment.from);
+        const span = sceneSpan(timeline.segments, i);
         const beats = localBeats(segment.beats, segment.from, segment.to);
         const kicker = str(props.kicker);
         return (
-          <Sequence key={`${segment.kind}-${i}`} from={segment.from} durationInFrames={duration} layout="none">
+          <Sequence key={`${segment.kind}-${i}`} from={segment.from} durationInFrames={span} layout="none">
+            <Dissolve index={i}>
               <SegmentAudioContext.Provider value={segment.audio && Array.isArray(segment.audio.levels) ? { kind: segment.audio.kind, start: segment.audio.from - segment.from, levels: segment.audio.levels } : null}>
               <ClicksContext.Provider value={(segment.clicks ?? []).map((c) => c - segment.from)}>
               <BeatsContext.Provider value={beats}>
-              <SceneFrame props={props} type={segment.kind === "scene" ? segment.type : hookFrameType(props)} span={duration}>
+              <SceneFrame props={props} type={segment.kind === "scene" ? segment.type : hookFrameType(props)} cue={cues[i]} from={segment.from} opensAct={segment.break === true && kicker !== ""}>
                 <Scene props={props} items={segment.type === "object-state" ? cleanItems(segment.items) : earlyItems(cleanItems(segment.items), segment.from)} from={segment.from} to={segment.to} />
               </SceneFrame>
               </BeatsContext.Provider>
               </ClicksContext.Provider>
               </SegmentAudioContext.Provider>
             {segment.break === true && kicker ? <ChapterCard text={kicker} duration={duration} photo={actPhoto(timeline.segments, i)} /> : null}
+            </Dissolve>
           </Sequence>
         );
       })}
@@ -53,6 +73,7 @@ export const Short: React.FC<Timeline> = (timeline) => {
         )),
       )}
       <Captions groups={timeline.captions} />
+      <EndFade total={timeline.durationInFrames} />
     </AbsoluteFill>
   );
 };
