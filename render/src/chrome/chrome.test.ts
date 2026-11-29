@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { CAPTION_FONT, CAPTION_LINE_CHARS, captionLines, captionTokens, captionWord } from "./Captions";
-import { actPhoto, cardParts } from "./ChapterCard";
+import { actPhoto, CARD_SCRIM, cardParts, cardScrim } from "./ChapterCard";
 import { content, layout, safeWindow } from "../theme";
 
 describe("chrome", () => {
@@ -69,5 +69,14 @@ describe("carton d'acte sur photo", () => {
   test("sans photo dans l'acte, le carton reste sur fond noir", () => {
     const segments = [seg({}, true), seg({ to: 3 }), seg({ photo: "photo-a.jpg" }, true)];
     expect(actPhoto(segments, 0)).toBeNull();
+  });
+});
+
+describe("carton de début d'acte", () => {
+  test("il cache entièrement une scène de texte et laisse voir une photo", () => {
+    expect(cardScrim("key-title")).toBe(1);
+    expect(cardScrim("counter")).toBe(1);
+    expect(cardScrim("image")).toBe(CARD_SCRIM);
+    expect(cardScrim("illustration")).toBe(CARD_SCRIM);
   });
 });

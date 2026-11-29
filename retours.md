@@ -169,7 +169,7 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
 - [ ] [2026-11-29] (N6Thgwh8nR0) Un écran de phrase seule sur fond noir fait vide, même avec le surlignage orange.
 - [ ] [2026-11-29] (N6Thgwh8nR0) Il manque trois types de scènes documentaires : coupure de presse (une de journal, article surligné), photo d’archive de l’événement, document original présenté comme pièce à conviction.
 - [ ] [2026-11-29] (N6Thgwh8nR0) ideo photo a renvoyé le portrait d’un autre Fernando Pereira : vérifier que la photo trouvée est la bonne personne.
-- [ ] [2026-11-29] (N6Thgwh8nR0) Le carton de début d’acte (kicker en grand) se superpose au texte d’un key-title ou au document d’un counter pendant la première seconde : les deux textes se chevauchent.
+- [x] [2026-11-29] (N6Thgwh8nR0) Le carton de début d’acte (kicker en grand) se superpose au texte d’un key-title ou au document d’un counter pendant la première seconde : les deux textes se chevauchent.
 
 ## Défauts détectés
 

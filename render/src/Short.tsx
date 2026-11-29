@@ -55,7 +55,7 @@ export const Short: React.FC<Timeline> = (timeline) => {
               </BeatsContext.Provider>
               </ClicksContext.Provider>
               </SegmentAudioContext.Provider>
-            {segment.break === true && kicker ? <ChapterCard text={kicker} duration={duration} photo={actPhoto(timeline.segments, i)} /> : null}
+            {segment.break === true && kicker ? <ChapterCard text={kicker} duration={duration} photo={actPhoto(timeline.segments, i)} type={segment.kind === "scene" ? segment.type : undefined} /> : null}
             </Dissolve>
           </Sequence>
         );
