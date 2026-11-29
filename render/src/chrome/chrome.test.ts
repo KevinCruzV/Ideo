@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { CAPTION_FONT, CAPTION_LINE_CHARS, captionLines, captionTokens, captionWord } from "./Captions";
-import { actPhoto, CARD_SCRIM, cardParts, cardScrim } from "./ChapterCard";
+import { actPhoto, CARD_PAD, CARD_SCRIM, cardFit, cardParts, cardScrim } from "./ChapterCard";
+import { unboundedEm } from "../text/unbounded";
 import { content, layout, safeWindow } from "../theme";
 
 describe("chrome", () => {
@@ -54,6 +55,14 @@ describe("carton de chapitre", () => {
     expect(cardParts("Acte 3 : ce que ça révèle")).toEqual({ label: "", title: "Ce que ça révèle" });
     expect(cardParts("Act 2: the rules")).toEqual({ label: "", title: "The rules" });
     expect(cardParts("Le dénouement")).toEqual({ label: "", title: "Le dénouement" });
+  });
+
+  test("chaque ligne du titre tient entre les marges, mesurée dans sa police", () => {
+    const room = layout.width - 2 * CARD_PAD;
+    for (const title of ["Le commanditaire", "Les faux époux", "L'enquête", "Ce que ça révèle", "Les conséquences internationales"]) {
+      const fit = cardFit(title);
+      for (const line of fit.lines) expect(unboundedEm(line) * fit.size).toBeLessThanOrEqual(room);
+    }
   });
 });
 

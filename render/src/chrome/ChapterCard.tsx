@@ -2,14 +2,15 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import { photoSource } from "../scenes/coerce";
 import { DOCU } from "../docu/tokens";
-import { fitText } from "../text/fit";
+import { fitText, textWidth } from "../text/fit";
+import { unboundedEm } from "../text/unbounded";
 import { ACT_LABEL, splitLabel } from "../scenes/coerce";
 import { fonts, layout } from "../theme";
 import { BLEED_TYPES } from "../scenes/SceneFrame";
 
 export const CARD_MAX = 45;
 export const CARD_SHARE = 0.45;
-const CARD_PAD = 110;
+export const CARD_PAD = 110;
 export const CARD_SIZE = 104;
 
 type ActSegment = { props?: unknown; break?: boolean };
@@ -36,8 +37,18 @@ export const cardParts = (kicker: string): { label: string; title: string } => {
   return { label: shown, title: rest.charAt(0).toUpperCase() + rest.slice(1) };
 };
 
-export const cardFit = (text: string) =>
-  fitText(text, { maxWidth: layout.width - 2 * CARD_PAD, maxLines: 3, max: CARD_SIZE, min: 56 });
+const CARD_MIN = 56;
+
+export const cardFit = (text: string) => {
+  const room = layout.width - 2 * CARD_PAD;
+  const real = unboundedEm(text);
+  const scale = real > 0 ? Math.min(1, textWidth(text, 1) / real) : 1;
+  const fit = fitText(text, { maxWidth: room * scale, maxLines: 3, max: CARD_SIZE, min: CARD_MIN });
+  const widest = Math.max(0, ...fit.lines.map(unboundedEm));
+  let size = fit.size;
+  while (size > 2 && widest * size > room) size -= 2;
+  return { size, lines: fit.lines };
+};
 
 export const CARD_SCRIM = 0.62;
 
