@@ -14,7 +14,6 @@ import { ShapeDiagram } from "./ShapeDiagram";
 import { StackList } from "./StackList";
 import { Stamp } from "./Stamp";
 import { Timeline } from "./Timeline";
-import { Versus } from "./Versus";
 import { MapScene } from "./MapScene";
 import { BodyScene } from "./BodyScene";
 import { Artwork } from "./Artwork";
@@ -36,7 +35,6 @@ export type SceneType =
   | "object-state"
   | "shape-diagram"
   | "mascot"
-  | "versus"
   | "map"
   | "body"
   | "artwork"
@@ -65,7 +63,6 @@ export const SCENES: Record<SceneType, React.FC<SceneProps>> = {
   "object-state": ObjectState,
   "shape-diagram": ShapeDiagram,
   mascot: Mascot,
-  versus: Versus,
   map: MapScene,
   body: BodyScene,
   artwork: Artwork,

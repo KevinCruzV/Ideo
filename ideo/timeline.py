@@ -19,7 +19,7 @@ FIRST_ITEM_FRAMES = 9
 UNCAPPED = frozenset({"object-state"})
 VARIED = frozenset({"stamp", "counter"})
 BACKDROP_TYPES = frozenset({"counter", "shape-diagram", "quote", "stamp", "key-title", "fact-chips", "stack-list",
-                            "timeline", "object-state", "mascot", "versus"})
+                            "timeline", "object-state", "mascot"})
 VARIANTS = 3
 SENTENCE_END = (".", "!", "?", "…")
 CLOSERS = "»”\"')]"

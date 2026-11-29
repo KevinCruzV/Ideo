@@ -600,23 +600,12 @@
       "from": 1700,
       "to": 1800,
       "props": {
-        "left": "Les États-Unis d'Amériqu",
-        "right": "L'Union soviétique russe",
-        "left_picto": "rocket",
-        "right_picto": "satellite",
+        "text": "Les États-Unis d'Amérique face à l'Union soviétique russe",
+        "accent": "face à",
         "kicker": "Révolution des œillets à Lis"
       },
-      "items": [
-        {
-          "el": "left",
-          "at": 1704
-        },
-        {
-          "el": "right",
-          "at": 1740
-        }
-      ],
-      "type": "versus"
+      "items": [],
+      "type": "key-title"
     },
     {
       "kind": "scene",

@@ -8,7 +8,7 @@ from ideo.textmatch import SPLIT, anchor_text, closest_passage, copied_tokens, f
 
 SCENE_TYPES = frozenset({
     "key-title", "person-card", "fact-chips", "stack-list", "counter", "timeline",
-    "icon-grid", "stamp", "quote", "object-state", "shape-diagram", "mascot", "versus", "map", "body", "artwork", "image", "board", "illustration",
+    "icon-grid", "stamp", "quote", "object-state", "shape-diagram", "mascot", "map", "body", "artwork", "image", "board", "illustration",
 })
 MAX_PARTS = 8
 MAX_SCENES = 80
@@ -309,7 +309,9 @@ def _check_scene(scene, where: str, ctx: dict, errors: list[str], part_state: di
         part_state["usable"] = False
         return
     kind = scene.get("type")
-    if not isinstance(kind, str) or kind not in SCENE_TYPES:
+    if kind == "versus":
+        errors.append(f"{where} : le type versus n'existe plus. Deux valeurs à comparer : un shape-diagram ; deux camps ou deux époques : deux scènes qui se suivent, chacune avec sa photo.")
+    elif not isinstance(kind, str) or kind not in SCENE_TYPES:
         errors.append(f"{where} : type inconnu « {kind} ». Types possibles : {', '.join(sorted(SCENE_TYPES))}.")
     say = _text_field(scene, "say", where, errors)
     if say is None:
@@ -484,7 +486,7 @@ def _check_accent(part: dict, where: str, errors: list[str]) -> None:
         errors.append(f"{where} : « accent » ({accent!r}) doit apparaître dans « title » ({title!r}). Choisis un mot du titre.")
 
 
-TEXT_SCREENS = frozenset({"key-title", "mascot", "stamp", "object-state", "versus", "stack-list"})
+TEXT_SCREENS = frozenset({"key-title", "mascot", "stamp", "object-state", "stack-list"})
 ACT_KICKER = re.compile(r"^\s*(actes?|acts?|chapitres?|chapters?|parties|partie|parts?)\s+[\w]+\s*(:|$)", re.IGNORECASE)
 STAMP_MIN_WORDS = 4
 MAX_TIMELINES = 1

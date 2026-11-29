@@ -578,54 +578,30 @@
       "from": 1870,
       "to": 1970,
       "props": {
-        "left": "États-Unis",
-        "right": "Union soviétique",
-        "left_picto": "rocket",
-        "right_picto": "satellite",
-        "kicker": "Guerre froide"
+        "text": "Deux camps face à face",
+        "accent": "face à face"
       },
-      "items": [
-        {
-          "el": "left",
-          "at": 1874
-        },
-        {
-          "el": "right",
-          "at": 1894
-        }
-      ],
+      "items": [],
       "beats": [
         1930,
         1954
       ],
-      "type": "versus"
+      "type": "key-title"
     },
     {
       "kind": "scene",
       "from": 1970,
       "to": 2070,
       "props": {
-        "left": "États-Unis",
-        "right": "Union soviétique",
-        "left_picto": "flag:us",
-        "right_picto": "flag:su",
-        "kicker": "1947"
+        "text": "Deux camps face à face",
+        "accent": "face à face"
       },
-      "items": [
-        {
-          "el": "left",
-          "at": 1974
-        },
-        {
-          "el": "right",
-          "at": 2000
-        }
-      ],
+      "items": [],
       "beats": [
         2030,
         2054
       ],
-      "type": "versus"
+      "type": "key-title"
     },
     {
       "kind": "scene",

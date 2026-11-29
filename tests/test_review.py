@@ -235,19 +235,6 @@ def test_three_word_names_are_bare_too(job):
     assert not only(plan_of(scene(kind="stack-list", props={"items": ["Les États Unis d'Amérique", "Un long nom"]})), job, "noms nus")
 
 
-def test_more_than_two_versus_scenes(job):
-    many = plan_of(*[scene(kind="versus" if i % 2 else "stamp", props={"left": "a", "right": "b"} if i % 2 else {"text": "t"})
-                     for i in range(10)])
-    found = [c for c, _ in review.coded(many, job, 120) if c == "trop-de-versus"]
-    assert found
-    three = plan_of(*[scene(kind="versus" if i % 3 == 1 else "stamp", props={"left": "a", "right": "b"} if i % 3 == 1 else {"text": "t"})
-                      for i in range(9)])
-    assert "trop-de-versus" in [c for c, _ in review.coded(three, job, 120)]
-    two = plan_of(*[scene(kind="versus" if i % 3 == 1 else "stamp", props={"left": "a", "right": "b"} if i % 3 == 1 else {"text": "t"})
-                    for i in range(6)])
-    assert "trop-de-versus" not in [c for c, _ in review.coded(two, job, 120)]
-
-
 def test_counter_without_unit_when_say_talks_percent(job):
     for say in ["La part atteint vingt pour cent de la richesse mondiale totale.", "La part atteint 20 % de la richesse mondiale totale."]:
         assert only(plan_of(scene(kind="counter", say=say, props={"to": 20})), job, "compteur sans unité"), say
