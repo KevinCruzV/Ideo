@@ -3,18 +3,13 @@
 Une règle par ligne, au format `- [AAAA-MM-JJ] règle`. Le skill relit ces leçons avant d'écrire un plan : ajoute-les avec `python -m ideo learn "<leçon>"`.
 
 - [2026-11-25] (auto:say-trop-long) Coupe tout say de plus de 14 mots en deux scènes.
-- [2026-11-26] Sur une scène versus, mets un chiffre ou une photo de chaque côté : jamais deux colonnes de texte seules.
 - [2026-11-26] Une comparaison entre enseignes ou produits s’annonce d’abord (« Comparons le même panier ») et reste nuancée : cite aussi des produits équivalents au prix proche.
-- [2026-11-26] Ne finis pas une phrase du say sur un mot très court (« plus », « là ») : la voix y remonte le ton.
 - [2026-11-26] (auto:items-groupes-debut) Ancre le dernier item d'une scène sur un mot de la dernière phrase du say, pas tous au début.
 - [2026-11-26] (auto:plan-invalide) Relis le message de check et corrige exactement ce qu'il demande avant de relancer.
 - [2026-11-26] (auto:ia-majuscules) N'écris pas de mot en majuscules dans un say, sauf un sigle courant (OTAN, BRICS, ONU).
 - [2026-11-26] (auto:liste-nue) N'écris jamais une liste de simples noms : ajoute un chiffre ou un détail à chaque entrée, ou prends une photo, un chiffre ou une citation.
 - [2026-11-26] (auto:premier-element-tardif) Ancre le premier item sur un mot du début du say, ou ajoute un kicker.
-- [2026-11-26] Ne prends une scène body que pour parler du corps (posture, organe, santé) ; pour des métiers ou des tâches, prends une liste de tâches (fact-chips, stack-list) ou une photo, un chiffre ou une citation.
-- [2026-11-26] Ne prends un object-state (balance, bocal, écran) que si la scène parle vraiment de cet objet, jamais un téléphone pour une comparaison ; sinon une liste, une photo ou un chiffre précis, pour varier les vidéos.
 - [2026-11-26] Nomme et explique tout avant de t’en servir : « signer un contrat d’enregistrement », pas « il ne peut pas signer » ; « achat compensatoire » expliqué en quelques mots, pas « achat inutile ».
-- [2026-11-26] Titre de couverture choc (« X ou Y, qui … le plus ? »), jamais plat ; l’accroche le reprend tel quel, le title peut le raccourcir à 40 caractères.
 - [2026-11-26] (auto:annee-sans-kicker) Dès qu'un say donne une année, mets cette date dans le kicker de la scène.
 - [2026-11-26] Ne dis jamais « l’auteur » ou « le présentateur » dans le say : un avis de la source se dit comme un pari ou une prédiction, sans dire qui le dit.
 - [2026-11-27] Dans un say, sujet et verbe en tête, complément après (« Ces podcasteurs lâchent Trump, lassés par ses tarifs ») : un long complément avant le sujet fait marquer une pause bizarre à la voix.

@@ -52,7 +52,7 @@ Récit d'histoire, de complot, d'horreur ou d'enquête (fraude, affaire judiciai
 - L'accroche est dite sur la première photo du plan qui ne montre pas la personne principale, sous-titres seulement, pas de grand texte.
 - Série : finis une partie sur un point resté ouvert (pas un suspense gratuit), et ouvre la suivante par un rappel de 5 à 10 secondes de ce qui s'est passé avant, sans nouvelle accroche à formule.
 - Histoire, fait divers, horreur ou biographie : pas de question, mais « Voici l'histoire de... » ou une phrase choc complète (« Il a fait croire à tout un pays qu'il était innocent »).
-- Couverture : le `title` de la partie s'écrit sur la photo de la personne principale (première `person-card` avec `photo`) s'il y en a une, sinon sur fond noir. Le mot `accent` du `title`, recopié exactement, y est surligné. Pour une histoire, le sujet dans le `title`. Biographie en plusieurs parties : l'accroche et le `title` de chaque partie suivent « L'histoire de X, partie N : sous-titre », sous-titre choc qui ne révèle pas la fin.
+- Couverture : le `title` de la partie s'écrit sur la photo de la personne principale (première `person-card` avec `photo`) s'il y en a une, sinon sur fond noir. Le mot `accent` du `title`, recopié exactement, y est surligné. Pour une histoire, le sujet dans le `title`.
 
 `accent` (facultatif) : le mot du titre à surligner sur la couverture, 40 caractères au plus, présent tel quel dans `title`. Un seul mot ou groupe court, celui qui porte le sujet (« peur » dans « Pourquoi l'État a peur des influenceurs »).
 
@@ -125,8 +125,6 @@ Recopie exactement les noms de props et de `el`. * = obligatoire ; omets une pro
 - `kicker` [28 caractères], tous types : étiquette visible dès la première image : date, lieu ou nom de l'acte ("1991", "Irak, 2003", "Acte 2 : les BRICS"). Sur une photo, un `kicker` qui contient une année s'écrit en gros en haut à droite.
 - `source` [40 caractères], tous types : d'où vient le fait, écrit en petit en bas de l'écran (« Selon l'acte de vente », « Expertise judiciaire, 2009 »), quand la source nomme le document ou l'organisme. Jamais la chaîne ni ses journalistes.
 - `kicker` n'est pas un `el` : jamais dans `items`.
-
-`key-title` : son `text` ne recopie pas le `say` (écran « +12 € », pas toute la phrase) ; sinon prends un autre type.
 
 `person-card` : biographie ou histoire, la personne principale a une seule `person-card` (pas une par acte) ; ne répète ni son nom ni sa photo.
 
