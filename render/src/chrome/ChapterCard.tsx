@@ -1,6 +1,5 @@
 import React from "react";
-import { Img, staticFile, useCurrentFrame } from "remotion";
-import { Grain } from "../docu/Grain";
+import { useCurrentFrame } from "remotion";
 import { photoSource } from "../scenes/coerce";
 import { DOCU } from "../docu/tokens";
 import { fitText } from "../text/fit";
@@ -39,38 +38,35 @@ export const cardParts = (kicker: string): { label: string; title: string } => {
 export const cardFit = (text: string) =>
   fitText(text, { maxWidth: layout.width - 2 * CARD_PAD, maxLines: 3, max: CARD_SIZE, min: 56 });
 
-export const ChapterCard: React.FC<{ text: string; duration: number; photo?: string | null }> = ({ text, duration, photo }) => {
+export const CARD_SCRIM = 0.62;
+
+export const ChapterCard: React.FC<{ text: string; duration: number; photo?: string | null }> = ({ text, duration }) => {
   const frame = useCurrentFrame();
   const length = cardLength(duration);
   if (frame >= length) return null;
   const parts = cardParts(text);
   const fit = cardFit(parts.title);
+  const fade = Math.min(1, (length - frame) / 8);
   return (
     <div
       style={{
         position: "absolute",
         inset: 0,
-        background: DOCU.bg,
+        background: `rgba(13,15,18,${CARD_SCRIM})`,
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
+        alignItems: "center",
+        textAlign: "center",
         padding: `0 ${CARD_PAD}px`,
+        opacity: fade,
       }}
     >
-      {photo ? (
-        <>
-          <Img
-            src={staticFile(photo)}
-            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: "grayscale(.8) brightness(.38)" }}
-          />
-          <Grain />
-        </>
-      ) : null}
       {parts.label ? <div style={{ position: "relative", color: DOCU.mute, fontFamily: fonts.text, fontWeight: 500, fontSize: 36, marginBottom: 28 }}>{parts.label}</div> : null}
       {fit.lines.map((line, i) => (
         <div
           key={`card-${i}`}
-          style={{ position: "relative", color: DOCU.ink, fontFamily: fonts.brand, fontWeight: 600, fontSize: fit.size, lineHeight: 1.1, whiteSpace: "nowrap" }}
+          style={{ position: "relative", color: DOCU.ink, fontFamily: fonts.brand, fontWeight: 600, fontSize: fit.size, lineHeight: 1.1, whiteSpace: "nowrap", textShadow: "0 4px 30px rgba(0,0,0,.8)" }}
         >
           {line}
         </div>

@@ -85,7 +85,7 @@ const Source: React.FC<{ text: string; bleed: boolean; top?: number; center?: bo
 
 export const SceneFrame: React.FC<{ props: Record<string, unknown>; type?: string; cue?: BackdropCue | null; from?: number; opensAct?: boolean; children: React.ReactNode }> = ({ props, type, cue = null, from = 0, opensAct = false, children }) => {
   const bleed = frameScale(type) === 1;
-  const kicker = opensAct ? "" : stripAct(str(props.kicker));
+  const kicker = opensAct || sourceInside(type, props) ? "" : stripAct(str(props.kicker));
   const source = sourceInside(type, props) ? "" : str(props.source).slice(0, 40);
   const dated = bleed && kicker !== "" && bigDate(kicker);
   return (

@@ -9,38 +9,28 @@ export const PAPER_MUTE = "#6b665d";
 const PAPER_GRAIN =
   "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .22  0 0 0 .22 0'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>\")";
 
-export const KRAFT = "#a9824f";
-
-export const Redacted: React.FC<{ widths: number[]; height?: number }> = ({ widths, height = 30 }) => (
-  <div style={{ display: "flex", flexDirection: "column", gap: height * 0.55 }}>
+export const Redacted: React.FC<{ widths: number[]; height?: number }> = ({ widths, height = 26 }) => (
+  <div style={{ display: "flex", flexDirection: "column", gap: height * 0.6 }}>
     {widths.map((w, i) => (
-      <div key={`bar-${i}`} style={{ width: `${w}%`, height, background: "#121110", transform: `skewX(${i % 2 ? -2 : 1.5}deg)` }} />
+      <div key={`bar-${i}`} style={{ width: `${w}%`, height, background: "#141312" }} />
     ))}
   </div>
 );
 
-export const Folder: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div style={{ position: "relative", padding: "38px 26px 26px 26px" }}>
-    <div
-      style={{
-        position: "absolute",
-        inset: 0,
-        background: KRAFT,
-        backgroundImage: PAPER_GRAIN,
-        transform: "rotate(2.4deg)",
-        boxShadow: "0 30px 80px rgba(0,0,0,.7)",
-      }}
-    >
-      <div style={{ position: "absolute", left: 40, top: -34, width: 230, height: 40, background: KRAFT, backgroundImage: PAPER_GRAIN }} />
-    </div>
-    <div style={{ position: "relative" }}>{children}</div>
-  </div>
+export const DoubleRule: React.FC<{ color?: string }> = ({ color = PAPER_INK }) => (
+  <div style={{ borderTop: `3px solid ${color}`, borderBottom: `1px solid ${color}`, height: 5, margin: "18px 0 26px" }} />
 );
+
+export const PUSH = 0.05;
+
+export const pushScale = (frame: number, span: number): number => 1 + PUSH * Math.min(1, Math.max(0, frame / Math.max(1, span)));
+
+const SCAN_EDGES = "radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(40,32,20,.22) 100%)";
 
 export const Paper: React.FC<{ width: number; tilt?: number; padding?: number; style?: React.CSSProperties; children: React.ReactNode }> = ({
   width,
-  tilt = -1.2,
-  padding = 56,
+  tilt = -0.6,
+  padding = 64,
   style,
   children,
 }) => (
@@ -51,10 +41,11 @@ export const Paper: React.FC<{ width: number; tilt?: number; padding?: number; s
       boxSizing: "border-box",
       padding,
       background: PAPER,
-      backgroundImage: PAPER_GRAIN,
+      backgroundImage: `${SCAN_EDGES}, ${PAPER_GRAIN}`,
       color: PAPER_INK,
       transform: `rotate(${tilt}deg)`,
-      boxShadow: "0 30px 80px rgba(0,0,0,.65), 0 4px 14px rgba(0,0,0,.5)",
+      boxShadow: "0 24px 60px rgba(0,0,0,.7)",
+      filter: "contrast(1.04)",
       ...style,
     }}
   >

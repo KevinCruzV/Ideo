@@ -60,7 +60,6 @@ export const Illustration: React.FC<SceneProps> = ({ props, items, from, to }) =
     );
   }
 
-  const recon = reconLabel(str(props.style));
   const motion = drift(frame, to - from, num(props.drift) ?? 0, ILLUSTRATION_DRIFT);
   return (
     <AbsoluteFill style={{ background: DOCU.bg, overflow: "hidden" }}>
@@ -70,24 +69,6 @@ export const Illustration: React.FC<SceneProps> = ({ props, items, from, to }) =
       />
       <AbsoluteFill style={{ background: bottomGradient(55) }} />
       <Grain />
-      {recon ? (
-        <div
-          style={{
-            position: "absolute",
-            right: layout.safeRight - 40,
-            top: layout.captionTop / 2,
-            transform: "translate(50%, -50%) rotate(-90deg)",
-            whiteSpace: "nowrap",
-            fontFamily: fonts.text,
-            fontWeight: 600,
-            fontSize: RECON_SIZE,
-            letterSpacing: 4,
-            color: DOCU.mute,
-          }}
-        >
-          {recon}
-        </div>
-      ) : null}
       {tag ? (
         <Fade
           at={tagAt}

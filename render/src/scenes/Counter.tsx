@@ -55,6 +55,7 @@ export const Counter: React.FC<SceneProps> = ({ props, items, from, to }) => {
       lines={[{ label: str(props.label), value: shown, widest, at: 0 }]}
       circled={0}
       circleAt={Math.min(duration - 10, runAt + runFor + 2)}
+      span={duration}
     />
   );
 };

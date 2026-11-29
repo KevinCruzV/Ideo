@@ -2,7 +2,7 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import { useSegmentAudio } from "../chrome/AudioWave";
 import { Icon } from "../docu/Icons";
-import { Folder, Paper, PAPER_INK, PAPER_MUTE, Redacted } from "../docu/Paper";
+import { DoubleRule, Paper, PAPER_INK, pushScale, Redacted } from "../docu/Paper";
 import { DOCU } from "../docu/tokens";
 import { fonts } from "../theme";
 import { str } from "./coerce";
@@ -122,35 +122,31 @@ const AudioCard: React.FC<{ text: string; parts: QuoteParts; textAt: number; tag
   );
 };
 
-const DocumentCard: React.FC<{ text: string; tag: string; textAt: number }> = ({ text, tag, textAt }) => {
+const DocumentCard: React.FC<{ text: string; tag: string; textAt: number; span: number }> = ({ text, tag, textAt, span }) => {
   const frame = useCurrentFrame();
   return (
-    <Folder>
-    <Paper width={BOX_W - 72} padding={64} tilt={1.1}>
-      <div
-        style={{
-          fontFamily: fonts.type,
-          fontWeight: 700,
-          fontSize: 34,
-          letterSpacing: 2,
-          textTransform: "uppercase",
-          color: PAPER_MUTE,
-          paddingBottom: 22,
-          marginBottom: 34,
-          borderBottom: `3px dashed ${PAPER_MUTE}`,
-        }}
-      >
-        {tag}
-      </div>
-      <Redacted widths={[92, 64]} />
-      <div style={{ height: 30 }} />
-      <div style={{ fontFamily: fonts.type, fontWeight: 400, fontSize: quoteSize(text) * 0.9, lineHeight: 1.35, color: PAPER_INK, opacity: frame >= textAt ? 1 : 0 }}>
-        <span style={{ background: "linear-gradient(transparent 12%, rgba(201,83,63,.34) 12%, rgba(201,83,63,.34) 92%, transparent 92%)" }}>« {text} »</span>
-      </div>
-      <div style={{ height: 30 }} />
-      <Redacted widths={[78, 96, 41]} />
-    </Paper>
-    </Folder>
+    <div style={{ transform: `scale(${pushScale(frame, span)})` }}>
+      <Paper width={BOX_W - 20} padding={64}>
+        <div style={{ fontFamily: fonts.type, fontWeight: 700, fontSize: 32, letterSpacing: 2, textTransform: "uppercase", color: PAPER_INK }}>{tag}</div>
+        <DoubleRule />
+        <Redacted widths={[92, 64, 80]} height={20} />
+        <div style={{ height: 34 }} />
+        <div style={{ fontFamily: fonts.type, fontWeight: 400, fontSize: quoteSize(text) * 0.82, lineHeight: 1.45, color: PAPER_INK, opacity: frame >= textAt ? 1 : 0 }}>
+          <span
+            style={{
+              textDecorationLine: "underline",
+              textDecorationColor: DOCU.accent,
+              textDecorationThickness: 5,
+              textUnderlineOffset: 10,
+            }}
+          >
+            {text}
+          </span>
+        </div>
+        <div style={{ height: 34 }} />
+        <Redacted widths={[78, 96, 41]} height={20} />
+      </Paper>
+    </div>
   );
 };
 
@@ -161,7 +157,7 @@ export const Quote: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const tagAt = items.some((i) => i.el === "speaker") ? enterFor("speaker", items, from, to) : textAt;
   return (
     <Column props={props} valign="center">
-      {parts.view === "document" ? <DocumentCard text={text} tag={parts.tag} textAt={textAt} /> : <AudioCard text={text} parts={parts} textAt={textAt} tagAt={tagAt} />}
+      {parts.view === "document" ? <DocumentCard text={text} tag={parts.tag} textAt={textAt} span={Math.max(1, to - from)} /> : <AudioCard text={text} parts={parts} textAt={textAt} tagAt={tagAt} />}
     </Column>
   );
 };

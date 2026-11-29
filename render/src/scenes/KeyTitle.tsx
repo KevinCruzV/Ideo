@@ -39,7 +39,7 @@ export const KeyTitle: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const textAt = Math.min(enterFor("text", items, from, to), enterFor("accent", items, from, to));
   return (
     <Column props={props} valign="center">
-      <div style={{ fontFamily: fonts.brand, fontWeight: 700, fontSize: keyTitleSize(text, BOX_W, parts ? parts.mark : undefined), lineHeight: 1.16, color: DOCU.ink }}>
+      <div style={{ fontFamily: fonts.brand, fontWeight: 700, fontSize: keyTitleSize(text, BOX_W, parts ? parts.mark : undefined), lineHeight: 1.16, color: DOCU.ink, textAlign: "center" }}>
         {parts ? (
           <>
             <FadeSpan at={textAt}>{parts.before}</FadeSpan>

@@ -90,6 +90,7 @@ export const ShapeDiagram: React.FC<SceneProps> = ({ props, items, from, to }) =
         lines={texts.map((text, i) => ({ label: perRow ? labels[i] : "", value: text, widest: text, at: ats[i] }))}
         circled={circled}
         circleAt={Math.min(Math.max(1, to - from) - 10, ats[circled] + 8)}
+        span={Math.max(1, to - from)}
       />
     );
   }
