@@ -46,6 +46,12 @@ export const Stamp: React.FC<SceneProps> = ({ props, items, from, to }) => {
           style={{
             transform: `rotate(${STAMP_TILT}deg) scale(${motion.scale})`,
             opacity: motion.opacity,
+            background: "rgba(13,15,18,.82)",
+            boxShadow: "0 0 60px 30px rgba(13,15,18,.6)",
+          }}
+        >
+        <div
+          style={{
             border: `10px solid ${DOCU.accent}`,
             outline: `4px solid ${DOCU.accent}`,
             outlineOffset: 10,
@@ -66,6 +72,7 @@ export const Stamp: React.FC<SceneProps> = ({ props, items, from, to }) => {
           }}
         >
           {text}
+        </div>
         </div>
       </div>
     </Column>
