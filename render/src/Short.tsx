@@ -4,6 +4,8 @@ import { SegmentAudioContext, SfxWave } from "./chrome/AudioWave";
 import { CLICK_FRAMES, CLICK_VOLUME, ClicksContext } from "./docu/Clicks";
 import { Background } from "./chrome/Background";
 import { Captions } from "./chrome/Captions";
+import { Watermark } from "./chrome/Watermark";
+import { END_CARD, EndCard } from "./chrome/EndCard";
 import { actPhoto, ChapterCard } from "./chrome/ChapterCard";
 import { BeatsContext, localBeats } from "./scenes/beats";
 import { cleanItems, earlyItems, str } from "./scenes/coerce";
@@ -21,7 +23,7 @@ const Dissolve: React.FC<{ index: number; children: React.ReactNode }> = ({ inde
 export const END_FADE = 36;
 
 export const endFade = (frame: number, total: number): number =>
-  Math.min(1, Math.max(0, (frame - (total - END_FADE)) / (END_FADE - 6)));
+  Math.min(1, Math.max(0, (frame - (total - END_CARD - END_FADE)) / (END_FADE - 6)));
 
 const EndFade: React.FC<{ total: number }> = ({ total }) => {
   const opacity = endFade(useCurrentFrame(), total);
@@ -73,7 +75,9 @@ export const Short: React.FC<Timeline> = (timeline) => {
         )),
       )}
       <Captions groups={timeline.captions} />
+      <Watermark text={timeline.watermark} />
       <EndFade total={timeline.durationInFrames} />
+      {timeline.endCard ? <EndCard total={timeline.durationInFrames} text={timeline.endCard.text} accent={timeline.endCard.accent} watermark={timeline.watermark} /> : null}
     </AbsoluteFill>
   );
 };

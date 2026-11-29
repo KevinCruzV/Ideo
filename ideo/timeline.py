@@ -447,6 +447,7 @@ def _build(job: Path, n: int, total: int) -> Path:
     images_seen = 0
     resolved = {key: _with_illustration(_with_photo(scene, staged), job, out_dir) for key, scene in scenes.items()}
     backdrops = dict(zip(resolved, _backdrops(list(resolved.values()))))
+    backdrops.update({key: scene["fond"] for key, scene in scenes.items() if isinstance(scene.get("fond"), str)})
     opening = _opening_picture(list(resolved.values()))
     if opening:
         first_photo = opening
@@ -515,6 +516,7 @@ def _build(job: Path, n: int, total: int) -> Path:
         "lang": lang,
         "audio": "part.wav",
         "watermark": common.WATERMARK,
+        "endCard": {"text": i18n.t("end_card", lang), "accent": i18n.t("end_card_accent", lang)},
         "chapter": {"part": n, "total": total, "title": part["title"], "label": i18n.t("part_label", lang)},
         "segments": segments,
         "captions": captions,

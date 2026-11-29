@@ -22,6 +22,13 @@ const ROLE_GAP = 18;
 const NAME_LEAD = 1.1;
 const ROLE_LEAD = 1.25;
 export const UNKNOWN_SHEET = 440;
+export const FACE_TOP = 300;
+export const MAX_DROP = 240;
+
+export const photoDrop = (face: unknown, photoSize: unknown): number => {
+  const box = faceBox(face, PHOTO_FRAME, "cover", photoSize);
+  return box ? Math.round(Math.min(MAX_DROP, Math.max(0, FACE_TOP - box.top))) : 0;
+};
 export const UNKNOWN_TOP = 430;
 
 export const personBlock = (name: string, role: string) => {
@@ -122,14 +129,15 @@ export const PersonCard: React.FC<SceneProps> = ({ props, items, from, to }) => 
   const photoSize = props.photo_size;
   const framed = faceBox(face, PHOTO_FRAME, "cover", photoSize) !== null;
   const center = framed ? faceCenter(face, PHOTO_FRAME, "cover", photoSize) : null;
+  const drop = photoDrop(face, photoSize);
 
   return (
     <AbsoluteFill style={{ background: DOCU.bg }}>
-      <Fade at={photoAt} style={{ position: "absolute", left: 0, top: 0, width: layout.width, height: PHOTO_H, overflow: "hidden" }}>
+      <Fade at={photoAt} style={{ position: "absolute", left: 0, top: drop, width: layout.width, height: PHOTO_H, overflow: "hidden" }}>
         <Photo src={photo} from={from} to={to} seed={seed} {...(center ? { focus: `${center.x}px ${center.y}px` } : {})} />
       </Fade>
       {framed ? (
-        <FaceFrame face={face} photoSize={photoSize} frame={PHOTO_FRAME} name={nameText} role={role} at={nameAt} from={from} to={to} seed={seed} />
+        <FaceFrame face={face} photoSize={photoSize} frame={PHOTO_FRAME} name={nameText} role={role} at={nameAt} from={from} to={to} seed={seed} drop={drop} />
       ) : (
         <div style={{ position: "absolute", left: layout.safeLeft, width: WIDTH, top, height }}>{block}</div>
       )}

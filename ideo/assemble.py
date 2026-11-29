@@ -20,7 +20,7 @@ GAP_SUSPENSE = 2.0
 GAP_QUESTION = 1.4
 GAP_LAST = 0.9
 CLIP_PAD = 0.25
-TAIL = 2.5
+TAIL = 4.5
 FADE = 0.08
 QUOTE_WINDOW = 90.0
 QUOTE_MARGIN = 0.15
@@ -94,7 +94,7 @@ def _read_wav(path: Path) -> bytes:
         raise common.IdeoError(f"{Path(path).name} est illisible : {err}") from err
 
 
-def _voice_pcm(out_dir: Path, name: str) -> bytes:
+def _voice_pcm(out_dir: Path, name: str, soften: bool = False, clean_start: bool = False) -> bytes:
     pcm = _read_wav(out_dir / f"{name}.wav")
     words = out_dir / f"{name}.words.json"
     try:
@@ -103,7 +103,12 @@ def _voice_pcm(out_dir: Path, name: str) -> bytes:
         return pcm
     if not timed:
         return pcm
-    gated = pacing.gate_breaths(pacing.drop_tail_fragment(np.frombuffer(pcm, dtype="<i2")), timed)
+    raw = pacing.drop_tail_fragment(np.frombuffer(pcm, dtype="<i2"))
+    if clean_start:
+        raw = pacing.drop_head_fragment(raw)
+    gated = pacing.gate_breaths(raw, timed)
+    if soften:
+        gated = pacing.soften_end(gated)
     return gated.astype("<i2").tobytes()
 
 
@@ -219,6 +224,9 @@ def _gap(names: list[str], index: int, scenes: dict, after_clip: bool) -> float:
         return GAP_SUSPENSE - CLIP_PAD if after_clip else GAP_SUSPENSE
     if scene and scene.get("break") is True:
         return GAP_BREAK - CLIP_PAD if after_clip else GAP_BREAK
+    before = scenes.get(names[index - 1]) if index > 0 else None
+    if before and before.get("type") == "stamp" and names[index] != "seg_99_outro":
+        return GAP_BREAK - CLIP_PAD if after_clip else GAP_BREAK
     if index > 0 and names[index - 1] == "seg_00_hook" and names[index] != "seg_99_outro" and not after_clip:
         return GAP_HOOK
     if scene and scene.get("tension") is True:
@@ -284,7 +292,8 @@ def _assemble(job: Path, n: int) -> Path:
                 if gap > 0:
                     chunks.append(_silence(gap))
                     cursor += gap
-            pcm = _voice_pcm(out_dir, name)
+            flags = scenes.get(name) or {}
+            pcm = _voice_pcm(out_dir, name, flags.get("fondu_fin") is True, flags.get("coupe_debut") is True)
             entry = {"seg": name, "start": cursor, "end": cursor + _seconds(pcm), "clip": None}
             chunks.append(pcm)
             cursor = entry["end"]

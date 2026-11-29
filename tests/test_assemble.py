@@ -1,4 +1,5 @@
 import wave
+import wave
 
 import pytest
 
@@ -173,6 +174,44 @@ def test_paid_voice_breaths_are_muted_at_assembly_without_touching_the_segments(
     assert (out_dir / "seg_01.wav").read_bytes() == before
 
 
+def test_a_cut_off_sentence_end_fades_only_when_its_scene_asks(job_with_voice_fixtures):
+    import numpy as np
+
+    out_dir = job_with_voice_fixtures / "parts" / "01"
+    t = np.arange(int(1.0 * 48000))
+    pcm = (8000 * np.sin(2 * np.pi * 440 * t / 48000)).astype("<i2")
+    with wave.open(str(out_dir / "seg_01.wav"), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(48000)
+        w.writeframes(pcm.tobytes())
+    common.save_json(out_dir / "seg_01.words.json", [{"w": "Mururoa.", "s": 0.0, "e": 1.0}])
+    common.save_json(out_dir / "voice-info.json", {"engine": "elevenlabs"})
+    plain = np.frombuffer(assemble._voice_pcm(out_dir, "seg_01"), dtype="<i2")
+    faded = np.frombuffer(assemble._voice_pcm(out_dir, "seg_01", True), dtype="<i2")
+    assert np.array_equal(plain[-480:], pcm[-480:])
+    assert abs(int(faded[-1])) < 50
+
+
+def test_a_click_before_the_first_word_goes_only_when_its_scene_asks(job_with_voice_fixtures):
+    import numpy as np
+
+    out_dir = job_with_voice_fixtures / "parts" / "01"
+    t = np.arange(int(0.5 * 48000))
+    pcm = np.concatenate([np.full(960, 3000), np.zeros(5760), 8000 * np.sin(2 * np.pi * 440 * t / 48000)]).astype("<i2")
+    with wave.open(str(out_dir / "seg_01.wav"), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(48000)
+        w.writeframes(pcm.tobytes())
+    common.save_json(out_dir / "seg_01.words.json", [{"w": "La", "s": 0.0, "e": 0.64}])
+    common.save_json(out_dir / "voice-info.json", {"engine": "elevenlabs"})
+    plain = np.frombuffer(assemble._voice_pcm(out_dir, "seg_01"), dtype="<i2")
+    cleaned = np.frombuffer(assemble._voice_pcm(out_dir, "seg_01", clean_start=True), dtype="<i2")
+    assert np.max(np.abs(plain[:960])) > 0
+    assert np.max(np.abs(cleaned[:960])) == 0
+
+
 def test_local_voice_segments_are_read_as_they_are(job_with_voice_fixtures):
     job = job_with_voice_fixtures
     out_dir = job / "parts" / "01"
@@ -236,3 +275,11 @@ def test_the_scene_after_the_hook_keeps_the_hook_pause_even_when_tense():
     assert assemble._gap(names, 1, scenes, True) == 0.0
     planned = [{"type": "stamp", "tension": True}, {"type": "stamp"}]
     assert plan_check.pause_seconds(planned) == pytest.approx(plan_check.GAP_HOOK + plan_check.GAP_SCENE * 2)
+
+
+def test_a_stamp_is_followed_by_a_real_pause():
+    names = ["seg_00_hook", "seg_01", "seg_02", "seg_03", "seg_04"]
+    scenes = {"seg_02": {"type": "stamp"}, "seg_03": {"type": "quote", "tension": True}}
+    assert assemble._gap(names, 3, scenes, False) == assemble.GAP_BREAK
+    assert assemble._gap(names, 3, scenes, True) == pytest.approx(assemble.GAP_BREAK - assemble.CLIP_PAD)
+    assert assemble._gap(names, 2, scenes, False) == assemble.GAP_SCENE

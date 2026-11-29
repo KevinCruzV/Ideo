@@ -28,6 +28,7 @@ export type Timeline = {
   lang: string;
   audio: string | null;
   watermark: string;
+  endCard?: { text: string; accent: string };
   chapter: Chapter;
   segments: Segment[];
   captions: CaptionGroup[];

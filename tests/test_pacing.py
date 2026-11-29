@@ -345,3 +345,44 @@ def test_a_soft_syllable_after_an_unvoiced_consonant_in_the_last_word_is_kept():
     words = words_of(("Mélenchon.", 0.0, 1.33))
     out = pacing.gate_breaths(pcm, words)
     assert np.array_equal(out[:int(1.31 * RATE)], pcm[:int(1.31 * RATE)])
+
+
+def test_a_word_fading_out_before_a_pause_keeps_its_tail():
+    fade = (tone(0.12).astype(np.float64) * np.linspace(0.6, 0.02, int(0.12 * RATE))).astype(np.int16)
+    pcm = np.concatenate([tone(1.0), fade, np.zeros(int(0.6 * RATE), dtype=np.int16), tone(1.0)])
+    words = words_of(("trahit :", 0.0, 1.0), ("il", 1.72, 2.72))
+    out = pacing.gate_breaths(pcm, words)
+    assert np.array_equal(out[:int(1.09 * RATE)], pcm[:int(1.09 * RATE)])
+
+
+def test_loud_unvoiced_consonants_the_transcript_places_in_a_gap_are_kept():
+    hiss = (breath(0.25) * 5).astype(np.int16)
+    pcm = np.concatenate([tone(0.12), tone(0.3), hiss, tone(1.0), quiet(0.3)])
+    words = words_of(("En", 0.0, 0.12), ("1985,", 0.72, 1.67))
+    out = pacing.gate_breaths(pcm, words)
+    assert np.array_equal(out[:int(0.68 * RATE)], pcm[:int(0.68 * RATE)])
+
+
+def test_a_click_before_the_first_word_is_dropped():
+    pcm = np.concatenate([tone(0.02, 2000), quiet(0.12), tone(0.5)])
+    out = pacing.drop_head_fragment(pcm)
+    assert np.max(np.abs(out[:int(0.03 * RATE)])) == 0
+    assert np.array_equal(out[int(0.14 * RATE):], pcm[int(0.14 * RATE):])
+
+
+def test_a_short_first_word_is_not_taken_for_a_click():
+    pcm = np.concatenate([tone(0.15), quiet(0.12), tone(0.5)])
+    assert np.array_equal(pacing.drop_head_fragment(pcm), pcm)
+
+
+def test_a_voice_cut_off_mid_word_fades_out_instead_of_stopping_dead():
+    pcm = tone(0.6)
+    out = pacing.soften_end(pcm)
+    assert len(out) == len(pcm)
+    assert abs(int(out[-1])) < 50
+    assert np.array_equal(out[:int(0.5 * RATE)], pcm[:int(0.5 * RATE)])
+
+
+def test_a_voice_that_already_fades_out_is_left_alone():
+    pcm = np.concatenate([tone(0.6), quiet(0.2)])
+    assert np.array_equal(pacing.soften_end(pcm), pcm)

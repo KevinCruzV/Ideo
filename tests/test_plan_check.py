@@ -574,6 +574,27 @@ def test_tension_must_be_a_boolean(job_with_fixtures):
     assert any("« tension » doit être true ou false" in e for e in plan_check.check_plan(job_with_fixtures))
 
 
+def test_fondu_fin_must_be_a_boolean(job_with_fixtures):
+    plan = load(job_with_fixtures)
+    plan["parts"][0]["scenes"][2]["fondu_fin"] = "oui"
+    write(job_with_fixtures, plan)
+    assert any("« fondu_fin » doit être true ou false" in e for e in plan_check.check_plan(job_with_fixtures))
+
+
+def test_coupe_debut_must_be_a_boolean(job_with_fixtures):
+    plan = load(job_with_fixtures)
+    plan["parts"][0]["scenes"][2]["coupe_debut"] = 1
+    write(job_with_fixtures, plan)
+    assert any("« coupe_debut » doit être true ou false" in e for e in plan_check.check_plan(job_with_fixtures))
+
+
+def test_fond_must_name_a_downloaded_photo(job_with_fixtures):
+    plan = load(job_with_fixtures)
+    plan["parts"][0]["scenes"][2]["fond"] = "inconnue.jpg"
+    write(job_with_fixtures, plan)
+    assert any("« fond » doit être le nom d'une photo" in e for e in plan_check.check_plan(job_with_fixtures))
+
+
 def test_soixante_dix_scenes_courtes_sont_permises():
     assert plan_check.MAX_SCENES >= 70
 

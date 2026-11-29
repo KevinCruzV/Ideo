@@ -30,12 +30,17 @@ BREATH_MARK_GAP = 0.10
 BREATH_WORD_GAP = 0.15
 BREATH_FLOOR_DB = -52.0
 TRAIL_MIN = 0.20
+DECAY_MAX = 0.15
 TRAIL_SPEECH = 0.10
 FRAGMENT_ONSET_DB = -40.0
 FRAGMENT_DB = -60.0
 FRAGMENT_MAX = 0.25
 FRAGMENT_GAP = 0.20
 QUIET_DB = -45.0
+HEAD_MAX = 0.05
+SOFT_END = 0.08
+SOFT_END_DB = -40.0
+HEAD_GAP = 0.06
 VOICED = 0.85
 PITCH_MIN = 70
 PITCH_MAX = 400
@@ -243,6 +248,37 @@ def drop_tail_fragment(pcm: np.ndarray) -> np.ndarray:
     return out
 
 
+def soften_end(pcm: np.ndarray) -> np.ndarray:
+    n = min(round(SOFT_END * RATE), len(pcm))
+    if not n:
+        return pcm
+    if _frame_db(pcm, max(0, len(pcm) - FRAME)) < SOFT_END_DB:
+        return pcm
+    out = pcm.copy()
+    out[-n:] = (pcm[-n:].astype(np.float64) * np.linspace(1.0, 0.0, n) ** 2).astype(pcm.dtype)
+    return out
+
+
+def drop_head_fragment(pcm: np.ndarray) -> np.ndarray:
+    sound = _loud(pcm, QUIET_DB)
+    if not sound.any():
+        return pcm
+    start = int(np.argmax(sound))
+    end = start
+    while end < len(sound) and sound[end]:
+        end += 1
+    if end - start > round(HEAD_MAX * RATE / FRAME):
+        return pcm
+    gap = end
+    while gap < len(sound) and not sound[gap]:
+        gap += 1
+    if gap >= len(sound) or gap - end < round(HEAD_GAP * RATE / FRAME):
+        return pcm
+    out = pcm.copy()
+    out[:end * FRAME] = 0
+    return out
+
+
 def _quiet_span(pcm: np.ndarray, a: int, b: int) -> tuple[int, int] | None:
     start = _first_frame(pcm, a, b, lambda db: db < THRESHOLD_DB)
     if start is None:
@@ -301,10 +337,10 @@ def _after_last_voiced(pcm: np.ndarray, a: int, b: int) -> int:
     return a
 
 
-def _after_speech(pcm: np.ndarray, a: int, b: int, loud: bool) -> int:
+def _after_speech(pcm: np.ndarray, a: int, b: int, loud: bool, voiced: bool = False) -> int:
     if loud:
         for at in range(b - FRAME, a - 1, -FRAME):
-            if _frame_db(pcm, at) >= THRESHOLD_DB:
+            if _frame_db(pcm, at) >= THRESHOLD_DB and (not voiced or _voiced(pcm, max(0, at - FRAME))):
                 a = at + FRAME
                 break
     while a + FRAME <= b and _voiced(pcm, a):
@@ -318,7 +354,8 @@ def gate_breaths(pcm: np.ndarray, words: list[dict]) -> np.ndarray:
     tail, lead, keep = round(BREATH_TAIL * RATE), round(BREATH_LEAD * RATE), round(BREATH_KEEP * RATE)
     first, last = round(words[0]["s"] * RATE), round(words[-1]["e"] * RATE)
     spans = [(0, first - lead)]
-    spans.append((_after_speech(pcm, last + tail, len(pcm), True), len(pcm)))
+    hush = _first_frame(pcm, last, last + tail, lambda db: db < QUIET_DB)
+    spans.append((hush if hush is not None else _after_speech(pcm, last + tail, len(pcm), True, True), len(pcm)))
     trailing = _trailing_breath(pcm, round(words[-1]["s"] * RATE))
     if trailing:
         a, sound_end, b = trailing
@@ -334,7 +371,7 @@ def gate_breaths(pcm: np.ndarray, words: list[dict]) -> np.ndarray:
         if _breath_gap(word, after):
             quiet = _quiet_span(pcm, end + keep, start - keep)
             if quiet:
-                spans.append((_after_speech(pcm, quiet[0], quiet[1], False), quiet[1]))
+                spans.append((_after_speech(pcm, _after_last_voiced(pcm, quiet[0], min(quiet[1], quiet[0] + round(DECAY_MAX * RATE))), quiet[1], False), quiet[1]))
     merged: list[list[int]] = []
     for a, b in sorted(span for span in spans if span[1] > span[0]):
         if merged and a <= merged[-1][1]:
