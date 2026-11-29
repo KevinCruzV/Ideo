@@ -700,3 +700,13 @@ def test_jamais_la_photo_d_une_fiche():
 def test_les_types_sans_fond_n_en_recoivent_pas():
     scenes = [pic("a.png"), text("board"), text("list"), text("board"), text("list")]
     assert timeline._backdrops(scenes) == [None] * 5
+
+
+def test_une_phrase_seule_prend_une_image_plus_ancienne_plutot_que_le_fond_noir():
+    scenes = [pic("a.png")] + [text("counter"), text("stamp")] * 3 + [pic("b.png"), text("quote"), text("key-title")]
+    assert timeline._backdrops(scenes)[-1] == "a.png"
+
+
+def test_une_phrase_seule_ne_prend_jamais_l_image_voisine():
+    scenes = [text("counter"), pic("b.png"), text("key-title")]
+    assert timeline._backdrops(scenes)[-1] is None
