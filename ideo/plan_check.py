@@ -229,6 +229,7 @@ def _image_errors(props: dict, where: str, ctx: dict) -> list[str]:
 
 
 PROMPT_MAX = 300
+SCENES_PER_ILLUSTRATION = 6
 ILLUSTRATION_IMPOSSIBLE = "cette machine ne peut pas générer d'illustrations : retire les scènes illustration"
 
 
@@ -293,9 +294,9 @@ def _illustration_errors(scenes: list, where: str, ctx: dict) -> list[str]:
     errors = []
     if not ctx.get("illustrations", True):
         errors.append(f"{where} : {ILLUSTRATION_IMPOSSIBLE}.")
-    most = math.ceil(len(scenes) / 3)
+    most = math.ceil(len(scenes) / SCENES_PER_ILLUSTRATION)
     if len(slots) > most:
-        errors.append(f"{where} : {len(slots)} illustrations pour {len(scenes)} scènes, {most} au plus (une pour trois scènes). "
+        errors.append(f"{where} : {len(slots)} illustrations pour {len(scenes)} scènes, {most} au plus (une pour six scènes, contre l'étiquette IA). "
                       f"Remplace-en {len(slots) - most} par une autre scène.")
     for a, b in zip(slots, slots[1:]):
         if b == a + 1:

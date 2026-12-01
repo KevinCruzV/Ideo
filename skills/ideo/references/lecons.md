@@ -10,16 +10,20 @@ Une règle par ligne, au format `- [AAAA-MM-JJ] règle`. Le skill relit ces leç
 - [2026-11-26] (auto:premier-element-tardif) Ancre le premier item sur un mot du début du say, ou ajoute un kicker.
 - [2026-11-26] (auto:annee-sans-kicker) Dès qu'un say donne une année, mets cette date dans le kicker de la scène.
 - [2026-11-28] (auto:items-espaces) Ne laisse pas plus de 5 secondes de voix (une douzaine de mots) entre deux items : ancre un élément vers le milieu du say.
-- [2026-11-29] Relie les phrases d’un say par un petit mot (donc, car, mais, alors) : « Le prix monte, donc les clients partent », pas « Le prix monte. Les clients partent. » Seule la pointe de fin reste sèche.
-- [2026-11-29] La première scène est toujours une vraie photo de l’objet de l’accroche (essaie plusieurs recherches ideo image ou ideo photo), jamais une illustration.
-- [2026-11-29] Privilégie les vraies photos aux illustrations : garde quelques illustrations, avec des dessins au trait noir et blanc mais aussi de l’argile, jamais que du noir et blanc.
-- [2026-11-29] Le tampon rouge (stamp) reste rare : une fois par vidéo au plus.
-- [2026-11-29] Dans un récit d’enquête ou un docu, pas de fact-chips à icônes : montre plutôt une photo, un document ou une citation.
-- [2026-11-29] Limite les écrans de phrase en gros (key-title, mascot) à trois par vidéo, toujours à côté d’une image, jamais seuls sur fond noir.
-- [2026-11-29] Le kicker d’un carton de début d’acte ne répète jamais le texte de la scène (« L’ordre » puis « Qui a donné l’ordre ? »).
-- [2026-11-29] Pour un retour en arrière, écris « on remonte » (« Pour comprendre, on remonte aux années 60 »), jamais l’impératif « remonte ».
-- [2026-11-29] Dis « Autrement dit » une fois par vidéo au plus : après une citation, varie (« Donc », « En clair », « Ça veut dire que », ou directement le fait prouvé).
-- [2026-11-29] Amène une découverte d’enquête en deux temps (« il finit par trouver la pièce manquante : … ») et au conditionnel, jamais en phrase sèche.
-- [2026-11-29] Quand une personne se révèle autre chose, dis-le en phrase complète (« deux touristes qui sont en fait des agents »), jamais en apposition sèche.
-- [2026-11-29] Préfère un verbe simple à une tournure qui sonne raide à l’oral (« se noie » plutôt que « meurt noyé »).
-- [2026-11-29] Une citation d’archive finit là où la personne finit sa phrase ou son groupe de mots, jamais au milieu (« de l’envoyer » sans « en France »).
+- [2026-12-01] N’utilise jamais de scène de faits empilés (stack-list, object-state), même courte : montre à la place une photo, une illustration, un schéma relié ou une citation.
+- [2026-12-01] L’accroche peut casser une idée reçue par une question avant « Voici l’histoire de… » (« Vous pensiez que seuls les Américains écoutaient leurs citoyens ? »).
+- [2026-12-01] Quand le sujet change, nomme-le en entier (« la cellule de Prouteau », « le fils de Hallier »), jamais un « elle », « il » ou « son » qui renvoie à une scène d’avant.
+- [2026-12-01] Avant le nom d’un nouveau personnage, dis pourquoi il entre dans l’histoire, puis chaque geste suivi de son mobile (« il demande d’effacer ses impôts : son ami lui doit bien ça »).
+- [2026-12-01] Explique une ruse ou un mécanisme étape par étape, chaque étape avec sa raison (« écouter un journaliste est interdit, donc… »), jamais en raccourci.
+- [2026-12-01] Dis les faits en mots clairs plutôt qu’avec un verbe vague (« il a lui-même été écouté » plutôt que « il les a subies »).
+- [2026-12-01] Après l’introduction, annonce le début du récit par une phrase de remise en contexte (« Pour comprendre, on remonte au 9 août 1982 ») avant le premier fait daté.
+- [2026-12-01] Ne répète pas un mot à chaque scène : garde celui du sujet pour l’accroche, le titre et la pointe, varie ailleurs (« espionner », « surveiller » ; « sa maladie » pour « cancer »).
+- [2026-12-01] Un visuel ne montre jamais avant la voix la réponse d’un suspense (photo ou nom de la personne qui est révélée à la scène suivante) : laisse un « ? » jusqu’à la révélation.
+- [2026-12-01] (auto:props-invalides) Utilise seulement les props du guide pour chaque type de scène, avec les bons types de valeurs.
+- [2026-12-01] Sur une carte, ancre la route sur un mot placé entre le premier et le second lieu du say, jamais sur le même mot que le premier lieu, pour que le trajet ne s’allume pas trop tôt.
+- [2026-12-01] Deux board au plus, seulement pour révéler un lien caché entre des personnes, la personne révélée par sa photo dans le board ; un verdict (procès, amnistie) : une photo, jamais un stamp.
+- [2026-12-01] Amène une réponse par un petit récit (« il ouvre le dossier et découvre… ») plutôt qu’en « Réponse : … ».
+- [2026-12-01] Garde le même rythme jusqu’à la fin : ne serre pas les dernières scènes (pas de tension, phrases posées) pour tenir une durée ; jusqu’à 5 minutes, c’est permis.
+- [2026-12-01] Ne cite pas un sujet (Vichy, une affaire) sans dire en quelques mots de quoi il s’agit.
+- [2026-12-01] Quand tu changes le texte d’une scène, revérifie que sa photo ou son dessin montre encore ce que dit la voix, et dis à l’utilisateur chaque visuel que tu remplaces.
+- [2026-12-01] Ne remontre pas la fiche d’une personne déjà présentée pour éviter un tableau : prends une photo ou un dessin de ce que dit la phrase.

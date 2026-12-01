@@ -581,6 +581,13 @@ def test_at_most_five_bursts_per_part_the_first_ones_in_order():
     assert [("clicks" in s) for s in segments] == [True] * 5 + [False] * 3
 
 
+def test_every_first_person_card_clicks_even_after_five_bursts():
+    segments = [_photo("image", f"photo-img-{i}.jpg", i * 100, i * 100 + 100, **{"break": True}) for i in range(5)]
+    segments.append(_photo("person-card", "photo-late.jpg", 500, 600))
+    segments.append(_photo("image", "photo-img-9.jpg", 600, 700, **{"break": True}))
+    timeline.assign_clicks(segments)
+    assert [("clicks" in s) for s in segments] == [True] * 6 + [False]
+
 def test_photo_and_illustration_scenes_alternate_the_drift_direction():
     segments = [
         _hook(0, 100),
