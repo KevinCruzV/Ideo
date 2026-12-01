@@ -23,6 +23,7 @@ def test_window_is_clamped():
 def test_bad_frame_rejects_big_face_and_flat_picture():
     assert archive.bad_frame([(0.3, 0.3, 0.25, 0.2)], 40) is True
     assert archive.bad_frame([(0.1, 0.1, 0.1, 0.1)], 40) is False
+    assert archive.bad_frame([(0.1, 0.1, 0.1, 0.1)], 5) is True
     assert archive.bad_frame([], 5) is True
     assert archive.bad_frame([], 40) is False
 

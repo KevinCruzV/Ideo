@@ -37,9 +37,9 @@ def window(at: float, duration: float | None) -> tuple[float, float]:
 
 
 def bad_frame(boxes: list[tuple[float, float, float, float]], spread: float) -> bool:
-    if any(w * h >= FACE_SHARE for _, _, w, h in boxes):
+    if any(w * h > FACE_SHARE for _, _, w, h in boxes):
         return True
-    return not boxes and spread < FLAT_STD
+    return spread < FLAT_STD
 
 
 def in_skip(t: float, skip: list[dict]) -> bool:
