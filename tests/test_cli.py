@@ -452,3 +452,9 @@ def test_prepare_writes_illustrations_json(tmp_path, monkeypatch, capsys, state,
 def test_setup_images_command_listed():
     assert "setup-images" in cli.COMMANDS
     assert cli.parse(["setup-images"])[0] == "setup-images"
+
+
+def test_cli_parses_archive():
+    assert cli.parse(["archive", "abc", "0:35 fridge", "1:00 oil rig"]) == ("archive", "abc", None, {"moments": ["0:35 fridge", "1:00 oil rig"]})
+    with pytest.raises(cli.UsageError):
+        cli.parse(["archive", "abc"])

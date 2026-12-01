@@ -1,6 +1,9 @@
 import re
+import shutil
+import sys
+from pathlib import Path
 
-from ideo import common, photo
+from ideo import common, face, fetch, photo
 
 FACE_SHARE = 0.04
 FLAT_STD = 12.0
@@ -9,6 +12,13 @@ HALF_WINDOW = 15.0
 MIN_CLIP = 4.0
 MAX_CLIP = 6.0
 PREFIX = "archive-"
+KIND = "archive"
+TMP = ".archive-tmp"
+FORMAT = "bv*[height<=1080][vcodec^=avc1]/bv*[height<=1080]"
+BAND = "crop=ih*9/16:ih"
+GRAY_W = 90
+GRAY_H = 160
+NONE = "aucun plan sans visage"
 
 _MOMENT = re.compile(r"^\s*(\d+(?::\d{1,2}){1,2})\s+(\S.*?)\s*$")
 
@@ -76,3 +86,134 @@ def pick(good: list[bool], start: float, at: float) -> tuple[float, float] | Non
 
 def slug(label: str) -> str:
     return photo._slug(label)
+
+
+def _name(label: str) -> str:
+    return f"{PREFIX}{slug(label)}"
+
+
+def stored(job: Path, label: str) -> dict | None:
+    path = Path(job) / f"{_name(label)}.json"
+    if not path.exists():
+        return None
+    return common.load_json(path)
+
+
+def all_stored(job: Path) -> list[dict]:
+    return [common.load_json(p) for p in sorted(Path(job).glob(f"{PREFIX}*.json"))]
+
+
+def _forget(job: Path, label: str) -> None:
+    (job / f"{_name(label)}.mp4").unlink(missing_ok=True)
+    (job / f"{_name(label)}.json").unlink(missing_ok=True)
+
+
+def _ffmpeg() -> str:
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        raise common.IdeoError("ffmpeg est introuvable : installez-le (par exemple avec brew install ffmpeg).")
+    return ffmpeg
+
+
+def _download(url: str, start: float, end: float, tmp: Path, log: Path) -> Path:
+    _ffmpeg()
+    tmp.mkdir(parents=True, exist_ok=True)
+    offset = log.stat().st_size if log.exists() else 0
+    cmd = [
+        sys.executable, "-m", "yt_dlp", "--no-playlist", "--newline", "--progress-delta", "10",
+        "-f", FORMAT,
+        "--download-sections", f"*{start:.2f}-{end:.2f}",
+        "--force-keyframes-at-cuts",
+        "-o", str(tmp / "src.%(ext)s"),
+        "--", url,
+    ]
+    try:
+        common.run(cmd, log)
+    except common.IdeoError as err:
+        tail = fetch._read_new(log, offset)
+        raise common.IdeoError(fetch.explain_ytdlp_error(tail if tail.strip() else str(err))) from err
+    videos = [p for p in sorted(tmp.glob("src.*")) if p.suffix not in (".part", ".ytdl")]
+    if not videos:
+        raise common.IdeoError(f"Le téléchargement de l'extrait n'a rien produit. Voir {log}")
+    return videos[0]
+
+
+def _frames(video: Path, start: float, log: Path) -> list[tuple[list[tuple[float, float, float, float]], float]]:
+    import numpy as np
+
+    frames_dir = video.parent / "frames"
+    frames_dir.mkdir(parents=True, exist_ok=True)
+    gray = video.parent / "gray.raw"
+    graph = f"[0:v]fps={1 / STEP:g},{BAND},split=2[img][g];[g]scale={GRAY_W}:{GRAY_H},format=gray[gray]"
+    common.run([_ffmpeg(), "-y", "-i", str(video), "-filter_complex", graph,
+                "-map", "[img]", "-q:v", "3", str(frames_dir / "f%05d.jpg"),
+                "-map", "[gray]", "-f", "rawvideo", str(gray)], log)
+    images = sorted(frames_dir.glob("f*.jpg"))
+    if not images or not gray.exists():
+        raise common.IdeoError(f"Impossible de lire les images de l'extrait. Voir {log}")
+    pixels = np.fromfile(gray, dtype=np.uint8)
+    spreads = [float(f.std()) for f in pixels[: pixels.size // (GRAY_W * GRAY_H) * GRAY_W * GRAY_H].reshape(-1, GRAY_H, GRAY_W)]
+    try:
+        boxes = [face._boxes(image) for image in images[: len(spreads)]]
+    except Exception as err:
+        raise common.IdeoError(f"La détection de visages ne marche pas ({type(err).__name__} : {err}).") from err
+    return list(zip(boxes, spreads))
+
+
+def _cut(video: Path, a: float, b: float, start: float, dest: Path, log: Path) -> None:
+    common.run([_ffmpeg(), "-y", "-ss", f"{a - start:.3f}", "-i", str(video), "-t", f"{b - a:.3f}",
+                "-an", "-vf", f"{BAND},scale=1080:1920", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(dest)], log)
+    if not dest.exists() or dest.stat().st_size == 0:
+        raise common.IdeoError(f"La coupe de l'extrait a échoué. Voir {log}")
+
+
+def _clock(t: float) -> str:
+    seconds = int(round(t))
+    return f"{seconds // 60}:{seconds % 60:02d}"
+
+
+def _found(meta: dict) -> str:
+    length = f"{meta['end'] - meta['start']:.1f}".replace(".", ",")
+    return f"OK archive : « {meta['label']} » : {length} s trouvées à {_clock(meta['start'])}"
+
+
+def find(job: Path, arg: str) -> str:
+    job = Path(job)
+    info = common.load_json(job / "info.json")
+    duration = info.get("duration")
+    at, label = parse_moment(arg, duration)
+    old = stored(job, label)
+    if old and old.get("at") == at and (job / old.get("video", "")).is_file():
+        return _found(old)
+    _forget(job, label)
+    start, end = window(at, duration)
+    skip = info.get("skip") or []
+    log = job / "logs" / "archive.log"
+    tmp = job / TMP
+    shutil.rmtree(tmp, ignore_errors=True)
+    try:
+        video = _download(info["webpage_url"], start, end, tmp, log)
+        frames = _frames(video, start, log)
+        good = [not bad_frame(boxes, spread) and not in_skip(start + i * STEP, skip) for i, (boxes, spread) in enumerate(frames)]
+        chosen = pick(good, start, at)
+        if chosen is None:
+            return f"OK archive : « {label} » : {NONE}"
+        a, b = chosen
+        dest = job / f"{_name(label)}.mp4"
+        _cut(video, a, b, start, dest, log)
+        meta = {"label": label, "at": at, "start": round(a, 2), "end": round(b, 2), "video": dest.name, "kind": KIND}
+        common.save_json(job / f"{_name(label)}.json", meta)
+        return _found(meta)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def run(job: Path, args: list[str]) -> list[str]:
+    job = Path(job)
+    moments = [m for m in (" ".join(a.split()) for a in args) if m]
+    if not moments:
+        raise common.IdeoError("donne au moins un moment : ideo archive <job> \"0:35 fridge\" \"16:39 lidar sensor\".")
+    duration = common.load_json(job / "info.json").get("duration")
+    for moment in moments:
+        parse_moment(moment, duration)
+    return [find(job, moment) for moment in moments]
