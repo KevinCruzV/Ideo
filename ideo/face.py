@@ -26,6 +26,23 @@ def _boxes(path: Path) -> list[tuple[float, float, float, float]]:
     return boxes
 
 
+def text_boxes(path: Path) -> list[tuple[float, float, float, float]]:
+    import Vision
+    from Foundation import NSDictionary, NSURL
+
+    url = NSURL.fileURLWithPath_(str(path))
+    handler = Vision.VNImageRequestHandler.alloc().initWithURL_options_(url, NSDictionary.dictionary())
+    request = Vision.VNDetectTextRectanglesRequest.alloc().init()
+    ok, _ = handler.performRequests_error_([request], None)
+    if not ok:
+        return []
+    boxes = []
+    for result in request.results() or []:
+        box = result.boundingBox()
+        boxes.append((box.origin.x, box.origin.y, box.size.width, box.size.height))
+    return boxes
+
+
 def _clamp(value: float) -> float:
     return min(1.0, max(0.0, value))
 

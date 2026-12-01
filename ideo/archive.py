@@ -7,6 +7,7 @@ from ideo import common, face, fetch, photo
 
 FACE_SHARE = 0.04
 FLAT_STD = 12.0
+TEXT_SHARE = 0.03
 STEP = 0.5
 HALF_WINDOW = 15.0
 MIN_CLIP = 4.0
@@ -46,8 +47,10 @@ def window(at: float, duration: float | None) -> tuple[float, float]:
     return float(start), float(end)
 
 
-def bad_frame(boxes: list[tuple[float, float, float, float]], spread: float) -> bool:
+def bad_frame(boxes: list[tuple[float, float, float, float]], spread: float, texts: list[tuple[float, float, float, float]]) -> bool:
     if any(w * h > FACE_SHARE for _, _, w, h in boxes):
+        return True
+    if sum(w * h for _, _, w, h in texts) > TEXT_SHARE:
         return True
     return spread < FLAT_STD
 
@@ -138,7 +141,7 @@ def _download(url: str, start: float, end: float, tmp: Path, log: Path) -> Path:
     return videos[0]
 
 
-def _frames(video: Path, start: float, log: Path) -> list[tuple[list[tuple[float, float, float, float]], float]]:
+def _frames(video: Path, start: float, log: Path) -> list[tuple[list[tuple[float, float, float, float]], list[tuple[float, float, float, float]], float]]:
     import numpy as np
 
     frames_dir = video.parent / "frames"
@@ -155,9 +158,10 @@ def _frames(video: Path, start: float, log: Path) -> list[tuple[list[tuple[float
     spreads = [float(f.std()) for f in pixels[: pixels.size // (GRAY_W * GRAY_H) * GRAY_W * GRAY_H].reshape(-1, GRAY_H, GRAY_W)]
     try:
         boxes = [face._boxes(image) for image in images[: len(spreads)]]
+        texts = [face.text_boxes(image) for image in images[: len(spreads)]]
     except Exception as err:
-        raise common.IdeoError(f"La détection de visages ne marche pas ({type(err).__name__} : {err}).") from err
-    return list(zip(boxes, spreads))
+        raise common.IdeoError(f"La détection de visages ou de texte ne marche pas ({type(err).__name__} : {err}).") from err
+    return list(zip(boxes, texts, spreads))
 
 
 def _cut(video: Path, a: float, b: float, start: float, dest: Path, log: Path) -> None:
@@ -185,7 +189,6 @@ def find(job: Path, arg: str) -> str:
     old = stored(job, label)
     if old and old.get("at") == at and (job / old.get("video", "")).is_file():
         return _found(old)
-    _forget(job, label)
     start, end = window(at, duration)
     skip = info.get("skip") or []
     log = job / "logs" / "archive.log"
@@ -194,13 +197,18 @@ def find(job: Path, arg: str) -> str:
     try:
         video = _download(info["webpage_url"], start, end, tmp, log)
         frames = _frames(video, start, log)
-        good = [not bad_frame(boxes, spread) and not in_skip(start + i * STEP, skip) for i, (boxes, spread) in enumerate(frames)]
+        good = [not bad_frame(boxes, spread, texts) and not in_skip(start + i * STEP, skip)
+                for i, (boxes, texts, spread) in enumerate(frames)]
         chosen = pick(good, start, at)
         if chosen is None:
+            _forget(job, label)
             return f"OK archive : « {label} » : {NONE}"
         a, b = chosen
+        clip = tmp / "clip.mp4"
+        _cut(video, a, b, start, clip, log)
+        _forget(job, label)
         dest = job / f"{_name(label)}.mp4"
-        _cut(video, a, b, start, dest, log)
+        shutil.move(str(clip), dest)
         meta = {"label": label, "at": at, "start": round(a, 2), "end": round(b, 2), "video": dest.name, "kind": KIND}
         common.save_json(job / f"{_name(label)}.json", meta)
         return _found(meta)
@@ -214,6 +222,10 @@ def run(job: Path, args: list[str]) -> list[str]:
     if not moments:
         raise common.IdeoError("donne au moins un moment : ideo archive <job> \"0:35 fridge\" \"16:39 lidar sensor\".")
     duration = common.load_json(job / "info.json").get("duration")
+    seen = set()
     for moment in moments:
-        parse_moment(moment, duration)
+        _, label = parse_moment(moment, duration)
+        if slug(label) in seen:
+            raise common.IdeoError(f"L'étiquette « {label} » est donnée deux fois : chaque moment doit avoir sa propre étiquette.")
+        seen.add(slug(label))
     return [find(job, moment) for moment in moments]

@@ -21,11 +21,16 @@ def test_window_is_clamped():
 
 
 def test_bad_frame_rejects_big_face_and_flat_picture():
-    assert archive.bad_frame([(0.3, 0.3, 0.25, 0.2)], 40) is True
-    assert archive.bad_frame([(0.1, 0.1, 0.1, 0.1)], 40) is False
-    assert archive.bad_frame([(0.1, 0.1, 0.1, 0.1)], 5) is True
-    assert archive.bad_frame([], 5) is True
-    assert archive.bad_frame([], 40) is False
+    assert archive.bad_frame([(0.3, 0.3, 0.25, 0.2)], 40, []) is True
+    assert archive.bad_frame([(0.1, 0.1, 0.1, 0.1)], 40, []) is False
+    assert archive.bad_frame([(0.1, 0.1, 0.1, 0.1)], 5, []) is True
+    assert archive.bad_frame([], 5, []) is True
+    assert archive.bad_frame([], 40, []) is False
+
+
+def test_bad_frame_rejects_title_cards():
+    assert archive.bad_frame([], 40, [(0.1, 0.4, 0.5, 0.05), (0.1, 0.3, 0.4, 0.05)]) is True
+    assert archive.bad_frame([], 40, [(0.1, 0.1, 0.2, 0.05)]) is False
 
 
 def test_in_skip():
@@ -86,7 +91,7 @@ def test_find_replaces_clip_when_moment_changes(tmp_path, monkeypatch):
     job = make_job(tmp_path, duration=600)
     write_stored(job, "fridge", at=35.0, start=40.0, end=45.0)
     monkeypatch.setattr(archive, "_download", fake_download)
-    monkeypatch.setattr(archive, "_frames", lambda *a: [([], 40.0)] * 60)
+    monkeypatch.setattr(archive, "_frames", lambda *a: [([], [], 40.0)] * 60)
     monkeypatch.setattr(archive, "_cut", fake_cut)
     archive.find(job, "2:00 fridge")
     assert archive.stored(job, "fridge")["at"] == 120.0
@@ -96,7 +101,7 @@ def test_find_replaces_clip_when_moment_changes(tmp_path, monkeypatch):
 def test_find_writes_clip_and_json(tmp_path, monkeypatch):
     job = make_job(tmp_path, duration=600)
     monkeypatch.setattr(archive, "_download", fake_download)
-    frames = [([(0.2, 0.2, 0.4, 0.4)], 40.0)] * 10 + [([], 40.0)] * 20 + [([(0.2, 0.2, 0.4, 0.4)], 40.0)] * 30
+    frames = [([(0.2, 0.2, 0.4, 0.4)], [], 40.0)] * 10 + [([], [], 40.0)] * 20 + [([(0.2, 0.2, 0.4, 0.4)], [], 40.0)] * 30
     monkeypatch.setattr(archive, "_frames", lambda *a: frames)
     monkeypatch.setattr(archive, "_cut", fake_cut)
     line = archive.find(job, "1:00 oil rig")
@@ -109,7 +114,7 @@ def test_find_says_none_when_all_faces(tmp_path, monkeypatch):
     job = make_job(tmp_path, duration=600)
     write_stored(job, "fridge", at=10.0, start=12.0, end=17.0)
     monkeypatch.setattr(archive, "_download", fake_download)
-    monkeypatch.setattr(archive, "_frames", lambda *a: [([(0.2, 0.2, 0.4, 0.4)], 40.0)] * 60)
+    monkeypatch.setattr(archive, "_frames", lambda *a: [([(0.2, 0.2, 0.4, 0.4)], [], 40.0)] * 60)
     monkeypatch.setattr(archive, "_cut", lambda *a: pytest.fail("ne doit pas couper"))
     assert archive.find(job, "0:35 fridge") == "OK archive : « fridge » : aucun plan sans visage"
     assert archive.stored(job, "fridge") is None
@@ -119,7 +124,7 @@ def test_find_says_none_when_all_faces(tmp_path, monkeypatch):
 def test_find_skips_sponsor_segments(tmp_path, monkeypatch):
     job = make_job(tmp_path, duration=600, skip=[{"s": 20.0, "e": 50.0, "kind": "sponsor"}])
     monkeypatch.setattr(archive, "_download", fake_download)
-    monkeypatch.setattr(archive, "_frames", lambda *a: [([], 40.0)] * 60)
+    monkeypatch.setattr(archive, "_frames", lambda *a: [([], [], 40.0)] * 60)
     monkeypatch.setattr(archive, "_cut", lambda *a: pytest.fail("ne doit pas couper"))
     assert archive.find(job, "0:35 fridge") == "OK archive : « fridge » : aucun plan sans visage"
 
@@ -154,3 +159,24 @@ def test_run_checks_every_moment_first(tmp_path, monkeypatch):
     monkeypatch.setattr(archive, "_download", lambda *a: pytest.fail("ne doit pas télécharger"))
     with pytest.raises(common.IdeoError):
         archive.run(job, ["0:35 fridge", "oil rig"])
+
+
+def test_failed_download_keeps_previous_clip(tmp_path, monkeypatch):
+    job = make_job(tmp_path, duration=600)
+    write_stored(job, "fridge", at=35.0, start=40.0, end=45.0)
+
+    def offline(*a):
+        raise common.IdeoError("YouTube injoignable")
+
+    monkeypatch.setattr(archive, "_download", offline)
+    with pytest.raises(common.IdeoError):
+        archive.find(job, "2:00 fridge")
+    assert archive.stored(job, "fridge")["at"] == 35.0
+    assert (job / "archive-fridge.mp4").exists()
+
+
+def test_run_refuses_same_label_twice(tmp_path, monkeypatch):
+    job = make_job(tmp_path)
+    monkeypatch.setattr(archive, "_download", lambda *a: pytest.fail("ne doit pas télécharger"))
+    with pytest.raises(common.IdeoError, match="deux fois"):
+        archive.run(job, ["0:35 Oil rig", "1:00 oil  rig!"])
