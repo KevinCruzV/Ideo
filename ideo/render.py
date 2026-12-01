@@ -1,5 +1,7 @@
 import json
+import os
 import shutil
+import signal
 import socket
 import subprocess
 from pathlib import Path
@@ -227,6 +229,7 @@ def _render(job: Path, n: int) -> Path:
         return out
 
     pnpm = _pnpm()
+    close_orphan_browsers()
     frames = common.load_json(timeline)["durationInFrames"]
     out.parent.mkdir(parents=True, exist_ok=True)
     log = job / "logs" / f"render-{n:02d}.log"
@@ -246,6 +249,28 @@ def _render(job: Path, n: int) -> Path:
                              f"{plan_check.MIN_SECONDS} à {plan_check.MAX_SECONDS} s")
     common.mark(job, step, True, f"{out.name}, {probe['duration']:.1f} s")
     return out
+
+
+def orphan_browsers(listing: str) -> list[int]:
+    shell = str(REPO / "render" / "node_modules" / ".remotion" / "chrome-headless-shell")
+    found = []
+    for line in listing.splitlines():
+        parts = line.split(None, 2)
+        if len(parts) == 3 and parts[0].isdigit() and parts[1] == "1" and parts[2].startswith(shell):
+            found.append(int(parts[0]))
+    return found
+
+
+def close_orphan_browsers() -> None:
+    try:
+        listing = subprocess.run(["ps", "-eo", "pid=,ppid=,command="], capture_output=True, text=True, check=False).stdout
+    except OSError:
+        return
+    for pid in orphan_browsers(listing):
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except OSError:
+            pass
 
 
 def _free_port() -> int:
