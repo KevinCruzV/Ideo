@@ -9,21 +9,29 @@ WIDTH = re.compile(r"pixelWidth:\s*(\d+)")
 HEIGHT = re.compile(r"pixelHeight:\s*(\d+)")
 
 
-def _boxes(path: Path) -> list[tuple[float, float, float, float]]:
+def _detect_boxes(path: Path, request_name: str) -> list[tuple[float, float, float, float]] | None:
     import Vision
     from Foundation import NSDictionary, NSURL
 
     url = NSURL.fileURLWithPath_(str(path))
     handler = Vision.VNImageRequestHandler.alloc().initWithURL_options_(url, NSDictionary.dictionary())
-    request = Vision.VNDetectFaceRectanglesRequest.alloc().init()
+    request = getattr(Vision, request_name).alloc().init()
     ok, _ = handler.performRequests_error_([request], None)
     if not ok:
-        return []
+        return None
     boxes = []
     for result in request.results() or []:
         box = result.boundingBox()
         boxes.append((box.origin.x, box.origin.y, box.size.width, box.size.height))
     return boxes
+
+
+def _boxes(path: Path) -> list[tuple[float, float, float, float]] | None:
+    return _detect_boxes(path, "VNDetectFaceRectanglesRequest")
+
+
+def text_boxes(path: Path) -> list[tuple[float, float, float, float]] | None:
+    return _detect_boxes(path, "VNDetectTextRectanglesRequest")
 
 
 def _clamp(value: float) -> float:

@@ -2,7 +2,7 @@ import math
 import re
 import unicodedata
 
-TIMELINE_PROPS = frozenset({"variant", "image", "face", "photo_size", "frame", "backdrop", "drift"})
+TIMELINE_PROPS = frozenset({"variant", "image", "face", "photo_size", "frame", "backdrop", "drift", "video", "clip_seconds"})
 TEXT = "text"
 NUMBER = "number"
 LABEL = "label"
@@ -117,6 +117,7 @@ SCHEMA = {
     },
     "artwork": {"required": {"title": TEXT}, "optional": {"artist": TEXT}, "el": ("title", "artist")},
     "image": {"required": {"query": TEXT}, "optional": {"caption": TEXT}, "el": ("caption",)},
+    "archive": {"required": {"label": TEXT}, "optional": {"caption": TEXT}, "el": ("caption",)},
     "fact-chips": {"required": {"chips": text_list(6)}, "optional": {"icons": {"list": ICON, "max": 6}}, "el": ("chips.<i>",)},
     "stack-list": {"required": {"items": text_list(5)}, "optional": {}, "el": ("items.<i>",)},
     "counter": {"required": {"to": NUMBER}, "optional": {"from": NUMBER, "label": TEXT, "unit": TEXT}, "el": ("to", "label")},
@@ -183,6 +184,7 @@ TEXT_CAPS = {
     "person-card": {"name": 48, "role": 100},
     "artwork": {"title": 48, "artist": 40},
     "image": {"caption": 40},
+    "archive": {"caption": 40},
     "fact-chips": {"chips": 28},
     "stack-list": {"items": 60},
     "counter": {"label": 60, "unit": 4},

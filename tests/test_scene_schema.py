@@ -15,8 +15,9 @@ COMPONENTS = {
     "counter": "Counter", "timeline": "Timeline", "icon-grid": "IconGrid", "stamp": "Stamp", "quote": "Quote",
     "object-state": "ObjectState", "shape-diagram": "ShapeDiagram", "mascot": "Mascot",
     "map": "MapScene", "body": "BodyScene", "board": "Board", "illustration": "Illustration",
+    "archive": "ArchiveScene",
 }
-NOT_READ = {"illustration": {"prompt"}}
+NOT_READ = {"illustration": {"prompt"}, "archive": {"label"}}
 PENDING_FIXTURES = {"map", "body"}
 SHARED = {"kicker": REPO / "render" / "src" / "scenes" / "SceneFrame.tsx", "source": REPO / "render" / "src" / "scenes" / "SceneFrame.tsx"}
 SHORT = REPO / "render" / "src" / "Short.tsx"
@@ -261,3 +262,10 @@ def test_new_objects_that_change_state_are_accepted():
     for name in ("battery", "gauge", "lights", "plant"):
         assert scene_schema.check_props("object-state", {"object": name, "states": ["a", "b", "c"]}, "x") == []
     assert scene_schema.OBJECTS[-4:] == ("battery", "gauge", "lights", "plant")
+
+
+def test_archive_props_schema():
+    assert scene_schema.check_props("archive", {"label": "fridge"}, "x") == []
+    assert scene_schema.check_props("archive", {"label": "fridge", "caption": "Le frigo"}, "x") == []
+    assert scene_schema.check_props("archive", {}, "x") != []
+    assert scene_schema.check_props("archive", {"label": "f", "caption": "x" * 41}, "x") != []

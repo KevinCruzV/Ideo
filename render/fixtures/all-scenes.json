@@ -2,7 +2,7 @@
   "fps": 30,
   "width": 1080,
   "height": 1920,
-  "durationInFrames": 2670,
+  "durationInFrames": 2770,
   "lang": "fr",
   "audio": null,
   "watermark": "Ideo",
@@ -733,9 +733,25 @@
       ]
     },
     {
-      "kind": "hook",
+      "kind": "scene",
+      "type": "archive",
       "from": 2570,
       "to": 2670,
+      "props": {
+        "label": "levitation",
+        "caption": "La démonstration filmée en 1982"
+      },
+      "items": [
+        {
+          "el": "caption",
+          "at": 2575
+        }
+      ]
+    },
+    {
+      "kind": "hook",
+      "from": 2670,
+      "to": 2770,
       "props": {
         "text": "Pour toi, qu'est-ce qui a vraiment changé ?"
       },

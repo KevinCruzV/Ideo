@@ -820,3 +820,79 @@ def test_versus_est_refuse_avec_une_alternative(job_with_fixtures):
     errors = plan_check.check_plan(job_with_fixtures)
     assert any("versus n'existe plus" in e and "shape-diagram" in e for e in errors), errors
     assert "versus" not in plan_check.SCENE_TYPES
+
+
+def arch(label, **extra):
+    return {"type": "archive", "say": "Un extrait.", "props": {"label": label}, **extra}
+
+
+def other():
+    return {"type": "counter", "say": "x", "props": {"to": 3}}
+
+
+def store_archive(job, label):
+    from ideo import archive
+    (job / f"archive-{archive.slug(label)}.mp4").write_bytes(b"x")
+    (job / f"archive-{archive.slug(label)}.json").write_text(
+        json.dumps({"label": label, "at": 5.0, "start": 0.0, "end": 5.0, "video": f"archive-{archive.slug(label)}.mp4", "kind": "archive"}),
+        encoding="utf-8")
+
+
+def archive_ctx(*labels):
+    from ideo import archive
+    return {"archives": [{"label": label, "video": f"archive-{archive.slug(label)}.mp4"} for label in labels]}
+
+
+def test_archive_scene_needs_stored_clip(job_with_fixtures):
+    plan = load(job_with_fixtures)
+    plan["parts"][0]["scenes"].insert(1, arch("fridge"))
+    write(job_with_fixtures, plan)
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("archive" in e and 'ideo archive <job> "m:ss <label>"' in e and "fridge" in e for e in errors), errors
+    store_archive(job_with_fixtures, "fridge")
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert not any("« archive »" in e for e in errors), errors
+
+
+def test_archive_scene_refused_when_its_video_is_missing(job_with_fixtures):
+    from ideo import archive
+    plan = load(job_with_fixtures)
+    plan["parts"][0]["scenes"].insert(1, arch("fridge"))
+    write(job_with_fixtures, plan)
+    store_archive(job_with_fixtures, "fridge")
+    (job_with_fixtures / f"archive-{archive.slug('fridge')}.mp4").unlink()
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("« archive »" in e and "fridge" in e for e in errors), errors
+
+
+def test_archive_scene_refused_when_only_none_was_found(job_with_fixtures):
+    plan = load(job_with_fixtures)
+    plan["parts"][0]["scenes"].insert(1, arch("fridge"))
+    write(job_with_fixtures, plan)
+    (job_with_fixtures / "archive-fridge.json").write_text(
+        json.dumps({"label": "fridge", "at": 5.0, "video": None, "kind": "archive"}), encoding="utf-8")
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("« archive »" in e and "fridge" in e for e in errors), errors
+
+
+def test_two_archive_scenes_in_a_row_refused():
+    scenes = [other(), arch("a"), arch("b"), other()]
+    errors = plan_check._archive_errors(scenes, "Partie 1", archive_ctx("a", "b"))
+    assert any("deux scènes archive de suite" in e for e in errors), errors
+
+
+def test_three_archive_scenes_in_one_act_refused():
+    scenes = [arch("a"), other(), arch("b"), other(), arch("c")]
+    errors = plan_check._archive_errors(scenes, "Partie 1", archive_ctx("a", "b", "c"))
+    assert any("3 scènes archive" in e and "2 au plus" in e for e in errors), errors
+
+
+def test_a_break_resets_the_archive_count_per_act():
+    scenes = [arch("a"), other(), arch("b"), {**other(), "break": True}, arch("c"), other(), arch("d")]
+    assert plan_check._archive_errors(scenes, "Partie 1", archive_ctx("a", "b", "c", "d")) == []
+
+
+def test_same_archive_label_twice_refused():
+    scenes = [arch("Fridge"), other(), {**other(), "break": True}, arch("fridge")]
+    errors = plan_check._archive_errors(scenes, "Partie 1", archive_ctx("fridge"))
+    assert any("deux fois" in e and "fridge" in e.lower() for e in errors), errors
