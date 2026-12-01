@@ -393,10 +393,12 @@ def assign_clicks(segments: list[dict]) -> None:
             wanted = False
         if segment.get("break") is True:
             wanted = True
-        if wanted and bursts < MAX_BURSTS:
+        card = segment.get("type") == "person-card" and wanted
+        if wanted and (card or bursts < MAX_BURSTS):
             gap = clic.TENSION_GAP if segment.get("tension") else clic.BURST_GAP
             segment["clicks"] = clic.click_frames(click_start(segment), segment["to"], gap)
-            bursts += 1
+            if not card:
+                bursts += 1
 
 
 def _first_variant(title: str, kind: str) -> int:

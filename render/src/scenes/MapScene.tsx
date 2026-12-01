@@ -145,7 +145,7 @@ export const MapScene: React.FC<SceneProps> = ({ props, items, from, to }) => {
       <Grain />
       {route.length >= 2 ? (
         <svg width={layout.width} height={layout.height} style={{ position: "absolute", inset: 0, overflow: "visible" }} aria-hidden="true">
-          <path d={routeD} fill="none" stroke={ROUTE} strokeWidth={6} strokeLinecap="round" strokeDasharray="2 16" pathLength={1000} style={{ opacity: 0.35 }} />
+          <path d={routeD} fill="none" stroke={ROUTE} strokeWidth={6} strokeLinecap="round" strokeDasharray="2 16" pathLength={1000} style={{ opacity: 0.35 * Math.min(1, draw * 4) }} />
           <path d={routeD} fill="none" stroke={ROUTE} strokeWidth={6} strokeLinecap="round" pathLength={1000} strokeDasharray={`${1000 * draw} 1000`} />
           {draw > 0.97 && last ? (
             <polygon points="0,-16 30,0 0,16" fill={ROUTE} transform={`translate(${last[0]} ${last[1]}) rotate(${angle}) translate(-20 0)`} />
