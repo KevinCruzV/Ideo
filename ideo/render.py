@@ -65,6 +65,11 @@ def _cover_cards(part: dict) -> list[dict]:
 
 
 def cover_photo(job: Path, part: dict) -> str | None:
+    query = part.get("cover")
+    if isinstance(query, str) and query.strip():
+        for found in photo.of_kind(photo.all_stored(job), photo.IMAGE):
+            if found.get("person") == query:
+                return found["image"]
     stored = photo.of_kind(photo.all_stored(job), photo.PERSON)
     if not stored:
         return None

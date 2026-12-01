@@ -497,6 +497,19 @@ def _check_quote(scene, props, src_seconds, where, ctx, errors, part_state) -> N
     part_state["clips"].append(("citation", fmt_ts(window[span[0]]["s"]), text, speaker or "voix non identifiée"))
 
 
+def _check_cover(part: dict, where: str, errors: list[str]) -> None:
+    cover = part.get("cover")
+    if cover is None:
+        return
+    queries = {
+        scene["props"].get("query")
+        for scene in part.get("scenes") or []
+        if isinstance(scene, dict) and scene.get("type") == "image" and isinstance(scene.get("props"), dict)
+    }
+    if not isinstance(cover, str) or cover not in queries:
+        errors.append(f"{where} : « cover » doit recopier exactement la « query » d'une scène image de la partie.")
+
+
 def _check_accent(part: dict, where: str, errors: list[str]) -> None:
     accent = part.get("accent")
     if accent is None:
@@ -589,6 +602,7 @@ def _check_part(part, index: int, ctx: dict, errors: list[str]) -> tuple[list, f
             if error:
                 errors.append(error)
     _check_accent(part, where, errors)
+    _check_cover(part, where, errors)
     _check_channel([("title", part.get("title")), ("hook", hook)], where, ctx, errors)
     _check_copy(hook, where, "hook", ctx, errors, state)
     scenes = part.get("scenes")

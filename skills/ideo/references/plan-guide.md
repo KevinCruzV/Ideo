@@ -56,6 +56,8 @@ Récit d'histoire, de complot, d'horreur ou d'enquête (fraude, affaire judiciai
 - Histoire, fait divers, horreur ou biographie : pas de question, mais « Voici l'histoire de... » ou une phrase choc complète (« Il a fait croire à tout un pays qu'il était innocent »).
 - Couverture : le `title` de la partie s'écrit sur la photo de la personne principale (première `person-card` avec `photo`) s'il y en a une, sinon sur fond noir. Le mot `accent` du `title`, recopié exactement, y est surligné. Pour une histoire, le sujet dans le `title`.
 
+`cover` (facultatif, à côté de `title`) : seulement si l'utilisateur veut un objet en fond de couverture, la `query` exacte d'une scène `image` de la partie ; elle passe avant la photo de la personne.
+
 `accent` (facultatif) : le mot du titre à surligner sur la couverture, 40 caractères au plus, présent tel quel dans `title`. Un seul mot ou groupe court, celui qui porte le sujet (« peur » dans « Pourquoi l'État a peur des influenceurs »).
 
 ## 4. Écrire pour la voix
