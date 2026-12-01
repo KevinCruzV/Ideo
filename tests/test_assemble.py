@@ -21,6 +21,19 @@ def test_quote_bounds_use_margin_and_first_last_word():
     assert start == pytest.approx(26.25) and end == pytest.approx(27.65)
 
 
+def test_quote_end_breathes_until_just_before_the_next_word():
+    words = [{"w": "Nous", "s": 26.4, "e": 26.7}, {"w": "oublions.", "s": 26.76, "e": 27.0},
+             {"w": "Il", "s": 27.6, "e": 27.7}]
+    start, end = assemble.quote_bounds(words, "nous oublions", "0:26", duration=100.0)
+    assert end == pytest.approx(27.45)
+
+
+def test_quote_end_never_reaches_a_close_next_word():
+    words = [{"w": "Nous", "s": 26.4, "e": 26.7}, {"w": "oublions,", "s": 26.76, "e": 27.0},
+             {"w": "tout", "s": 27.1, "e": 27.4}]
+    start, end = assemble.quote_bounds(words, "nous oublions", "0:26", duration=100.0)
+    assert end == pytest.approx(27.15)
+
 def test_quote_bounds_clamped_to_file():
     words = [{"w": "Nous", "s": 0.05, "e": 0.3}, {"w": "oublions", "s": 0.4, "e": 0.9}]
     start, end = assemble.quote_bounds(words, "nous oublions", "0:00", duration=1.0)
@@ -52,7 +65,7 @@ def test_assemble_inserts_quote_and_sfx_clips_and_writes_offsets(job_with_voice_
     assert sfx["start"] == pytest.approx(5.25, abs=0.05) and sfx["end"] - sfx["start"] == pytest.approx(2.5, abs=0.05)
     quote = offsets[5]["clip"]
     assert quote["kind"] == "quote"
-    assert quote["start"] == pytest.approx(10.75, abs=0.05) and quote["end"] - quote["start"] == pytest.approx(4.92, abs=0.05)
+    assert quote["start"] == pytest.approx(10.75, abs=0.05) and quote["end"] - quote["start"] == pytest.approx(5.18, abs=0.05)
     assert [o["clip"] for i, o in enumerate(offsets) if i not in (3, 5)] == [None] * 4
     assert total == pytest.approx(offsets[-1]["end"], abs=0.05)
 

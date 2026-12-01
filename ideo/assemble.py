@@ -24,6 +24,7 @@ TAIL = 4.5
 FADE = 0.08
 QUOTE_WINDOW = 90.0
 QUOTE_MARGIN = 0.15
+QUOTE_TAIL_MAX = 0.45
 TARGET_LUFS = -14.0
 LOUDNORM = "loudnorm=I=-14:TP=-1.5:LRA=11"
 MEASURED = ("input_i", "input_tp", "input_lra", "input_thresh", "target_offset")
@@ -151,6 +152,9 @@ def quote_bounds(words: list[dict], text: str, src: str, duration: float | None 
         )
     start = max(0.0, window[span[0]]["s"] - QUOTE_MARGIN)
     end = window[span[1]]["e"] + QUOTE_MARGIN
+    if span[1] + 1 < len(window):
+        room = window[span[1] + 1]["s"] - 0.05
+        end = max(end, min(room, window[span[1]]["e"] + QUOTE_TAIL_MAX))
     if duration is not None:
         end = min(end, duration)
         start = min(start, end)
