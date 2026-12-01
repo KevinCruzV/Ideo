@@ -1,9 +1,10 @@
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
-from ideo import common, face, fetch, photo
+from ideo import common, face, fetch, photo, sponsor
 
 FACE_SHARE = 0.04
 FLAT_STD = 12.0
@@ -27,7 +28,7 @@ _MOMENT = re.compile(r"^\s*(\d+(?::\d{1,2}){1,2})\s+(\S.*?)\s*$")
 def parse_moment(arg: str, duration: float | None) -> tuple[float, str]:
     found = _MOMENT.match(arg or "")
     if not found:
-        raise common.IdeoError(f"Moment mal écrit : « {arg} ». Écris l'heure puis l'étiquette, par exemple « 0:35 frigo ».")
+        raise common.IdeoError(f"Moment mal écrit : « {arg} ». Écris l'heure puis l'étiquette, par exemple « 0:35 fridge ».")
     parts = [int(p) for p in found.group(1).split(":")]
     if any(p >= 60 for p in parts[1:]):
         raise common.IdeoError(f"Heure mal écrite : {found.group(1)}. Les minutes et les secondes vont de 0 à 59.")
@@ -47,7 +48,10 @@ def window(at: float, duration: float | None) -> tuple[float, float]:
     return float(start), float(end)
 
 
-def bad_frame(boxes: list[tuple[float, float, float, float]], spread: float, texts: list[tuple[float, float, float, float]]) -> bool:
+def bad_frame(boxes: list[tuple[float, float, float, float]] | None, spread: float,
+              texts: list[tuple[float, float, float, float]] | None) -> bool:
+    if boxes is None or texts is None:
+        return True
     if any(w * h > FACE_SHARE for _, _, w, h in boxes):
         return True
     if sum(w * h for _, _, w, h in texts) > TEXT_SHARE:
@@ -55,8 +59,8 @@ def bad_frame(boxes: list[tuple[float, float, float, float]], spread: float, tex
     return spread < FLAT_STD
 
 
-def in_skip(t: float, skip: list[dict]) -> bool:
-    return any(s["s"] <= t < s["e"] for s in skip)
+def in_skip(t: float, skip: list[tuple[float, float]]) -> bool:
+    return any(s <= t < e for s, e in skip)
 
 
 def pick(good: list[bool], start: float, at: float) -> tuple[float, float] | None:
@@ -69,21 +73,20 @@ def pick(good: list[bool], start: float, at: float) -> tuple[float, float] | Non
         j = i
         while j < len(good) and good[j]:
             j += 1
-        runs.append((start + i * STEP, start + j * STEP))
+        runs.append((start + i * STEP, start + (j - 1) * STEP))
         i = j
     if not runs:
         return None
 
-    def rank(run: tuple[float, float]) -> tuple[float, float, float]:
+    def rank(run: tuple[float, float]) -> tuple[float, float]:
         s, e = run
-        gap = max(s - at, at - e, 0.0)
-        return (-(e - s), gap, abs((s + e) / 2 - at))
+        return (-min(e - s, MAX_CLIP), max(s - at, at - e, 0.0))
 
     s, e = min(runs, key=rank)
-    if e - s < MIN_CLIP:
-        return None
     length = min(MAX_CLIP, e - s)
-    centre = (s + e) / 2
+    if length < MIN_CLIP:
+        return None
+    centre = min(max(at, s + length / 2), e - length / 2)
     return centre - length / 2, centre + length / 2
 
 
@@ -95,15 +98,26 @@ def _name(label: str) -> str:
     return f"{PREFIX}{slug(label)}"
 
 
-def stored(job: Path, label: str) -> dict | None:
+def _has_video(job: Path, meta: dict) -> bool:
+    video = meta.get("video")
+    return isinstance(video, str) and bool(video) and (Path(job) / video).is_file()
+
+
+def _raw(job: Path, label: str) -> dict | None:
     path = Path(job) / f"{_name(label)}.json"
     if not path.exists():
         return None
     return common.load_json(path)
 
 
+def stored(job: Path, label: str) -> dict | None:
+    meta = _raw(job, label)
+    return meta if meta and _has_video(job, meta) else None
+
+
 def all_stored(job: Path) -> list[dict]:
-    return [common.load_json(p) for p in sorted(Path(job).glob(f"{PREFIX}*.json"))]
+    found = (common.load_json(p) for p in sorted(Path(job).glob(f"{PREFIX}*.json")))
+    return [meta for meta in found if isinstance(meta, dict) and _has_video(job, meta)]
 
 
 def _forget(job: Path, label: str) -> None:
@@ -171,6 +185,19 @@ def _cut(video: Path, a: float, b: float, start: float, dest: Path, log: Path) -
         raise common.IdeoError(f"La coupe de l'extrait a échoué. Voir {log}")
 
 
+def _duration(path: Path) -> float | None:
+    probe = shutil.which("ffprobe")
+    if not probe:
+        return None
+    try:
+        out = subprocess.run([probe, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                             capture_output=True, text=True, timeout=30)
+        value = float(out.stdout.strip())
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
+    return value if value > 0 else None
+
+
 def _clock(t: float) -> str:
     seconds = int(round(t))
     return f"{seconds // 60}:{seconds % 60:02d}"
@@ -186,11 +213,14 @@ def find(job: Path, arg: str) -> str:
     info = common.load_json(job / "info.json")
     duration = info.get("duration")
     at, label = parse_moment(arg, duration)
-    old = stored(job, label)
-    if old and old.get("at") == at and (job / old.get("video", "")).is_file():
-        return _found(old)
+    old = _raw(job, label)
+    if old and old.get("at") == at:
+        if old.get("video") is None:
+            return f"OK archive : « {label} » : {NONE}"
+        if _has_video(job, old):
+            return _found(old)
     start, end = window(at, duration)
-    skip = info.get("skip") or []
+    _, skip = sponsor.sponsor_ranges(job, info)
     log = job / "logs" / "archive.log"
     tmp = job / TMP
     shutil.rmtree(tmp, ignore_errors=True)
@@ -202,10 +232,15 @@ def find(job: Path, arg: str) -> str:
         chosen = pick(good, start, at)
         if chosen is None:
             _forget(job, label)
+            if all(boxes is not None and texts is not None for boxes, texts, _ in frames):
+                common.save_json(job / f"{_name(label)}.json", {"label": label, "at": at, "video": None, "kind": KIND})
             return f"OK archive : « {label} » : {NONE}"
         a, b = chosen
         clip = tmp / "clip.mp4"
         _cut(video, a, b, start, clip, log)
+        real = _duration(clip)
+        if real is not None:
+            b = a + real
         _forget(job, label)
         dest = job / f"{_name(label)}.mp4"
         shutil.move(str(clip), dest)

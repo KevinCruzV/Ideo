@@ -832,6 +832,7 @@ def other():
 
 def store_archive(job, label):
     from ideo import archive
+    (job / f"archive-{archive.slug(label)}.mp4").write_bytes(b"x")
     (job / f"archive-{archive.slug(label)}.json").write_text(
         json.dumps({"label": label, "at": 5.0, "start": 0.0, "end": 5.0, "video": f"archive-{archive.slug(label)}.mp4", "kind": "archive"}),
         encoding="utf-8")
@@ -851,6 +852,27 @@ def test_archive_scene_needs_stored_clip(job_with_fixtures):
     store_archive(job_with_fixtures, "fridge")
     errors = plan_check.check_plan(job_with_fixtures)
     assert not any("« archive »" in e for e in errors), errors
+
+
+def test_archive_scene_refused_when_its_video_is_missing(job_with_fixtures):
+    from ideo import archive
+    plan = load(job_with_fixtures)
+    plan["parts"][0]["scenes"].insert(1, arch("fridge"))
+    write(job_with_fixtures, plan)
+    store_archive(job_with_fixtures, "fridge")
+    (job_with_fixtures / f"archive-{archive.slug('fridge')}.mp4").unlink()
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("« archive »" in e and "fridge" in e for e in errors), errors
+
+
+def test_archive_scene_refused_when_only_none_was_found(job_with_fixtures):
+    plan = load(job_with_fixtures)
+    plan["parts"][0]["scenes"].insert(1, arch("fridge"))
+    write(job_with_fixtures, plan)
+    (job_with_fixtures / "archive-fridge.json").write_text(
+        json.dumps({"label": "fridge", "at": 5.0, "video": None, "kind": "archive"}), encoding="utf-8")
+    errors = plan_check.check_plan(job_with_fixtures)
+    assert any("« archive »" in e and "fridge" in e for e in errors), errors
 
 
 def test_two_archive_scenes_in_a_row_refused():

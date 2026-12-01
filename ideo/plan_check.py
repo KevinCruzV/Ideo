@@ -4,6 +4,7 @@ from pathlib import Path
 
 from ideo import archive, config, illustration, openverse, photo, scene_schema, speed, voice
 from ideo.common import fmt_ts, load_json, parse_ts
+from ideo.sponsor import read_json, sponsor_ranges
 from ideo.textmatch import SPLIT, anchor_text, closest_passage, copied_tokens, find_span, normalize, source_grams
 
 SCENE_TYPES = frozenset({
@@ -50,16 +51,6 @@ def pause_seconds(scenes: list) -> float:
 
 def estimate_seconds(text: str, lang: str) -> float:
     return len(text.split()) / speed.rate(lang)
-
-
-def read_json(job: Path, name: str, default):
-    path = job / name
-    if not path.exists():
-        return default
-    try:
-        return load_json(path)
-    except (ValueError, OSError):
-        return default
 
 
 def _strings(value):
@@ -138,24 +129,6 @@ def _prop_strings(kind, props: dict):
             continue
         for text in _strings(value):
             yield f"props.{key}", text
-
-
-def _ranges(value) -> list[tuple[float, float]]:
-    out = []
-    for r in value if isinstance(value, list) else []:
-        try:
-            out.append((float(r["s"]), float(r["e"])))
-        except (KeyError, TypeError, ValueError):
-            continue
-    return out
-
-
-def sponsor_ranges(job: Path, info) -> tuple[list, list]:
-    skip = read_json(job, "skip.json", {})
-    skip = skip if isinstance(skip, dict) else {}
-    segments = skip.get("segments") if "segments" in skip else (info.get("skip") if isinstance(info, dict) else [])
-    hidden = _ranges(skip.get("hidden"))
-    return hidden, hidden + _ranges(segments)
 
 
 def end_ranges(job: Path) -> set:

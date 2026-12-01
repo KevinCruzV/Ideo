@@ -184,7 +184,13 @@ def test_a_small_face_in_the_background_does_not_hide_the_main_one(monkeypatch):
     assert face.detect(Path("x.jpg")) == pytest.approx([0.1, 0.0, 0.5, 0.5])
 
 
-def test_unreadable_file_has_no_text(tmp_path):
+def test_unreadable_file_signals_a_failed_detection(tmp_path):
     bad = tmp_path / "photo.jpg"
     bad.write_bytes(b"pas une image")
-    assert face.text_boxes(bad) == []
+    assert face.text_boxes(bad) is None
+    assert VISION(bad) is None
+
+
+def test_a_failed_face_detection_gives_no_face(monkeypatch):
+    monkeypatch.setattr(face, "_boxes", lambda path: None)
+    assert face.detect(Path("x.jpg")) is None

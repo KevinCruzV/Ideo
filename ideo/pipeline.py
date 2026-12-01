@@ -5,7 +5,7 @@ import shutil
 import time
 from pathlib import Path
 
-from ideo import assemble, common, config, compact, fetch, illustration, plan_check, render, suivi, timeline, transcribe, voice
+from ideo import archive, assemble, common, config, compact, fetch, illustration, plan_check, render, suivi, timeline, transcribe, voice
 
 PREPARED_FILES = ("info.json", "words.json", "lang.txt", "sfx.json", "skip.json", "transcript_compact.md")
 AUDIO_FILES = ("source.wav", "source.m4a")
@@ -15,7 +15,7 @@ ASSEMBLY_FILES = ("part.wav", "offsets.json", "timeline.json", "music.json")
 VOICE_FILES = ("voice-info.json", "voice-quality.json", "voice-prosody.json", "voice-hook.json")
 PART_FILES = ASSEMBLY_FILES + VOICE_FILES
 SCORE_FILES = ("voice-quality.json", "voice-prosody.json")
-RENDER_CODE = ("align", "assemble", "clic", "countries", "face", "i18n", "illustration", "music", "openverse", "pacing", "photo", "render",
+RENDER_CODE = ("align", "archive", "assemble", "clic", "countries", "face", "i18n", "illustration", "music", "openverse", "pacing", "photo", "render",
                "scene_schema", "sfx", "timeline")
 VOICE_CODE = ("align", "eleven", "fidelity", "hookvoice", "lexicon", "numbers", "pacing", "prosody", "textmatch", "voice")
 REPO = Path(__file__).resolve().parent.parent
@@ -133,8 +133,24 @@ def part_hash(plan: dict, part: dict, job: Path | None = None) -> str:
     shown = illustration_files(job, part)
     if shown is not None:
         content["illustrations"] = shown
+    clips = archive_clips(job, part)
+    if clips is not None:
+        content["archives"] = clips
     raw = json.dumps(content, ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def archive_clips(job: Path | None, part: dict) -> list[dict] | None:
+    labels = [s["props"]["label"] for s in part.get("scenes", []) if isinstance(s, dict) and s.get("type") == "archive"
+              and isinstance(s.get("props"), dict) and isinstance(s["props"].get("label"), str)]
+    if not labels:
+        return None
+    found = []
+    for label in labels:
+        meta = archive.stored(job, label) if job is not None else None
+        if meta is not None:
+            found.append({key: meta.get(key) for key in ("label", "at", "start", "end")})
+    return found
 
 
 def _illustration_scenes(part: dict) -> list[dict]:
