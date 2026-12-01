@@ -1,5 +1,6 @@
 import json
 import shutil
+import socket
 import subprocess
 from pathlib import Path
 
@@ -234,7 +235,7 @@ def _render(job: Path, n: int) -> Path:
     out.unlink(missing_ok=True)
     common.run(
         [pnpm, "--dir", str(REPO / "render"), "exec", "remotion", "render", "Short", str(out.resolve()),
-         f"--props={timeline.resolve()}", f"--public-dir={part_dir.resolve()}"],
+         f"--props={timeline.resolve()}", f"--public-dir={part_dir.resolve()}", f"--port={_free_port()}"],
         log,
     )
     if not out.exists():
@@ -245,6 +246,11 @@ def _render(job: Path, n: int) -> Path:
                              f"{plan_check.MIN_SECONDS} à {plan_check.MAX_SECONDS} s")
     common.mark(job, step, True, f"{out.name}, {probe['duration']:.1f} s")
     return out
+
+
+def _free_port() -> int:
+    with socket.create_server(("", 0), family=socket.AF_INET6, dualstack_ipv6=True) as s:
+        return s.getsockname()[1]
 
 
 def _excerpt(say: str) -> str:
