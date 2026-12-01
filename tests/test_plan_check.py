@@ -690,14 +690,14 @@ def put_illustrations(job, slots, **kwargs):
 
 
 def test_a_valid_illustration_plan_passes(job_with_fixtures):
-    put_illustrations(job_with_fixtures, [1, 3], tag="Le créateur")
+    put_illustrations(job_with_fixtures, [1], tag="Le créateur")
     assert plan_check.check_plan(job_with_fixtures) == []
 
 
 def test_too_many_illustrations_in_a_part(job_with_fixtures):
-    put_illustrations(job_with_fixtures, [0, 2, 4])
+    put_illustrations(job_with_fixtures, [0, 2])
     errors = plan_check.check_plan(job_with_fixtures)
-    assert any("3 illustrations" in e and "2 au plus" in e for e in errors), errors
+    assert any("2 illustrations" in e and "1 au plus (une pour six scènes" in e for e in errors), errors
 
 
 def test_two_illustrations_in_a_row(job_with_fixtures):

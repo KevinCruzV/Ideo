@@ -1,5 +1,12 @@
-from ideo import cli, common, illustration, pipeline
+import pytest
+
+from ideo import cli, common, illustration, pipeline, plan_check
 from tests.test_cli import produce_job
+
+
+@pytest.fixture(autouse=True)
+def two_illustrations_fit(monkeypatch):
+    monkeypatch.setattr(plan_check, "SCENES_PER_ILLUSTRATION", 3)
 
 
 def plan_with_illustrations(job, prompts):
