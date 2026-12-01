@@ -1,4 +1,4 @@
-# Extraits d'archive — plan de mise en œuvre
+# Extraits d'archive : plan de mise en œuvre
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -42,12 +42,12 @@
 **Interfaces:**
 - Produces:
   - `FACE_SHARE = 0.04`, `FLAT_STD = 12.0`, `STEP = 0.5`, `HALF_WINDOW = 15.0`, `MIN_CLIP = 4.0`, `MAX_CLIP = 6.0`, `PREFIX = "archive-"`
-  - `parse_moment(arg: str, duration: float | None) -> tuple[float, str]` — `"0:35 fridge"` → `(35.0, "fridge")` ; accepte `m:ss` et `h:mm:ss` ; lève `common.IdeoError` si l'heure est mal écrite, sans étiquette, ou au-delà de `duration`.
+  - `parse_moment(arg: str, duration: float | None) -> tuple[float, str]`, `"0:35 fridge"` → `(35.0, "fridge")` ; accepte `m:ss` et `h:mm:ss` ; lève `common.IdeoError` si l'heure est mal écrite, sans étiquette, ou au-delà de `duration`.
   - `window(at: float, duration: float | None) -> tuple[float, float]`
-  - `bad_frame(boxes: list[tuple[float, float, float, float]], spread: float) -> bool` — boîtes Vision normalisées sur la bande.
-  - `in_skip(t: float, skip: list[dict]) -> bool` — `skip` au format de `info.json` (`{"s","e","kind"}`).
-  - `pick(good: list[bool], start: float, at: float) -> tuple[float, float] | None` — `good[i]` vaut pour l'instant `start + i*STEP` ; plus longue suite de bonnes images, à égalité la plus proche de `at` ; `None` si elle dure moins de `MIN_CLIP` ; sinon `MAX_CLIP` au plus, centré dans la suite.
-  - `slug(label: str) -> str` — même règle que `openverse.slug`.
+  - `bad_frame(boxes: list[tuple[float, float, float, float]], spread: float) -> bool`, boîtes Vision normalisées sur la bande.
+  - `in_skip(t: float, skip: list[dict]) -> bool`, `skip` au format de `info.json` (`{"s","e","kind"}`).
+  - `pick(good: list[bool], start: float, at: float) -> tuple[float, float] | None`, `good[i]` vaut pour l'instant `start + i*STEP` ; plus longue suite de bonnes images, à égalité la plus proche de `at` ; `None` si elle dure moins de `MIN_CLIP` ; sinon `MAX_CLIP` au plus, centré dans la suite.
+  - `slug(label: str) -> str`, même règle que `openverse.slug`.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -120,9 +120,9 @@ git commit -m "feat: choix automatique d'un passage sans visage"
 **Interfaces:**
 - Consumes: Task 1.
 - Produces:
-  - `stored(job: Path, label: str) -> dict | None` — lit `archive-<slug>.json` ; `{"label", "at", "start", "end", "video": "archive-<slug>.mp4", "kind": "archive"}`.
+  - `stored(job: Path, label: str) -> dict | None`, lit `archive-<slug>.json` ; `{"label", "at", "start", "end", "video": "archive-<slug>.mp4", "kind": "archive"}`.
   - `all_stored(job: Path) -> list[dict]`
-  - `find(job: Path, arg: str) -> str` — une ligne `OK archive : …`.
+  - `find(job: Path, arg: str) -> str`, une ligne `OK archive : …`.
   - `run(job: Path, args: list[str]) -> list[str]`
   - CLI : `ideo archive JOB "0:35 fridge" "16:39 lidar sensor"` → `("archive", JOB, None, {"moments": [...]})`.
 
@@ -262,8 +262,8 @@ git commit -m "docs: le guide propose les extraits d'archive"
 **Interfaces:**
 - Consumes: `archive.all_stored`, `archive.stored` (Task 2) ; `drift`, `PHOTO_FILTER`, `topGradient`, `bottomGradient` de `render/src/docu/Photo.tsx`.
 - Produces:
-  - `_stage_archive(job: Path, out_dir: Path) -> list[dict]` — efface les `archive-*.mp4` de `out_dir`, copie ceux du job.
-  - `_with_archive(scene: dict, staged: list[dict]) -> dict` — `props` gagne `video` et `clip_seconds` (`end - start`).
+  - `_stage_archive(job: Path, out_dir: Path) -> list[dict]`, efface les `archive-*.mp4` de `out_dir`, copie ceux du job.
+  - `_with_archive(scene: dict, staged: list[dict]) -> dict`, `props` gagne `video` et `clip_seconds` (`end - start`).
   - TS : `export const archiveRate = (clipSeconds: number, sceneSeconds: number): number` et `export const ArchiveScene: React.FC<SceneProps>`.
 
 - [ ] **Step 1: Write the failing tests**
