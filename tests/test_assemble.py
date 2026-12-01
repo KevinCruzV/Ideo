@@ -187,7 +187,7 @@ def test_paid_voice_breaths_are_muted_at_assembly_without_touching_the_segments(
     assert (out_dir / "seg_01.wav").read_bytes() == before
 
 
-def test_a_cut_off_sentence_end_fades_only_when_its_scene_asks(job_with_voice_fixtures):
+def test_a_cut_off_sentence_end_gets_a_short_fade_and_a_long_one_when_asked(job_with_voice_fixtures):
     import numpy as np
 
     out_dir = job_with_voice_fixtures / "parts" / "01"
@@ -202,8 +202,11 @@ def test_a_cut_off_sentence_end_fades_only_when_its_scene_asks(job_with_voice_fi
     common.save_json(out_dir / "voice-info.json", {"engine": "elevenlabs"})
     plain = np.frombuffer(assemble._voice_pcm(out_dir, "seg_01"), dtype="<i2")
     faded = np.frombuffer(assemble._voice_pcm(out_dir, "seg_01", True), dtype="<i2")
-    assert np.array_equal(plain[-480:], pcm[-480:])
+    short = int(0.03 * 48000)
+    assert np.array_equal(plain[:-short], pcm[:-short])
+    assert abs(int(plain[-1])) < 50
     assert abs(int(faded[-1])) < 50
+    assert not np.array_equal(faded[-3 * short:-short], pcm[-3 * short:-short])
 
 
 def test_a_click_before_the_first_word_goes_only_when_its_scene_asks(job_with_voice_fixtures):

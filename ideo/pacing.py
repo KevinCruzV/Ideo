@@ -36,9 +36,11 @@ FRAGMENT_ONSET_DB = -40.0
 FRAGMENT_DB = -60.0
 FRAGMENT_MAX = 0.25
 FRAGMENT_GAP = 0.20
+FAINT_GAP = 0.12
 QUIET_DB = -45.0
 HEAD_MAX = 0.05
 SOFT_END = 0.08
+CUT_FADE = 0.03
 SOFT_END_DB = -40.0
 HEAD_GAP = 0.06
 VOICED = 0.85
@@ -186,6 +188,14 @@ def _mute(source: np.ndarray, out: np.ndarray, a: int, b: int) -> None:
         out[b - fade:b] = (source[b - fade:b] * np.linspace(0.0, 1.0, fade)).astype(out.dtype)
 
 
+def _longest_quiet(pcm: np.ndarray, start: int, stop: int) -> int:
+    best = run = 0
+    for at in range(max(0, start), min(stop, len(pcm)) - FRAME + 1, FRAME):
+        run = run + FRAME if _frame_db(pcm, at) < QUIET_DB else 0
+        best = max(best, run)
+    return best
+
+
 def pause_sentences(pcm: np.ndarray, words: list[dict], question_gap: float | None = None) -> tuple[np.ndarray, Callable[[float], float]]:
     inserts: list[tuple[int, int]] = []
     muted = pcm.copy()
@@ -201,6 +211,8 @@ def pause_sentences(pcm: np.ndarray, words: list[dict], question_gap: float | No
         else:
             continue
         if not 0 <= gap < wanted:
+            continue
+        if _longest_quiet(pcm, round(word["s"] * RATE), round(after["s"] * RATE)) >= round(wanted * RATE):
             continue
         at = round((word["e"] + (gap / 2 if gap > 0.02 else 0.0)) * RATE)
         end, next_start = round(word["e"] * RATE), round(after["s"] * RATE)
@@ -225,10 +237,30 @@ def pause_sentences(pcm: np.ndarray, words: list[dict], question_gap: float | No
     return np.concatenate(parts), mapping
 
 
+def _faint_tail(pcm: np.ndarray, sound: np.ndarray) -> int | None:
+    last = len(sound) - 1 - int(np.argmax(sound[::-1]))
+    i = last
+    while i > 0 and sound[i - 1]:
+        i -= 1
+    start = i
+    while i > 0 and not sound[i - 1]:
+        i -= 1
+    if i == 0 or start - i < round(FAINT_GAP * RATE / FRAME) or last + 1 - start > round(FRAGMENT_MAX * RATE / FRAME):
+        return None
+    if max(_frame_db(pcm, k * FRAME) for k in range(start, last + 1)) >= THRESHOLD_DB:
+        return None
+    return start
+
+
 def drop_tail_fragment(pcm: np.ndarray) -> np.ndarray:
     sound = _loud(pcm, FRAGMENT_DB)
     if not sound.any():
         return pcm
+    faint = _faint_tail(pcm, sound)
+    if faint is not None:
+        out = pcm.copy()
+        out[faint * FRAME:] = 0
+        return out
     last = len(sound) - 1 - int(np.argmax(sound[::-1]))
     longest = round(FRAGMENT_MAX * RATE / FRAME)
     needed = round(FRAGMENT_GAP * RATE / FRAME)
@@ -245,6 +277,15 @@ def drop_tail_fragment(pcm: np.ndarray) -> np.ndarray:
             break
     out = pcm.copy()
     out[gap_end * FRAME:] = 0
+    return out
+
+
+def fade_cut_end(pcm: np.ndarray) -> np.ndarray:
+    n = min(round(CUT_FADE * RATE), len(pcm))
+    if not n or _frame_db(pcm, max(0, len(pcm) - FRAME)) < SOFT_END_DB:
+        return pcm
+    out = pcm.copy()
+    out[-n:] = (pcm[-n:].astype(np.float64) * np.linspace(1.0, 0.0, n) ** 2).astype(pcm.dtype)
     return out
 
 
