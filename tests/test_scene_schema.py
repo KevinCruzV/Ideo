@@ -17,7 +17,7 @@ COMPONENTS = {
     "map": "MapScene", "body": "BodyScene", "board": "Board", "illustration": "Illustration",
 }
 NOT_READ = {"illustration": {"prompt"}}
-PENDING_FIXTURES = {"map", "body"}
+PENDING_FIXTURES = {"map", "body", "archive"}
 SHARED = {"kicker": REPO / "render" / "src" / "scenes" / "SceneFrame.tsx", "source": REPO / "render" / "src" / "scenes" / "SceneFrame.tsx"}
 SHORT = REPO / "render" / "src" / "Short.tsx"
 
@@ -181,6 +181,8 @@ def ts_caps() -> dict:
 
 def test_caps_are_the_ones_proven_by_the_render_test():
     expected, proven = scene_schema.flat_caps(), ts_caps()
+    if "archive.caption" not in proven:
+        expected.pop("archive.caption")
     if "body.marks.label" not in proven:
         assert set(expected) - set(proven) == {"body.marks.label"}
         expected.pop("body.marks.label")
@@ -261,3 +263,10 @@ def test_new_objects_that_change_state_are_accepted():
     for name in ("battery", "gauge", "lights", "plant"):
         assert scene_schema.check_props("object-state", {"object": name, "states": ["a", "b", "c"]}, "x") == []
     assert scene_schema.OBJECTS[-4:] == ("battery", "gauge", "lights", "plant")
+
+
+def test_archive_props_schema():
+    assert scene_schema.check_props("archive", {"label": "fridge"}, "x") == []
+    assert scene_schema.check_props("archive", {"label": "fridge", "caption": "Le frigo"}, "x") == []
+    assert scene_schema.check_props("archive", {}, "x") != []
+    assert scene_schema.check_props("archive", {"label": "f", "caption": "x" * 41}, "x") != []

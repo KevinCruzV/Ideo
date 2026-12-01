@@ -2,13 +2,13 @@ import math
 import re
 from pathlib import Path
 
-from ideo import config, illustration, openverse, photo, scene_schema, speed, voice
+from ideo import archive, config, illustration, openverse, photo, scene_schema, speed, voice
 from ideo.common import fmt_ts, load_json, parse_ts
 from ideo.textmatch import SPLIT, anchor_text, closest_passage, copied_tokens, find_span, normalize, source_grams
 
 SCENE_TYPES = frozenset({
     "key-title", "person-card", "fact-chips", "stack-list", "counter", "timeline",
-    "icon-grid", "stamp", "quote", "object-state", "shape-diagram", "mascot", "map", "body", "artwork", "image", "board", "illustration",
+    "icon-grid", "stamp", "quote", "object-state", "shape-diagram", "mascot", "map", "body", "artwork", "image", "archive", "board", "illustration",
 })
 MAX_PARTS = 8
 MAX_SCENES = 80
@@ -228,6 +228,51 @@ def _image_errors(props: dict, where: str, ctx: dict) -> list[str]:
     return []
 
 
+MAX_ARCHIVES_PER_ACT = 2
+
+
+def _archive_clip_errors(props: dict, where: str, ctx: dict) -> list[str]:
+    label = props.get("label")
+    stored = {archive.slug(a["label"]) for a in ctx.get("archives") or [] if isinstance(a.get("label"), str)}
+    if not isinstance(label, str) or archive.slug(label) not in stored:
+        return [f"{where} : une scène « archive » demande un extrait gardé pour « {label} » : lance « ideo archive <job> \"m:ss <label>\" » "
+                "et garde la scène seulement si la réponse n'est pas « aucun plan sans visage », avec cette étiquette exacte dans « label ». "
+                "Sinon remplace-la par une autre scène."]
+    return []
+
+
+def _archive_errors(scenes: list, where: str, ctx: dict) -> list[str]:
+    slots = [k for k, s in enumerate(scenes, 1) if isinstance(s, dict) and s.get("type") == "archive"]
+    if not slots:
+        return []
+    errors = []
+    for a, b in zip(slots, slots[1:]):
+        if b == a + 1:
+            errors.append(f"{where}, scène {b} : deux scènes archive de suite (scènes {a} et {b}). Intercale une autre scène.")
+    acts = []
+    for k, scene in enumerate(scenes, 1):
+        if not acts or (isinstance(scene, dict) and scene.get("break") is True):
+            acts.append([])
+        if k in slots:
+            acts[-1].append(k)
+    for act in acts:
+        if len(act) > MAX_ARCHIVES_PER_ACT:
+            errors.append(f"{where} : {len(act)} scènes archive dans un même acte (scènes {', '.join(map(str, act))}), "
+                          f"{MAX_ARCHIVES_PER_ACT} au plus. Remplace-en {len(act) - MAX_ARCHIVES_PER_ACT} par une autre scène ou ouvre un nouvel acte avec « break ».")
+    seen = {}
+    for k in slots:
+        label = scenes[k - 1].get("props", {}).get("label") if isinstance(scenes[k - 1].get("props"), dict) else None
+        if not isinstance(label, str):
+            continue
+        key = archive.slug(label)
+        if key in seen:
+            errors.append(f"{where}, scène {k} : l'extrait « {label} » est déjà utilisé en scène {seen[key]}, deux fois le même extrait. "
+                          "Choisis un autre moment de la vidéo ou une autre scène.")
+        else:
+            seen[key] = k
+    return errors
+
+
 PROMPT_MAX = 300
 SCENES_PER_ILLUSTRATION = 6
 ILLUSTRATION_IMPOSSIBLE = "cette machine ne peut pas générer d'illustrations : retire les scènes illustration"
@@ -334,6 +379,8 @@ def _check_scene(scene, where: str, ctx: dict, errors: list[str], part_state: di
         errors.extend(_artwork_errors(props, where, ctx))
     if kind == "image" and known:
         errors.extend(_image_errors(props, where, ctx))
+    if kind == "archive" and known:
+        errors.extend(_archive_clip_errors(props, where, ctx))
     if kind == "illustration" and known:
         errors.extend(_prompt_errors(props, where, ctx))
     quoted = ("props.text",) if kind == "quote" else ()
@@ -580,6 +627,7 @@ def _check_part(part, index: int, ctx: dict, errors: list[str]) -> tuple[list, f
     for k, scene in enumerate(scenes, 1):
         _check_scene(scene, f"{where}, scène {k}", ctx, errors, state)
     errors.extend(_illustration_errors(scenes, where, ctx))
+    errors.extend(_archive_errors(scenes, where, ctx))
     errors.extend(_flow_errors(scenes, where))
     held = [k for k, scene in enumerate(scenes, 1) if isinstance(scene, dict) and scene.get("suspense") is True]
     if held[:1] == [1]:
@@ -728,6 +776,7 @@ def _analyze(job: Path) -> tuple[list[str], dict | None]:
         "sponsor": sponsor,
         "grams": source_grams(words, COPY_GRAM),
         "photos": photo.all_stored(job),
+        "archives": archive.all_stored(job),
         "mood": plan.get("mood"),
         "names": _plan_names(plan),
         "illustrations": _illustrations_possible(job) if _has_illustrations(plan) else True,
