@@ -15,9 +15,10 @@ COMPONENTS = {
     "counter": "Counter", "timeline": "Timeline", "icon-grid": "IconGrid", "stamp": "Stamp", "quote": "Quote",
     "object-state": "ObjectState", "shape-diagram": "ShapeDiagram", "mascot": "Mascot",
     "map": "MapScene", "body": "BodyScene", "board": "Board", "illustration": "Illustration",
+    "archive": "ArchiveScene",
 }
-NOT_READ = {"illustration": {"prompt"}}
-PENDING_FIXTURES = {"map", "body", "archive"}
+NOT_READ = {"illustration": {"prompt"}, "archive": {"label"}}
+PENDING_FIXTURES = {"map", "body"}
 SHARED = {"kicker": REPO / "render" / "src" / "scenes" / "SceneFrame.tsx", "source": REPO / "render" / "src" / "scenes" / "SceneFrame.tsx"}
 SHORT = REPO / "render" / "src" / "Short.tsx"
 
@@ -181,8 +182,6 @@ def ts_caps() -> dict:
 
 def test_caps_are_the_ones_proven_by_the_render_test():
     expected, proven = scene_schema.flat_caps(), ts_caps()
-    if "archive.caption" not in proven:
-        expected.pop("archive.caption")
     if "body.marks.label" not in proven:
         assert set(expected) - set(proven) == {"body.marks.label"}
         expected.pop("body.marks.label")

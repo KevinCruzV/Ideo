@@ -717,3 +717,61 @@ def test_une_phrase_seule_prend_une_image_plus_ancienne_plutot_que_le_fond_noir(
 def test_une_phrase_seule_ne_prend_jamais_l_image_voisine():
     scenes = [text("counter"), pic("b.png"), text("key-title")]
     assert timeline._backdrops(scenes)[-1] is None
+
+
+def _store_archive(job, label, start, end):
+    name = f"archive-{label}"
+    (job / f"{name}.mp4").write_bytes(b"mp4")
+    common.save_json(job / f"{name}.json", {"label": label, "at": start, "start": start, "end": end,
+                                             "video": f"{name}.mp4", "kind": "archive"})
+
+
+def test_archive_scene_gets_video_and_length(job_with_offsets):
+    _store_archive(job_with_offsets, "fridge", 40.0, 45.2)
+    stale = job_with_offsets / "parts" / "01" / "archive-old.mp4"
+    stale.write_bytes(b"old")
+    plan = common.load_json(job_with_offsets / "plan.json")
+    plan["parts"][0]["scenes"][1].update(type="archive", props={"label": "fridge"}, items=[])
+    plan["parts"][0]["scenes"][2].update(type="archive", props={"label": "lost"}, items=[])
+    common.save_json(job_with_offsets / "plan.json", plan)
+    tl = build(job_with_offsets)
+    found, lost = [s for s in tl["segments"] if s.get("type") == "archive"]
+    assert found["props"]["video"] == "archive-fridge.mp4"
+    assert found["props"]["clip_seconds"] == 5.2
+    assert found["props"]["label"] == "fridge"
+    assert "video" not in lost["props"] and "clip_seconds" not in lost["props"]
+    assert (job_with_offsets / "parts" / "01" / "archive-fridge.mp4").read_bytes() == b"mp4"
+    assert not stale.exists()
+    assert "clicks" not in found and isinstance(found["props"]["drift"], int)
+    assert "drift" not in lost["props"]
+
+
+def test_archive_never_used_for_cover(job_with_offsets):
+    _store_archive(job_with_offsets, "fridge", 40.0, 45.2)
+    plan = common.load_json(job_with_offsets / "plan.json")
+    plan["parts"][0]["scenes"][0].update(type="archive", props={"label": "fridge"}, items=[])
+    common.save_json(job_with_offsets / "plan.json", plan)
+    tl = build(job_with_offsets)
+    hooks = [s for s in tl["segments"] if s["kind"] == "hook"]
+    assert all("photo" not in s["props"] for s in hooks)
+    resolved = timeline._with_archive({"type": "archive", "props": {"label": "fridge"}},
+                                      [{"label": "fridge", "start": 40.0, "end": 45.2, "video": "archive-fridge.mp4"}])
+    assert timeline._opening_picture([resolved]) is None
+    assert timeline._bookend_photos({"seg_01": resolved}, []) == (None, None)
+    assert not timeline._shows_photo({"kind": "scene", **resolved})
+
+
+def test_archive_staging_skips_a_missing_video(tmp_path):
+    job, out = tmp_path / "job", tmp_path / "out"
+    job.mkdir()
+    out.mkdir()
+    _store_archive(job, "fridge", 1.0, 5.0)
+    common.save_json(job / "archive-gone.json", {"label": "gone", "start": 1.0, "end": 5.0, "video": "archive-gone.mp4", "kind": "archive"})
+    staged = timeline._stage_archive(job, out)
+    assert [s["video"] for s in staged] == ["archive-fridge.mp4"]
+    assert sorted(p.name for p in out.iterdir()) == ["archive-fridge.mp4"]
+
+
+def test_archive_without_times_keeps_its_video_and_plays_at_normal_speed():
+    scene = timeline._with_archive({"type": "archive", "props": {"label": "Fridge"}}, [{"label": "fridge", "video": "archive-fridge.mp4"}])
+    assert scene["props"] == {"label": "Fridge", "video": "archive-fridge.mp4"}

@@ -14,6 +14,7 @@ const BUBBLE_W = layout.contentRight - 360 - 68 + 36;
 const ICON_W = BOX_W / 3 - 24;
 const CHIP_ROOM = BOX_W - 46 - 28;
 const LABEL_W = BOX_W - 160;
+const ARCHIVE_LABEL_W = layout.width - layout.safeRight - layout.safeLeft - 44;
 
 type Cap = { cap: number; fit: FitOptions; upper?: boolean };
 
@@ -30,6 +31,7 @@ const CAPS: Record<string, Cap> = {
   "artwork.title": { cap: 48, fit: { maxWidth: BOX_W, maxLines: 2, max: 96, min: 56 } },
   "artwork.artist": { cap: 40, fit: { maxWidth: BOX_W - 40, maxLines: 2, max: 60, min: 44 } },
   "image.caption": { cap: 40, fit: { maxWidth: BOX_W, maxLines: 2, max: 80, min: 48 } },
+  "archive.caption": { cap: 40, fit: { maxWidth: ARCHIVE_LABEL_W, maxLines: 2, max: 40, min: 40 } },
   "counter.label": { cap: 60, fit: { maxWidth: BOX_W, maxLines: 3, max: 82, min: 56 } },
   "timeline.marks.at": { cap: 12, fit: { maxWidth: LABEL_W, maxLines: 1, max: 56, min: 44 } },
   "timeline.marks.label": { cap: 48, fit: { maxWidth: LABEL_W, maxLines: 2, max: 72, min: 48 } },

@@ -23,7 +23,7 @@ export const SOURCE_LINE = SOURCE_SIZE * layout.safeScale * 1.2;
 const SOURCE_GAP = 12;
 const SHADOW = "0 2px 14px rgba(0,0,0,.85)";
 
-export const BLEED_TYPES: ReadonlySet<string> = new Set(["image", "artwork", "person-card", "illustration", "board", "map"]);
+export const BLEED_TYPES: ReadonlySet<string> = new Set(["image", "artwork", "person-card", "illustration", "board", "map", "archive"]);
 
 export const centersText = (type?: string): boolean => type === "counter" || type === "quote";
 

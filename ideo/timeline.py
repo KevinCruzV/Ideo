@@ -8,7 +8,7 @@ import shutil
 
 import numpy as np
 
-from ideo import align, clic, face, illustration, plan_check, common, i18n, openverse, photo, textmatch, voice
+from ideo import align, archive, clic, face, illustration, plan_check, common, i18n, openverse, photo, textmatch, voice
 
 FPS = 30
 WIDTH = 1080
@@ -223,6 +223,32 @@ def _stage_photo(job: Path, out_dir: Path) -> list[dict]:
     return staged
 
 
+def _stage_archive(job: Path, out_dir: Path) -> list[dict]:
+    for stale in out_dir.glob(f"{archive.PREFIX}*.mp4"):
+        stale.unlink()
+    staged = []
+    for entry in archive.all_stored(job):
+        source = Path(job) / str(entry.get("video", ""))
+        if not entry.get("video") or not source.is_file():
+            continue
+        shutil.copyfile(source, out_dir / entry["video"])
+        staged.append(entry)
+    return staged
+
+
+def _with_archive(scene: dict, staged: list[dict]) -> dict:
+    props = scene.get("props", {})
+    if scene.get("type") != "archive" or not isinstance(props.get("label"), str):
+        return scene
+    wanted = archive.slug(props["label"])
+    found = next((e for e in staged if isinstance(e.get("label"), str) and archive.slug(e["label"]) == wanted), None)
+    if found is None:
+        return scene
+    if not _numbers([found.get("start"), found.get("end")], 2):
+        return {**scene, "props": {**props, "video": found["video"]}}
+    return {**scene, "props": {**props, "video": found["video"], "clip_seconds": round(found["end"] - found["start"], 3)}}
+
+
 def _with_photo(scene: dict, staged: list[dict]) -> dict:
     props = scene.get("props", {})
     if scene.get("type") == "image":
@@ -365,8 +391,10 @@ def click_start(segment: dict) -> int:
 
 
 def _moves(segment: dict) -> bool:
+    props = segment.get("props", {})
     return _shows_photo(segment) or (
-        segment.get("type") == "illustration" and isinstance(segment.get("props", {}).get("image"), str))
+        segment.get("type") == "illustration" and isinstance(props.get("image"), str)) or (
+        segment.get("type") == "archive" and isinstance(props.get("video"), str))
 
 
 def assign_drift(segments: list[dict]) -> None:
@@ -447,6 +475,7 @@ def _build(job: Path, n: int, total: int) -> Path:
 
     scenes = _share_looks(scenes)
     staged = _stage_photo(job, out_dir)
+    clips = _stage_archive(job, out_dir)
     for stale in out_dir.glob("illus-*.png"):
         stale.unlink()
     first_photo, last_photo = _bookend_photos(scenes, staged)
@@ -454,7 +483,7 @@ def _build(job: Path, n: int, total: int) -> Path:
     captions = []
     turns = {kind: _first_variant(part["title"], kind) for kind in VARIED}
     images_seen = 0
-    resolved = {key: _with_illustration(_with_photo(scene, staged), job, out_dir) for key, scene in scenes.items()}
+    resolved = {key: _with_archive(_with_illustration(_with_photo(scene, staged), job, out_dir), clips) for key, scene in scenes.items()}
     backdrops = dict(zip(resolved, _backdrops(list(resolved.values()))))
     backdrops.update({key: scene["fond"] for key, scene in scenes.items() if isinstance(scene.get("fond"), str)})
     opening = _opening_picture(list(resolved.values()))
