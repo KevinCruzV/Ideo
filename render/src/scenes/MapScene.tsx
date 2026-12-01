@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { MAP_FOCUS, MapFocus } from "../map/codes";
+import { areaCodes } from "../map/areas";
 import { COUNTRIES, VIEWS } from "../map/world";
 import { Grain } from "../docu/Grain";
 import { DOCU } from "../docu/tokens";
@@ -28,19 +29,24 @@ export const focusOf = (value: unknown): MapFocus => {
   return (MAP_FOCUS as readonly string[]).includes(key) ? (key as MapFocus) : "world";
 };
 
-type Place = { code: string; label: string };
+type Place = { code: string; label: string; area: string };
 
 export const placesOf = (value: unknown): Place[] =>
   list(value, 6).flatMap((p) => {
     const o = p && typeof p === "object" ? (p as Record<string, unknown>) : { code: p };
     const code = str(o.code).toLowerCase();
-    return COUNTRIES[code] ? [{ code, label: str(o.label).slice(0, 24) }] : [];
+    return COUNTRIES[code] ? [{ code, label: str(o.label).slice(0, 24), area: str(o.area).toLowerCase() }] : [];
   });
 
 export const routeOf = (value: unknown): string[] =>
   strList(value, 6)
     .map((c) => c.toLowerCase())
     .filter((c) => COUNTRIES[c]);
+
+export const litCodes = (place: Place): string[] => {
+  const all = areaCodes(place.area);
+  return all.includes(place.code) ? all : [place.code, ...all];
+};
 
 export type MapView = { scale: number; x0: number; y0: number };
 
@@ -128,18 +134,18 @@ export const MapScene: React.FC<SceneProps> = ({ props, items, from, to }) => {
             ))}
           </g>
         ))}
-        {pins.map((p) => (
+        {pins.flatMap((p) => litCodes(p).map((code) => (
           <path
-            key={`hl-${p.code}`}
+            key={`hl-${p.code}-${code}`}
             transform={`translate(${shiftOf(shifts, p.code)} 0)`}
-            d={COUNTRIES[p.code].d}
+            d={COUNTRIES[code].d}
             fill="rgba(201,83,63,.28)"
             stroke={DOCU.accent}
             strokeWidth={2.4 / view.scale}
             strokeLinejoin="round"
             opacity={fadeOf(frame, p.at)}
           />
-        ))}
+        )))}
       </svg>
       <AbsoluteFill style={{ background: `linear-gradient(to bottom, ${DOCU.bg} 0%, transparent 20%, transparent 64%, ${DOCU.bg} 86%)` }} />
       <Grain />
