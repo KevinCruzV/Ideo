@@ -172,6 +172,13 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
 - [ ] [2026-11-29] (N6Thgwh8nR0) Il manque trois types de scènes documentaires : coupure de presse (une de journal, article surligné), photo d’archive de l’événement, document original présenté comme pièce à conviction.
 - [ ] [2026-11-29] (N6Thgwh8nR0) ideo photo a renvoyé le portrait d’un autre Fernando Pereira : vérifier que la photo trouvée est la bonne personne.
 - [x] [2026-11-29] (N6Thgwh8nR0) Le carton de début d’acte (kicker en grand) se superpose au texte d’un key-title ou au document d’un counter pendant la première seconde : les deux textes se chevauchent.
+- [ ] [2026-12-01] (-QvdRMJT4RM) Le rendu Remotion d’une vidéo longue (environ 7 300 images) est tué par le système (SIGKILL) en cours de route, sans doute faute de mémoire ; il passe parfois à la relance.
+- [ ] [2026-12-01] (-QvdRMJT4RM) Après un rendu tué (SIGKILL), les chrome-headless-shell de Remotion restent orphelins et font échouer les rendus suivants ; produce devrait les fermer avant de lancer.
+- [ ] [2026-12-01] (-QvdRMJT4RM) Voix ElevenLabs coupée trop tôt en fin de phrase : « à Vincennes », « ne voit pas ce que des Irlandais font là », « autant de mystification » (citation), « en 3 ans » (3:30), « de la cellule » (3:56).
+- [ ] [2026-12-01] (-QvdRMJT4RM) Bruits parasites et respirations audibles dans la voix ElevenLabs : fin de « Résultat » (0:56), 1:02, 1:13, 1:15, 1:18, 1:38, 1:47, 2:22, 2:32, 3:25.
+- [ ] [2026-12-01] (-QvdRMJT4RM) Phrases courtes dites trop vite en voix ElevenLabs : « Puis la cellule fait brancher… » et « personne ne sait qui elle est ».
+- [ ] [2026-12-01] (-QvdRMJT4RM) Le chiffre 5 de « 5 disquettes » est mal prononcé par la voix ElevenLabs (bug sur le 5).
+- [ ] [2026-12-01] (-QvdRMJT4RM) La pause ajoutée après un deux-points (« Dedans : cinq disquettes ») tombe au milieu du mot suivant quand l’alignement le date trop tard : le « s » de « cinq » est séparé de « inq » par 0,3 s de silence.
 
 ## Défauts détectés
 
