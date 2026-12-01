@@ -97,6 +97,12 @@ def test_commas_long_gaps_and_the_last_word_are_left_alone():
     assert len(out) == len(pcm)
 
 
+def test_a_colon_already_followed_by_a_real_pause_is_not_split_again():
+    pcm = np.concatenate([tone(0.3), quiet(0.38), tone(0.08, 500), tone(0.5)])
+    heard = words_of(("Dedans :", 0.0, 0.72), ("cinq", 0.80, 1.2))
+    out, mapping = pacing.pause_sentences(pcm, heard)
+    assert len(out) == len(pcm) and mapping(0.9) == pytest.approx(0.9)
+
 def test_an_abbreviation_is_not_a_sentence_end():
     pcm = np.concatenate([tone(1.0), quiet(0.05), tone(1.0)])
     out, _ = pacing.pause_sentences(pcm, words_of(("M.", 0.1, 1.0), ("Dupont", 1.05, 1.6)))
@@ -183,6 +189,29 @@ def test_a_short_end_without_silence_before_is_kept():
     pcm = np.concatenate([tone(1.0), quiet(0.1), tone(0.08)])
     assert np.array_equal(pacing.drop_tail_fragment(pcm), pcm)
 
+
+def test_a_faint_breath_after_a_short_silence_at_the_end_is_muted():
+    pcm = np.concatenate([tone(1.0), quiet(0.16), faint(0.14, 500)])
+    out = pacing.drop_tail_fragment(pcm)
+    assert np.array_equal(out[:int(1.0 * RATE)], pcm[:int(1.0 * RATE)])
+    assert np.max(np.abs(out[int(1.16 * RATE):])) == 0
+
+
+def test_a_loud_end_after_a_short_silence_is_kept():
+    pcm = np.concatenate([tone(1.0), quiet(0.16), tone(0.14)])
+    assert np.array_equal(pacing.drop_tail_fragment(pcm), pcm)
+
+def test_a_voice_cut_while_still_loud_gets_a_short_fade():
+    pcm = tone(1.0)
+    out = pacing.fade_cut_end(pcm)
+    assert len(out) == len(pcm)
+    assert abs(int(out[-1])) < 50
+    assert np.array_equal(out[:int(0.9 * RATE)], pcm[:int(0.9 * RATE)])
+
+
+def test_a_voice_that_already_ends_in_silence_is_untouched():
+    pcm = np.concatenate([tone(1.0), quiet(0.2)])
+    assert np.array_equal(pacing.fade_cut_end(pcm), pcm)
 
 def test_without_words_the_audio_is_untouched():
     pcm = np.concatenate([breath(0.4), tone(1.0)])

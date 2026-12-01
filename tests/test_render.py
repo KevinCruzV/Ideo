@@ -416,3 +416,14 @@ def test_cover_props_recopie_accent(job_sources):
     assert props["accent"] == "peur"
     plan["parts"][0].pop("accent")
     assert "accent" not in render.cover_props(plan, plan["parts"][0])
+
+
+def test_orphan_render_browsers_are_found_by_their_parent():
+    shell = str(render.REPO / "render" / "node_modules" / ".remotion" / "chrome-headless-shell" / "x" / "chrome-headless-shell")
+    listing = "\n".join([
+        f"  101     1 {shell} about:blank",
+        f"  102   101 {shell} --type=renderer",
+        f"  201   900 {shell} about:blank",
+        "  301     1 /usr/bin/other",
+    ])
+    assert render.orphan_browsers(listing) == [101]

@@ -108,8 +108,7 @@ def _voice_pcm(out_dir: Path, name: str, soften: bool = False, clean_start: bool
     if clean_start:
         raw = pacing.drop_head_fragment(raw)
     gated = pacing.gate_breaths(raw, timed)
-    if soften:
-        gated = pacing.soften_end(gated)
+    gated = pacing.soften_end(gated) if soften else pacing.fade_cut_end(gated)
     return gated.astype("<i2").tobytes()
 
 
