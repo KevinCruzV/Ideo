@@ -5,7 +5,7 @@ import shutil
 import time
 from pathlib import Path
 
-from ideo import archive, assemble, common, config, compact, fetch, illustration, plan_check, render, suivi, timeline, transcribe, voice
+from ideo import archive, assemble, common, config, compact, fetch, illustration, photo, plan_check, render, suivi, timeline, transcribe, voice
 
 PREPARED_FILES = ("info.json", "words.json", "lang.txt", "sfx.json", "skip.json", "transcript_compact.md")
 AUDIO_FILES = ("source.wav", "source.m4a")
@@ -136,6 +136,8 @@ def part_hash(plan: dict, part: dict, job: Path | None = None) -> str:
     clips = archive_clips(job, part)
     if clips is not None:
         content["archives"] = clips
+    if job is not None:
+        content["photos"] = [[entry["image"], photo.digest(Path(job) / entry["image"])] for entry in photo.all_stored(job)]
     raw = json.dumps(content, ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 

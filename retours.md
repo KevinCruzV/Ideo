@@ -191,10 +191,14 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
 - [ ] [2026-12-01] (2wMxldl3Alk) Le tableau d’enquête à fil rouge bugue toujours (décalage vers 1:25), et les écrans de chiffres gardent tous le même design de dossier.
 - [ ] [2026-12-01] (2wMxldl3Alk) La carte ne sait pas allumer tous les pays sauf un (« partout sauf aux États-Unis ») : il faudrait un mode monde allumé avec un pays éteint.
 - [ ] [2026-12-01] (2wMxldl3Alk) Les images changent d’un rendu à l’autre sans qu’on le demande : un rendu doit garder les mêmes photos et dessins tant que leur scène ne change pas.
-- [ ] [2026-12-01] (2wMxldl3Alk) Remplacer une photo avec photo-manuel ne relance pas le rendu (« AUCUNE nouvelle vidéo ») : l’empreinte du rendu ignore les photos du job et parts/01 garde l’ancienne copie.
-- [ ] [2026-12-01] (2wMxldl3Alk) Une photo remplacée ou recoupée garde l’ancienne position du visage dans son .json : le cadre orange de la fiche tombe à côté de la tête.
-- [ ] [2026-12-02] (2wMxldl3Alk) La carte ne pouvait colorer que le pays sous l’épingle, jamais tout un continent quand la phrase parle de l’Europe ou de l’Asie ; ajouté area sur chaque lieu, à vérifier à l’entretien.
-- [ ] [2026-12-02] (2wMxldl3Alk) En voix ElevenLabs, « 20 % » était envoyé tel quel et la voix ne disait pas « pour cent » ; le signe % est maintenant écrit en toutes lettres.
+- [x] [2026-12-01] (2wMxldl3Alk) Remplacer une photo avec photo-manuel ne relance pas le rendu (« AUCUNE nouvelle vidéo ») : l’empreinte du rendu ignore les photos du job et parts/01 garde l’ancienne copie.
+  Entretien du 2026-12-02 : l’empreinte du rendu contient maintenant le contenu de chaque photo du job, donc une photo remplacée relance le rendu sans repayer la voix. Corrigé.
+- [x] [2026-12-01] (2wMxldl3Alk) Une photo remplacée ou recoupée garde l’ancienne position du visage dans son .json : le cadre orange de la fiche tombe à côté de la tête.
+  Entretien du 2026-12-02 : la position du visage garde l’empreinte de l’image mesurée (face_of) et se remesure au rendu dès que l’image change. Corrigé.
+- [x] [2026-12-02] (2wMxldl3Alk) La carte ne pouvait colorer que le pays sous l’épingle, jamais tout un continent quand la phrase parle de l’Europe ou de l’Asie ; ajouté area sur chaque lieu, à vérifier à l’entretien.
+  Entretien du 2026-12-02 : area colore tout le continent (test continents), vérifié dans la vidéo 2wMxldl3Alk. Corrigé.
+- [x] [2026-12-02] (2wMxldl3Alk) En voix ElevenLabs, « 20 % » était envoyé tel quel et la voix ne disait pas « pour cent » ; le signe % est maintenant écrit en toutes lettres.
+  Entretien du 2026-12-02 : le pour cent est écrit en toutes lettres dans le texte envoyé à ElevenLabs et compte dans le minutage du nombre. Corrigé.
 - [ ] [2026-12-02] (2wMxldl3Alk) Après « 1988 : » un bruit de souffle reste audible dans la pause du deux-points, et « 20 % » en voix payante gardait la fin de « pour cent » hors du minutage, donc coupée au mixage.
 
 ## Défauts détectés

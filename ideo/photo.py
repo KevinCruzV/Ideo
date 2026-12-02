@@ -230,11 +230,15 @@ def _forget(job: Path, slug: str) -> None:
             (job / old["image"]).with_suffix(".json").unlink(missing_ok=True)
 
 
+def digest(image: Path) -> str:
+    return hashlib.sha256(Path(image).read_bytes()).hexdigest()[:16]
+
+
 def _with_face(data: dict, image: Path) -> dict:
     if data.get("kind", PERSON) != PERSON:
         return data
     found = face.detect(image)
-    return {**data, "face": found} if found else data
+    return {**data, "face": found, "face_of": digest(image)} if found else data
 
 
 MANUAL_EXTENSIONS = {".jpg": "jpg", ".jpeg": "jpg", ".png": "png", ".webp": "webp"}
