@@ -1,9 +1,12 @@
 import React from "react";
 import { interpolate, useCurrentFrame } from "remotion";
+import { DOCU } from "../docu/tokens";
+import { fonts } from "../theme";
 import { num, str, suffixOf } from "./coerce";
+import { areaFor, FitBox } from "./FitBox";
 import { Ledger, ledgerEm } from "./Ledger";
 import type { SceneProps } from "./registry";
-import { SAFE_W } from "./Stage";
+import { areaTop, BOX_L, BOX_W, SAFE_W, Stage } from "./Stage";
 import { enterFor } from "./timing";
 
 const decimals = (n: number): number => {
@@ -30,6 +33,55 @@ export const counterLayout = (widest: string): { size: number; width: number } =
   width: SAFE_W,
 });
 
+export type CounterLook = "fiche" | "plein" | "encadre";
+
+const LOOKS: CounterLook[] = ["fiche", "plein", "encadre"];
+
+export const counterLook = (variant: unknown): CounterLook =>
+  typeof variant === "number" && Number.isInteger(variant) ? LOOKS[((variant % 3) + 3) % 3] : "fiche";
+
+const SHADOW = "0 4px 28px rgba(0,0,0,.75)";
+
+const OnPhoto: React.FC<{ props: Record<string, unknown>; look: CounterLook; shown: string; widest: string; label: string; lineAt: number }> = ({
+  props,
+  look,
+  shown,
+  widest,
+  label,
+  lineAt,
+}) => {
+  const frame = useCurrentFrame();
+  const area = areaFor(areaTop(props) + 40, BOX_L, BOX_W, 40);
+  const { size } = counterLayout(widest);
+  const line = interpolate(frame, [lineAt, lineAt + 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const value = (
+    <div style={{ fontFamily: fonts.brand, fontWeight: 700, fontSize: Math.min(size, 260), lineHeight: 1.05, color: DOCU.ink, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", textShadow: SHADOW }}>
+      {shown}
+    </div>
+  );
+  const caption = label ? (
+    <div style={{ fontFamily: fonts.text, fontWeight: 600, fontSize: 54, lineHeight: 1.2, color: DOCU.ink, textAlign: "center", maxWidth: BOX_W - 80, textShadow: SHADOW }}>{label}</div>
+  ) : null;
+  return (
+    <Stage>
+      <FitBox area={area}>
+        {look === "plein" ? (
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 28 }}>
+            {value}
+            <div style={{ height: 12, width: `${Math.round(line * 100)}%`, minWidth: 0, alignSelf: "stretch", background: DOCU.accent, transformOrigin: "left" }} />
+            {caption}
+          </div>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 34 }}>
+            {caption}
+            <div style={{ padding: "18px 44px 24px", background: "rgba(13,15,18,.82)", border: `8px solid ${DOCU.accent}`, opacity: 0.4 + 0.6 * line }}>{value}</div>
+          </div>
+        )}
+      </FitBox>
+    </Stage>
+  );
+};
+
 export const countRun = (duration: number, runAt: number): number => Math.max(18, Math.min(60, Math.round((duration - runAt) * 0.5)));
 
 export const Counter: React.FC<SceneProps> = ({ props, items, from, to }) => {
@@ -49,6 +101,10 @@ export const Counter: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const tailText = unit || suffix;
   const shown = `${formatCount(value, places)}${tailText ? ` ${tailText}` : ""}`;
   const widest = `${formatCount(Math.abs(end) > Math.abs(start) ? end : start, places)}${tailText ? ` ${tailText}` : ""}`;
+  const look = counterLook(props.variant);
+  if (look !== "fiche") {
+    return <OnPhoto props={props} look={look} shown={shown} widest={widest} label={str(props.label)} lineAt={Math.min(duration - 14, runAt + runFor + 2)} />;
+  }
   return (
     <Ledger
       props={props}
