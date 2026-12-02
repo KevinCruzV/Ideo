@@ -15,8 +15,10 @@ type Mark = { at: string; label: string };
 
 const CENTER = 20 + 22 + DOT / 2;
 
-const Row: React.FC<{ at: number; date?: string; label: string; color?: string; first: boolean; last: boolean }> = ({ at, date, label, color = DOCU.ink, first, last }) => (
-  <Fade at={at} style={{ position: "relative", display: "flex", alignItems: "flex-start", padding: "20px 0" }}>
+type RowData = { at: number; date?: string; label: string; color?: string };
+
+const Row: React.FC<RowData & { first: boolean; last: boolean }> = ({ at, date, label, color = DOCU.ink, first, last }) => (
+  <div style={{ position: "relative" }}>
     {first && last ? null : (
       <div
         style={{
@@ -29,27 +31,38 @@ const Row: React.FC<{ at: number; date?: string; label: string; color?: string; 
         }}
       />
     )}
-    <div style={{ width: RAIL, flex: "none", paddingTop: 22, display: "flex", justifyContent: "center" }}>
-      <div style={{ width: DOT, height: DOT, boxSizing: "border-box", borderRadius: "50%", border: `${LINE}px solid ${DOCU.ink}`, background: DOCU.bg, position: "relative" }} />
-    </div>
-    <div style={{ flex: 1, minWidth: 0 }}>
-      {date ? <div style={{ fontFamily: fonts.text, fontWeight: 500, fontSize: 46, lineHeight: 1.2, color: DOCU.mute }}>{date}</div> : null}
-      <div style={{ fontFamily: fonts.text, fontWeight: 600, fontSize: 66, lineHeight: 1.2, color }}>{label}</div>
-    </div>
-  </Fade>
+    <Fade at={at} style={{ position: "relative", display: "flex", alignItems: "flex-start", padding: "20px 0" }}>
+      <div style={{ width: RAIL, flex: "none", paddingTop: 22, display: "flex", justifyContent: "center" }}>
+        <div style={{ width: DOT, height: DOT, boxSizing: "border-box", borderRadius: "50%", border: `${LINE}px solid ${DOCU.ink}`, background: DOCU.bg, position: "relative" }} />
+      </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        {date ? <div style={{ fontFamily: fonts.text, fontWeight: 500, fontSize: 46, lineHeight: 1.2, color: DOCU.mute }}>{date}</div> : null}
+        <div style={{ fontFamily: fonts.text, fontWeight: 600, fontSize: 66, lineHeight: 1.2, color }}>{label}</div>
+      </div>
+    </Fade>
+  </div>
 );
 
-export const Timeline: React.FC<SceneProps> = ({ props, items, from, to }) => {
+export const timelineRows = (props: Record<string, unknown>, items: SceneProps["items"], from: number, to: number): RowData[] => {
   const marks: Mark[] = list(props.marks, 5).map((m) => {
     const o = m && typeof m === "object" ? (m as Record<string, unknown>) : { label: m };
     const at = str(o.at);
     return { at, label: str(o.label) || at };
   });
-  const rows = [
-    ...(str(props.start) ? [{ at: 0, label: str(props.start), color: DOCU.mute } as const] : []),
+  const dates = new Set(marks.map((m) => m.at.trim()));
+  const bound = (value: unknown): RowData[] => {
+    const text = str(value).trim();
+    return text && !dates.has(text) ? [{ at: 0, label: text, color: DOCU.mute }] : [];
+  };
+  return [
+    ...bound(props.start),
     ...marks.map((m, i) => ({ at: enterFor(`marks.${i}`, items, from, to), date: m.at && m.label !== m.at ? m.at : undefined, label: m.label })),
-    ...(str(props.end) ? [{ at: 0, label: str(props.end), color: DOCU.mute } as const] : []),
+    ...bound(props.end),
   ];
+};
+
+export const Timeline: React.FC<SceneProps> = ({ props, items, from, to }) => {
+  const rows = timelineRows(props, items, from, to);
   return (
     <Column props={props}>
       {rows.map((r, i) => (
