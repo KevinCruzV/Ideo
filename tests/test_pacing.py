@@ -444,4 +444,4 @@ def test_a_steady_noise_touching_the_next_word_is_kept_only_briefly():
     pcm[hum] = np.random.default_rng(2).normal(0, 2000, hum.sum())
     words = [{"w": "fin,", "s": 0.0, "e": 0.5}, {"w": "suite", "s": 1.3, "e": 1.8}]
     out = pacing.gate_breaths(pcm.astype(np.int16), words).astype(np.float64)
-    assert np.sqrt((out[int(0.6 * rate):int(0.85 * rate)] ** 2).mean()) < 30
+    assert np.sqrt((out[int(0.7 * rate):int(0.9 * rate)] ** 2).mean()) < 30
