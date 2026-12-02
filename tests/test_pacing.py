@@ -415,3 +415,20 @@ def test_a_voice_cut_off_mid_word_fades_out_instead_of_stopping_dead():
 def test_a_voice_that_already_fades_out_is_left_alone():
     pcm = np.concatenate([tone(0.6), quiet(0.2)])
     assert np.array_equal(pacing.soften_end(pcm), pcm)
+
+
+def test_a_loud_breath_inside_a_pause_is_muted():
+    rate = pacing.RATE
+    t = np.arange(int(2.0 * rate)) / rate
+    pcm = np.zeros_like(t)
+    word = (t < 0.5) | ((t >= 1.3) & (t < 1.8))
+    pcm[word] = 8000 * np.sin(2 * np.pi * 150 * t[word])
+    breath = (t >= 0.8) & (t < 0.95)
+    pcm[breath] = np.random.default_rng(1).normal(0, 2500, breath.sum())
+    pcm = pcm.astype(np.int16)
+    words = [{"w": "1988 :", "s": 0.0, "e": 0.5}, {"w": "Lassus", "s": 1.3, "e": 1.8}]
+    out = pacing.gate_breaths(pcm, words).astype(np.float64)
+    gap = out[int(0.8 * rate):int(0.95 * rate)]
+    assert np.sqrt((gap ** 2).mean()) < 30
+    kept = out[int(1.35 * rate):int(1.75 * rate)]
+    assert np.sqrt((kept ** 2).mean()) > 4000
