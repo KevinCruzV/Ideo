@@ -178,16 +178,10 @@ def retranscribe(wav: Path, lang: str, log: Path | None = None) -> list[dict]:
     return words
 
 
-PERCENT_SIGN = re.compile(r"(\d)[\s\u00a0]*%")
-
-
 def spoken_for(text: str, lang: str, local: bool, name: str = "", plain: bool = False) -> tuple[str, list | None]:
     if plain:
         amounts = numbers.normalize(text, lang, amounts_only=True)
-        spoken = lexicon.apply(amounts.text, lang)
-        if lang in numbers.PERCENT:
-            spoken = PERCENT_SIGN.sub(lambda m: f"{m.group(1)} {numbers.PERCENT[lang]}", spoken)
-        return spoken, amounts.units
+        return lexicon.apply(amounts.text, lang), amounts.units
     if name == HOOK:
         text = hookvoice.shape(text, lang)
     normalized = numbers.normalize(text, lang)
