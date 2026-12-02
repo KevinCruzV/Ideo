@@ -50,6 +50,16 @@ export const cardFit = (text: string) => {
   return { size, lines: fit.lines };
 };
 
+export const CARD_FADE = 8;
+
+export const cardFades = (frame: number, length: number): { text: number; scrim: number } => {
+  const left = length - frame;
+  return {
+    text: Math.max(0, Math.min(1, (left - CARD_FADE) / CARD_FADE)),
+    scrim: Math.max(0, Math.min(1, left / CARD_FADE)),
+  };
+};
+
 export const CARD_SCRIM = 0.62;
 
 export const cardScrim = (type?: string): number => (type && BLEED_TYPES.has(type) ? CARD_SCRIM : 1);
@@ -60,7 +70,7 @@ export const ChapterCard: React.FC<{ text: string; duration: number; photo?: str
   if (frame >= length) return null;
   const parts = cardParts(text);
   const fit = cardFit(parts.title);
-  const fade = Math.min(1, (length - frame) / 8);
+  const fades = cardFades(frame, length);
   return (
     <div
       style={{
@@ -73,9 +83,10 @@ export const ChapterCard: React.FC<{ text: string; duration: number; photo?: str
         alignItems: "center",
         textAlign: "center",
         padding: `0 ${CARD_PAD}px`,
-        opacity: fade,
+        opacity: fades.scrim,
       }}
     >
+      <div style={{ opacity: fades.text, display: "flex", flexDirection: "column", alignItems: "center" }}>
       {parts.label ? <div style={{ position: "relative", color: DOCU.mute, fontFamily: fonts.text, fontWeight: 500, fontSize: 36, marginBottom: 28 }}>{parts.label}</div> : null}
       {fit.lines.map((line, i) => (
         <div
@@ -85,6 +96,7 @@ export const ChapterCard: React.FC<{ text: string; duration: number; photo?: str
           {line}
         </div>
       ))}
+      </div>
     </div>
   );
 };

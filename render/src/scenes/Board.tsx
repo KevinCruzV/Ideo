@@ -3,7 +3,6 @@ import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from "rem
 import { Grain } from "../docu/Grain";
 import { PAPER, PAPER_INK, PAPER_MUTE } from "../docu/Paper";
 import { DOCU } from "../docu/tokens";
-import { fitText } from "../text/fit";
 import { fonts, layout } from "../theme";
 import { photoSource, str } from "./coerce";
 import type { SceneProps } from "./registry";
@@ -52,7 +51,38 @@ const LAYOUTS: Record<number, [number, number, number][]> = {
 export const boardSpots = (count: number): Spot[] =>
   (LAYOUTS[Math.max(1, Math.min(MAX_NODES, count))] ?? LAYOUTS[1]).map(([x, y, tilt]) => ({ x, y, tilt }));
 
-export const nodeFit = (label: string, width: number) => fitText(label, { maxWidth: width, maxLines: 2, max: 38, min: 24 });
+export const MONO_EM = 0.6;
+export const NOTE_INNER = NOTE_W - 56;
+
+const monoLines = (text: string, size: number, width: number): string[] => {
+  const room = Math.max(1, Math.floor(width / (MONO_EM * size)));
+  const lines: string[] = [];
+  let current = "";
+  for (const word of text.split(" ").filter((w) => w.length > 0)) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length <= room) {
+      current = candidate;
+      continue;
+    }
+    if (current) lines.push(current);
+    let rest = word;
+    while (rest.length > room) {
+      lines.push(`${rest.slice(0, room - 1)}-`);
+      rest = rest.slice(room - 1);
+    }
+    current = rest;
+  }
+  if (current) lines.push(current);
+  return lines;
+};
+
+export const nodeFit = (label: string, width: number, max = 38, min = 22): { size: number; lines: string[] } => {
+  for (let size = max; size > min; size--) {
+    const lines = monoLines(label, size, width);
+    if (lines.length <= 2 && !lines.some((l) => l.endsWith("-") && !label.includes(l))) return { size, lines };
+  }
+  return { size: min, lines: monoLines(label, min, width) };
+};
 
 export const cardHeight = (node: BoardNode): number => (node.photo || node.person ? PHOTO_SIZE + 120 : 170);
 
@@ -174,7 +204,7 @@ const Polaroid: React.FC<{ node: BoardNode }> = ({ node }) => {
 };
 
 const Note: React.FC<{ node: BoardNode }> = ({ node }) => {
-  const fit = nodeFit(node.label, NOTE_W - 56);
+  const fit = nodeFit(node.label, NOTE_INNER, 44, 24);
   return (
     <div
       style={{
@@ -186,7 +216,7 @@ const Note: React.FC<{ node: BoardNode }> = ({ node }) => {
         boxShadow: "6px 16px 26px rgba(0,0,0,.65)",
         fontFamily: fonts.type,
         fontWeight: 700,
-        fontSize: fit.size * 1.15,
+        fontSize: fit.size,
         lineHeight: 1.12,
         color: PAPER_INK,
         textAlign: "center",

@@ -206,6 +206,15 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
   Entretien du 2026-12-02 : le pour cent est écrit en toutes lettres dans le texte envoyé à ElevenLabs et compte dans le minutage du nombre. Corrigé.
 - [x] [2026-12-02] (2wMxldl3Alk) Après « 1988 : » un bruit de souffle reste audible dans la pause du deux-points, et « 20 % » en voix payante gardait la fin de « pour cent » hors du minutage, donc coupée au mixage.
   Entretien du 2026-12-02 : dans une pause, le filtre de souffles gardait tout jusqu’au dernier son fort ; il ne garde plus que la voix voisée et la consonne collée au mot suivant. La pause après « 1988 : » est muette sur la vraie prise. Corrigé.
+- [ ] [2026-12-02] (mtvgz1-bOXY) La séquence d’archive « zéro clic » montrait le youtuber de la vidéo source au lieu de l’objet annoncé : l’archive doit vérifier qu’aucun présentateur n’est à l’écran.
+- [x] [2026-12-02] (mtvgz1-bOXY) Sur le tableau d’enquête, une étiquette longue comme « Renseignement marocain » déborde du post-it : le texte doit rétrécir ou passer à la ligne.
+  Correction du 2026-12-02 : Le post-it mesure son texte avec la largeur réelle de la police machine à écrire et réduit la taille jusqu’à tenir en deux lignes. Corrigé.
+- [x] [2026-12-02] (mtvgz1-bOXY) L’écran timeline reste presque vide : trois petites lignes en haut à gauche sur fond noir, et la deuxième date arrive après que la voix l’a dite.
+  Correction du 2026-12-02 : La frise est centrée et ses textes agrandis (dates 56, repères 86). Le fond se fixe avec `fond` quand le voisin ne colle pas. Corrigé.
+- [x] [2026-12-02] (mtvgz1-bOXY) Le carton d’acte « 18 juillet 2021 » se superpose au compteur 188 pendant le fondu.
+  Correction du 2026-12-02 : Le titre d’acte s’efface entièrement avant que le voile noir laisse voir la scène. Corrigé.
+- [x] [2026-12-02] (mtvgz1-bOXY) Le fond automatique des écrans de texte prend une photo d’un autre lieu (drapeaux français derrière « Pologne », Budapest derrière les 188 journalistes, palais marocain derrière la vente à la France).
+  Correction du 2026-12-02 : Le guide documente `fond` pour imposer la photo derrière un écran de texte ou de chiffre ; fixé sur cette vidéo. Corrigé.
 
 ## Défauts détectés
 
