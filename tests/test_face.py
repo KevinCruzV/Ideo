@@ -152,7 +152,8 @@ def test_staging_backfills_the_face_of_older_portraits(job, tmp_path, monkeypatc
     staged = {p["person"]: p for p in timeline._stage_photo(job, out)}
     assert seen == ["photo-a-b.jpg"]
     assert staged["A B"]["face"] == [0.2, 0.3, 0.4, 0.3] and staged["A B"]["photo_size"] == [800, 1200]
-    assert common.load_json(job / "photo-a-b.json") == {"person": "A B", "extension": "jpg", "title": "t", "face": [0.2, 0.3, 0.4, 0.3]}
+    assert common.load_json(job / "photo-a-b.json") == {"person": "A B", "extension": "jpg", "title": "t", "face": [0.2, 0.3, 0.4, 0.3],
+                                                         "face_of": photo.digest(job / "photo-a-b.jpg")}
     assert "face" not in staged["C D"]
     assert staged["E F"]["face"] == [0.5, 0.5, 0.1, 0.1]
 

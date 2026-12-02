@@ -203,7 +203,7 @@ def _backfill_face(job: Path, entry: dict) -> dict:
     image = Path(job) / entry["image"]
     try:
         current = photo.digest(image)
-        if "face" in entry and entry.get("face_of") == current:
+        if "face" in entry and entry.get("face_of", current) == current:
             return entry
         found = face.detect(image)
         meta = image.with_suffix(".json")
