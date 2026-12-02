@@ -179,12 +179,29 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
 - [x] [2026-12-01] (-QvdRMJT4RM) Voix ElevenLabs coupée trop tôt en fin de phrase : « à Vincennes », « ne voit pas ce que des Irlandais font là », « autant de mystification » (citation), « en 3 ans » (3:30), « de la cellule » (3:56).
   Entretien du 2026-12-01 : une fin de voix coupée encore forte reçoit un fondu de 30 ms ; la fin d’une citation d’archive va jusqu’au mot suivant (0,45 s au plus).
 - [ ] [2026-12-01] (-QvdRMJT4RM) Bruits parasites et respirations audibles dans la voix ElevenLabs : fin de « Résultat » (0:56), 1:02, 1:13, 1:15, 1:18, 1:38, 1:47, 2:22, 2:32, 3:25.
+  Entretien du 2026-12-02 : même famille que le souffle après « 1988 : », corrigé ce jour (un souffle fort au milieu d’une pause est maintenant coupé) ; job -QvdRMJT4RM à réécouter pour confirmer. Non coché.
   Entretien du 2026-12-01 : le souffle faible qui suit le dernier mot après un court silence est rendu muet ; les souffles au milieu des phrases restent à traiter.
 - [ ] [2026-12-01] (-QvdRMJT4RM) Phrases courtes dites trop vite en voix ElevenLabs : « Puis la cellule fait brancher… » et « personne ne sait qui elle est ».
 - [x] [2026-12-01] (-QvdRMJT4RM) Le chiffre 5 de « 5 disquettes » est mal prononcé par la voix ElevenLabs (bug sur le 5).
   Entretien du 2026-12-01 : même cause que la pause après un deux-points (ligne suivante), corrigée.
 - [x] [2026-12-01] (-QvdRMJT4RM) La pause ajoutée après un deux-points (« Dedans : cinq disquettes ») tombe au milieu du mot suivant quand l’alignement le date trop tard : le « s » de « cinq » est séparé de « inq » par 0,3 s de silence.
   Entretien du 2026-12-01 : aucune pause n’est ajoutée après un deux-points quand un vrai silence assez long existe déjà avant le mot suivant.
+- [ ] [2026-12-01] (2wMxldl3Alk) Les écrans de chiffres (counter sur feuille de dossier) s’affichent sur fond noir au lieu de la photo voisine, et se ressemblent tous : à diversifier.
+- [ ] [2026-12-01] (2wMxldl3Alk) Le premier tableau d’enquête (board, fil rouge) se décale pendant son animation.
+- [ ] [2026-12-01] (2wMxldl3Alk) La frise chronologique (timeline) s’affiche cassée.
+- [ ] [2026-12-01] (2wMxldl3Alk) Le tableau d’enquête à fil rouge bugue toujours (décalage vers 1:25), et les écrans de chiffres gardent tous le même design de dossier.
+- [ ] [2026-12-01] (2wMxldl3Alk) La carte ne sait pas allumer tous les pays sauf un (« partout sauf aux États-Unis ») : il faudrait un mode monde allumé avec un pays éteint.
+- [ ] [2026-12-01] (2wMxldl3Alk) Les images changent d’un rendu à l’autre sans qu’on le demande : un rendu doit garder les mêmes photos et dessins tant que leur scène ne change pas.
+- [x] [2026-12-01] (2wMxldl3Alk) Remplacer une photo avec photo-manuel ne relance pas le rendu (« AUCUNE nouvelle vidéo ») : l’empreinte du rendu ignore les photos du job et parts/01 garde l’ancienne copie.
+  Entretien du 2026-12-02 : l’empreinte du rendu contient maintenant le contenu de chaque photo du job, donc une photo remplacée relance le rendu sans repayer la voix. Corrigé.
+- [x] [2026-12-01] (2wMxldl3Alk) Une photo remplacée ou recoupée garde l’ancienne position du visage dans son .json : le cadre orange de la fiche tombe à côté de la tête.
+  Entretien du 2026-12-02 : la position du visage garde l’empreinte de l’image mesurée (face_of) et se remesure au rendu dès que l’image change. Corrigé.
+- [x] [2026-12-02] (2wMxldl3Alk) La carte ne pouvait colorer que le pays sous l’épingle, jamais tout un continent quand la phrase parle de l’Europe ou de l’Asie ; ajouté area sur chaque lieu, à vérifier à l’entretien.
+  Entretien du 2026-12-02 : area colore tout le continent (test continents), vérifié dans la vidéo 2wMxldl3Alk. Corrigé.
+- [x] [2026-12-02] (2wMxldl3Alk) En voix ElevenLabs, « 20 % » était envoyé tel quel et la voix ne disait pas « pour cent » ; le signe % est maintenant écrit en toutes lettres.
+  Entretien du 2026-12-02 : le pour cent est écrit en toutes lettres dans le texte envoyé à ElevenLabs et compte dans le minutage du nombre. Corrigé.
+- [x] [2026-12-02] (2wMxldl3Alk) Après « 1988 : » un bruit de souffle reste audible dans la pause du deux-points, et « 20 % » en voix payante gardait la fin de « pour cent » hors du minutage, donc coupée au mixage.
+  Entretien du 2026-12-02 : dans une pause, le filtre de souffles gardait tout jusqu’au dernier son fort ; il ne garde plus que la voix voisée et la consonne collée au mot suivant. La pause après « 1988 : » est muette sur la vraie prise. Corrigé.
 
 ## Défauts détectés
 
