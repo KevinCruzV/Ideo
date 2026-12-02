@@ -185,6 +185,17 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
   Entretien du 2026-12-01 : même cause que la pause après un deux-points (ligne suivante), corrigée.
 - [x] [2026-12-01] (-QvdRMJT4RM) La pause ajoutée après un deux-points (« Dedans : cinq disquettes ») tombe au milieu du mot suivant quand l’alignement le date trop tard : le « s » de « cinq » est séparé de « inq » par 0,3 s de silence.
   Entretien du 2026-12-01 : aucune pause n’est ajoutée après un deux-points quand un vrai silence assez long existe déjà avant le mot suivant.
+- [ ] [2026-12-01] (2wMxldl3Alk) Les écrans de chiffres (counter sur feuille de dossier) s’affichent sur fond noir au lieu de la photo voisine, et se ressemblent tous : à diversifier.
+- [ ] [2026-12-01] (2wMxldl3Alk) Le premier tableau d’enquête (board, fil rouge) se décale pendant son animation.
+- [ ] [2026-12-01] (2wMxldl3Alk) La frise chronologique (timeline) s’affiche cassée.
+- [ ] [2026-12-01] (2wMxldl3Alk) Le tableau d’enquête à fil rouge bugue toujours (décalage vers 1:25), et les écrans de chiffres gardent tous le même design de dossier.
+- [ ] [2026-12-01] (2wMxldl3Alk) La carte ne sait pas allumer tous les pays sauf un (« partout sauf aux États-Unis ») : il faudrait un mode monde allumé avec un pays éteint.
+- [ ] [2026-12-01] (2wMxldl3Alk) Les images changent d’un rendu à l’autre sans qu’on le demande : un rendu doit garder les mêmes photos et dessins tant que leur scène ne change pas.
+- [ ] [2026-12-01] (2wMxldl3Alk) Remplacer une photo avec photo-manuel ne relance pas le rendu (« AUCUNE nouvelle vidéo ») : l’empreinte du rendu ignore les photos du job et parts/01 garde l’ancienne copie.
+- [ ] [2026-12-01] (2wMxldl3Alk) Une photo remplacée ou recoupée garde l’ancienne position du visage dans son .json : le cadre orange de la fiche tombe à côté de la tête.
+- [ ] [2026-12-02] (2wMxldl3Alk) La carte ne pouvait colorer que le pays sous l’épingle, jamais tout un continent quand la phrase parle de l’Europe ou de l’Asie ; ajouté area sur chaque lieu, à vérifier à l’entretien.
+- [ ] [2026-12-02] (2wMxldl3Alk) En voix ElevenLabs, « 20 % » était envoyé tel quel et la voix ne disait pas « pour cent » ; le signe % est maintenant écrit en toutes lettres.
+- [ ] [2026-12-02] (2wMxldl3Alk) Après « 1988 : » un bruit de souffle reste audible dans la pause du deux-points, et « 20 % » en voix payante gardait la fin de « pour cent » hors du minutage, donc coupée au mixage.
 
 ## Défauts détectés
 
