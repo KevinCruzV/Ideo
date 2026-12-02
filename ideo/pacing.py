@@ -29,6 +29,7 @@ BREATH_MIN_MUTE = 0.06
 BREATH_MARK_GAP = 0.10
 BREATH_WORD_GAP = 0.15
 BREATH_FLOOR_DB = -52.0
+ONSET_MAX = 0.30
 TRAIL_MIN = 0.20
 DECAY_MAX = 0.15
 TRAIL_SPEECH = 0.10
@@ -390,7 +391,8 @@ def _after_speech(pcm: np.ndarray, a: int, b: int, loud: bool, voiced: bool = Fa
 
 
 def _onset_run(pcm: np.ndarray, b: int) -> int:
-    while b - FRAME >= 0 and _frame_db(pcm, b - FRAME) >= QUIET_DB:
+    floor = max(0, b - round(ONSET_MAX * RATE))
+    while b - FRAME >= floor and _frame_db(pcm, b - FRAME) >= QUIET_DB:
         b -= FRAME
     return b
 

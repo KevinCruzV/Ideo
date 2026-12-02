@@ -432,3 +432,16 @@ def test_a_loud_breath_inside_a_pause_is_muted():
     assert np.sqrt((gap ** 2).mean()) < 30
     kept = out[int(1.35 * rate):int(1.75 * rate)]
     assert np.sqrt((kept ** 2).mean()) > 4000
+
+
+def test_a_steady_noise_touching_the_next_word_is_kept_only_briefly():
+    rate = pacing.RATE
+    t = np.arange(int(2.0 * rate)) / rate
+    pcm = np.zeros_like(t)
+    word = (t < 0.5) | ((t >= 1.3) & (t < 1.8))
+    pcm[word] = 8000 * np.sin(2 * np.pi * 150 * t[word])
+    hum = (t >= 0.55) & (t < 1.3)
+    pcm[hum] = np.random.default_rng(2).normal(0, 2000, hum.sum())
+    words = [{"w": "fin,", "s": 0.0, "e": 0.5}, {"w": "suite", "s": 1.3, "e": 1.8}]
+    out = pacing.gate_breaths(pcm.astype(np.int16), words).astype(np.float64)
+    assert np.sqrt((out[int(0.6 * rate):int(0.85 * rate)] ** 2).mean()) < 30
