@@ -186,10 +186,14 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
   Entretien du 2026-12-01 : même cause que la pause après un deux-points (ligne suivante), corrigée.
 - [x] [2026-12-01] (-QvdRMJT4RM) La pause ajoutée après un deux-points (« Dedans : cinq disquettes ») tombe au milieu du mot suivant quand l’alignement le date trop tard : le « s » de « cinq » est séparé de « inq » par 0,3 s de silence.
   Entretien du 2026-12-01 : aucune pause n’est ajoutée après un deux-points quand un vrai silence assez long existe déjà avant le mot suivant.
-- [ ] [2026-12-01] (2wMxldl3Alk) Les écrans de chiffres (counter sur feuille de dossier) s’affichent sur fond noir au lieu de la photo voisine, et se ressemblent tous : à diversifier.
-- [ ] [2026-12-01] (2wMxldl3Alk) Le premier tableau d’enquête (board, fil rouge) se décale pendant son animation.
-- [ ] [2026-12-01] (2wMxldl3Alk) La frise chronologique (timeline) s’affiche cassée.
-- [ ] [2026-12-01] (2wMxldl3Alk) Le tableau d’enquête à fil rouge bugue toujours (décalage vers 1:25), et les écrans de chiffres gardent tous le même design de dossier.
+- [x] [2026-12-01] (2wMxldl3Alk) Les écrans de chiffres (counter sur feuille de dossier) s’affichent sur fond noir au lieu de la photo voisine, et se ressemblent tous : à diversifier.
+  Entretien du 2026-12-02 (b) : le compteur prend en dernier recours l’image déjà vue la plus proche, et le numéro de design (0, 1, 2) donné par le montage est enfin utilisé : fiche, gros chiffre souligné sur la photo, chiffre encadré de rouge. Vérifié en images fixes sur 2wMxldl3Alk. Corrigé.
+- [x] [2026-12-01] (2wMxldl3Alk) Le premier tableau d’enquête (board, fil rouge) se décale pendant son animation.
+  Entretien du 2026-12-02 (b) : la caméra zoomait sur chaque fiche puis reculait d’un coup ; le cadre montre maintenant tout le tableau dès la première image, avec une lente avancée. Corrigé.
+- [x] [2026-12-01] (2wMxldl3Alk) La frise chronologique (timeline) s’affiche cassée.
+  Entretien du 2026-12-02 (b) : les bornes répétaient l’année d’un repère et le trait était dessiné dans le fondu de chaque ligne, donc coupé tant que la ligne n’était pas apparue. Bornes en double retirées, trait toujours visible. Vérifié en images fixes. Corrigé.
+- [x] [2026-12-01] (2wMxldl3Alk) Le tableau d’enquête à fil rouge bugue toujours (décalage vers 1:25), et les écrans de chiffres gardent tous le même design de dossier.
+  Entretien du 2026-12-02 (b) : mêmes corrections que ci-dessus (cadre fixe du tableau, trois designs de compteur). Corrigé.
 - [ ] [2026-12-01] (2wMxldl3Alk) La carte ne sait pas allumer tous les pays sauf un (« partout sauf aux États-Unis ») : il faudrait un mode monde allumé avec un pays éteint.
 - [ ] [2026-12-01] (2wMxldl3Alk) Les images changent d’un rendu à l’autre sans qu’on le demande : un rendu doit garder les mêmes photos et dessins tant que leur scène ne change pas.
 - [x] [2026-12-01] (2wMxldl3Alk) Remplacer une photo avec photo-manuel ne relance pas le rendu (« AUCUNE nouvelle vidéo ») : l’empreinte du rendu ignore les photos du job et parts/01 garde l’ancienne copie.
