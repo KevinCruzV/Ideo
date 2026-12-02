@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Easing, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { Grain } from "../docu/Grain";
 import { PAPER, PAPER_INK, PAPER_MUTE } from "../docu/Paper";
 import { DOCU } from "../docu/tokens";
@@ -16,8 +16,7 @@ export const NOTE_W = 340;
 export const STRING = "#b0221b";
 export const STRING_W = 3.5;
 export const SAG = 40;
-export const FOCUS_ZOOM = 1.2;
-export const MOVE_FRAMES = 18;
+export const DRIFT = 0.04;
 export const VIEW = { x: layout.safeCenterX, y: 830, w: 800, h: 980 };
 const DRAW_FRAMES = 14;
 
@@ -80,16 +79,10 @@ export const fitAll = (spots: Spot[], nodes: BoardNode[]): Camera => {
   return { x: (Math.max(...xs) + Math.min(...xs)) / 2, y: (Math.max(...ys) + Math.min(...ys)) / 2, scale: Math.min(1, VIEW.w / w, VIEW.h / h) };
 };
 
-export const cameraAt = (frame: number, spots: Spot[], nodes: BoardNode[], ats: number[], wideAt: number): Camera => {
-  const keys: { at: number; cam: Camera }[] = spots.map((s, i) => ({ at: ats[i], cam: { x: s.x, y: s.y, scale: FOCUS_ZOOM } }));
-  keys.push({ at: wideAt, cam: fitAll(spots, nodes) });
-  let current = keys[0].cam;
-  for (const key of keys) {
-    if (frame < key.at) break;
-    const t = interpolate(frame - key.at, [0, MOVE_FRAMES], [0, 1], { extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) });
-    current = { x: current.x + (key.cam.x - current.x) * t, y: current.y + (key.cam.y - current.y) * t, scale: current.scale + (key.cam.scale - current.scale) * t };
-  }
-  return current;
+export const cameraAt = (frame: number, duration: number, spots: Spot[], nodes: BoardNode[]): Camera => {
+  const wide = fitAll(spots, nodes);
+  const t = Math.min(1, Math.max(0, frame / Math.max(1, duration)));
+  return { ...wide, scale: wide.scale * (1 + DRIFT * t) };
 };
 
 const CORK_NOISE =
@@ -238,9 +231,7 @@ export const Board: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const pins = shown.map((node, i) => pinOf(spots[i], node));
   const nodeAts = shown.map((_, i) => enterFor(`nodes.${i}`, items, from, to));
   const linkAts = shown.slice(1).map((_, i) => (items.some((it) => it.el === `links.${i}`) ? enterFor(`links.${i}`, items, from, to) : nodeAts[i + 1]));
-  const duration = Math.max(1, to - from);
-  const wideAt = Math.min(duration - MOVE_FRAMES - 4, Math.max(...nodeAts, ...linkAts) + DRAW_FRAMES + 8);
-  const cam = cameraAt(frame, spots, shown, nodeAts, wideAt);
+  const cam = cameraAt(frame, Math.max(1, to - from), spots, shown);
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
       <Cork />

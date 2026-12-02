@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { boardNodes, boardSpots, cameraAt, CARD_W, fitAll, FOCUS_ZOOM, MAX_NODES, MOVE_FRAMES, nodeFit, pinOf, stringPath, VIEW } from "./Board";
+import { boardNodes, boardSpots, cameraAt, CARD_W, DRIFT, fitAll, MAX_NODES, nodeFit, pinOf, stringPath, VIEW } from "./Board";
 
 const people = (n: number) => Array.from({ length: n }, (_, i) => ({ label: `P${i}`, photo: "p.jpg", person: false }));
 
@@ -32,15 +32,23 @@ describe("tableau d'enquête", () => {
     expect(VIEW.w).toBeGreaterThan(0);
   });
 
-  test("la caméra se pose sur chaque nœud qui apparaît, puis recule", () => {
+  test("le cadre montre tout le tableau dès la première image et ne saute jamais", () => {
     const spots = boardSpots(3);
     const nodes = people(3);
-    const ats = [0, 40, 80];
-    expect(cameraAt(0, spots, nodes, ats, 130).scale).toBe(FOCUS_ZOOM);
-    const second = cameraAt(40 + MOVE_FRAMES, spots, nodes, ats, 130);
-    expect(second.x).toBeCloseTo(spots[1].x, 5);
-    const wide = cameraAt(130 + MOVE_FRAMES, spots, nodes, ats, 130);
-    expect(wide.scale).toBeLessThan(FOCUS_ZOOM);
+    const wide = fitAll(spots, nodes);
+    const first = cameraAt(0, 180, spots, nodes);
+    expect(first.x).toBeCloseTo(wide.x, 5);
+    expect(first.y).toBeCloseTo(wide.y, 5);
+    expect(first.scale).toBeCloseTo(wide.scale, 5);
+    let last = first;
+    for (let f = 1; f <= 180; f++) {
+      const cam = cameraAt(f, 180, spots, nodes);
+      expect(cam.x).toBeCloseTo(wide.x, 5);
+      expect(cam.scale - last.scale).toBeGreaterThanOrEqual(0);
+      expect(cam.scale - last.scale).toBeLessThan(0.002);
+      last = cam;
+    }
+    expect(last.scale).toBeLessThanOrEqual(wide.scale * (1 + DRIFT) + 1e-9);
   });
 
   test("le fil part de l'épingle et pend un peu", () => {
