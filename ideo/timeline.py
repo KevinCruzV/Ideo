@@ -198,17 +198,24 @@ def _share_looks(scenes: dict) -> dict:
 
 
 def _backfill_face(job: Path, entry: dict) -> dict:
-    if entry.get("kind", photo.PERSON) != photo.PERSON or "face" in entry:
+    if entry.get("kind", photo.PERSON) != photo.PERSON:
         return entry
+    image = Path(job) / entry["image"]
     try:
-        found = face.detect(Path(job) / entry["image"])
-        if not found:
+        current = photo.digest(image)
+        if "face" in entry and entry.get("face_of", current) == current:
             return entry
-        meta = (Path(job) / entry["image"]).with_suffix(".json")
-        common.save_json(meta, {**common.load_json(meta), "face": found})
+        found = face.detect(image)
+        meta = image.with_suffix(".json")
+        stored = {k: v for k, v in common.load_json(meta).items() if k not in ("face", "face_of")}
+        clean = {k: v for k, v in entry.items() if k not in ("face", "face_of")}
+        if not found:
+            common.save_json(meta, stored)
+            return clean
+        common.save_json(meta, {**stored, "face": found, "face_of": current})
     except Exception:
         return entry
-    return {**entry, "face": found}
+    return {**clean, "face": found, "face_of": current}
 
 
 def _stage_photo(job: Path, out_dir: Path) -> list[dict]:
@@ -361,6 +368,10 @@ def _backdrops(scenes: list[dict]) -> list[str | None]:
                 if i - at > NEAR and pictures[at]
                 and pictures[at] not in _neighbours(pictures, i) and pictures[at] not in out[-1:])
             choice = farther[0][2] if farther else None
+        if not choice and scene.get("type") == "counter":
+            nearest = [pictures[at] for at in range(i - 1, -1, -1)
+                       if pictures[at] and pictures[at] not in out[-1:] and uses.get(pictures[at], 0) < MAX_BACKDROP_USES]
+            choice = nearest[0] if nearest else None
         if choice:
             uses[choice] = uses.get(choice, 0) + 1
         out.append(choice)

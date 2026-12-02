@@ -29,6 +29,7 @@ BREATH_MIN_MUTE = 0.06
 BREATH_MARK_GAP = 0.10
 BREATH_WORD_GAP = 0.15
 BREATH_FLOOR_DB = -52.0
+ONSET_MAX = 0.30
 TRAIL_MIN = 0.20
 DECAY_MAX = 0.15
 TRAIL_SPEECH = 0.10
@@ -389,6 +390,13 @@ def _after_speech(pcm: np.ndarray, a: int, b: int, loud: bool, voiced: bool = Fa
     return a
 
 
+def _onset_run(pcm: np.ndarray, b: int) -> int:
+    floor = max(0, b - round(ONSET_MAX * RATE))
+    while b - FRAME >= floor and _frame_db(pcm, b - FRAME) >= QUIET_DB:
+        b -= FRAME
+    return b
+
+
 def gate_breaths(pcm: np.ndarray, words: list[dict]) -> np.ndarray:
     if not words or not len(pcm):
         return pcm
@@ -408,7 +416,7 @@ def gate_breaths(pcm: np.ndarray, words: list[dict]) -> np.ndarray:
     for word, after in zip(joined, joined[1:]):
         end, start = round(word["e"] * RATE), round(after["s"] * RATE)
         if start - end >= round(BREATH_MIN_GAP * RATE):
-            spans.append((_after_speech(pcm, end + tail, start - lead, True), start - lead))
+            spans.append((_after_speech(pcm, end + tail, start - lead, True, True), _onset_run(pcm, start - lead)))
         if _breath_gap(word, after):
             quiet = _quiet_span(pcm, end + keep, start - keep)
             if quiet:

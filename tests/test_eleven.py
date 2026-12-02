@@ -572,3 +572,8 @@ def test_tags_are_ignored_by_v2(eleven_job, server):
     common.save_json(eleven_job / "plan.json", plan)
     voice.voice_part(eleven_job, 1)
     assert not any("[" in r["body"]["text"] for r in server.requests)
+
+
+def test_paid_voice_says_the_percent_sign_in_words():
+    assert voice.spoken_for("Il en garde environ 20 %.", "fr", False, "seg_01", plain=True)[0] == "Il en garde environ 20 pour cent."
+    assert voice.spoken_for("Une hausse de 3,5%", "fr", False, "seg_01", plain=True)[0] == "Une hausse de 3,5 pour cent"

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { FLAGS } from "./flags";
-import { focusOf, mapView, placesOf, routeOf, WRAP, wrapShifts } from "../scenes/MapScene";
+import { focusOf, litCodes, mapView, placesOf, routeOf, WRAP, wrapShifts } from "../scenes/MapScene";
 import { MAP_CODES, MAP_FOCUS } from "./codes";
 import { COUNTRIES, VIEWS } from "./world";
 
@@ -32,5 +32,15 @@ describe("carte", () => {
     expect(focusOf("lune")).toBe("world");
     expect(placesOf([{ code: "FR", label: "France" }, { code: "xx" }, "de"]).map((p) => p.code)).toEqual(["fr", "de"]);
     expect(routeOf(["cn", "zz", "it"])).toEqual(["cn", "it"]);
+  });
+});
+
+describe("continents", () => {
+  test("une épingle avec area colore tout le continent, sans les États-Unis", () => {
+    const [europe] = placesOf([{ code: "fr", label: "Europe", area: "europe" }]);
+    expect(litCodes(europe)).toEqual(expect.arrayContaining(["fr", "de", "es", "pl"]));
+    expect(litCodes(europe)).not.toContain("us");
+    const [seule] = placesOf([{ code: "fr", label: "France" }]);
+    expect(litCodes(seule)).toEqual(["fr"]);
   });
 });

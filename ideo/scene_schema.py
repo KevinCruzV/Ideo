@@ -141,7 +141,7 @@ SCHEMA = {
     },
     "mascot": {"required": {"bubble": TEXT}, "optional": {"pose": MASCOT_POSES}, "el": ("bubble",)},
     "map": {
-        "required": {"focus": MAP_FOCUS, "places": object_list(6, {"code": MAP_CODE, "label": TEXT}, ("code",))},
+        "required": {"focus": MAP_FOCUS, "places": object_list(6, {"code": MAP_CODE, "label": TEXT, "area": MAP_FOCUS}, ("code",))},
         "optional": {"route": code_list(6, 2)},
         "el": ("places.<i>", "route"),
     },

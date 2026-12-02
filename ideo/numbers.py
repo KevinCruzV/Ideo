@@ -179,6 +179,8 @@ def _convert(words: list[str], i: int, lang: str, amounts_only: bool = False, im
         if spoken_amount:
             return _decorate(spoken_amount, pre, post), consumed
     if amounts_only:
+        if suf == "%" and lang in PERCENT and not ending:
+            return _decorate([raw] + PERCENT[lang].split(), pre, post), consumed
         return None
     year = len(raw) == 4 and consumed == 1 and isinstance(value, int)
     spoken = cardinal(value, lang, year=year, context=previous)

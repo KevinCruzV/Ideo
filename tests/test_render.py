@@ -304,6 +304,19 @@ def test_cover_shows_the_photo_of_the_main_person(job_sources):
     assert "photo" not in render.cover_props(plan, plan["parts"][0])
 
 
+def test_cover_takes_the_image_named_by_cover_before_the_person(job_sources):
+    store_photo(job_sources, "Hermann Ebbinghaus")
+    common.save_json(job_sources / "photo-img-brain.json", {"kind": "image", "person": "human brain", "extension": "jpg"})
+    (job_sources / "photo-img-brain.jpg").write_bytes(b"jpg")
+    plan = common.load_json(job_sources / "plan.json")
+    part = plan["parts"][0]
+    part["scenes"].append(person_card("Hermann Ebbinghaus"))
+    part["cover"] = "human brain"
+    assert render.cover_props(plan, part, job_sources)["photo"] == "photo-img-brain.jpg"
+    part["cover"] = "unknown query"
+    assert render.cover_props(plan, part, job_sources)["photo"] == "photo.jpg"
+
+
 def test_cover_has_no_photo_without_a_photo_card_or_a_stored_photo(job_sources):
     plan = common.load_json(job_sources / "plan.json")
     plan["parts"][0]["scenes"].append(person_card("Hermann Ebbinghaus", photo=False))

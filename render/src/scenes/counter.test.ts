@@ -1,7 +1,7 @@
 import { FIELD_W, LEDGER_MAX, LEDGER_PAD, LEDGER_W, ledgerEm, ledgerSize } from "./Ledger";
 import { describe, expect, test } from "vitest";
 import { layout } from "../theme";
-import { brandEm, counterLayout, formatCount, numberIn } from "./Counter";
+import { brandEm, counterLayout, counterLook, formatCount, numberIn } from "./Counter";
 
 describe("compteur", () => {
   test("le chiffre est déjà visible à la première image, même quand le compte part de 0", () => {
@@ -51,5 +51,16 @@ describe("mise en page du compteur", () => {
 
   test("le format français garde les espaces entre les milliers", () => {
     expect(formatCount(717500, 0)).toMatch(/^717\s500$/);
+  });
+});
+
+describe("designs du compteur", () => {
+  test("les trois numéros de design donnent trois écrans différents", () => {
+    expect(new Set([0, 1, 2].map((v) => counterLook(v))).size).toBe(3);
+  });
+
+  test("sans numéro, le compteur garde la fiche de document", () => {
+    expect(counterLook(undefined)).toBe("fiche");
+    expect(counterLook("x")).toBe("fiche");
   });
 });

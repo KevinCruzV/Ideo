@@ -672,7 +672,7 @@ def test_une_photo_qui_ouvre_une_partie_est_en_plein_ecran(job_with_offsets):
 
 
 def test_le_fond_vient_d_une_image_deja_vue_au_moins_trois_scenes_avant():
-    scenes = [pic("a.png"), text("counter"), text("stamp"), text("quote"), text("key-title"), text("mascot")]
+    scenes = [pic("a.png"), text("quote"), text("stamp"), text("quote"), text("key-title"), text("mascot")]
     assert timeline._backdrops(scenes) == [None, None, None, None, "a.png", None]
 
 
@@ -682,21 +682,28 @@ def test_jamais_une_image_qui_arrive_plus_tard():
 
 
 def test_pas_de_fond_venu_de_trop_loin():
-    scenes = [pic("a.png")] + [text("counter"), text("stamp")] * 4
+    scenes = [pic("a.png")] + [text("quote"), text("stamp")] * 4
     assert all(b is None for b in timeline._backdrops(scenes)[6:])
 
 
+def test_un_ecran_de_chiffres_prend_toujours_une_image_deja_vue():
+    scenes = [pic("a.png"), text("quote"), pic("b.png"), text("counter")]
+    assert timeline._backdrops(scenes)[3] == "b.png"
+    loin = [pic("a.png")] + [text("map")] * 8 + [text("counter")]
+    assert timeline._backdrops(loin)[-1] == "a.png"
+
+
 def test_une_image_sert_de_fond_une_seule_fois():
-    scenes = [pic("a.png"), text("counter"), text("stamp"), text("quote"), text("key-title"), text("mascot")]
+    scenes = [pic("a.png"), text("quote"), text("stamp"), text("quote"), text("key-title"), text("mascot")]
     assert timeline._backdrops(scenes).count("a.png") == 1
 
 
 def test_une_reconstitution_passe_avant_un_dessin_au_trait():
     trait = {"type": "illustration", "props": {"image": "t.png", "style": "trait"}}
     argile = {"type": "illustration", "props": {"image": "a.png", "style": "argile"}}
-    scenes = [argile, trait, text("counter"), text("stamp"), text("quote"), text("key-title")]
+    scenes = [argile, trait, text("quote"), text("stamp"), text("quote"), text("key-title")]
     assert timeline._backdrops(scenes)[5] == "t.png"
-    assert timeline._backdrops([trait, argile, text("counter"), text("stamp"), text("quote"), text("key-title")])[5] == "a.png"
+    assert timeline._backdrops([trait, argile, text("quote"), text("stamp"), text("quote"), text("key-title")])[5] == "a.png"
 
 
 def test_jamais_la_photo_d_une_fiche():
@@ -710,7 +717,7 @@ def test_les_types_sans_fond_n_en_recoivent_pas():
 
 
 def test_une_phrase_seule_prend_une_image_plus_ancienne_plutot_que_le_fond_noir():
-    scenes = [pic("a.png")] + [text("counter"), text("stamp")] * 3 + [pic("b.png"), text("quote"), text("key-title")]
+    scenes = [pic("a.png")] + [text("quote"), text("stamp")] * 3 + [pic("b.png"), text("quote"), text("key-title")]
     assert timeline._backdrops(scenes)[-1] == "a.png"
 
 
