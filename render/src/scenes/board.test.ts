@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { boardNodes, boardSpots, cameraAt, CARD_W, DRIFT, fitAll, MAX_NODES, nodeFit, pinOf, stringPath, VIEW } from "./Board";
+import { boardNodes, boardSpots, cameraAt, CARD_W, DRIFT, fitAll, MAX_NODES, MONO_EM, NOTE_INNER, nodeFit, pinOf, stringPath, VIEW } from "./Board";
 
 const people = (n: number) => Array.from({ length: n }, (_, i) => ({ label: `P${i}`, photo: "p.jpg", person: false }));
 
@@ -14,6 +14,21 @@ describe("tableau d'enquête", () => {
   test("un nom de 24 caractères tient sans être coupé", () => {
     const fit = nodeFit("Un milliardaire saoudien", CARD_W - 32);
     expect(fit.lines.join(" ")).not.toContain("…");
+  });
+
+  test.each([
+    ["Renseignement marocain", NOTE_INNER, 44],
+    ["Un milliardaire saoudien", NOTE_INNER, 44],
+    ["Renseignement marocain", CARD_W - 32, 38],
+    ["Anticonstitutionnellement", NOTE_INNER, 44],
+  ])("« %s » tient dans la largeur du papier", (label, width, max) => {
+    const fit = nodeFit(label, width, max);
+    expect(fit.lines.length).toBeLessThanOrEqual(2);
+    for (const line of fit.lines) expect(line.length * MONO_EM * fit.size).toBeLessThanOrEqual(width);
+  });
+
+  test("un mot n'est coupé que s'il ne tient pas en entier", () => {
+    expect(nodeFit("Renseignement marocain", NOTE_INNER, 44).lines).toEqual(["Renseignement", "marocain"]);
   });
 
   test.each([2, 3, 4])("%i nœuds ne se chevauchent pas", (count) => {

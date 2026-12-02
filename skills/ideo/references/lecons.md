@@ -39,3 +39,6 @@ Une règle par ligne, au format `- [AAAA-MM-JJ] règle`. Le skill relit ces leç
 - [2026-12-01] Un objet peu connu se dit en clair (« des permis de conduire équipés d’une puce »), jamais en raccourci.
 - [2026-12-01] Une somme offerte dit pour quoi elle est offerte (« pour entrer au capital de Gemplus »).
 - [2026-12-01] Dans un accord, dis la clause qui explique la suite (« TPG choisira le patron »).
+- [2026-12-02] Dans l’accroche, nomme précisément l’objet (un logiciel espion, une liste de cibles) ; après « officiellement », écris « officieusement », jamais « en vrai ».
+- [2026-12-02] Laisse respirer : une seule information par scène, phrases courtes, plus de scènes ; chaque organisation, groupe ou liste nouveau est expliqué en quelques mots à sa première apparition, et les journalistes qui portent l’histoire ont une photo.
+- [2026-12-02] Une affaire finit par un bilan clair acteur par acteur et dit où elle en est aujourd’hui ; la phrase de fin découle d’un fait déjà expliqué, jamais une ironie qui fait deviner un fait non dit.

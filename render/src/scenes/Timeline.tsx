@@ -7,13 +7,17 @@ import { Fade } from "./Fade";
 import type { SceneProps } from "./registry";
 import { enterFor } from "./timing";
 
-const RAIL = 70;
-const DOT = 26;
+const RAIL = 84;
+const DOT = 32;
+export const DATE_SIZE = 56;
+export const LABEL_SIZE = 86;
 const LINE = 3;
 
 type Mark = { at: string; label: string };
 
-const CENTER = 20 + 22 + DOT / 2;
+const PAD = 34;
+const DOT_TOP = 30;
+const CENTER = PAD + DOT_TOP + DOT / 2;
 
 type RowData = { at: number; date?: string; label: string; color?: string };
 
@@ -31,13 +35,13 @@ const Row: React.FC<RowData & { first: boolean; last: boolean }> = ({ at, date, 
         }}
       />
     )}
-    <Fade at={at} style={{ position: "relative", display: "flex", alignItems: "flex-start", padding: "20px 0" }}>
-      <div style={{ width: RAIL, flex: "none", paddingTop: 22, display: "flex", justifyContent: "center" }}>
+    <Fade at={at} style={{ position: "relative", display: "flex", alignItems: "flex-start", padding: `${PAD}px 0` }}>
+      <div style={{ width: RAIL, flex: "none", paddingTop: DOT_TOP, display: "flex", justifyContent: "center" }}>
         <div style={{ width: DOT, height: DOT, boxSizing: "border-box", borderRadius: "50%", border: `${LINE}px solid ${DOCU.ink}`, background: DOCU.bg, position: "relative" }} />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        {date ? <div style={{ fontFamily: fonts.text, fontWeight: 500, fontSize: 46, lineHeight: 1.2, color: DOCU.mute }}>{date}</div> : null}
-        <div style={{ fontFamily: fonts.text, fontWeight: 600, fontSize: 66, lineHeight: 1.2, color }}>{label}</div>
+        {date ? <div style={{ fontFamily: fonts.text, fontWeight: 500, fontSize: DATE_SIZE, lineHeight: 1.2, color: DOCU.mute }}>{date}</div> : null}
+        <div style={{ fontFamily: fonts.text, fontWeight: 600, fontSize: LABEL_SIZE, lineHeight: 1.2, color }}>{label}</div>
       </div>
     </Fade>
   </div>
@@ -64,7 +68,7 @@ export const timelineRows = (props: Record<string, unknown>, items: SceneProps["
 export const Timeline: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const rows = timelineRows(props, items, from, to);
   return (
-    <Column props={props}>
+    <Column props={props} valign="center">
       {rows.map((r, i) => (
         <Row key={`row-${i}`} first={i === 0} last={i === rows.length - 1} {...r} />
       ))}

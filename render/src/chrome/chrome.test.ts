@@ -1,10 +1,20 @@
 import { describe, expect, test } from "vitest";
 import { CAPTION_FONT, CAPTION_LINE_CHARS, captionLines, captionTokens, captionWord } from "./Captions";
-import { actPhoto, CARD_PAD, CARD_SCRIM, cardFit, cardParts, cardScrim } from "./ChapterCard";
+import { actPhoto, CARD_PAD, CARD_SCRIM, cardFades, cardFit, cardParts, cardScrim } from "./ChapterCard";
 import { unboundedEm } from "../text/unbounded";
 import { content, layout, safeWindow } from "../theme";
 
 describe("chrome", () => {
+  test("le titre d'acte a disparu avant que la scène dessous se découvre", () => {
+    const length = 45;
+    for (let frame = 0; frame < length; frame++) {
+      const { text, scrim } = cardFades(frame, length);
+      if (scrim < 1) expect(text).toBe(0);
+    }
+    expect(cardFades(0, length)).toEqual({ text: 1, scrim: 1 });
+    expect(cardFades(length, length).scrim).toBe(0);
+  });
+
   test("un sous-titre n'affiche jamais de tiret cadratin", () => {
     expect(captionWord(`oui${String.fromCharCode(0x2014)}non`)).toBe("oui,non");
     expect(captionWord("mot")).toBe("mot");
