@@ -73,7 +73,7 @@ export const zoomBox = (box: Box, scale: number, origin: Point, frame: Size, shi
   return clampBox(left, top, left + box.width * scale, top + box.height * scale, frame);
 };
 
-export type Label = { left: number; top: number; width: number; height: number; nameFit: Fit; roleFit: Fit };
+export type Label = { left: number; top: number; width: number; height: number; nameFit: Fit; roleFit: Fit; frame: Box };
 
 export const faceLabel = (name: string, role: string, box: Box): Label => {
   const room = LABEL_MAX - 2 * PAD_X;
@@ -87,8 +87,11 @@ export const faceLabel = (name: string, role: string, box: Box): Label => {
   const limit = layout.captionTop - CAPTION_GAP;
   const below = box.top + box.height - FACE_LINE;
   const above = box.top - height + FACE_LINE;
-  const top = below + height <= limit ? below : above >= layout.marginTop ? above : Math.max(layout.marginTop, limit - height);
-  return { left, top, width, height, nameFit, roleFit };
+  if (below + height <= limit) return { left, top: below, width, height, nameFit, roleFit, frame: box };
+  if (above >= layout.marginTop) return { left, top: above, width, height, nameFit, roleFit, frame: box };
+  const top = Math.max(layout.marginTop, Math.min(limit, box.top + box.height) - height);
+  const frame = { ...box, height: Math.max(0, top + height - box.top) };
+  return { left, top, width, height, nameFit, roleFit, frame };
 };
 
 type FaceFrameProps = {
@@ -117,10 +120,10 @@ export const FaceFrame: React.FC<FaceFrameProps> = ({ face, photoSize, frame, na
       <div
         style={{
           position: "absolute",
-          left: shown.left,
-          top: shown.top,
-          width: shown.width,
-          height: shown.height,
+          left: label.frame.left,
+          top: label.frame.top,
+          width: label.frame.width,
+          height: label.frame.height,
           border: `${FACE_LINE}px solid ${DOCU.accent}`,
           boxSizing: "border-box",
         }}

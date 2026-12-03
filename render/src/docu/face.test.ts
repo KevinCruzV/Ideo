@@ -105,6 +105,19 @@ describe("étiquette du nom", () => {
     expect(label.left + label.width).toBeLessThanOrEqual(RIGHT);
   });
 
+  it("visage plein cadre : le bas du cadre remonte sous l'étiquette", () => {
+    const box = { left: 0, top: 40, width: 1080, height: 1330 };
+    const label = faceLabel("Jamal Khashoggi", "Journaliste saoudien assassiné", box);
+    expect(label.top + label.height).toBe(label.frame.top + label.frame.height);
+    expect(label.frame.top).toBe(box.top);
+    expect(label.frame.top + label.frame.height).toBeLessThanOrEqual(layout.captionTop);
+  });
+
+  it("étiquette sous le cadre : le cadre reste entier", () => {
+    const box = { left: 300, top: 200, width: 400, height: 400 };
+    expect(faceLabel("Claude Guéant", "ancien ministre", box).frame).toEqual(box);
+  });
+
   it("un nom très long reste dans la zone sûre", () => {
     const label = faceLabel("A".repeat(30) + " " + "B".repeat(30), "mot ".repeat(30).trim(), { left: 0, top: 100, width: 1080, height: 600 });
     expect(label.left).toBeGreaterThanOrEqual(layout.contentLeft);
