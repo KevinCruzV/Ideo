@@ -10,7 +10,7 @@ Une règle par ligne, au format `- [AAAA-MM-JJ] règle`. Le skill relit ces leç
 - [2026-11-26] (auto:premier-element-tardif) Ancre le premier item sur un mot du début du say, ou ajoute un kicker.
 - [2026-11-26] (auto:annee-sans-kicker) Dès qu'un say donne une année, mets cette date dans le kicker de la scène.
 - [2026-11-28] (auto:items-espaces) Ne laisse pas plus de 5 secondes de voix (une douzaine de mots) entre deux items : ancre un élément vers le milieu du say.
-- [2026-12-01] N’utilise jamais de scène de faits empilés (stack-list, object-state), même courte : montre à la place une photo, une illustration, un schéma relié ou une citation.
+- [2026-12-01] N’utilise jamais de scène de faits empilés (stack-list, object-state) ni de tampon (stamp), même courte ou pour un verdict : montre à la place une photo, une illustration, un schéma relié ou une citation.
 - [2026-12-01] L’accroche peut casser une idée reçue par une question avant « Voici l’histoire de… » (« Vous pensiez que seuls les Américains écoutaient leurs citoyens ? »).
 - [2026-12-01] Quand le sujet change, nomme-le en entier (« la cellule de Prouteau », « le fils de Hallier »), jamais un « elle », « il » ou « son » qui renvoie à une scène d’avant.
 - [2026-12-01] Avant le nom d’un nouveau personnage, dis pourquoi il entre dans l’histoire, puis chaque geste suivi de son mobile (« il demande d’effacer ses impôts : son ami lui doit bien ça »).
@@ -20,25 +20,24 @@ Une règle par ligne, au format `- [AAAA-MM-JJ] règle`. Le skill relit ces leç
 - [2026-12-01] Ne répète pas un mot à chaque scène : garde celui du sujet pour l’accroche, le titre et la pointe, varie ailleurs (« espionner », « surveiller » ; « sa maladie » pour « cancer »).
 - [2026-12-01] Un visuel ne montre jamais avant la voix la réponse d’un suspense (photo ou nom de la personne qui est révélée à la scène suivante) : laisse un « ? » jusqu’à la révélation.
 - [2026-12-01] (auto:props-invalides) Utilise seulement les props du guide pour chaque type de scène, avec les bons types de valeurs.
-- [2026-12-01] Sur une carte, ancre la route sur un mot placé entre le premier et le second lieu du say, jamais sur le même mot que le premier lieu, pour que le trajet ne s’allume pas trop tôt.
+- [2026-12-01] Ne mets une carte que pour un trajet ou une géographie qui compte, jamais pour situer un simple événement ; ancre la route sur un mot placé entre le premier et le second lieu du say, jamais sur le même mot que le premier lieu.
 - [2026-12-01] Deux board au plus, seulement pour révéler un lien caché entre des personnes, la personne révélée par sa photo dans le board.
 - [2026-12-01] Amène une réponse par un petit récit (« il ouvre le dossier et découvre… ») plutôt qu’en « Réponse : … ».
 - [2026-12-01] Garde le même rythme jusqu’à la fin : ne serre pas les dernières scènes (pas de tension, phrases posées) pour tenir une durée ; jusqu’à 5 minutes, c’est permis.
-- [2026-12-01] Ne cite pas un sujet (Vichy, une affaire) sans dire en quelques mots de quoi il s’agit.
+- [2026-12-01] Ne cite pas un sujet (Vichy, une affaire) ni un objet peu connu sans dire en clair de quoi il s’agit (« des permis de conduire équipés d’une puce »).
 - [2026-12-01] Quand tu changes le texte d’une scène, revérifie que sa photo ou son dessin montre encore ce que dit la voix, et dis à l’utilisateur chaque visuel que tu remplaces.
 - [2026-12-01] Ne remontre pas la fiche d’une personne déjà présentée pour éviter un tableau : prends une photo ou un dessin de ce que dit la phrase.
 - [2026-12-01] Après une citation, n’ouvre pas la scène par un « Donc » mécanique : glisse le lien dans la phrase (« On le surveille donc ») ou amène la question par « Mais alors, pourquoi… ? ».
 - [2026-12-01] Quand un groupe aide ou lâche quelqu’un (« ses alliés »), nomme qui et rappelle pourquoi ils étaient de son côté.
-- [2026-12-01] N’utilise jamais de scène stamp (tampon rouge), même pour un verdict (procès, amnistie) : prends une photo.
 - [2026-12-01] Dans le dessin d’un moment vécu, montre la personne touchée et sa réaction (un homme qui se tient la tête devant sa porte forcée), pas seulement le décor.
-- [2026-12-01] Place chaque écran de chiffres juste avant ou après une photo ou un dessin, jamais entre une carte et une citation.
-- [2026-12-01] Trois écrans de chiffres (counter) au plus par vidéo : dis les autres chiffres sur une photo ou un dessin.
-- [2026-12-01] Ne mets une carte que pour un trajet ou une géographie qui compte, jamais pour situer un simple événement (une démission dans une ville).
+- [2026-12-01] Trois écrans de chiffres (counter) au plus par vidéo, chacun juste avant ou après une photo ou un dessin, jamais entre une carte et une citation : dis les autres chiffres sur une photo ou un dessin.
 - [2026-12-01] Dans un dessin, ne montre que les personnes dont parle la voix, sans figurants (un groupe : de quoi remplir une table), et peu d’objets répétés (deux poubelles, pas dix).
 - [2026-12-01] Présente un groupe ou une famille (« les Quandt, la famille allemande qui possède BMW ») dès sa première action, pas seulement quand il quitte l’histoire.
-- [2026-12-01] Un objet peu connu se dit en clair (« des permis de conduire équipés d’une puce »), jamais en raccourci.
 - [2026-12-01] Une somme offerte dit pour quoi elle est offerte (« pour entrer au capital de Gemplus »).
 - [2026-12-01] Dans un accord, dis la clause qui explique la suite (« TPG choisira le patron »).
 - [2026-12-02] Dans l’accroche, nomme précisément l’objet (un logiciel espion, une liste de cibles) ; après « officiellement », écris « officieusement », jamais « en vrai ».
 - [2026-12-02] Laisse respirer : une seule information par scène, phrases courtes, plus de scènes ; chaque organisation, groupe ou liste nouveau est expliqué en quelques mots à sa première apparition, et les journalistes qui portent l’histoire ont une photo.
 - [2026-12-02] Une affaire finit par un bilan clair acteur par acteur et dit où elle en est aujourd’hui ; la phrase de fin découle d’un fait déjà expliqué, jamais une ironie qui fait deviner un fait non dit.
+- [2026-12-03] Dans une biographie, la scène 1 montre le visage de la personne principale (sa person-card avec photo), et l’accroche est dite sur ce visage.
+- [2026-12-03] Dans une biographie, l’accroche est une phrase choc qui donne le fait le plus fort de la source (chantage, crime, somme, évasion), jamais « Voici l’histoire de… » seul.
+- [2026-12-03] Jamais d’écran de texte ou de chiffres sur fond noir : chacun a une photo derrière, l’image voisine ou un fond imposé avec « fond ».
