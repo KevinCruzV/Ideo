@@ -215,6 +215,9 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
   Correction du 2026-12-02 : Le titre d’acte s’efface entièrement avant que le voile noir laisse voir la scène. Corrigé.
 - [x] [2026-12-02] (mtvgz1-bOXY) Le fond automatique des écrans de texte prend une photo d’un autre lieu (drapeaux français derrière « Pologne », Budapest derrière les 188 journalistes, palais marocain derrière la vente à la France).
   Correction du 2026-12-02 : Le guide documente `fond` pour imposer la photo derrière un écran de texte ou de chiffre ; fixé sur cette vidéo. Corrigé.
+- [ ] [2026-12-03] (mtvgz1-bOXY) Les titres du début de vidéo restent sur fond noir, car le choix automatique du fond ne prend que des photos vues au moins quatre scènes plus tôt.
+- [x] [2026-12-03] (mtvgz1-bOXY) Sur un visage en plein cadre, l’étiquette orange du nom flottait au milieu, détachée de la bordure du cadre.
+  Correction du 2026-12-03 : quand l’étiquette ne tient ni sous ni au-dessus du cadre, le bas du cadre remonte au bas de l’étiquette (FaceFrame).
 
 ## Défauts détectés
 
