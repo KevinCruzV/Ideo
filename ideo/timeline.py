@@ -372,6 +372,9 @@ def _backdrops(scenes: list[dict]) -> list[str | None]:
             nearest = [pictures[at] for at in range(i - 1, -1, -1)
                        if pictures[at] and pictures[at] not in out[-1:] and uses.get(pictures[at], 0) < MAX_BACKDROP_USES]
             choice = nearest[0] if nearest else None
+        if not choice and scene.get("type") == "timeline":
+            nearest = [pictures[at] for at in range(i - 1, -1, -1) if pictures[at]]
+            choice = nearest[0] if nearest else None
         if choice:
             uses[choice] = uses.get(choice, 0) + 1
         out.append(choice)

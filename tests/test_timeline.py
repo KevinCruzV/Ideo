@@ -782,3 +782,15 @@ def test_archive_staging_skips_a_missing_video(tmp_path):
 def test_archive_without_times_keeps_its_video_and_plays_at_normal_speed():
     scene = timeline._with_archive({"type": "archive", "props": {"label": "Fridge"}}, [{"label": "fridge", "video": "archive-fridge.mp4"}])
     assert scene["props"] == {"label": "Fridge", "video": "archive-fridge.mp4"}
+
+
+def test_timeline_always_gets_nearest_photo_behind():
+    def text(kind):
+        return {"type": kind, "props": {}}
+
+    def pic(name):
+        return {"type": "image", "props": {"image": name}}
+
+    assert timeline._backdrops([pic("a.png"), text("quote"), text("timeline")])[2] == "a.png"
+    assert timeline._backdrops([pic("a.png"), text("timeline")])[1] == "a.png"
+    assert timeline._backdrops([text("timeline"), text("quote"), pic("b.png")])[0] is None
