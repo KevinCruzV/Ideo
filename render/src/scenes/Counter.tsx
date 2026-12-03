@@ -55,8 +55,9 @@ const OnPhoto: React.FC<{ props: Record<string, unknown>; look: CounterLook; sho
   const { size } = counterLayout(widest);
   const line = interpolate(frame, [lineAt, lineAt + 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const value = (
-    <div style={{ fontFamily: fonts.brand, fontWeight: 700, fontSize: Math.min(size, 260), lineHeight: 1.05, color: DOCU.ink, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", textShadow: SHADOW }}>
-      {shown}
+    <div style={{ display: "grid", fontFamily: fonts.brand, fontWeight: 700, fontSize: Math.min(size, 260), lineHeight: 1.05, color: DOCU.ink, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", textShadow: SHADOW }}>
+      <span style={{ gridArea: "1 / 1", visibility: "hidden" }}>{widest}</span>
+      <span style={{ gridArea: "1 / 1", textAlign: "center" }}>{shown}</span>
     </div>
   );
   const caption = label ? (
