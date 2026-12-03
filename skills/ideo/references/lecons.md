@@ -10,12 +10,12 @@ Une règle par ligne, au format `- [AAAA-MM-JJ] règle`. Le skill relit ces leç
 - [2026-11-26] (auto:premier-element-tardif) Ancre le premier item sur un mot du début du say, ou ajoute un kicker.
 - [2026-11-26] (auto:annee-sans-kicker) Dès qu'un say donne une année, mets cette date dans le kicker de la scène.
 - [2026-11-28] (auto:items-espaces) Ne laisse pas plus de 5 secondes de voix (une douzaine de mots) entre deux items : ancre un élément vers le milieu du say.
-- [2026-12-01] N’utilise jamais de scène de faits empilés (stack-list, object-state) ni de tampon (stamp), même courte ou pour un verdict : montre à la place une photo, une illustration, un schéma relié ou une citation.
+- [2026-12-01]N’utilise jamais de scène de faits empilés (stack-list, object-state, icon-grid) ni de tampon (stamp), même courte ou pour un verdict : montre à la place une photo, une illustration, un schéma relié ou une citation.
 - [2026-12-01] L’accroche peut casser une idée reçue par une question avant « Voici l’histoire de… » (« Vous pensiez que seuls les Américains écoutaient leurs citoyens ? »).
 - [2026-12-01] Quand le sujet change, nomme-le en entier (« la cellule de Prouteau », « le fils de Hallier »), jamais un « elle », « il » ou « son » qui renvoie à une scène d’avant.
-- [2026-12-01] Avant le nom d’un nouveau personnage, dis pourquoi il entre dans l’histoire, puis chaque geste suivi de son mobile (« il demande d’effacer ses impôts : son ami lui doit bien ça »).
+- [2026-12-01]Avant le nom d’un nouveau personnage, dis pourquoi il entre dans l’histoire, et dis toujours pourquoi un fait arrive (pourquoi l’enquête mène chez lui, pourquoi on lui livre des dossiers) : chaque geste suivi de son mobile, ou de ce que la source dit du lien si elle ne donne pas le mobile.
 - [2026-12-01] Explique une ruse ou un mécanisme étape par étape, chaque étape avec sa raison (« écouter un journaliste est interdit, donc… »), jamais en raccourci.
-- [2026-12-01] Dis les faits en mots clairs plutôt qu’avec un verbe vague (« il a lui-même été écouté » plutôt que « il les a subies »).
+- [2026-12-01]Dis les faits en mots clairs plutôt qu’avec un verbe vague ou un mot sans objet (« quand la fraude est découverte, il manque 1,3 milliard dans les caisses de la banque », pas « quand tout éclate, le trou atteint »).
 - [2026-12-01] Après l’introduction, annonce le début du récit par une phrase de remise en contexte (« Pour comprendre, on remonte au 9 août 1982 ») avant le premier fait daté.
 - [2026-12-01] Ne répète pas un mot à chaque scène : garde celui du sujet pour l’accroche, le titre et la pointe, varie ailleurs (« espionner », « surveiller » ; « sa maladie » pour « cancer »).
 - [2026-12-01] Un visuel ne montre jamais avant la voix la réponse d’un suspense (photo ou nom de la personne qui est révélée à la scène suivante) : laisse un « ? » jusqu’à la révélation.
@@ -36,8 +36,9 @@ Une règle par ligne, au format `- [AAAA-MM-JJ] règle`. Le skill relit ces leç
 - [2026-12-01] Une somme offerte dit pour quoi elle est offerte (« pour entrer au capital de Gemplus »).
 - [2026-12-01] Dans un accord, dis la clause qui explique la suite (« TPG choisira le patron »).
 - [2026-12-02] Dans l’accroche, nomme précisément l’objet (un logiciel espion, une liste de cibles) ; après « officiellement », écris « officieusement », jamais « en vrai ».
-- [2026-12-02] Laisse respirer : une seule information par scène, phrases courtes, plus de scènes ; chaque organisation, groupe ou liste nouveau est expliqué en quelques mots à sa première apparition, et les journalistes qui portent l’histoire ont une photo.
-- [2026-12-02] Une affaire finit par un bilan clair acteur par acteur et dit où elle en est aujourd’hui ; la phrase de fin découle d’un fait déjà expliqué, jamais une ironie qui fait deviner un fait non dit.
+- [2026-12-02]Laisse respirer : une seule information par scène, phrases courtes, plus de scènes ; dans une biographie, chaque étape de la vie a 2 ou 3 scènes avec ses détails concrets (âge, lieu, livre, rupture), quitte à aller jusqu’à 5 minutes ; chaque organisation, groupe ou liste nouveau est expliqué en quelques mots à sa première apparition, et les journalistes qui portent l’histoire ont une photo.
+- [2026-12-02]Une affaire finit par un bilan clair acteur par acteur et dit où elle en est aujourd’hui ; une biographie finit sur ce qu’est devenue la personne (« on ne l’a jamais retrouvé ») ; la phrase de fin découle d’un fait déjà expliqué, jamais une ironie qui fait deviner un fait non dit.
 - [2026-12-03] Dans une biographie, la scène 1 montre le visage de la personne principale (sa person-card avec photo), et l’accroche est dite sur ce visage.
-- [2026-12-03] Dans une biographie, l’accroche est une phrase choc qui donne le fait le plus fort de la source (chantage, crime, somme, évasion), jamais « Voici l’histoire de… » seul.
+- [2026-12-03]Dans une biographie, l’accroche est « Voici l’histoire de l’homme qui… » suivi du fait le plus fort de la source (« qui faisait chanter l’Italie »), jamais une formule vague.
 - [2026-12-03] Jamais d’écran de texte ou de chiffres sur fond noir : chacun a derrière une photo qui montre ce dont il parle (jamais la rue de la prison derrière « Suite 127 »), l’image voisine ou un fond imposé avec « fond ».
+- [2026-12-03] (auto:texte-trop-long) Respecte le plafond de caractères de chaque texte à l'écran, sinon il est coupé.
