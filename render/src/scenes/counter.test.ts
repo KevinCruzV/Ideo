@@ -49,6 +49,11 @@ describe("mise en page du compteur", () => {
     expect(ledgerSize(["42 €"])).toBeLessThanOrEqual(LEDGER_MAX);
   });
 
+  test("les lettres larges de l'unité comptent à leur vraie largeur", () => {
+    expect(ledgerEm("1 Md$")).toBeGreaterThanOrEqual(0.47 + 0.27 + 1.18 + 0.79 + 0.77);
+    expect(ledgerEm("%")).toBeGreaterThanOrEqual(1.21);
+  });
+
   test("le format français garde les espaces entre les milliers", () => {
     expect(formatCount(717500, 0)).toMatch(/^717\s500$/);
   });

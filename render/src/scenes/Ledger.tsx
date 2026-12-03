@@ -10,11 +10,25 @@ export const LEDGER_PAD = 60;
 export const LEDGER_MAX = 210;
 const DIGIT_EM = 0.78;
 const SPACE_EM = 0.2476;
-const SIGN_EM = 0.62;
+const SIGN_EM = 0.86;
+const NARROW_EM = 0.3;
+const LOWER_EM = 0.8;
+const UPPER_EM = 0.95;
+const WIDE_EM = 1.25;
+
+const charEm = (c: string): number => {
+  if (/\d/.test(c)) return DIGIT_EM;
+  if (/\s/.test(c)) return SPACE_EM;
+  if ("il.,:;'’|".includes(c)) return NARROW_EM;
+  if ("mwMW%".includes(c)) return WIDE_EM;
+  if (/\p{Lu}/u.test(c)) return UPPER_EM;
+  if (/\p{Ll}/u.test(c)) return LOWER_EM;
+  return SIGN_EM;
+};
 
 export const ledgerEm = (text: string): number => {
   let em = 0;
-  for (const c of text) em += /\d/.test(c) ? DIGIT_EM : /\s/.test(c) ? SPACE_EM : SIGN_EM;
+  for (const c of text) em += charEm(c);
   return em;
 };
 
