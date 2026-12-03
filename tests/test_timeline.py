@@ -782,3 +782,11 @@ def test_archive_staging_skips_a_missing_video(tmp_path):
 def test_archive_without_times_keeps_its_video_and_plays_at_normal_speed():
     scene = timeline._with_archive({"type": "archive", "props": {"label": "Fridge"}}, [{"label": "fridge", "video": "archive-fridge.mp4"}])
     assert scene["props"] == {"label": "Fridge", "video": "archive-fridge.mp4"}
+
+
+def test_hook_opens_on_portrait_of_first_person_card():
+    card = {"type": "person-card", "props": {"name": "Licio Gelli", "photo": "photo-licio-gelli.jpg"}}
+    place = {"type": "image", "props": {"query": "prison", "image": "photo-img-prison.jpg"}}
+    assert timeline._opening_picture([card, place]) == "photo-licio-gelli.jpg"
+    assert timeline._opening_picture([place, card]) == "photo-img-prison.jpg"
+    assert timeline._opening_picture([{"type": "person-card", "props": {"name": "Un témoin"}}, place]) is None

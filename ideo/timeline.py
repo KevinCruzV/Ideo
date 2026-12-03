@@ -329,7 +329,10 @@ def _bookend_photos(scenes: dict, staged: list[dict]) -> tuple[str | None, str |
 def _opening_picture(scenes: list[dict]) -> str | None:
     if not scenes:
         return None
-    return _picture_of(scenes[0], ("image", "artwork", "illustration"))
+    first = scenes[0]
+    if first.get("type") == "person-card" and isinstance(first.get("props", {}).get("photo"), str):
+        return first["props"]["photo"]
+    return _picture_of(first, ("image", "artwork", "illustration"))
 
 
 def _picture_of(scene: dict, kinds: tuple[str, ...]) -> str | None:
