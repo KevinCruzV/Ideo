@@ -40,4 +40,4 @@ Une règle par ligne, au format `- [AAAA-MM-JJ] règle`. Le skill relit ces leç
 - [2026-12-02] Une affaire finit par un bilan clair acteur par acteur et dit où elle en est aujourd’hui ; la phrase de fin découle d’un fait déjà expliqué, jamais une ironie qui fait deviner un fait non dit.
 - [2026-12-03] Dans une biographie, la scène 1 montre le visage de la personne principale (sa person-card avec photo), et l’accroche est dite sur ce visage.
 - [2026-12-03] Dans une biographie, l’accroche est une phrase choc qui donne le fait le plus fort de la source (chantage, crime, somme, évasion), jamais « Voici l’histoire de… » seul.
-- [2026-12-03] Jamais d’écran de texte ou de chiffres sur fond noir : chacun a une photo derrière, l’image voisine ou un fond imposé avec « fond ».
+- [2026-12-03] Jamais d’écran de texte ou de chiffres sur fond noir : chacun a derrière une photo qui montre ce dont il parle (jamais la rue de la prison derrière « Suite 127 »), l’image voisine ou un fond imposé avec « fond ».
