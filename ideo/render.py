@@ -84,6 +84,17 @@ def cover_photo(job: Path, part: dict) -> str | None:
     return None
 
 
+def series_cover_photo(job: Path, plan: dict, part: dict) -> str | None:
+    parts = [p for p in plan.get("parts") or [] if isinstance(p, dict)]
+    if len(parts) < 2:
+        return cover_photo(job, part)
+    for candidate in sorted(parts, key=lambda p: p.get("n", 0)):
+        picture = cover_photo(job, candidate)
+        if picture:
+            return picture
+    return None
+
+
 def cover_props(plan: dict, part: dict, job: Path | None = None) -> dict:
     lang = plan.get("lang") or "fr"
     props = {
@@ -97,7 +108,7 @@ def cover_props(plan: dict, part: dict, job: Path | None = None) -> dict:
     if plan.get("mood") == "dark":
         props["mood"] = "dark"
     if job is not None:
-        picture = cover_photo(Path(job), part)
+        picture = series_cover_photo(Path(job), plan, part)
         if picture:
             props["photo"] = picture
     return props

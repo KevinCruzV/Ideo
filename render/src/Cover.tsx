@@ -28,8 +28,14 @@ export const TITLE_MIN = 44;
 export const TITLE_LINE = 1.1;
 const TITLE_LINES = 5;
 
+export const TAG_SIZE = 64;
+export const TAG_GAP = 36;
+
 export const partTag = (label: string, part: number, total: number): string | null =>
-  total > 1 ? `${label} ${part}/${total}` : null;
+  total > 1 ? `${label} ${part}` : null;
+
+export const coverTagBottom = (lines: number, size: number): number =>
+  1920 - coverTitleBox(lines, size).top + TAG_GAP;
 
 export const coverTitleFit = (title: string) =>
   fitText(title, { maxWidth: (TITLE_MAX_X - TITLE_MIN_X) / BRAND_WIDE, maxLines: TITLE_LINES, max: TITLE_MAX, min: TITLE_MIN });
@@ -83,14 +89,17 @@ export const Cover: React.FC<CoverProps> = ({ title, photo, part, total, label, 
           style={{
             position: "absolute",
             left: TITLE_MIN_X,
-            top: COVER_TOP + 40,
-            fontFamily: fonts.text,
-            fontWeight: 600,
-            fontSize: 30,
-            color: DOCU.mute,
+            bottom: coverTagBottom(fit.lines.length, fit.size),
+            fontFamily: fonts.brand,
+            fontWeight: 700,
+            fontSize: TAG_SIZE,
+            lineHeight: TITLE_LINE,
+            color: DOCU.ink,
+            textShadow: "0 2px 14px rgba(0,0,0,.85)",
+            whiteSpace: "nowrap",
           }}
         >
-          {tag}
+          <Mark>{tag}</Mark>
         </div>
       ) : null}
       <div

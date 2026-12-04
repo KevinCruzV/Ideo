@@ -54,7 +54,7 @@ Récit d'histoire, de complot, d'horreur ou d'enquête (fraude, affaire judiciai
 - Série : finis une partie sur un point resté ouvert (pas un suspense gratuit), et ouvre la suivante par un rappel de 5 à 10 secondes de ce qui s'est passé avant, sans nouvelle accroche à formule.
 - Une accroche-titre reste seule : pas de question au spectateur après deux-points (« Les 7 niveaux de richesse », pas « … : où es-tu ? »).
 - Histoire, fait divers, horreur ou biographie : pas de question, mais « Voici l'histoire de... » ou une phrase choc complète (« Il a fait croire à tout un pays qu'il était innocent »).
-- Couverture : le `title` de la partie s'écrit sur la photo de la personne principale (première `person-card` avec `photo`) s'il y en a une, sinon sur fond noir. Le mot `accent` du `title`, recopié exactement, y est surligné. Pour une histoire, le sujet dans le `title`.
+- Couverture : le `title` de la partie s'écrit sur la photo de la personne principale (première `person-card` avec `photo`) s'il y en a une, sinon sur fond noir. Le mot `accent` du `title`, recopié exactement, y est surligné. Pour une histoire, le sujet dans le `title`. Série : toutes les parties prennent la photo de couverture de la partie 1, avec « Partie N » écrit en grand au-dessus du titre.
 
 `cover` (facultatif, à côté de `title`) : seulement si l'utilisateur veut un objet en fond de couverture, la `query` exacte d'une scène `image` de la partie ; elle passe avant la photo de la personne.
 
