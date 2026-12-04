@@ -1,3 +1,4 @@
+from pathlib import Path
 import math
 
 import pytest
@@ -813,3 +814,13 @@ def test_hook_opens_on_portrait_of_first_person_card():
     assert timeline._opening_picture([card, place]) == "photo-licio-gelli.jpg"
     assert timeline._opening_picture([place, card]) == "photo-img-prison.jpg"
     assert timeline._opening_picture([{"type": "person-card", "props": {"name": "Un témoin"}}, place]) is None
+
+
+def test_a_small_photo_is_never_shown_full_screen(tmp_path, monkeypatch):
+    monkeypatch.setattr(timeline.face, "size", lambda path: [400, 300] if Path(path).name == "small.jpg" else [1600, 1200])
+    assert timeline._image_frame(tmp_path, "small.jpg", 1) == "cadre"
+    assert timeline._image_frame(tmp_path, "small.jpg", 0) == "cadre"
+    assert timeline._image_frame(tmp_path, "big.jpg", 1) == "plein"
+    assert timeline._image_frame(tmp_path, "big.jpg", 0) == "cadre"
+    assert timeline._image_frame(tmp_path, "big.jpg", None) == "plein"
+    assert timeline._image_frame(tmp_path, "small.jpg", None) == "cadre"
