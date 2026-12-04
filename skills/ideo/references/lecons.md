@@ -24,7 +24,7 @@ Une règle par ligne, au format `- [AAAA-MM-JJ] règle`. Le skill relit ces leç
 - [2026-12-01] Deux board au plus, seulement pour révéler un lien caché entre des personnes, la personne révélée par sa photo dans le board.
 - [2026-12-01] Amène une réponse par un petit récit (« il ouvre le dossier et découvre… ») plutôt qu’en « Réponse : … ».
 - [2026-12-01] Garde le même rythme jusqu’à la fin : ne serre pas les dernières scènes (pas de tension, phrases posées) pour tenir une durée ; jusqu’à 5 minutes, c’est permis.
-- [2026-12-01] Ne cite pas un sujet (Vichy, une affaire) sans dire en quelques mots de quoi il s’agit.
+- [2026-12-01] À sa première mention, dis en quelques mots ce qu’est chaque sujet, groupe ou organisation (« Vichy, le régime de Pétain », « les Quandt, la famille allemande qui possède BMW »).
 - [2026-12-01] Quand tu changes le texte d’une scène, revérifie que sa photo ou son dessin montre encore ce que dit la voix, et dis à l’utilisateur chaque visuel que tu remplaces.
 - [2026-12-01] Ne remontre pas la fiche d’une personne déjà présentée pour éviter un tableau : prends une photo ou un dessin de ce que dit la phrase.
 - [2026-12-01] Après une citation, n’ouvre pas la scène par un « Donc » mécanique : glisse le lien dans la phrase (« On le surveille donc ») ou amène la question par « Mais alors, pourquoi… ? ».
@@ -35,10 +35,9 @@ Une règle par ligne, au format `- [AAAA-MM-JJ] règle`. Le skill relit ces leç
 - [2026-12-01] Trois écrans de chiffres (counter) au plus par vidéo : dis les autres chiffres sur une photo ou un dessin.
 - [2026-12-01] Ne mets une carte que pour un trajet ou une géographie qui compte, jamais pour situer un simple événement (une démission dans une ville).
 - [2026-12-01] Dans un dessin, ne montre que les personnes dont parle la voix, sans figurants (un groupe : de quoi remplir une table), et peu d’objets répétés (deux poubelles, pas dix).
-- [2026-12-01] Présente un groupe ou une famille (« les Quandt, la famille allemande qui possède BMW ») dès sa première action, pas seulement quand il quitte l’histoire.
 - [2026-12-01] Un objet peu connu se dit en clair (« des permis de conduire équipés d’une puce »), jamais en raccourci.
 - [2026-12-01] Une somme offerte dit pour quoi elle est offerte (« pour entrer au capital de Gemplus »).
 - [2026-12-01] Dans un accord, dis la clause qui explique la suite (« TPG choisira le patron »).
 - [2026-12-02] Dans l’accroche, nomme précisément l’objet (un logiciel espion, une liste de cibles) ; après « officiellement », écris « officieusement », jamais « en vrai ».
-- [2026-12-02] Laisse respirer : une seule information par scène, phrases courtes, plus de scènes ; chaque organisation, groupe ou liste nouveau est expliqué en quelques mots à sa première apparition, et les journalistes qui portent l’histoire ont une photo.
-- [2026-12-02] Une affaire finit par un bilan clair acteur par acteur et dit où elle en est aujourd’hui ; la phrase de fin découle d’un fait déjà expliqué, jamais une ironie qui fait deviner un fait non dit.
+- [2026-12-02] Laisse respirer : une seule information par scène, phrases courtes, plus de scènes ; les journalistes qui portent l’histoire ont une photo.
+- [2026-12-02] Une affaire finit par le sort de chaque acteur et son état aujourd’hui (« le ministre est relaxé, la société paie 2 M€, le dossier est clos ») ; la pointe reprend un fait déjà dit.
