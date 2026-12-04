@@ -29,13 +29,13 @@ export const focusOf = (value: unknown): MapFocus => {
   return (MAP_FOCUS as readonly string[]).includes(key) ? (key as MapFocus) : "world";
 };
 
-type Place = { code: string; label: string; area: string };
+type Place = { code: string; label: string; area: string; except: boolean };
 
 export const placesOf = (value: unknown): Place[] =>
   list(value, 6).flatMap((p) => {
     const o = p && typeof p === "object" ? (p as Record<string, unknown>) : { code: p };
     const code = str(o.code).toLowerCase();
-    return COUNTRIES[code] ? [{ code, label: str(o.label).slice(0, 24), area: str(o.area).toLowerCase() }] : [];
+    return COUNTRIES[code] ? [{ code, label: str(o.label).slice(0, 24), area: str(o.area).toLowerCase(), except: o.except === true }] : [];
   });
 
 export const routeOf = (value: unknown): string[] =>
@@ -45,8 +45,14 @@ export const routeOf = (value: unknown): string[] =>
 
 export const litCodes = (place: Place): string[] => {
   const all = areaCodes(place.area);
+  if (place.except) return all.filter((c) => c !== place.code);
   return all.includes(place.code) ? all : [place.code, ...all];
 };
+
+export const viewCodes = (places: Place[], route: string[]): string[] => [
+  ...places.flatMap((p) => (p.except && p.area ? [p.code, ...litCodes(p)] : [p.code])),
+  ...route,
+];
 
 export type MapView = { scale: number; x0: number; y0: number };
 
@@ -93,7 +99,7 @@ export const MapScene: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const frame = useCurrentFrame();
   const places = placesOf(props.places);
   const route = routeOf(props.route);
-  const codes = [...places.map((p) => p.code), ...route];
+  const codes = viewCodes(places, route);
   const shifts = wrapShifts(codes);
   const wraps = Object.keys(shifts).length > 0;
   const view = mapView(codes, focusOf(props.focus), shifts);

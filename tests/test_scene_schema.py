@@ -269,3 +269,10 @@ def test_archive_props_schema():
     assert scene_schema.check_props("archive", {"label": "fridge", "caption": "Le frigo"}, "x") == []
     assert scene_schema.check_props("archive", {}, "x") != []
     assert scene_schema.check_props("archive", {"label": "f", "caption": "x" * 41}, "x") != []
+
+
+def test_map_place_can_light_everything_except_itself():
+    ok = {"focus": "world", "places": [{"code": "us", "label": "Sauf les États-Unis", "area": "world", "except": True}]}
+    assert scene_schema.check_props("map", ok, "x") == []
+    bad = {"focus": "world", "places": [{"code": "us", "label": "US", "area": "world", "except": "oui"}]}
+    assert scene_schema.check_props("map", bad, "x")

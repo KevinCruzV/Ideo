@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { FLAGS } from "./flags";
-import { focusOf, litCodes, mapView, placesOf, routeOf, WRAP, wrapShifts } from "../scenes/MapScene";
+import { focusOf, litCodes, mapView, placesOf, routeOf, viewCodes, WRAP, wrapShifts } from "../scenes/MapScene";
 import { MAP_CODES, MAP_FOCUS } from "./codes";
 import { COUNTRIES, VIEWS } from "./world";
 
@@ -44,3 +44,23 @@ describe("continents", () => {
     expect(litCodes(seule)).toEqual(["fr"]);
   });
 });
+
+describe("partout sauf un pays", () => {
+  test("except allume toute la zone sauf le pays de l'épingle", () => {
+    const [sauf] = placesOf([{ code: "us", label: "Sauf les États-Unis", area: "world", except: true }]);
+    const lit = litCodes(sauf);
+    expect(lit).toEqual(expect.arrayContaining(["fr", "cn", "br", "ca"]));
+    expect(lit).not.toContain("us");
+    expect(lit).not.toContain("aq");
+    const [europe] = placesOf([{ code: "fr", label: "Sauf la France", area: "europe", except: true }]);
+    expect(litCodes(europe)).toContain("de");
+    expect(litCodes(europe)).not.toContain("fr");
+  });
+  test("la carte se cadre sur toute la zone allumée", () => {
+    const [sauf] = placesOf([{ code: "us", label: "Sauf les États-Unis", area: "world", except: true }]);
+    const wide = mapView(viewCodes([sauf], []), "world");
+    const zoom = mapView(["us"], "world");
+    expect(wide.scale).toBeLessThan(zoom.scale);
+  });
+});
+

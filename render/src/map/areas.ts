@@ -10,4 +10,4 @@ const AREAS: Record<string, string[]> = {
   oceania: "as au ck fj fm gu ki mh mp nc nf nr nu nz pf pg pn pw sb to vu wf ws".split(" "),
 };
 
-export const areaCodes = (area: string): string[] => (AREAS[area] ?? []).filter((c) => COUNTRIES[c]);
+export const areaCodes = (area: string): string[] => (area === "world" ? Object.keys(COUNTRIES).filter((c) => c !== "aq") : (AREAS[area] ?? []).filter((c) => COUNTRIES[c]));
