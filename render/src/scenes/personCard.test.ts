@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { layout } from "../theme";
-import { MAX_DROP, personBlock, personBlockTop, photoDrop } from "./PersonCard";
+import { faceBox } from "../docu/FaceFrame";
+import { FACE_TOP, MAX_DROP, liftedFace, personBlock, personBlockTop, photoDrop, photoLift } from "./PersonCard";
 
 describe("bandeau de nom", () => {
   test("nom long et rôle de 100 caractères restent entre la marge haute et les sous-titres", () => {
@@ -20,5 +21,27 @@ describe("portrait", () => {
     expect(photoDrop([0.3, 0.05, 0.4, 0.4], [1000, 1000])).toBeLessThanOrEqual(MAX_DROP);
     expect(photoDrop([0.3, 0.4, 0.3, 0.3], [1000, 1000])).toBe(0);
     expect(photoDrop(undefined, undefined)).toBe(0);
+  });
+});
+
+describe("portrait vertical", () => {
+  const frame = { width: layout.width, height: 1280 };
+  test("le haut du visage reste dans le cadre quand la photo est plus haute que la fiche", () => {
+    const face = [0.3, 0.06, 0.4, 0.18];
+    const size = [600, 1000];
+    expect(faceBox(face, frame, "cover", size)?.top).toBe(0);
+    const lifted = liftedFace(face, size);
+    const box = faceBox(lifted, frame, "cover", size);
+    expect(box?.top).toBeGreaterThan(0);
+    expect(box?.top).toBeLessThanOrEqual(FACE_TOP + 1);
+    expect(photoLift(face, size)).toBeGreaterThan(0);
+  });
+  test("la photo couvre toujours la fiche", () => {
+    const size = [600, 1000];
+    const room = (1000 * 1080) / 600 - 1280;
+    expect(photoLift([0.3, 0.0, 0.4, 0.1], size)).toBeLessThanOrEqual(room / 2);
+    expect(photoLift([0.3, 0.8, 0.4, 0.1], size)).toBeGreaterThanOrEqual(-room / 2);
+    expect(photoLift([0.3, 0.3, 0.4, 0.3], [1000, 1000])).toBe(0);
+    expect(photoLift(undefined, undefined)).toBe(0);
   });
 });
