@@ -6,6 +6,8 @@ RATE = 48000
 FRAME = 480
 THRESHOLD_DB = -32.0
 EDGE_DB = -50.0
+TAIL_DB = -62.0
+END_FADE = 0.03
 KEEP_EDGE = 0.03
 DECLICK = 0.005
 LONG_PAUSE = 0.60
@@ -83,7 +85,8 @@ def _cuts(pcm: np.ndarray, words: list[dict] | None = None) -> list[tuple[int, i
     edge = _loud(pcm, EDGE_DB)
     first = min(int(np.argmax(loud)), int(np.argmax(edge)))
     last_loud = len(loud) - 1 - int(np.argmax(loud[::-1]))
-    last = max(last_loud, len(edge) - 1 - int(np.argmax(edge[::-1])))
+    tail = _loud(pcm, TAIL_DB)
+    last = max(last_loud, len(tail) - 1 - int(np.argmax(tail[::-1])))
     keep = round(KEEP_EDGE * RATE)
     start = max(0, first * FRAME - keep)
     end = min(len(pcm), (last + 1) * FRAME + keep)
@@ -132,7 +135,11 @@ def tighten(pcm: np.ndarray, words: list[dict] | None = None) -> tuple[np.ndarra
         cursor = b
     parts.append(pcm[cursor:])
     faded = [_fade(part, fade_in=i > 0, fade_out=i < len(parts) - 1) for i, part in enumerate(parts)]
-    out = np.concatenate(faded).astype(pcm.dtype)
+    out = np.concatenate(faded).astype(np.float64)
+    if cuts[-1][1] == len(pcm) and cuts[-1][0] < len(pcm):
+        n = min(round(END_FADE * RATE), len(out))
+        out[len(out) - n:] *= np.linspace(1.0, 0.0, n)
+    out = out.astype(pcm.dtype)
 
     def mapping(t: float) -> float:
         x = t * RATE
