@@ -125,21 +125,26 @@ def _fade(part: np.ndarray, fade_in: bool, fade_out: bool) -> np.ndarray:
     return faded
 
 
+def _fade_end(pcm: np.ndarray) -> np.ndarray:
+    n = min(round(END_FADE * RATE), len(pcm))
+    if not n or _frame_db(pcm, max(0, len(pcm) - FRAME)) < TAIL_DB:
+        return pcm
+    out = pcm.astype(np.float64)
+    out[len(out) - n:] *= np.linspace(1.0, 0.0, n)
+    return out.astype(pcm.dtype)
+
+
 def tighten(pcm: np.ndarray, words: list[dict] | None = None) -> tuple[np.ndarray, Callable[[float], float]]:
     cuts = _cuts(pcm, words)
     if not cuts:
-        return pcm, lambda t: t
+        return _fade_end(pcm), lambda t: t
     parts, cursor = [], 0
     for a, b in cuts:
         parts.append(pcm[cursor:a])
         cursor = b
     parts.append(pcm[cursor:])
     faded = [_fade(part, fade_in=i > 0, fade_out=i < len(parts) - 1) for i, part in enumerate(parts)]
-    out = np.concatenate(faded).astype(np.float64)
-    if cuts[-1][1] == len(pcm) and cuts[-1][0] < len(pcm):
-        n = min(round(END_FADE * RATE), len(out))
-        out[len(out) - n:] *= np.linspace(1.0, 0.0, n)
-    out = out.astype(pcm.dtype)
+    out = _fade_end(np.concatenate(faded).astype(pcm.dtype))
 
     def mapping(t: float) -> float:
         x = t * RATE

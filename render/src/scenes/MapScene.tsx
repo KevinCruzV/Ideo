@@ -44,13 +44,13 @@ export const routeOf = (value: unknown): string[] =>
     .filter((c) => COUNTRIES[c]);
 
 export const litCodes = (place: Place): string[] => {
+  if (place.except) return areaCodes(place.area || "world").filter((c) => c !== place.code);
   const all = areaCodes(place.area);
-  if (place.except) return all.filter((c) => c !== place.code);
   return all.includes(place.code) ? all : [place.code, ...all];
 };
 
 export const viewCodes = (places: Place[], route: string[]): string[] => [
-  ...places.flatMap((p) => (p.except && p.area ? [p.code, ...litCodes(p)] : [p.code])),
+  ...places.flatMap((p) => (p.except ? [p.code, ...litCodes(p)] : [p.code])),
   ...route,
 ];
 

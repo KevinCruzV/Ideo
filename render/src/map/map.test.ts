@@ -56,6 +56,12 @@ describe("partout sauf un pays", () => {
     expect(litCodes(europe)).toContain("de");
     expect(litCodes(europe)).not.toContain("fr");
   });
+  test("except sans zone allume le monde entier", () => {
+    const [sauf] = placesOf([{ code: "us", label: "Sauf les États-Unis", except: true }]);
+    expect(litCodes(sauf)).toContain("fr");
+    expect(litCodes(sauf)).not.toContain("us");
+    expect(viewCodes([sauf], []).length).toBeGreaterThan(50);
+  });
   test("la carte se cadre sur toute la zone allumée", () => {
     const [sauf] = placesOf([{ code: "us", label: "Sauf les États-Unis", area: "world", except: true }]);
     const wide = mapView(viewCodes([sauf], []), "world");
