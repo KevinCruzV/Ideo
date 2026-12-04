@@ -317,6 +317,20 @@ def test_cover_takes_the_image_named_by_cover_before_the_person(job_sources):
     assert render.cover_props(plan, part, job_sources)["photo"] == "photo.jpg"
 
 
+def test_every_part_of_a_series_shares_the_cover_photo_of_the_first_part(job_sources):
+    store_photo(job_sources, "Hermann Ebbinghaus", "photo-hermann-ebbinghaus.jpg")
+    store_photo(job_sources, "Sylvain Durif", "photo-sylvain-durif.jpg")
+    plan = common.load_json(job_sources / "plan.json")
+    first = plan["parts"][0]
+    first["scenes"].append(person_card("Hermann Ebbinghaus"))
+    second = {**first, "n": 2, "scenes": [person_card("Sylvain Durif")]}
+    plan["parts"].append(second)
+    for part in plan["parts"]:
+        props = render.cover_props(plan, part, job_sources)
+        assert props["photo"] == "photo-hermann-ebbinghaus.jpg"
+        assert props["total"] == 2
+
+
 def test_cover_has_no_photo_without_a_photo_card_or_a_stored_photo(job_sources):
     plan = common.load_json(job_sources / "plan.json")
     plan["parts"][0]["scenes"].append(person_card("Hermann Ebbinghaus", photo=False))
