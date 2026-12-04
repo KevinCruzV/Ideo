@@ -794,3 +794,11 @@ def test_timeline_always_gets_nearest_photo_behind():
     assert timeline._backdrops([pic("a.png"), text("quote"), text("timeline")])[2] == "a.png"
     assert timeline._backdrops([pic("a.png"), text("timeline")])[1] == "a.png"
     assert timeline._backdrops([text("timeline"), text("quote"), pic("b.png")])[0] is None
+
+
+def test_hook_opens_on_portrait_of_first_person_card():
+    card = {"type": "person-card", "props": {"name": "Licio Gelli", "photo": "photo-licio-gelli.jpg"}}
+    place = {"type": "image", "props": {"query": "prison", "image": "photo-img-prison.jpg"}}
+    assert timeline._opening_picture([card, place]) == "photo-licio-gelli.jpg"
+    assert timeline._opening_picture([place, card]) == "photo-img-prison.jpg"
+    assert timeline._opening_picture([{"type": "person-card", "props": {"name": "Un témoin"}}, place]) is None
