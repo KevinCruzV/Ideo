@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { boardNodes, boardSpots, cameraAt, CARD_W, DRIFT, fitAll, MAX_NODES, MONO_EM, NOTE_INNER, nodeFit, pinOf, stringPath, VIEW } from "./Board";
+import { boardNodes, boardSpots, cameraAt, CARD_W, DRIFT, fitAll, linkStarts, MAX_NODES, MONO_EM, NOTE_INNER, nodeFit, pinOf, stringPath, VIEW } from "./Board";
 
 const people = (n: number) => Array.from({ length: n }, (_, i) => ({ label: `P${i}`, photo: "p.jpg", person: false }));
 
@@ -71,5 +71,15 @@ describe("tableau d'enquête", () => {
     const b = pinOf({ x: 600, y: 900 }, { label: "B", photo: null, person: false });
     expect(a.y).toBeLessThan(600);
     expect(stringPath(a, b)).toMatch(/^M 300 [\d.]+ Q 450 [\d.]+ 600 [\d.]+$/);
+  });
+});
+
+describe("fils du tableau", () => {
+  test("un fil attend que ses deux fiches soient affichées", () => {
+    expect(linkStarts([0, 40, 20], [10, 30])).toEqual([40, 40]);
+  });
+
+  test("un fil demandé après ses fiches garde son moment", () => {
+    expect(linkStarts([0, 10, 20], [15, 50])).toEqual([15, 50]);
   });
 });

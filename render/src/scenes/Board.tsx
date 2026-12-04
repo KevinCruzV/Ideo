@@ -252,6 +252,9 @@ const LinkTag: React.FC<{ text: string; x: number; y: number; tilt: number }> = 
   </div>
 );
 
+export const linkStarts = (nodeAts: number[], asked: number[]): number[] =>
+  asked.map((at, i) => Math.max(at, nodeAts[i] ?? 0, nodeAts[i + 1] ?? 0));
+
 export const Board: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const frame = useCurrentFrame();
   const nodes = boardNodes(props.nodes);
@@ -260,7 +263,10 @@ export const Board: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const spots = boardSpots(shown.length);
   const pins = shown.map((node, i) => pinOf(spots[i], node));
   const nodeAts = shown.map((_, i) => enterFor(`nodes.${i}`, items, from, to));
-  const linkAts = shown.slice(1).map((_, i) => (items.some((it) => it.el === `links.${i}`) ? enterFor(`links.${i}`, items, from, to) : nodeAts[i + 1]));
+  const linkAts = linkStarts(
+    nodeAts,
+    shown.slice(1).map((_, i) => (items.some((it) => it.el === `links.${i}`) ? enterFor(`links.${i}`, items, from, to) : nodeAts[i + 1])),
+  );
   const cam = cameraAt(frame, Math.max(1, to - from), spots, shown);
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
