@@ -1,3 +1,4 @@
+from pathlib import Path
 import math
 
 import pytest
@@ -796,9 +797,30 @@ def test_timeline_always_gets_nearest_photo_behind():
     assert timeline._backdrops([text("timeline"), text("quote"), pic("b.png")])[0] is None
 
 
+def test_early_title_gets_nearest_photo_behind():
+    def text(kind):
+        return {"type": kind, "props": {}}
+
+    pic = {"type": "image", "props": {"image": "a.png"}}
+    assert timeline._backdrops([pic, text("quote"), text("key-title")])[2] == "a.png"
+    assert timeline._backdrops([pic, text("map"), text("key-title")])[2] == "a.png"
+    assert timeline._backdrops([pic, text("key-title")])[1] is None
+    assert timeline._backdrops([text("key-title"), pic])[0] is None
+
+
 def test_hook_opens_on_portrait_of_first_person_card():
     card = {"type": "person-card", "props": {"name": "Licio Gelli", "photo": "photo-licio-gelli.jpg"}}
     place = {"type": "image", "props": {"query": "prison", "image": "photo-img-prison.jpg"}}
     assert timeline._opening_picture([card, place]) == "photo-licio-gelli.jpg"
     assert timeline._opening_picture([place, card]) == "photo-img-prison.jpg"
     assert timeline._opening_picture([{"type": "person-card", "props": {"name": "Un témoin"}}, place]) is None
+
+
+def test_a_small_photo_is_never_shown_full_screen(tmp_path, monkeypatch):
+    monkeypatch.setattr(timeline.face, "size", lambda path: [400, 300] if Path(path).name == "small.jpg" else [1600, 1200])
+    assert timeline._image_frame(tmp_path, "small.jpg", 1) == "cadre"
+    assert timeline._image_frame(tmp_path, "small.jpg", 0) == "cadre"
+    assert timeline._image_frame(tmp_path, "big.jpg", 1) == "plein"
+    assert timeline._image_frame(tmp_path, "big.jpg", 0) == "cadre"
+    assert timeline._image_frame(tmp_path, "big.jpg", None) == "plein"
+    assert timeline._image_frame(tmp_path, "small.jpg", None) == "cadre"

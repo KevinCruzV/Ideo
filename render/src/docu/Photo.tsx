@@ -26,6 +26,7 @@ type PhotoProps = {
   bottomFrom?: number;
   focus?: string;
   scrims?: boolean;
+  position?: string;
 };
 
 export type Motion = { scale: number; x: number };
@@ -58,7 +59,7 @@ export const originFraction = (focus: string, width: number): number => {
   return first.endsWith("%") ? value / 100 : first.endsWith("px") ? value / width : 0.5;
 };
 
-export const Photo: React.FC<PhotoProps> = ({ src, amount = 1, seed = 0, from, to, fit = "cover", bottomFrom = 55, focus = "50% 40%", scrims = true }) => {
+export const Photo: React.FC<PhotoProps> = ({ src, amount = 1, seed = 0, from, to, fit = "cover", bottomFrom = 55, focus = "50% 40%", scrims = true, position }) => {
   const motion = usePhotoMotion(from, to, seed, amount, originFraction(focus, layout.width));
 
   return (
@@ -71,6 +72,7 @@ export const Photo: React.FC<PhotoProps> = ({ src, amount = 1, seed = 0, from, t
           width: "100%",
           height: "100%",
           objectFit: fit,
+          ...(position ? { objectPosition: position } : {}),
           transform: `translateX(${motion.x * 100}%) scale(${motion.scale})`,
           transformOrigin: focus,
           filter: PHOTO_FILTER,

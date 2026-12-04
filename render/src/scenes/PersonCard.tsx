@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
 import { JohnDoe } from "../docu/JohnDoe";
-import { FaceFrame, faceBox, faceCenter } from "../docu/FaceFrame";
+import { FACE_MARGIN, FaceFrame, faceBox, faceCenter } from "../docu/FaceFrame";
 import { Photo } from "../docu/Photo";
 import { Grain } from "../docu/Grain";
 import { DOCU } from "../docu/tokens";
@@ -30,6 +30,37 @@ export const photoDrop = (face: unknown, photoSize: unknown): number => {
   return box ? Math.round(Math.min(MAX_DROP, Math.max(0, FACE_TOP - box.top))) : 0;
 };
 export const UNKNOWN_TOP = 430;
+
+const pairOf = (value: unknown, count: number): number[] | null =>
+  Array.isArray(value) && value.length === count && value.every((v) => typeof v === "number" && Number.isFinite(v)) ? (value as number[]) : null;
+
+const photoHeight = (photoSize: unknown): number => {
+  const size = pairOf(photoSize, 2);
+  if (!size || size[0] <= 0 || size[1] <= 0) return 0;
+  return size[1] * Math.max(PHOTO_FRAME.width / size[0], PHOTO_FRAME.height / size[1]);
+};
+
+export const photoLift = (face: unknown, photoSize: unknown): number => {
+  const f = pairOf(face, 4);
+  const height = photoHeight(photoSize);
+  const room = height - PHOTO_H;
+  if (!f || room <= 0) return 0;
+  const top = -room / 2 + (f[1] - f[3] * FACE_MARGIN) * height;
+  if (top >= 0) return 0;
+  return Math.round(Math.min(room / 2, FACE_TOP - top));
+};
+
+export const liftedFace = (face: unknown, photoSize: unknown): unknown => {
+  const f = pairOf(face, 4);
+  const lift = photoLift(face, photoSize);
+  return f && lift ? [f[0], f[1] + lift / photoHeight(photoSize), f[2], f[3]] : face;
+};
+
+const photoPosition = (face: unknown, photoSize: unknown): string | undefined => {
+  const lift = photoLift(face, photoSize);
+  const room = photoHeight(photoSize) - PHOTO_H;
+  return lift && room > 0 ? `50% ${(((room / 2 - lift) / room) * 100).toFixed(2)}%` : undefined;
+};
 
 export const personBlock = (name: string, role: string) => {
   const nameFit = fitText(name.toUpperCase(), { maxWidth: WIDTH / BRAND_WIDE, maxLines: 1, max: 88, min: 28, prefer: true });
@@ -125,8 +156,9 @@ export const PersonCard: React.FC<SceneProps> = ({ props, items, from, to }) => 
   }
 
   const seed = num(props.drift) ?? 0;
-  const face = props.face;
   const photoSize = props.photo_size;
+  const face = liftedFace(props.face, photoSize);
+  const position = photoPosition(props.face, photoSize);
   const framed = faceBox(face, PHOTO_FRAME, "cover", photoSize) !== null;
   const center = framed ? faceCenter(face, PHOTO_FRAME, "cover", photoSize) : null;
   const drop = photoDrop(face, photoSize);
@@ -134,7 +166,7 @@ export const PersonCard: React.FC<SceneProps> = ({ props, items, from, to }) => 
   return (
     <AbsoluteFill style={{ background: DOCU.bg }}>
       <Fade at={photoAt} style={{ position: "absolute", left: 0, top: drop, width: layout.width, height: PHOTO_H, overflow: "hidden" }}>
-        <Photo src={photo} from={from} to={to} seed={seed} {...(center ? { focus: `${center.x}px ${center.y}px` } : {})} />
+        <Photo src={photo} from={from} to={to} seed={seed} {...(center ? { focus: `${center.x}px ${center.y}px` } : {})} {...(position ? { position } : {})} />
       </Fade>
       {framed ? (
         <FaceFrame face={face} photoSize={photoSize} frame={PHOTO_FRAME} name={nameText} role={role} at={nameAt} from={from} to={to} seed={seed} drop={drop} />

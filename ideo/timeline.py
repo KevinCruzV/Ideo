@@ -310,6 +310,18 @@ def _with_illustration(scene: dict, job: Path, out_dir: Path) -> dict:
     return {**scene, "props": {**props, "image": f"illus-{name}.png"}}
 
 
+SMALL_PHOTO = 720
+
+
+def _image_frame(job: Path, image: str, seen: int | None) -> str:
+    found = face.size(Path(job) / image) if isinstance(image, str) else None
+    if found and found[0] < SMALL_PHOTO:
+        return "cadre"
+    if seen is None:
+        return "plein"
+    return "cadre" if seen % 2 == 0 else "plein"
+
+
 def _bookend_photos(scenes: dict, staged: list[dict]) -> tuple[str | None, str | None]:
     found = []
     person = None
@@ -377,6 +389,9 @@ def _backdrops(scenes: list[dict]) -> list[str | None]:
             choice = nearest[0] if nearest else None
         if not choice and scene.get("type") == "timeline":
             nearest = [pictures[at] for at in range(i - 1, -1, -1) if pictures[at]]
+            choice = nearest[0] if nearest else None
+        if not choice and scene.get("type") == "key-title":
+            nearest = [pictures[at] for at in range(i - 2, -1, -1) if pictures[at] and pictures[at] not in out[-1:]]
             choice = nearest[0] if nearest else None
         if choice:
             uses[choice] = uses.get(choice, 0) + 1
@@ -538,9 +553,9 @@ def _build(job: Path, n: int, total: int) -> Path:
                 props = {**props, "variant": turns[scene["type"]] % VARIANTS}
                 turns[scene["type"]] += 1
             if scene["type"] == "image" and (scene.get("break") is True or (opening and props.get("image") == opening and name == "seg_01")):
-                props = {**props, "frame": "plein"}
+                props = {**props, "frame": _image_frame(job, props.get("image"), None)}
             elif scene["type"] == "image":
-                props = {**props, "frame": "cadre" if images_seen % 2 == 0 else "plein"}
+                props = {**props, "frame": _image_frame(job, props.get("image"), images_seen)}
                 images_seen += 1
             segment = {"kind": "scene", "type": scene["type"], "from": begin, "to": finish,
                        "props": props, "items": items}

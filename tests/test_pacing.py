@@ -116,6 +116,20 @@ def test_the_soft_tail_of_the_last_word_is_kept():
     assert mapping(1.6) == pytest.approx(1.33, abs=0.02)
 
 
+def test_the_fading_end_of_the_last_word_is_not_cut():
+    pcm = np.concatenate([quiet(0.3), tone(1.0), tone(0.15, 400), tone(0.12, 80), quiet(0.8)])
+    out, _ = pacing.tighten(pcm)
+    assert len(out) / RATE >= 1.0 + 0.27
+    tail = np.abs(out[-round(0.01 * RATE):].astype(float))
+    assert tail.max() < 40
+
+
+def test_a_voice_that_stops_on_sound_fades_out():
+    pcm = np.concatenate([quiet(0.3), tone(1.0)])
+    out, _ = pacing.tighten(pcm)
+    assert np.abs(out[-round(0.005 * RATE):].astype(float)).max() < 1500
+
+
 def test_the_soft_start_of_the_first_word_is_kept():
     pcm = np.concatenate([quiet(0.5), tone(0.2, 400), tone(1.0), quiet(0.5)])
     out, _ = pacing.tighten(pcm)

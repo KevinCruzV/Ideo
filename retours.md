@@ -194,7 +194,7 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
   Entretien du 2026-12-02 (b) : les bornes répétaient l’année d’un repère et le trait était dessiné dans le fondu de chaque ligne, donc coupé tant que la ligne n’était pas apparue. Bornes en double retirées, trait toujours visible. Vérifié en images fixes. Corrigé.
 - [x] [2026-12-01] (2wMxldl3Alk) Le tableau d’enquête à fil rouge bugue toujours (décalage vers 1:25), et les écrans de chiffres gardent tous le même design de dossier.
   Entretien du 2026-12-02 (b) : mêmes corrections que ci-dessus (cadre fixe du tableau, trois designs de compteur). Corrigé.
-- [ ] [2026-12-01] (2wMxldl3Alk) La carte ne sait pas allumer tous les pays sauf un (« partout sauf aux États-Unis ») : il faudrait un mode monde allumé avec un pays éteint.
+- [x] [2026-12-01] (2wMxldl3Alk) La carte ne sait pas allumer tous les pays sauf un (« partout sauf aux États-Unis ») : il faudrait un mode monde allumé avec un pays éteint.
 - [ ] [2026-12-01] (2wMxldl3Alk) Les images changent d’un rendu à l’autre sans qu’on le demande : un rendu doit garder les mêmes photos et dessins tant que leur scène ne change pas.
 - [x] [2026-12-01] (2wMxldl3Alk) Remplacer une photo avec photo-manuel ne relance pas le rendu (« AUCUNE nouvelle vidéo ») : l’empreinte du rendu ignore les photos du job et parts/01 garde l’ancienne copie.
   Entretien du 2026-12-02 : l’empreinte du rendu contient maintenant le contenu de chaque photo du job, donc une photo remplacée relance le rendu sans repayer la voix. Corrigé.
@@ -215,9 +215,21 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
   Correction du 2026-12-02 : Le titre d’acte s’efface entièrement avant que le voile noir laisse voir la scène. Corrigé.
 - [x] [2026-12-02] (mtvgz1-bOXY) Le fond automatique des écrans de texte prend une photo d’un autre lieu (drapeaux français derrière « Pologne », Budapest derrière les 188 journalistes, palais marocain derrière la vente à la France).
   Correction du 2026-12-02 : Le guide documente `fond` pour imposer la photo derrière un écran de texte ou de chiffre ; fixé sur cette vidéo. Corrigé.
-- [ ] [2026-12-03] (mtvgz1-bOXY) Les titres du début de vidéo restent sur fond noir, car le choix automatique du fond ne prend que des photos vues au moins quatre scènes plus tôt.
+- [x] [2026-12-03] (mtvgz1-bOXY) Les titres du début de vidéo restent sur fond noir, car le choix automatique du fond ne prend que des photos vues au moins quatre scènes plus tôt.
 - [x] [2026-12-03] (mtvgz1-bOXY) Sur un visage en plein cadre, l’étiquette orange du nom flottait au milieu, détachée de la bordure du cadre.
   Correction du 2026-12-03 : quand l’étiquette ne tient ni sous ni au-dessus du cadre, le bas du cadre remonte au bas de l’étiquette (FaceFrame).
+- [x] [2026-12-03] (mtvgz1-bOXY) La frise chronologique est moche : sa forme (rail vertical à points) ne plaît pas, à redessiner.
+- [x] [2026-12-03] (yRmj855P_bA) Sur la person-card, la photo verticale de Licio Gelli est cadrée trop bas : le haut du visage (yeux, front) sort du cadre, on ne voit que la bouche.
+- [x] [2026-12-03] (yRmj855P_bA) Dans une biographie, l’accroche reste dite sur la première photo qui ne montre pas la personne (la prison), même quand sa person-card est en scène 1 : elle devrait être dite sur son visage.
+- [x] [2026-12-03] (yRmj855P_bA) La frise (timeline) a un dessin générique qui fait IA : à redessiner en style docu sobre.
+- [ ] [2026-12-03] (yRmj855P_bA) Pas de moyen d’avoir une belle vidéo de lieu (Rome) : seuls les extraits de la source existent, souvent sombres et flous.
+- [ ] [2026-12-03] (yRmj855P_bA) La photo de Licio Gelli (587 px de large) est floue une fois agrandie dans la fiche : il faut préférer une photo plus grande ou ne pas l’agrandir autant.
+  Essayé : seules les scènes image gardent une petite photo dans son cadre ; la fiche agrandit encore une photo de 587 px.
+- [x] [2026-12-03] (yRmj855P_bA) Le compteur (962) bouge sans arrêt pendant toute la scène au lieu de se poser une fois le chiffre affiché.
+- [x] [2026-12-03] (yRmj855P_bA) Sur un tableau d’enquête, le fil d’un lien apparaît avant la fiche qu’il relie et pointe vers le vide, puis la fiche arrive par-dessus.
+- [ ] [2026-12-03] (yRmj855P_bA) La photo fournie par l’utilisateur (227 px de large) est pixelisée en plein écran sous l’accroche.
+  Essayé : une scène image dont la photo fait moins de 720 px reste en cadre au lieu du plein écran ; l’accroche, elle, agrandit encore la photo.
+- [x] [2026-12-04] (yRmj855P_bA) En voix ElevenLabs, la fin de certaines phrases est coupée net (« exemplaires », « lingots d’or ») : le fichier s’arrête encore en plein son, sans fin de mot.
 
 ## Défauts détectés
 
