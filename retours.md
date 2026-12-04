@@ -218,6 +218,16 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
 - [ ] [2026-12-03] (mtvgz1-bOXY) Les titres du début de vidéo restent sur fond noir, car le choix automatique du fond ne prend que des photos vues au moins quatre scènes plus tôt.
 - [x] [2026-12-03] (mtvgz1-bOXY) Sur un visage en plein cadre, l’étiquette orange du nom flottait au milieu, détachée de la bordure du cadre.
   Correction du 2026-12-03 : quand l’étiquette ne tient ni sous ni au-dessus du cadre, le bas du cadre remonte au bas de l’étiquette (FaceFrame).
+- [ ] [2026-12-03] (mtvgz1-bOXY) La frise chronologique est moche : sa forme (rail vertical à points) ne plaît pas, à redessiner.
+- [ ] [2026-12-03] (yRmj855P_bA) Sur la person-card, la photo verticale de Licio Gelli est cadrée trop bas : le haut du visage (yeux, front) sort du cadre, on ne voit que la bouche.
+- [ ] [2026-12-03] (yRmj855P_bA) Dans une biographie, l’accroche reste dite sur la première photo qui ne montre pas la personne (la prison), même quand sa person-card est en scène 1 : elle devrait être dite sur son visage.
+- [ ] [2026-12-03] (yRmj855P_bA) La frise (timeline) a un dessin générique qui fait IA : à redessiner en style docu sobre.
+- [ ] [2026-12-03] (yRmj855P_bA) Pas de moyen d’avoir une belle vidéo de lieu (Rome) : seuls les extraits de la source existent, souvent sombres et flous.
+- [ ] [2026-12-03] (yRmj855P_bA) La photo de Licio Gelli (587 px de large) est floue une fois agrandie dans la fiche : il faut préférer une photo plus grande ou ne pas l’agrandir autant.
+- [ ] [2026-12-03] (yRmj855P_bA) Le compteur (962) bouge sans arrêt pendant toute la scène au lieu de se poser une fois le chiffre affiché.
+- [ ] [2026-12-03] (yRmj855P_bA) Sur un tableau d’enquête, le fil d’un lien apparaît avant la fiche qu’il relie et pointe vers le vide, puis la fiche arrive par-dessus.
+- [ ] [2026-12-03] (yRmj855P_bA) La photo fournie par l’utilisateur (227 px de large) est pixelisée en plein écran sous l’accroche.
+- [ ] [2026-12-04] (yRmj855P_bA) En voix ElevenLabs, la fin de certaines phrases est coupée net (« exemplaires », « lingots d’or ») : le fichier s’arrête encore en plein son, sans fin de mot.
 
 ## Défauts détectés
 
