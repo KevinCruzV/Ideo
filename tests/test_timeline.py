@@ -784,6 +784,18 @@ def test_archive_without_times_keeps_its_video_and_plays_at_normal_speed():
     assert scene["props"] == {"label": "Fridge", "video": "archive-fridge.mp4"}
 
 
+def test_timeline_always_gets_nearest_photo_behind():
+    def text(kind):
+        return {"type": kind, "props": {}}
+
+    def pic(name):
+        return {"type": "image", "props": {"image": name}}
+
+    assert timeline._backdrops([pic("a.png"), text("quote"), text("timeline")])[2] == "a.png"
+    assert timeline._backdrops([pic("a.png"), text("timeline")])[1] == "a.png"
+    assert timeline._backdrops([text("timeline"), text("quote"), pic("b.png")])[0] is None
+
+
 def test_hook_opens_on_portrait_of_first_person_card():
     card = {"type": "person-card", "props": {"name": "Licio Gelli", "photo": "photo-licio-gelli.jpg"}}
     place = {"type": "image", "props": {"query": "prison", "image": "photo-img-prison.jpg"}}
