@@ -363,6 +363,20 @@ def test_stamps_and_counters_take_turns_between_variants(job_with_offsets):
     assert all("variant" not in s["props"] for s in saved)
 
 
+def test_une_image_marquee_plein_reste_plein_ecran_sans_decaler_les_autres(job_with_offsets):
+    plan = common.load_json(job_with_offsets / "plan.json")
+    scenes = plan["parts"][0]["scenes"]
+    scenes[0].update(type="image", props={"query": "a", "plein": True}, items=[])
+    scenes[1].update(type="stamp", props={"text": "Un"}, items=[])
+    scenes[2].update(type="image", props={"query": "b"}, items=[])
+    scenes[3].update(type="counter", props={"to": 9}, items=[])
+    scenes[4].update(type="image", props={"query": "c", "plein": True}, items=[])
+    common.save_json(job_with_offsets / "plan.json", plan)
+    tl = build(job_with_offsets)
+    frames = [s["props"]["frame"] for s in tl["segments"] if s.get("type") == "image"]
+    assert frames == ["plein", "plein", "plein"]
+
+
 def test_les_scenes_image_alternent_cadre_et_plein(job_with_offsets):
     plan = common.load_json(job_with_offsets / "plan.json")
     scenes = plan["parts"][0]["scenes"]

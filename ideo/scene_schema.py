@@ -116,7 +116,7 @@ SCHEMA = {
         "el": ("avatar", "name", "role"),
     },
     "artwork": {"required": {"title": TEXT}, "optional": {"artist": TEXT}, "el": ("title", "artist")},
-    "image": {"required": {"query": TEXT}, "optional": {"caption": TEXT}, "el": ("caption",)},
+    "image": {"required": {"query": TEXT}, "optional": {"caption": TEXT, "plein": BOOL}, "el": ("caption",)},
     "archive": {"required": {"label": TEXT}, "optional": {"caption": TEXT}, "el": ("caption",)},
     "fact-chips": {"required": {"chips": text_list(6)}, "optional": {"icons": {"list": ICON, "max": 6}}, "el": ("chips.<i>",)},
     "stack-list": {"required": {"items": text_list(5)}, "optional": {}, "el": ("items.<i>",)},

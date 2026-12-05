@@ -555,7 +555,8 @@ def _build(job: Path, n: int, total: int) -> Path:
             if scene["type"] == "image" and (scene.get("break") is True or (opening and props.get("image") == opening and name == "seg_01")):
                 props = {**props, "frame": _image_frame(job, props.get("image"), None)}
             elif scene["type"] == "image":
-                props = {**props, "frame": _image_frame(job, props.get("image"), images_seen)}
+                frame = "plein" if props.get("plein") is True else _image_frame(job, props.get("image"), images_seen)
+                props = {**props, "frame": frame}
                 images_seen += 1
             segment = {"kind": "scene", "type": scene["type"], "from": begin, "to": finish,
                        "props": props, "items": items}
