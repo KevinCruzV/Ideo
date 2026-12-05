@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { unboundedEm } from "../text/unbounded";
-import { END_CARD, END_CARD_ROOM, MONO_EM, PART_SHARE, cardLength, endCardOpacity, endCardSize, partIndent, typedCount, typedSize, typedSplit } from "./EndCard";
+import { END_CARD, END_CARD_ROOM, MONO_EM, PART_SHARE, cardLength, endCardOpacity, endCardSize, partIndent, TYPED_ROOM, typedCount, typedSize, typedSplit } from "./EndCard";
 import { endFade, END_FADE } from "../Short";
 
 describe("carte de fin", () => {
@@ -28,7 +28,8 @@ describe("carton de fin d'une série", () => {
   });
   test("le titre tient sur une ligne et la partie, plus petite, finit sous la fin du titre", () => {
     const size = typedSize(text);
-    expect(MONO_EM * text.length * size).toBeLessThanOrEqual(END_CARD_ROOM);
+    expect(MONO_EM * text.length * size).toBeLessThanOrEqual(TYPED_ROOM);
+    expect((1080 - MONO_EM * text.length * size) / 2).toBeGreaterThanOrEqual(130);
     const partSize = Math.round(size * PART_SHARE);
     expect(partSize).toBeLessThan(size);
     expect(partIndent(text, part) + MONO_EM * part.length * partSize).toBeCloseTo(MONO_EM * text.length * size, 5);

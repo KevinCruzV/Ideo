@@ -44,10 +44,11 @@ export const EndCard: React.FC<{ total: number; text: string; accent: string; wa
 export const MONO_EM = 0.6;
 export const TYPED_MAX = 84;
 export const PART_SHARE = 0.6;
+export const TYPED_ROOM = layout.width - 2 * layout.safeLeft;
 
 export const cardLength = (card?: { length?: number; keys?: number[] }): number => (card?.keys && card.length ? card.length : END_CARD);
 
-export const typedSize = (text: string): number => Math.min(TYPED_MAX, Math.floor(END_CARD_ROOM / Math.max(1, MONO_EM * text.length)));
+export const typedSize = (text: string): number => Math.min(TYPED_MAX, Math.floor(TYPED_ROOM / Math.max(1, MONO_EM * text.length)));
 
 export const typedCount = (frame: number, keys: number[]): number => keys.filter((k) => k <= frame).length;
 
