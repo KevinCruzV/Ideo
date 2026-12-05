@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { layout } from "../theme";
 import { faceBox } from "../docu/FaceFrame";
-import { FACE_TOP, MAX_DROP, liftedFace, personBlock, personBlockTop, photoDrop, photoLift } from "./PersonCard";
+import { FACE_TOP, MAX_DROP, frameEntry, liftedFace, personBlock, personBlockTop, photoDrop, photoLift } from "./PersonCard";
 
 describe("bandeau de nom", () => {
   test("nom long et rôle de 100 caractères restent entre la marge haute et les sous-titres", () => {
@@ -43,5 +43,13 @@ describe("portrait vertical", () => {
     expect(photoLift([0.3, 0.8, 0.4, 0.1], size)).toBeGreaterThanOrEqual(-room / 2);
     expect(photoLift([0.3, 0.3, 0.4, 0.3], [1000, 1000])).toBe(0);
     expect(photoLift(undefined, undefined)).toBe(0);
+  });
+});
+
+describe("cadre du visage", () => {
+  test("il arrive avec le premier flash, pas sur le nom", () => {
+    expect(frameEntry([0, 7, 14], 0, 40)).toBe(0);
+    expect(frameEntry([20, 27], 30, 40)).toBe(30);
+    expect(frameEntry([], 0, 40)).toBe(40);
   });
 });

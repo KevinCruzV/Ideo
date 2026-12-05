@@ -1,5 +1,6 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
+import { useClicks } from "../docu/Clicks";
 import { JohnDoe } from "../docu/JohnDoe";
 import { FACE_MARGIN, FaceFrame, faceBox, faceCenter } from "../docu/FaceFrame";
 import { Photo } from "../docu/Photo";
@@ -71,6 +72,9 @@ export const personBlock = (name: string, role: string) => {
   return { nameFit, roleFit, height, top: layout.captionTop - BLOCK_GAP - height };
 };
 
+export const frameEntry = (clicks: number[], photoAt: number, nameAt: number): number =>
+  clicks.length ? Math.max(photoAt, clicks[0]) : nameAt;
+
 export const personPlate = (props: Record<string, unknown>): string => str(props.name);
 
 export const personBlockTop = (name: string, role: string): number => personBlock(name, role).top;
@@ -83,6 +87,7 @@ export const PersonCard: React.FC<SceneProps> = ({ props, items, from, to }) => 
   const roleAt = Math.max(nameAt + 6, enterFor("role", items, from, to));
   const photoAt = Math.min(nameAt, enterFor("avatar", items, from, to));
   const { nameFit, roleFit, height, top } = personBlock(nameText, role);
+  const frameAt = frameEntry(useClicks(), photoAt, nameAt);
 
   const nameStyle: React.CSSProperties = {
     fontFamily: fonts.brand,
@@ -169,7 +174,7 @@ export const PersonCard: React.FC<SceneProps> = ({ props, items, from, to }) => 
         <Photo src={photo} from={from} to={to} seed={seed} {...(center ? { focus: `${center.x}px ${center.y}px` } : {})} {...(position ? { position } : {})} />
       </Fade>
       {framed ? (
-        <FaceFrame face={face} photoSize={photoSize} frame={PHOTO_FRAME} name={nameText} role={role} at={nameAt} from={from} to={to} seed={seed} drop={drop} />
+        <FaceFrame face={face} photoSize={photoSize} frame={PHOTO_FRAME} name={nameText} role={role} at={frameAt} from={from} to={to} seed={seed} drop={drop} />
       ) : (
         <div style={{ position: "absolute", left: layout.safeLeft, width: WIDTH, top, height }}>{block}</div>
       )}

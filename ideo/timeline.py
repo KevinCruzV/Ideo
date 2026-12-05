@@ -8,7 +8,7 @@ import shutil
 
 import numpy as np
 
-from ideo import align, archive, clic, face, illustration, plan_check, common, i18n, openverse, photo, textmatch, voice
+from ideo import align, archive, clic, face, frappe, illustration, plan_check, common, i18n, openverse, photo, textmatch, voice
 
 FPS = 30
 WIDTH = 1080
@@ -591,6 +591,10 @@ def _build(job: Path, n: int, total: int) -> Path:
         "segments": segments,
         "captions": captions,
     }
+    card = frappe.series_card(plan, part)
+    if card is not None:
+        frappe.write_typing(out_dir / card["sound"], card)
+        timeline["endCard"] = card
     if plan.get("mood") == "dark":
         timeline["mood"] = "dark"
     if plan.get("paper") in plan_check.PAPERS:
