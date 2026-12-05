@@ -46,6 +46,16 @@ describe("portrait vertical", () => {
   });
 });
 
+describe("portrait vertical serré", () => {
+  test("la photo montre d'abord son haut avant de laisser une bande noire", () => {
+    const face = [0.3272, 0.1839, 0.3666, 0.243];
+    const size = [283, 427];
+    const room = (427 * 1080) / 283 - 1280;
+    expect(photoLift(face, size)).toBeCloseTo(room / 2, 0);
+    expect(photoDrop(liftedFace(face, size), size)).toBeLessThan(40);
+  });
+});
+
 describe("cadre du visage", () => {
   test("il arrive avec le premier flash, pas sur le nom", () => {
     expect(frameEntry([0, 7, 14], 0, 40)).toBe(0);

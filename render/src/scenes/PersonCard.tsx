@@ -47,7 +47,7 @@ export const photoLift = (face: unknown, photoSize: unknown): number => {
   const room = height - PHOTO_H;
   if (!f || room <= 0) return 0;
   const top = -room / 2 + (f[1] - f[3] * FACE_MARGIN) * height;
-  if (top >= 0) return 0;
+  if (top >= FACE_TOP) return 0;
   return Math.round(Math.min(room / 2, FACE_TOP - top));
 };
 
