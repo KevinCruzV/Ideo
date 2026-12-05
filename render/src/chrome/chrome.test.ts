@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { CAPTION_FONT, CAPTION_LINE_CHARS, captionLines, captionTokens, captionWord } from "./Captions";
-import { actPhoto, CARD_PAD, CARD_SCRIM, cardFades, cardFit, cardParts, cardScrim } from "./ChapterCard";
+import { actPhoto, CARD_LEFT, CARD_ROOM, CARD_SCRIM, cardFades, cardFit, cardParts, cardScrim } from "./ChapterCard";
 import { unboundedEm } from "../text/unbounded";
 import { content, layout, safeWindow } from "../theme";
 
@@ -68,11 +68,19 @@ describe("carton de chapitre", () => {
   });
 
   test("chaque ligne du titre tient entre les marges, mesurée dans sa police", () => {
-    const room = layout.width - 2 * CARD_PAD;
+    const room = CARD_ROOM;
     for (const title of ["Le commanditaire", "Les faux époux", "L'enquête", "Ce que ça révèle", "Les conséquences internationales"]) {
       const fit = cardFit(title);
       for (const line of fit.lines) expect(unboundedEm(line) * fit.size).toBeLessThanOrEqual(room);
     }
+  });
+});
+
+describe("carton d'acte centré", () => {
+  test("le titre est centré sur le même axe que les sous-titres, hors des boutons de TikTok", () => {
+    expect(CARD_LEFT + CARD_ROOM / 2).toBe(layout.safeCenterX);
+    expect(CARD_LEFT).toBeGreaterThanOrEqual(layout.safeLeft);
+    expect(CARD_LEFT + CARD_ROOM).toBeLessThanOrEqual(layout.width - layout.safeRight);
   });
 });
 
