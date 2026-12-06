@@ -81,6 +81,11 @@ export const Short: React.FC<Timeline> = (timeline) => {
         <Sequence from={timeline.durationInFrames - cardLength(timeline.endCard)} layout="none">
           <TypedCard text={timeline.endCard.text} accent={timeline.endCard.accent} part={timeline.endCard.part ?? ""} keys={timeline.endCard.keys} />
           {timeline.endCard.sound ? <Audio src={staticFile(timeline.endCard.sound)} /> : null}
+          {timeline.endCard.outro ? (
+            <Sequence from={timeline.endCard.outro.at} layout="none">
+              <EndCard total={END_CARD} text={timeline.endCard.outro.text} accent={timeline.endCard.outro.accent} watermark={timeline.watermark} />
+            </Sequence>
+          ) : null}
         </Sequence>
       ) : timeline.endCard ? (
         <EndCard total={timeline.durationInFrames} text={timeline.endCard.text} accent={timeline.endCard.accent} watermark={timeline.watermark} />

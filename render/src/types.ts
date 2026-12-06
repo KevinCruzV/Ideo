@@ -28,7 +28,7 @@ export type Timeline = {
   lang: string;
   audio: string | null;
   watermark: string;
-  endCard?: { text: string; accent: string; part?: string; keys?: number[]; length?: number; sound?: string };
+  endCard?: { text: string; accent: string; part?: string; keys?: number[]; length?: number; sound?: string; outro?: { text: string; accent: string; at: number } };
   chapter: Chapter;
   segments: Segment[];
   captions: CaptionGroup[];

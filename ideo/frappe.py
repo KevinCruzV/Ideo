@@ -18,6 +18,7 @@ KEY_LENGTH = 0.06
 SEED = 20261205
 PEAK = 0.7
 SOUND = "frappe.wav"
+OUTRO = 75
 
 
 def key_frames(title: str, label: str) -> list[int]:
@@ -42,7 +43,7 @@ def series_card(plan: dict, part: dict) -> dict | None:
         return None
     title = (plan.get("series_title") or part["title"]).strip()
     label = f"{i18n.t('part_label', plan['lang'])} {part['n']}"
-    return {
+    card = {
         "text": title,
         "accent": part.get("accent", ""),
         "part": label,
@@ -50,6 +51,10 @@ def series_card(plan: dict, part: dict) -> dict | None:
         "length": card_length(title, label),
         "sound": SOUND,
     }
+    if part["n"] == max(p["n"] for p in plan["parts"]):
+        card["outro"] = {"text": i18n.t("end_card", plan["lang"]), "accent": i18n.t("end_card_accent", plan["lang"]), "at": card["length"]}
+        card["length"] += OUTRO
+    return card
 
 
 def tail_seconds(plan: dict, part: dict, default: float) -> float:
