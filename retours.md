@@ -230,6 +230,32 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
 - [ ] [2026-12-03] (yRmj855P_bA) La photo fournie par l’utilisateur (227 px de large) est pixelisée en plein écran sous l’accroche.
   Essayé : une scène image dont la photo fait moins de 720 px reste en cadre au lieu du plein écran ; l’accroche, elle, agrandit encore la photo.
 - [x] [2026-12-04] (yRmj855P_bA) En voix ElevenLabs, la fin de certaines phrases est coupée net (« exemplaires », « lingots d’or ») : le fichier s’arrête encore en plein son, sans fin de mot.
+- [ ] [2026-12-04] (ruC6bOChuDs) Les dessins argile ajoutent des foules de silhouettes grises sans visage, comme des mannequins, et des figurants en plus quand la consigne demande deux personnes.
+- [ ] [2026-12-04] (ruC6bOChuDs) Les extraits archive laissent passer des visages de profil, avec lunettes ou derrière une vitre de voiture, et l’extrait peut finir sur un visage.
+- [ ] [2026-12-04] (ruC6bOChuDs) Sur la fiche person-card, l’étiquette orange du nom déborde du cadre rouge autour du visage.
+- [ ] [2026-12-05] (qpkxkupSQVs) Sur les tableaux d’enquête (board), les fiches sortent de l’écran et on n’en voit que la moitié.
+- [ ] [2026-12-05] (qpkxkupSQVs) Pouvoir afficher une citation audio en petit, sans écrire son texte, par-dessus un extrait vidéo de la source.
+- [ ] [2026-12-05] (qpkxkupSQVs) La scène body n’affiche pas la silhouette, seulement les étiquettes « Assis » et « Cerveau » sur fond noir.
+- [ ] [2026-12-05] (qpkxkupSQVs) La limite de 8 s par citation coupe les passages longs (l’avocat de Foued) au point qu’on ne comprend plus le sens.
+- [ ] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : dans une affaire, l’accroche dit l’année, l’institution en cause et le tort concret, sur le modèle « Comment en <année>, la police française a envoyé <nombre> innocents en prison ».
+- [ ] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : jamais de photo de monument (château, cathédrale, palais) pour figurer un tribunal, une police ou une institution.
+- [ ] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : quand une personne n’existe qu’en image floutée, garder le cadre large de l’image source (décor, étiquette, document) plutôt qu’un gros plan sur le flou.
+- [ ] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : comme citation audio, seulement la vraie voix enregistrée (garde à vue filmée, interview), jamais un passage relu par une voix off depuis une retranscription.
+- [ ] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : prendre le temps d’expliquer, chaque étape d’une manipulation avec sa scène et son contexte, quitte à aller vers 4 ou 5 minutes.
+- [ ] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : avant une citation difficile à suivre seule, une scène dit la situation et ce que la personne cherche à obtenir ; passage le plus clair, au besoin deux citations courtes.
+- [ ] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : la scène body seulement pour le corps ou la santé, jamais pour illustrer une théorie dans un récit.
+- [ ] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : chaque photo montre clairement ce que dit la phrase ; sinon un extrait de la source ou une reconstitution.
+- [ ] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : quand la source a ses propres images fortes (gardes à vue filmées, documents), miser d’abord sur ses extraits vidéo et ses sons, puis sur les reconstitutions, et seulement ensuite sur des photos trouvées.
+- [ ] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : une personne publique citée a sa vraie photo : si ideo photo ne trouve rien de libre, la chercher ailleurs et l’ajouter avec photo-manuel.
+- [ ] [2026-12-06] (qpkxkupSQVs) Règle à ajouter : dans un documentaire d’affaire, ne pas s’adresser au spectateur (« Écoute comment… », « Regarde ») : la voix raconte, sans tutoyer.
+- [ ] [2026-12-06] (qpkxkupSQVs) Règle à ajouter : ne jamais montrer en plein écran un graphique, un schéma ou un document mis en page par la vidéo source (on voit qu’il vient de YouTube) : préférer ses plans filmés, une reconstitution ou une photo.
+- [ ] [2026-12-06] (qpkxkupSQVs) Règle à ajouter : une personne anonyme connue seulement par une pastille floutée est montrée en reconstitution (dessin), pas en photo de fiche.
+- [ ] [2026-12-06] (qpkxkupSQVs) Règle à ajouter : quand des politiques réagissent, leur donner plusieurs scènes, avec leur fiche et leur vraie voix si la source les fait entendre.
+- [ ] [2026-12-06] (qpkxkupSQVs) Un extrait (archive) peut commencer sur un autre plan de la source puis enchaîner (carton puis feu) : le découpage devrait démarrer sur le plan voulu.
+- [ ] [2026-12-06] (qpkxkupSQVs) Voix ElevenLabs v3 : beaucoup de prises s’arrêtent net sur la dernière syllabe (au même moment, tout oublier, le juge décidera), dès l’audio renvoyé par l’API.
+- [ ] [2026-12-06] (qpkxkupSQVs) Voix finale : la réécoute a entendu « 8 acquittés » comme « a quitter » et a coupé « quitter » comme mot ajouté, ce qui ampute le mot.
+- [ ] [2026-12-06] (qpkxkupSQVs) Voix ElevenLabs : le prénom Foued est prononcé « fouer » dans certaines prises seulement ; il faudrait une prononciation fixe sans refaire les autres phrases.
+- [ ] [2026-12-06] (qpkxkupSQVs) Voix finale : une respiration en fin de segment, réentendue comme le mot « leur », reste dans la vidéo juste avant une citation.
 
 ## Défauts détectés
 
@@ -280,6 +306,7 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
   Entretien du 2026-11-27 : rien de nouveau, voice-prosody.json toujours absent de la partie. Non reproduit.
   Entretien du 2026-11-26 (b) : voice-prosody.json absent de la partie, effacé quand ElevenLabs a refait la voix ; le constat venait de la voix locale précédente. Non reproduit.
 - [ ] `voix-infidele` (N6Thgwh8nR0) Partie 1, segment seg_02 : la voix s'écarte du texte (ressemblance 0,79). Relance la voix de cette partie ou reformule le texte.
+- [ ] `scene-figee` (ruC6bOChuDs) Partie 1, scène 39 (à 185,8 s) : rien n'apparaît pendant 8,8 s. Ajoute des items ancrés sur des mots de « say » ou coupe la scène en deux.
 
 ## Dessins manquants
 
