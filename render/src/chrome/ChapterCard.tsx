@@ -10,7 +10,8 @@ import { BLEED_TYPES } from "../scenes/SceneFrame";
 
 export const CARD_MAX = 45;
 export const CARD_SHARE = 0.45;
-export const CARD_PAD = 110;
+export const CARD_ROOM = 2 * (layout.safeCenterX - layout.safeLeft);
+export const CARD_LEFT = layout.safeCenterX - CARD_ROOM / 2;
 export const CARD_SIZE = 104;
 
 type ActSegment = { props?: unknown; break?: boolean };
@@ -40,7 +41,7 @@ export const cardParts = (kicker: string): { label: string; title: string } => {
 const CARD_MIN = 56;
 
 export const cardFit = (text: string) => {
-  const room = layout.width - 2 * CARD_PAD;
+  const room = CARD_ROOM;
   const real = unboundedEm(text);
   const scale = real > 0 ? Math.min(1, textWidth(text, 1) / real) : 1;
   const fit = fitText(text, { maxWidth: room * scale, maxLines: 3, max: CARD_SIZE, min: CARD_MIN });
@@ -82,7 +83,7 @@ export const ChapterCard: React.FC<{ text: string; duration: number; photo?: str
         justifyContent: "center",
         alignItems: "center",
         textAlign: "center",
-        padding: `0 ${CARD_PAD}px`,
+        padding: `0 ${layout.width - CARD_LEFT - CARD_ROOM}px 0 ${CARD_LEFT}px`,
         opacity: fades.scrim,
       }}
     >

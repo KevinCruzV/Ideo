@@ -42,3 +42,9 @@ Une règle par ligne, au format `- [AAAA-MM-JJ] règle`. Le skill relit ces leç
 - [2026-12-03]Dans une biographie, l’accroche est « Voici l’histoire de l’homme qui… » suivi du fait le plus fort de la source (« qui faisait chanter l’Italie »), jamais une formule vague.
 - [2026-12-03] Jamais d’écran de texte ou de chiffres sur fond noir : chacun a derrière une photo qui montre ce dont il parle (jamais la rue de la prison derrière « Suite 127 »), l’image voisine ou un fond imposé avec « fond ».
 - [2026-12-03] (auto:texte-trop-long) Respecte le plafond de caractères de chaque texte à l'écran, sinon il est coupé.
+- [2026-12-04] (auto:ancre-absente) Recopie chaque on tel qu'il apparaît dans le say, mot pour mot.
+- [2026-12-04] Ne répète pas la fonction de la personne principale (« le Premier ministre ») à chaque scène : alterne son nom, un autre titre ou « il », et garde la fonction pour l’accroche et la fin.
+- [2026-12-04] Dans une série, l’annonce de la partie suivante se rattache à la phrase d’avant, et toute personne citée en fin de partie a déjà été présentée.
+- [2026-12-04] Dans un say, évite les suites de sons durs à prononcer pour la voix (« fichiers secrets fuitent », « niait tout lien ») : prends des mots simples à dire.
+- [2026-12-04] Une phrase sur un lieu précis (le Parlement, un siège) passe sur la photo de ce lieu, jamais sur un bâtiment quelconque de la même ville.
+- [2026-12-04] L’accroche d’un récit nomme le héros et son exploit concret (« Un reporter sans salaire a piégé son Premier ministre »), jamais une formule abstraite.

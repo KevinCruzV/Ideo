@@ -118,6 +118,14 @@ describe("étiquette du nom", () => {
     expect(faceLabel("Claude Guéant", "ancien ministre", box).frame).toEqual(box);
   });
 
+  it("visage près du bord droit : le cadre et l'étiquette partent du même bord gauche", () => {
+    const box = { left: 640, top: 200, width: 440, height: 400 };
+    const label = faceLabel("Sigmundur Davíð Gunnlaugsson", "Premier ministre d'Islande", box);
+    expect(label.frame.left).toBe(label.left);
+    expect(label.frame.left + label.frame.width).toBe(box.left + box.width);
+    expect(label.frame.left).toBeLessThan(box.left);
+  });
+
   it("un nom très long reste dans la zone sûre", () => {
     const label = faceLabel("A".repeat(30) + " " + "B".repeat(30), "mot ".repeat(30).trim(), { left: 0, top: 100, width: 1080, height: 600 });
     expect(label.left).toBeGreaterThanOrEqual(layout.contentLeft);

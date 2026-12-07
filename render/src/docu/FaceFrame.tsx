@@ -75,7 +75,8 @@ export const zoomBox = (box: Box, scale: number, origin: Point, frame: Size, shi
 
 export type Label = { left: number; top: number; width: number; height: number; nameFit: Fit; roleFit: Fit; frame: Box };
 
-export const faceLabel = (name: string, role: string, box: Box): Label => {
+export const faceLabel = (name: string, role: string, faceArea: Box): Label => {
+  let box = faceArea;
   const room = LABEL_MAX - 2 * PAD_X;
   const nameFit = fitText(name, { maxWidth: room, maxLines: 2, max: NAME_SIZE, min: NAME_SIZE });
   const roleFit = role ? fitText(role, { maxWidth: room, maxLines: 2, max: ROLE_SIZE, min: ROLE_SIZE }) : { size: ROLE_SIZE, lines: [] as string[] };
@@ -84,6 +85,7 @@ export const faceLabel = (name: string, role: string, box: Box): Label => {
   const roleH = roleFit.lines.length ? ROLE_GAP + roleFit.lines.length * ROLE_SIZE * ROLE_LEAD : 0;
   const height = PAD_TOP + nameFit.lines.length * NAME_SIZE * NAME_LEAD + roleH + PAD_BOTTOM;
   const left = Math.min(RIGHT - width, Math.max(layout.contentLeft, box.left));
+  box = { ...box, left, width: Math.max(0, box.left + box.width - left) };
   const limit = layout.captionTop - CAPTION_GAP;
   const below = box.top + box.height - FACE_LINE;
   const above = box.top - height + FACE_LINE;

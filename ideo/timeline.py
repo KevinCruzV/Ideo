@@ -8,7 +8,7 @@ import shutil
 
 import numpy as np
 
-from ideo import align, archive, clic, face, illustration, plan_check, common, i18n, openverse, photo, textmatch, voice
+from ideo import align, archive, clic, face, frappe, illustration, plan_check, common, i18n, openverse, photo, textmatch, voice
 
 FPS = 30
 WIDTH = 1080
@@ -555,7 +555,8 @@ def _build(job: Path, n: int, total: int) -> Path:
             if scene["type"] == "image" and (scene.get("break") is True or (opening and props.get("image") == opening and name == "seg_01")):
                 props = {**props, "frame": _image_frame(job, props.get("image"), None)}
             elif scene["type"] == "image":
-                props = {**props, "frame": _image_frame(job, props.get("image"), images_seen)}
+                frame = "plein" if props.get("plein") is True else _image_frame(job, props.get("image"), images_seen)
+                props = {**props, "frame": frame}
                 images_seen += 1
             segment = {"kind": "scene", "type": scene["type"], "from": begin, "to": finish,
                        "props": props, "items": items}
@@ -591,6 +592,10 @@ def _build(job: Path, n: int, total: int) -> Path:
         "segments": segments,
         "captions": captions,
     }
+    card = frappe.series_card(plan, part)
+    if card is not None:
+        frappe.write_typing(out_dir / card["sound"], card)
+        timeline["endCard"] = card
     if plan.get("mood") == "dark":
         timeline["mood"] = "dark"
     if plan.get("paper") in plan_check.PAPERS:

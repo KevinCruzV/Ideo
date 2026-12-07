@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ideo import common, music, pacing, textmatch, voice
+from ideo import common, frappe, music, pacing, textmatch, voice
 
 RATE = 48000
 GAP_HOOK = 0.60
@@ -328,7 +328,8 @@ def _assemble(job: Path, n: int) -> Path:
                                  "src_start": s, "src_end": e}
             offsets.append(entry)
 
-        chunks.append(_silence(TAIL))
+        tail = frappe.tail_seconds(plan, part, TAIL)
+        chunks.append(_silence(tail))
         raw = work / "raw.wav"
         with wave.open(str(raw), "wb") as w:
             w.setnchannels(1)
@@ -336,7 +337,7 @@ def _assemble(job: Path, n: int) -> Path:
             w.setframerate(RATE)
             w.writeframes(b"".join(chunks))
         music_info = _mix_music(raw, offsets, job, out_dir, work, log)
-        offsets[-1]["end"] = cursor + TAIL
+        offsets[-1]["end"] = cursor + tail
         tmp_out = work / "part.wav"
         common.run(
             [_ffmpeg(), "-y", "-i", str(raw), "-af", _loudnorm_filter(raw), "-ar", str(RATE), "-ac", "1", "-c:a", "pcm_s16le",
