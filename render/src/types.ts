@@ -30,7 +30,7 @@ export type Timeline = {
   lang: string;
   audio: string | null;
   watermark: string;
-  endCard?: { text: string; accent: string; part?: string; keys?: number[]; length?: number; sound?: string; outro?: { text: string; accent: string; at: number } };
+  endCard?: { text: string; accent: string; part?: string; keys?: number[]; length?: number; sound?: string; outro?: { text: string; accent: string; at: number; photo?: string } };
   chapter: Chapter;
   intro?: Intro;
   segments: Segment[];

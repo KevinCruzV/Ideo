@@ -56,8 +56,10 @@ def series_card(plan: dict, part: dict) -> dict | None:
     return card
 
 
-def add_outro(card: dict, text: str, accent: str) -> dict:
+def add_outro(card: dict, text: str, accent: str, photo: str | None = None) -> dict:
     card["outro"] = {"text": text, "accent": accent, "at": card["length"]}
+    if photo:
+        card["outro"]["photo"] = photo
     card["length"] += OUTRO
     return card
 

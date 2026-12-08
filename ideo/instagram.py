@@ -146,12 +146,12 @@ def series_plan(plan: dict, part: dict) -> dict:
     return {**plan, "parts": [{**base, "n": n} for n in range(1, COUNT + 1)]}
 
 
-def end_card(series: dict, n: int) -> dict:
+def end_card(series: dict, n: int, photo: str | None = None) -> dict:
     card = frappe.series_card(series, series["parts"][n - 1])
     card["sound"] = f"frappe-instagram-{n}.wav"
     if n < COUNT:
         lang = series["lang"]
-        frappe.add_outro(card, f"{i18n.t('next_part', lang)} {n + 1}", f"{i18n.t('next_part_accent', lang)} {n + 1}")
+        frappe.add_outro(card, f"{i18n.t('next_part', lang)} {n + 1}", f"{i18n.t('next_part_accent', lang)} {n + 1}", photo)
     return card
 
 
@@ -270,7 +270,8 @@ def plan_cut(job: Path) -> dict | None:
     starts = [s["from"] for s in timeline["segments"]]
     content_end = _frame(offsets[-1]["end"] - frappe.tail_seconds(plan, part, assemble.TAIL))
     series = series_plan(plan, part)
-    cards = [end_card(series, n) for n in range(1, COUNT + 1)]
+    photo = render.series_cover_photo(job, series, series["parts"][0])
+    cards = [end_card(series, n, photo) for n in range(1, COUNT + 1)]
     extras = [tail_frames(cards[0]), tail_frames(cards[1]) + INTRO]
     hook, hook_voice = recap_hook(timeline)
     candidates = short_recaps(starts, boundaries(names, scenes))

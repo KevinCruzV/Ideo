@@ -1,6 +1,8 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { Photo } from "../docu/Photo";
 import { DOCU, markParts } from "../docu/tokens";
+import { photoSource } from "../scenes/coerce";
 import { unboundedEm } from "../text/unbounded";
 import { fonts, layout } from "../theme";
 
@@ -17,13 +19,24 @@ export const endCardOpacity = (frame: number, total: number): number => {
   return Math.min(1, (frame - start + 1) / FADE);
 };
 
-export const EndCard: React.FC<{ total: number; text: string; accent: string; watermark: string }> = ({ total, text, accent, watermark }) => {
+export const END_CARD_SHADE = "rgba(0,0,0,.55)";
+const SHADOW = "0 2px 14px rgba(0,0,0,.85)";
+
+export const EndCard: React.FC<{ total: number; text: string; accent: string; watermark: string; photo?: string | null }> = ({ total, text, accent, watermark, photo }) => {
   const opacity = endCardOpacity(useCurrentFrame(), total);
   if (!text || opacity <= 0) return null;
   const parts = markParts(text, accent);
+  const picture = photoSource(photo);
+  const shadow = picture ? SHADOW : undefined;
   return (
     <AbsoluteFill style={{ background: "#000", opacity, alignItems: "center", justifyContent: "center" }}>
-      <div style={{ fontFamily: fonts.brand, fontWeight: 700, fontSize: endCardSize(text), lineHeight: 1.1, color: DOCU.ink, textAlign: "center", whiteSpace: "nowrap" }}>
+      {picture ? (
+        <>
+          <Photo src={picture} from={0} to={total} amount={0} bottomFrom={40} />
+          <AbsoluteFill style={{ background: END_CARD_SHADE }} />
+        </>
+      ) : null}
+      <div style={{ position: "relative", fontFamily: fonts.brand, fontWeight: 700, fontSize: endCardSize(text), lineHeight: 1.1, color: DOCU.ink, textAlign: "center", whiteSpace: "nowrap", textShadow: shadow }}>
         {parts ? (
           <>
             {parts.before}
@@ -35,7 +48,7 @@ export const EndCard: React.FC<{ total: number; text: string; accent: string; wa
         )}
       </div>
       {watermark ? (
-        <div style={{ marginTop: 36, fontFamily: fonts.brand, fontWeight: 600, fontSize: 40, letterSpacing: 1, color: DOCU.ink, opacity: 0.8 }}>{watermark}</div>
+        <div style={{ position: "relative", marginTop: 36, fontFamily: fonts.brand, fontWeight: 600, fontSize: 40, letterSpacing: 1, color: DOCU.ink, opacity: 0.8, textShadow: shadow }}>{watermark}</div>
       ) : null}
     </AbsoluteFill>
   );

@@ -211,6 +211,18 @@ def test_long_video_renders_two_reels_from_the_tiktok_render(tmp_path, monkeypat
     assert rendered == {}
 
 
+def test_next_part_card_shows_the_cover_photo():
+    series = {"lang": "fr", "series_title": "L'affaire des Panama Papers",
+              "parts": [{"n": 1, "title": "L'affaire des Panama Papers", "accent": "Panama Papers"},
+                        {"n": 2, "title": "L'affaire des Panama Papers", "accent": "Panama Papers"}]}
+    first = instagram.end_card(series, 1, "photo-gunnlaugsson.jpg")
+    last = instagram.end_card(series, 2, "photo-gunnlaugsson.jpg")
+    assert first["outro"]["text"] == "La suite en partie 2"
+    assert first["outro"]["photo"] == "photo-gunnlaugsson.jpg"
+    assert "photo" not in last["outro"]
+    assert "photo" not in instagram.end_card(series, 1)["outro"]
+
+
 def test_instagram_command_is_known():
     assert "instagram" in cli.COMMANDS
     assert cli.parse(["instagram", "abc"])[:2] == ("instagram", "abc")

@@ -101,7 +101,7 @@ export const Short: React.FC<Timeline> = (timeline) => {
           {timeline.endCard.sound ? <Audio src={staticFile(timeline.endCard.sound)} /> : null}
           {timeline.endCard.outro ? (
             <Sequence from={timeline.endCard.outro.at} layout="none">
-              <EndCard total={END_CARD} text={timeline.endCard.outro.text} accent={timeline.endCard.outro.accent} watermark={timeline.watermark} />
+              <EndCard total={END_CARD} text={timeline.endCard.outro.text} accent={timeline.endCard.outro.accent} watermark={timeline.watermark} photo={timeline.endCard.outro.photo} />
             </Sequence>
           ) : null}
         </Sequence>
