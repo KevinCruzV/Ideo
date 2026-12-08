@@ -1,4 +1,5 @@
 {
   "engine": "elevenlabs",
-  "elevenlabs_voice_id": "cgSgspJ2msm6clMCkdW9"
+  "elevenlabs_voice_id": "cgSgspJ2msm6clMCkdW9",
+  "instagram_max_seconds": 180
 }

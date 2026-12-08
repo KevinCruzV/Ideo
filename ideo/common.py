@@ -19,6 +19,7 @@ YOUTUBE_HOSTS = frozenset({
 })
 PATH_PREFIXES = ("shorts", "live", "embed")
 WATERMARK = "@idevideos"
+WATERMARK_INSTAGRAM = "@ide_videos"
 STALL_SECONDS = 600
 POLL_SECONDS = 0.5
 

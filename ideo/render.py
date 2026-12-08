@@ -135,13 +135,16 @@ def write_cover(job: Path, n: int) -> Path:
     ):
         return out
     common.save_json(props_path, props)
+    return still_cover(props_path, part_dir, out, job / "logs" / f"cover-{n:02d}.log")
+
+
+def still_cover(props_path: Path, public_dir: Path, out: Path, log: Path) -> Path:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.unlink(missing_ok=True)
-    log = job / "logs" / f"cover-{n:02d}.log"
     log.parent.mkdir(parents=True, exist_ok=True)
     common.run(
-        [_pnpm(), "--dir", str(REPO / "render"), "exec", "remotion", "still", "Cover", str(out.resolve()),
-         f"--props={props_path.resolve()}", f"--public-dir={part_dir.resolve()}", f"--frame={COVER_FRAME}"],
+        [_pnpm(), "--dir", str(REPO / "render"), "exec", "remotion", "still", "Cover", str(Path(out).resolve()),
+         f"--props={Path(props_path).resolve()}", f"--public-dir={Path(public_dir).resolve()}", f"--frame={COVER_FRAME}"],
         log,
     )
     if not out.exists():
@@ -244,27 +247,30 @@ def _render(job: Path, n: int) -> Path:
     ):
         return out
 
-    pnpm = _pnpm()
-    close_orphan_browsers()
-    frames = common.load_json(timeline)["durationInFrames"]
-    out.parent.mkdir(parents=True, exist_ok=True)
-    log = job / "logs" / f"render-{n:02d}.log"
-    log.parent.mkdir(parents=True, exist_ok=True)
-    log.unlink(missing_ok=True)
-    out.unlink(missing_ok=True)
-    common.run(
-        [pnpm, "--dir", str(REPO / "render"), "exec", "remotion", "render", "Short", str(out.resolve()),
-         f"--props={timeline.resolve()}", f"--public-dir={part_dir.resolve()}", f"--port={_free_port()}"],
-        log,
-    )
-    if not out.exists():
-        raise common.IdeoError(f"le rendu n'a produit aucun fichier : voir {log}")
-    probe = verify_mp4(out, frames)
+    probe = render_short(timeline, part_dir, out, job / "logs" / f"render-{n:02d}.log")
     if not plan_check.MIN_SECONDS <= probe["duration"] <= plan_check.MAX_SECONDS:
         common.progress(job, f"ATTENTION partie {n:02d} : durée réelle {probe['duration']:.1f} s, hors de "
                              f"{plan_check.MIN_SECONDS} à {plan_check.MAX_SECONDS} s")
     common.mark(job, step, True, f"{out.name}, {probe['duration']:.1f} s")
     return out
+
+
+def render_short(timeline: Path, public_dir: Path, out: Path, log: Path) -> dict:
+    pnpm = _pnpm()
+    close_orphan_browsers()
+    frames = common.load_json(timeline)["durationInFrames"]
+    out.parent.mkdir(parents=True, exist_ok=True)
+    log.parent.mkdir(parents=True, exist_ok=True)
+    log.unlink(missing_ok=True)
+    out.unlink(missing_ok=True)
+    common.run(
+        [pnpm, "--dir", str(REPO / "render"), "exec", "remotion", "render", "Short", str(Path(out).resolve()),
+         f"--props={Path(timeline).resolve()}", f"--public-dir={Path(public_dir).resolve()}", f"--port={_free_port()}"],
+        log,
+    )
+    if not out.exists():
+        raise common.IdeoError(f"le rendu n'a produit aucun fichier : voir {log}")
+    return verify_mp4(out, frames)
 
 
 def orphan_browsers(listing: str) -> list[int]:
