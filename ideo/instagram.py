@@ -146,12 +146,37 @@ def series_plan(plan: dict, part: dict) -> dict:
     return {**plan, "parts": [{**base, "n": n} for n in range(1, COUNT + 1)]}
 
 
-def end_card(series: dict, n: int, photo: str | None = None) -> dict:
+PHOTO_KEYS = ("photo", "image", "backdrop")
+PICTURES = (".jpg", ".jpeg", ".png", ".webp")
+
+
+def next_photo(segments: list[dict], cut: int) -> str | None:
+    names = [value for s in segments if s["from"] >= cut for key in PHOTO_KEYS
+             if isinstance(value := (s.get("props") or {}).get(key), str) and value.lower().endswith(PICTURES)]
+    for prefix in ("photo-", "illus-"):
+        found = next((name for name in names if name.startswith(prefix)), None)
+        if found:
+            return found
+    return None
+
+
+def next_cover(series: dict, n: int, photo: str | None) -> dict:
+    lang = series["lang"]
+    title = f"{i18n.t('next_part', lang)} {n + 1}"
+    cover = {"title": title, "part": n, "total": 1, "label": i18n.t("part_label", lang),
+             "accent": f"{i18n.t('next_part_accent', lang)} {n + 1}"}
+    if photo:
+        cover["photo"] = photo
+    return cover
+
+
+def end_card(series: dict, n: int, photo: str | None = None, last: int = COUNT) -> dict:
     card = frappe.series_card(series, series["parts"][n - 1])
     card["sound"] = f"frappe-instagram-{n}.wav"
-    if n < COUNT:
+    if n < last:
         lang = series["lang"]
-        frappe.add_outro(card, f"{i18n.t('next_part', lang)} {n + 1}", f"{i18n.t('next_part_accent', lang)} {n + 1}", photo)
+        frappe.add_outro(card, f"{i18n.t('next_part', lang)} {n + 1}", f"{i18n.t('next_part_accent', lang)} {n + 1}",
+                         next_cover(series, n, photo))
     return card
 
 
@@ -270,8 +295,7 @@ def plan_cut(job: Path) -> dict | None:
     starts = [s["from"] for s in timeline["segments"]]
     content_end = _frame(offsets[-1]["end"] - frappe.tail_seconds(plan, part, assemble.TAIL))
     series = series_plan(plan, part)
-    photo = render.series_cover_photo(job, series, series["parts"][0])
-    cards = [end_card(series, n, photo) for n in range(1, COUNT + 1)]
+    cards = [end_card(series, n) for n in range(1, COUNT + 1)]
     extras = [tail_frames(cards[0]), tail_frames(cards[1]) + INTRO]
     hook, hook_voice = recap_hook(timeline)
     candidates = short_recaps(starts, boundaries(names, scenes))
@@ -279,6 +303,8 @@ def plan_cut(job: Path) -> dict | None:
     if k is None:
         raise common.IdeoError("aucune fin de phrase entre deux scènes où couper la vidéo.")
     frames = list(lengths(starts, k, content_end, extras[0], extras[1], hook))
+    photo = next_photo(timeline["segments"], starts[k])
+    cards = [end_card(series, n, photo) for n in range(1, COUNT + 1)]
     return {"plan": plan, "part": part, "part_dir": part_dir, "timeline": timeline, "series": series,
             "cards": cards, "cut": starts[k], "previous": starts[k - 1], "scene": k, "frames": frames, "limit": limit,
             "voice_end": _voice_end(offsets[k - 1]), "hook": hook, "hook_voice": hook_voice,

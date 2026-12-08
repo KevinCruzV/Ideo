@@ -5,7 +5,7 @@ import { CLICK_FRAMES, CLICK_VOLUME, ClicksContext } from "./docu/Clicks";
 import { Background } from "./chrome/Background";
 import { Captions } from "./chrome/Captions";
 import { Watermark } from "./chrome/Watermark";
-import { END_CARD, EndCard, TypedCard, cardLength } from "./chrome/EndCard";
+import { END_CARD, EndCard, TypedCard, cardLength, endCardOpacity } from "./chrome/EndCard";
 import { actPhoto, ChapterCard } from "./chrome/ChapterCard";
 import { BeatsContext, localBeats } from "./scenes/beats";
 import { cleanItems, earlyItems, str } from "./scenes/coerce";
@@ -13,7 +13,7 @@ import { hookFrameType } from "./scenes/Hook";
 import { resolveScene } from "./scenes/registry";
 import { SceneFrame } from "./scenes/SceneFrame";
 import { Cover, COVER_FRAMES } from "./Cover";
-import { Intro, Timeline } from "./types";
+import { Intro, OutroCoverProps, Timeline } from "./types";
 import { backdropCues, dissolveIn, sceneSpan } from "./docu/flow";
 
 const Dissolve: React.FC<{ index: number; children: React.ReactNode }> = ({ index, children }) => {
@@ -32,6 +32,17 @@ const EndFade: React.FC<{ total: number; card: number }> = ({ total, card }) => 
 };
 
 export const INTRO_FADE = 10;
+
+const OutroCover: React.FC<{ cover: OutroCoverProps }> = ({ cover }) => {
+  const opacity = endCardOpacity(useCurrentFrame(), END_CARD);
+  return opacity > 0 ? (
+    <AbsoluteFill style={{ opacity }}>
+      <Freeze frame={COVER_FRAMES - 1}>
+        <Cover {...cover} />
+      </Freeze>
+    </AbsoluteFill>
+  ) : null;
+};
 
 export const introOpacity = (frame: number, length: number, fadeIn: boolean = false): number =>
   Math.min(1, fadeIn ? (frame + 1) / INTRO_FADE : 1, Math.max(0, (length - frame) / INTRO_FADE));
@@ -101,7 +112,11 @@ export const Short: React.FC<Timeline> = (timeline) => {
           {timeline.endCard.sound ? <Audio src={staticFile(timeline.endCard.sound)} /> : null}
           {timeline.endCard.outro ? (
             <Sequence from={timeline.endCard.outro.at} layout="none">
-              <EndCard total={END_CARD} text={timeline.endCard.outro.text} accent={timeline.endCard.outro.accent} watermark={timeline.watermark} photo={timeline.endCard.outro.photo} />
+              {timeline.endCard.outro.cover ? (
+                <OutroCover cover={timeline.endCard.outro.cover} />
+              ) : (
+                <EndCard total={END_CARD} text={timeline.endCard.outro.text} accent={timeline.endCard.outro.accent} watermark={timeline.watermark} />
+              )}
             </Sequence>
           ) : null}
         </Sequence>
