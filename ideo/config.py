@@ -98,7 +98,15 @@ def _load() -> dict:
     illustrations = data.get("illustrations", True)
     if not isinstance(illustrations, bool):
         raise common.IdeoError("config.json : « illustrations » doit être true ou false.")
+    reel = data.get("instagram_max_seconds")
+    if reel is not None and (isinstance(reel, bool) or not isinstance(reel, (int, float)) or not 15 <= reel <= 3600):
+        raise common.IdeoError("config.json : « instagram_max_seconds » doit être un nombre entre 15 et 3600 "
+                               "(durée maximale d'un Reel Instagram, en secondes).")
     return data
+
+
+def instagram_max_seconds() -> float | None:
+    return _load().get("instagram_max_seconds")
 
 
 def illustrations_enabled() -> bool:

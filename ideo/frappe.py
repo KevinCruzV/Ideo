@@ -52,16 +52,24 @@ def series_card(plan: dict, part: dict) -> dict | None:
         "sound": SOUND,
     }
     if part["n"] == max(p["n"] for p in plan["parts"]):
-        card["outro"] = {"text": i18n.t("end_card", plan["lang"]), "accent": i18n.t("end_card_accent", plan["lang"]), "at": card["length"]}
-        card["length"] += OUTRO
+        add_outro(card, i18n.t("end_card", plan["lang"]), i18n.t("end_card_accent", plan["lang"]))
     return card
 
 
-def tail_seconds(plan: dict, part: dict, default: float) -> float:
-    card = series_card(plan, part)
+def add_outro(card: dict, text: str, accent: str) -> dict:
+    card["outro"] = {"text": text, "accent": accent, "at": card["length"]}
+    card["length"] += OUTRO
+    return card
+
+
+def card_tail(card: dict | None, default: float) -> float:
     if card is None:
         return default
     return max(default, (card["length"] + END_FADE) / FPS + MARGIN)
+
+
+def tail_seconds(plan: dict, part: dict, default: float) -> float:
+    return card_tail(series_card(plan, part), default)
 
 
 def _keystroke(rng: np.random.RandomState, space: bool) -> np.ndarray:

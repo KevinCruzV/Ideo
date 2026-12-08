@@ -34,6 +34,10 @@ Clé ElevenLabs : lance `.venv/bin/python -m ideo.cle`, colle la clé (elle ne s
 
 Réglages facultatifs dans `config.json` à la racine (fichier ignoré par git) : `engine` (`elevenlabs`, `kyutai` ou `edge`), `elevenlabs_voice_id`, `elevenlabs_stability`, `elevenlabs_style`, `elevenlabs_speed`, `kyutai_voice`, `voices`, `rate`, `entretien_auto`, `entretien_seuil`.
 
+## Instagram
+
+Quand une vidéo finie dure plus que `instagram_max_seconds` (dans `config.json`, durée maximale d'un Reel, en secondes), le `produce` de la version finale sort aussi deux Reels : `out/instagram-1.mp4` et `out/instagram-2.mp4`, avec leurs couvertures `instagram-cover-1.png` et `instagram-cover-2.png`. La coupe tombe entre deux scènes, après une fin de phrase, au plus près du milieu. La voix, la musique et les images viennent du rendu TikTok : aucun crédit ElevenLabs en plus. La partie 1 finit sur son titre tapé puis « La suite en partie 2 », la partie 2 ouvre sur sa couverture et finit sur « Abonnez-vous ». Les deux portent la signature `@ide_videos`. Pour un job déjà rendu : `python -m ideo instagram <job>`. Sans `instagram_max_seconds`, rien n'est coupé.
+
 ## Le skill se relit, se contrôle et apprend
 
 - Avant le rendu, `check` refuse les erreurs et signale des points à relire (année sans date à l'écran, rythme haché, scène trop chargée) que le modèle corrige en un passage.

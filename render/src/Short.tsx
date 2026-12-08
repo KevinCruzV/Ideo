@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Freeze, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { SegmentAudioContext, SfxWave } from "./chrome/AudioWave";
 import { CLICK_FRAMES, CLICK_VOLUME, ClicksContext } from "./docu/Clicks";
 import { Background } from "./chrome/Background";
@@ -12,7 +12,8 @@ import { cleanItems, earlyItems, str } from "./scenes/coerce";
 import { hookFrameType } from "./scenes/Hook";
 import { resolveScene } from "./scenes/registry";
 import { SceneFrame } from "./scenes/SceneFrame";
-import { Timeline } from "./types";
+import { Cover, COVER_FRAMES } from "./Cover";
+import { Intro, Timeline } from "./types";
 import { backdropCues, dissolveIn, sceneSpan } from "./docu/flow";
 
 const Dissolve: React.FC<{ index: number; children: React.ReactNode }> = ({ index, children }) => {
@@ -28,6 +29,23 @@ export const endFade = (frame: number, total: number, card: number = END_CARD): 
 const EndFade: React.FC<{ total: number; card: number }> = ({ total, card }) => {
   const opacity = endFade(useCurrentFrame(), total, card);
   return opacity > 0 ? <AbsoluteFill style={{ background: "#000", opacity }} /> : null;
+};
+
+export const INTRO_FADE = 10;
+
+export const introOpacity = (frame: number, length: number): number =>
+  Math.min(1, Math.max(0, (length - frame) / INTRO_FADE));
+
+const OpeningCover: React.FC<{ intro: Intro }> = ({ intro }) => {
+  const opacity = introOpacity(useCurrentFrame(), intro.length);
+  const { length, ...cover } = intro;
+  return (
+    <AbsoluteFill style={{ opacity }}>
+      <Freeze frame={COVER_FRAMES - 1}>
+        <Cover {...cover} />
+      </Freeze>
+    </AbsoluteFill>
+  );
 };
 
 export const Short: React.FC<Timeline> = (timeline) => {
@@ -89,6 +107,11 @@ export const Short: React.FC<Timeline> = (timeline) => {
         </Sequence>
       ) : timeline.endCard ? (
         <EndCard total={timeline.durationInFrames} text={timeline.endCard.text} accent={timeline.endCard.accent} watermark={timeline.watermark} />
+      ) : null}
+      {timeline.intro ? (
+        <Sequence durationInFrames={timeline.intro.length} layout="none">
+          <OpeningCover intro={timeline.intro} />
+        </Sequence>
       ) : null}
     </AbsoluteFill>
   );

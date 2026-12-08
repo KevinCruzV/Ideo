@@ -4,12 +4,16 @@ STRINGS = {
         "voices_line": "Voix citées : {names}",
         "end_card": "Abonnez-vous",
         "end_card_accent": "vous",
+        "next_part": "La suite en partie",
+        "next_part_accent": "partie",
     },
     "en": {
         "part_label": "Part",
         "voices_line": "Quoted voices: {names}",
         "end_card": "Follow for more",
         "end_card_accent": "more",
+        "next_part": "Next: part",
+        "next_part_accent": "part",
     },
     "es": {
         "part_label": "Parte",

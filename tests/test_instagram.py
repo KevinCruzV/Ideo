@@ -1,0 +1,229 @@
+import json
+import wave
+
+import numpy as np
+import pytest
+
+from ideo import cli, common, config, frappe, instagram
+
+
+def _names(count: int, outro: bool = False) -> list[str]:
+    names = ["seg_00_hook"] + [f"seg_{i:02d}" for i in range(1, count + 1)]
+    return names + (["seg_99_outro"] if outro else [])
+
+
+def _scenes(count: int, **overrides) -> dict:
+    scenes = {f"seg_{i:02d}": {"type": "image", "say": f"Phrase numéro {i}."} for i in range(1, count + 1)}
+    for name, extra in overrides.items():
+        scenes[name] = {**scenes[name], **extra}
+    return scenes
+
+
+def test_cut_goes_to_the_scene_boundary_nearest_the_middle():
+    starts = [0, 100, 200, 300, 450, 520, 700]
+    names = _names(6)
+    k = instagram.choose_cut(starts, instagram.boundaries(names, _scenes(6)), 900, 0, 0)
+    assert starts[k] == 450
+
+
+def test_cut_balances_the_parts_with_the_end_cards_they_gain():
+    starts = [0, 100, 200, 300, 400, 500, 600]
+    names = _names(6)
+    candidates = instagram.boundaries(names, _scenes(6))
+    assert starts[instagram.choose_cut(starts, candidates, 800, 0, 0)] == 400
+    assert starts[instagram.choose_cut(starts, candidates, 800, 0, 200)] == 500
+
+
+def test_cut_never_leaves_the_hook_alone_nor_separates_the_closing_question():
+    names = _names(2, outro=True)
+    assert instagram.boundaries(names, _scenes(2)) == [2]
+    assert 1 not in instagram.boundaries(_names(5), _scenes(5))
+
+
+def test_cut_never_falls_in_the_middle_of_a_sentence():
+    scenes = _scenes(4, seg_02={"say": "Et pendant ce temps,"}, seg_03={"say": "il signe le contrat :"})
+    assert instagram.boundaries(_names(4), scenes) == [2]
+
+
+def test_sentence_ends_after_closing_quotes_and_ellipsis():
+    assert instagram.ends_sentence("Il a dit « non. »")
+    assert instagram.ends_sentence("Et puis…")
+    assert instagram.ends_sentence("Pourquoi ? ")
+    assert not instagram.ends_sentence("Il a dit « non »,")
+    assert not instagram.ends_sentence("")
+
+
+def test_cut_stays_out_of_a_run_of_tense_scenes():
+    scenes = _scenes(5, seg_02={"tension": True}, seg_03={"tension": True}, seg_04={"tension": True})
+    assert instagram.boundaries(_names(5), scenes) == [2, 5]
+
+
+def test_balanced_cut_gives_the_shortest_longer_part():
+    starts = [0, 100, 395, 600]
+    sizes = {k: max(instagram.lengths(starts, k, 800, 30, 30)) for k in (2, 3)}
+    assert instagram.choose_cut(starts, [2, 3], 800, 30, 30) == min(sizes, key=sizes.get)
+
+
+def test_cut_returns_nothing_without_a_sentence_boundary():
+    assert instagram.choose_cut([0, 100, 400, 500], [], 900, 0, 0) is None
+
+
+def test_slice_shifts_every_frame_and_keeps_the_props():
+    timeline = {
+        "durationInFrames": 400,
+        "segments": [
+            {"kind": "hook", "from": 0, "to": 100, "props": {"text": "a"}, "items": []},
+            {"kind": "scene", "type": "image", "from": 100, "to": 250, "props": {"image": "x.jpg", "frame": "plein"},
+             "items": [{"el": "e", "at": 120}], "beats": [130], "clicks": [140, 160],
+             "audio": {"kind": "quote", "from": 150, "to": 200, "levels": [0.1]}},
+            {"kind": "scene", "type": "quote", "from": 250, "to": 400, "props": {}, "items": []},
+        ],
+        "captions": [
+            {"words": [{"w": "a", "from": 2, "to": 50}], "from": 2, "to": 50},
+            {"words": [{"w": "b", "from": 105, "to": 140}], "from": 105, "to": 140},
+            {"words": [{"w": "c", "from": 260, "to": 300}], "from": 260, "to": 300},
+        ],
+    }
+    second = instagram.slice_timeline(timeline, 100, 400, 330)
+    assert [s["from"] for s in second["segments"]] == [0, 150]
+    assert second["segments"][-1]["to"] == 330
+    moved = second["segments"][0]
+    assert moved["items"] == [{"el": "e", "at": 20}]
+    assert moved["beats"] == [30] and moved["clicks"] == [40, 60]
+    assert (moved["audio"]["from"], moved["audio"]["to"]) == (50, 100)
+    assert moved["props"] == timeline["segments"][1]["props"]
+    assert [g["from"] for g in second["captions"]] == [5, 160]
+    assert second["captions"][0]["words"][0] == {"w": "b", "from": 5, "to": 40}
+    first = instagram.slice_timeline(timeline, 0, 250, 300)
+    assert len(first["segments"]) == 2 and first["segments"][-1]["to"] == 300
+    assert [g["from"] for g in first["captions"]] == [2, 105]
+    assert timeline["segments"][1]["from"] == 100
+
+
+def test_part_one_calls_part_two_and_part_two_ends_like_a_series():
+    plan = {"lang": "fr", "parts": [{"n": 1, "title": "L'affaire Viry-Châtillon", "accent": "Viry", "scenes": [], "hook": "h"}]}
+    series = instagram.series_plan(plan, plan["parts"][0])
+    first, second = instagram.end_card(series, 1), instagram.end_card(series, 2)
+    assert first["part"] == "Partie 1" and second["part"] == "Partie 2"
+    assert first["outro"]["text"] == "La suite en partie 2"
+    assert first["outro"]["accent"] in first["outro"]["text"]
+    assert second["outro"]["text"] == "Abonnez-vous"
+    assert first["sound"] != second["sound"]
+    assert instagram.tail_frames(first) >= first["length"] + frappe.END_FADE
+
+
+def test_audio_of_part_one_fades_after_the_last_word_and_part_two_starts_at_the_cut():
+    samples = np.full(instagram.RATE * 4, 1000.0, dtype=np.float32)
+    head = instagram.first_audio(samples, 60, 1.5, 90)
+    assert len(head) == 3 * instagram.RATE
+    assert head[int(1.4 * instagram.RATE)] == 1000.0
+    assert head[int(1.99 * instagram.RATE)] < 100
+    assert not head[2 * instagram.RATE:].any()
+    tail = instagram.second_audio(samples, 60, 75)
+    assert len(tail) == int(2.5 * instagram.RATE)
+    assert tail[0] == 0.0 and tail[instagram.RATE] == 1000.0
+    assert not tail[2 * instagram.RATE:].any()
+
+
+def test_reel_limit_comes_from_config(tmp_path):
+    root = common._root()
+    (root / "config.json").write_text(json.dumps({"instagram_max_seconds": 90}), encoding="utf-8")
+    assert config.instagram_max_seconds() == 90
+    (root / "config.json").write_text(json.dumps({"instagram_max_seconds": "trois minutes"}), encoding="utf-8")
+    with pytest.raises(common.IdeoError):
+        config.instagram_max_seconds()
+    (root / "config.json").write_text("{}", encoding="utf-8")
+    assert config.instagram_max_seconds() is None
+
+
+def _rendered_job(tmp_path, frames: int) -> tuple:
+    job = tmp_path / "job"
+    part_dir = job / "parts" / "01"
+    part_dir.mkdir(parents=True)
+    (job / "out").mkdir()
+    scenes = [{"type": "image", "say": f"Phrase {i}.", "src": "0:00", "props": {}} for i in range(1, 10)]
+    plan = {"lang": "fr", "parts": [{"n": 1, "title": "Titre", "hook": "Accroche.", "scenes": scenes}]}
+    common.save_json(job / "plan.json", plan)
+    starts = [i * frames // 10 for i in range(10)]
+    segments = [{"kind": "hook", "from": 0, "to": starts[1], "props": {}, "items": []}]
+    segments += [{"kind": "scene", "type": "image", "from": a, "to": b, "props": {}, "items": []}
+                 for a, b in zip(starts[1:], starts[2:] + [frames])]
+    common.save_json(part_dir / "timeline.json", {
+        "fps": 30, "width": 1080, "height": 1920, "durationInFrames": frames, "lang": "fr", "audio": "part.wav",
+        "watermark": common.WATERMARK, "endCard": {"text": "Abonnez-vous", "accent": "vous"},
+        "chapter": {"part": 1, "total": 1, "title": "Titre", "label": "Partie"}, "segments": segments, "captions": []})
+    names = ["seg_00_hook"] + [f"seg_{i:02d}" for i in range(1, 10)]
+    offsets = [{"seg": n, "start": s / 30, "end": s / 30 + 1.0, "clip": None} for n, s in zip(names, starts)]
+    offsets[-1]["end"] = frames / 30
+    common.save_json(part_dir / "offsets.json", offsets)
+    with wave.open(str(part_dir / "part.wav"), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(instagram.RATE)
+        w.writeframes(np.zeros(int(frames / 30 * instagram.RATE), dtype="<i2").tobytes())
+    (job / "out" / "video.mp4").write_bytes(b"")
+    return job, part_dir
+
+
+def test_short_video_is_posted_as_is_and_stale_reels_are_removed(tmp_path):
+    (common._root() / "config.json").write_text(json.dumps({"instagram_max_seconds": 180}), encoding="utf-8")
+    job, _ = _rendered_job(tmp_path, 150 * 30)
+    (job / "out" / "instagram-1.mp4").write_bytes(b"old")
+    made, note = instagram.run(job)
+    assert made == []
+    assert "video.mp4 telle quelle" in note
+    assert not (job / "out" / "instagram-1.mp4").exists()
+
+
+def test_long_video_renders_two_reels_from_the_tiktok_render(tmp_path, monkeypatch):
+    (common._root() / "config.json").write_text(json.dumps({"instagram_max_seconds": 180}), encoding="utf-8")
+    job, part_dir = _rendered_job(tmp_path, 300 * 30)
+    rendered = {}
+
+    def fake_short(timeline, public_dir, out, log):
+        rendered[out.name] = common.load_json(timeline)
+        out.write_bytes(b"mp4")
+        return {}
+
+    def fake_cover(props, public_dir, out, log):
+        out.write_bytes(b"png")
+        return out
+
+    monkeypatch.setattr(instagram.render, "render_short", fake_short)
+    monkeypatch.setattr(instagram.render, "still_cover", fake_cover)
+    made, note = instagram.run(job)
+    assert [p.name for p in made] == ["instagram-1.mp4", "instagram-cover-1.png", "instagram-2.mp4", "instagram-cover-2.png"]
+    first, second = rendered["instagram-1.mp4"], rendered["instagram-2.mp4"]
+    assert first["watermark"] == second["watermark"] == common.WATERMARK_INSTAGRAM
+    assert "intro" not in first and second["intro"]["part"] == 2 and second["intro"]["total"] == 2
+    assert first["endCard"]["outro"]["text"] == "La suite en partie 2"
+    assert second["segments"][0]["from"] == 0
+    assert first["durationInFrames"] <= 180 * 30 and second["durationInFrames"] <= 180 * 30
+    for name in ("instagram-1.wav", "instagram-2.wav", "frappe-instagram-1.wav", "frappe-instagram-2.wav"):
+        assert (part_dir / name).exists()
+    assert "coupée à 2:30 avant la scène 5" in note
+    rendered.clear()
+    instagram.run(job)
+    assert rendered == {}
+
+
+def test_instagram_command_is_known():
+    assert "instagram" in cli.COMMANDS
+    assert cli.parse(["instagram", "abc"])[:2] == ("instagram", "abc")
+
+
+def test_produce_makes_the_reels_only_for_the_final_voice_and_never_fails_on_them(tmp_path, monkeypatch):
+    job = tmp_path / "job"
+    (job / "logs").mkdir(parents=True)
+    monkeypatch.setattr(config, "final_engine", lambda: "elevenlabs")
+    monkeypatch.setattr(instagram, "run", lambda j: ([job / "out" / "instagram-1.mp4"], "Instagram : coupée"))
+    assert cli._instagram_after_produce(job, None) == ([], "Instagram : sortie avec la version finale")
+    assert cli._instagram_after_produce(job, 2) == ([], None)
+    config.mark_final(job)
+    assert cli._instagram_after_produce(job, None) == ([job / "out" / "instagram-1.mp4"], "Instagram : coupée")
+
+    def broken(j):
+        raise common.IdeoError("part.wav est introuvable")
+
+    monkeypatch.setattr(instagram, "run", broken)
+    assert cli._instagram_after_produce(job, None) == ([], "Instagram : non produite (part.wav est introuvable)")

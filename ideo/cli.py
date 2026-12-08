@@ -4,13 +4,13 @@ import sys
 import traceback
 from pathlib import Path
 
-from ideo import archive, boucles, codes, common, cost, eleven, entretien, history, illustration, learn, lexicon, music, openverse, photo, pipeline, plan_check, qc, retours, review, rythme, setup_voix, suivi
+from ideo import archive, boucles, codes, common, cost, eleven, entretien, history, illustration, instagram, learn, lexicon, music, openverse, photo, pipeline, plan_check, qc, retours, review, rythme, setup_voix, suivi
 
 USAGE = ("usage : python -m ideo prepare <url> | cost <job> | check <job> [--sans-relecture] | produce <job> [--part N] [--payer] "
          "| qc <job> | status <job> | deepen <job> | learn \"<leçon>\" | learn --bug \"<constat>\" [job] | learn --prononciation \"mot=graphie\" [--lang fr] "
          "| photo <job> \"<nom de la personne>\" | image <job> \"<recherche en anglais>\" [\"<autre recherche>\" ...] | archive <job> \"<m:ss> <étiquette>\" [\"<m:ss> <autre étiquette>\" ...] | photo-manuel <job> \"<nom>\" <fichier> \"<source>\" | musique <job> <choix> | musique <job> --dernier | musique --liste | musique-lien \"<type>\" | voix-liste | voix-test [\"phrase\"] | setup-voix | setup-images | finale <job> | entretien [--fait \"<résumé>\" | --echec \"<raison>\"] "
-         "| rythme <job ou fichier vidéo> [--seuil 0.3] | suivi <job>")
-COMMANDS = ("prepare", "cost", "check", "produce", "qc", "status", "deepen", "learn", "entretien", "photo", "image", "archive", "photo-manuel", "setup-voix", "setup-images", "musique", "voix-liste", "voix-test", "musique-lien", "finale", "rythme", "suivi")
+         "| rythme <job ou fichier vidéo> [--seuil 0.3] | suivi <job> | instagram <job>")
+COMMANDS = ("prepare", "cost", "check", "produce", "qc", "status", "deepen", "learn", "entretien", "photo", "image", "archive", "photo-manuel", "setup-voix", "setup-images", "musique", "voix-liste", "voix-test", "musique-lien", "finale", "rythme", "suivi", "instagram")
 
 
 class UsageError(Exception):
@@ -224,7 +224,13 @@ def run(cmd: str, arg: str, part: int | None, opts: dict | None = None) -> tuple
         version = _safely(pipeline.freshness, job, part)
         counts = pipeline.ILLUSTRATIONS
         made = [f"Illustrations : {counts['generated']} générées, {counts['cached']} en cache, {counts['failed']} ratées"] if sum(counts.values()) else []
-        return [f"OK produce : {_paths(outputs)} ; {' ; '.join(made + ([version] if version else []) + _after_produce(job, part))}"], 0
+        made_ig, ig_note = _instagram_after_produce(job, part)
+        notes = made + ([version] if version else []) + ([ig_note] if ig_note else []) + _after_produce(job, part)
+        return [f"OK produce : {_paths(outputs + made_ig)} ; {' ; '.join(notes)}"], 0
+    if cmd == "instagram":
+        with suivi.etape(job, "instagram"):
+            made_ig, ig_note = instagram.run(job)
+        return [f"OK instagram : {_paths(made_ig) + ' ; ' if made_ig else ''}{ig_note}"], 0
     if cmd == "qc":
         alerts = qc.run(job)
         return [f"OK qc : {qc.summary(job, alerts)}"] + [f"ALERTE : {a}" for a in alerts], 0
@@ -347,6 +353,20 @@ def _voice_notes(job: Path, part: int | None) -> list[str]:
         if info.get("missing") and "Musique : aucun morceau trouvé" not in notes:
             notes.append("Musique : aucun morceau trouvé")
     return notes
+
+
+def _instagram_after_produce(job: Path, part: int | None) -> tuple[list[Path], str | None]:
+    from ideo import config
+
+    if part is not None:
+        return [], None
+    if not config.is_final(job) and config.final_engine() != config.draft_engine():
+        return [], "Instagram : sortie avec la version finale"
+    try:
+        with suivi.etape(job, "instagram"):
+            return instagram.run(job)
+    except Exception as err:
+        return [], f"Instagram : non produite ({err})"
 
 
 def _after_produce(job: Path, part: int | None) -> list[str]:
