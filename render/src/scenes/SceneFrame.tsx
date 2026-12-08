@@ -91,7 +91,7 @@ export const SceneFrame: React.FC<{ props: Record<string, unknown>; type?: strin
   const bleed = frameScale(type) === 1;
   const kicker = opensAct || sourceInside(type, props) ? "" : stripAct(str(props.kicker));
   const source = sourceInside(type, props) ? "" : str(props.source).slice(0, 40);
-  const dated = bleed && kicker !== "" && bigDate(kicker);
+  const dated = kicker !== "" && bigDate(kicker);
   return (
     <div style={{ position: "absolute", inset: 0 }}>
       {showsBackdrop(type) ? <Backdrop cue={cue} from={from} /> : null}
@@ -104,18 +104,13 @@ export const SceneFrame: React.FC<{ props: Record<string, unknown>; type?: strin
         }}
       >
         {children}
-        {kicker && !bleed ? (
-          <Stage>
-            <Kicker text={kicker} center={centersText(type)} />
-          </Stage>
-        ) : null}
         {source && !bleed ? (
           <Stage>
             <Source text={source} bleed={false} center={centersText(type)} />
           </Stage>
         ) : null}
       </div>
-      {kicker && bleed && !dated ? (
+      {kicker && !dated ? (
         <div style={{ position: "absolute", inset: 0, transform: `translateY(${BLEED_KICKER_SHIFT}px)` }}>
           <Stage>
             <Kicker text={kicker} left={layout.safeLeft} />
