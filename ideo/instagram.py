@@ -10,6 +10,10 @@ from ideo import assemble, common, config, frappe, i18n, render
 FPS = render.FPS
 RATE = assemble.RATE
 INTRO = 40
+INTRO_FADE = 10
+RECAP_HOOK_MAX = 6.0
+HOOK_PAD = 12
+RECAP_SCENE_MAX = 8.0
 ENDINGS = ".!?…"
 CLOSERS = "»”\"’)   "
 OUTRO_SEG = "seg_99_outro"
@@ -37,14 +41,24 @@ def boundaries(names: list[str], scenes: dict) -> list[int]:
     return found
 
 
-def lengths(starts: list[int], k: int, content_end: int, first_extra: int, second_extra: int) -> tuple[int, int]:
-    return starts[k] + first_extra, content_end - starts[k] + second_extra
+def recap_length(starts: list[int], k: int, hook: int) -> int:
+    return hook + starts[k] - starts[k - 1] if hook else 0
 
 
-def choose_cut(starts: list[int], candidates: list[int], content_end: int, first_extra: int, second_extra: int) -> int | None:
+def short_recaps(starts: list[int], candidates: list[int]) -> list[int]:
+    short = [k for k in candidates if starts[k] - starts[k - 1] <= RECAP_SCENE_MAX * FPS]
+    return short or candidates
+
+
+def lengths(starts: list[int], k: int, content_end: int, first_extra: int, second_extra: int, hook: int = 0) -> tuple[int, int]:
+    return starts[k] + first_extra, recap_length(starts, k, hook) + content_end - starts[k] + second_extra
+
+
+def choose_cut(starts: list[int], candidates: list[int], content_end: int, first_extra: int, second_extra: int,
+               hook: int = 0) -> int | None:
     if not candidates:
         return None
-    sizes = {k: lengths(starts, k, content_end, first_extra, second_extra) for k in candidates}
+    sizes = {k: lengths(starts, k, content_end, first_extra, second_extra, hook) for k in candidates}
     return min(candidates, key=lambda k: (abs(sizes[k][0] - sizes[k][1]), k))
 
 
@@ -64,6 +78,58 @@ def shift_segment(segment: dict, offset: int) -> dict:
 def shift_caption(group: dict, offset: int) -> dict:
     words = [{**w, "from": w["from"] - offset, "to": w["to"] - offset} for w in group["words"]]
     return {**group, "words": words, "from": group["from"] - offset, "to": group["to"] - offset}
+
+
+def trim_segment(segment: dict, stop: int) -> dict:
+    out = {**segment, "to": min(segment["to"], stop)}
+    if segment.get("items"):
+        out["items"] = [item for item in segment["items"] if item["at"] < stop]
+    for key in ("beats", "clicks"):
+        if segment.get(key):
+            out[key] = [v for v in segment[key] if v < stop]
+    audio = segment.get("audio")
+    if isinstance(audio, dict):
+        if audio["from"] >= stop:
+            out.pop("audio")
+        else:
+            out["audio"] = {**audio, "to": min(audio["to"], stop)}
+    return out
+
+
+def trim_caption(group: dict, stop: int) -> dict | None:
+    words = [w for w in group["words"] if w["from"] < stop]
+    if not words:
+        return None
+    words[-1] = {**words[-1], "to": min(words[-1]["to"], stop)}
+    return {**group, "words": words, "to": min(group["to"], stop)}
+
+
+def recap_hook(timeline: dict) -> tuple[int, int]:
+    end = timeline["segments"][1]["from"]
+    words = [w for g in timeline["captions"] if g["from"] < end for w in g["words"] if w["from"] < end]
+    voice = words[-1]["to"] if words else end
+    if end <= RECAP_HOOK_MAX * FPS:
+        return end, voice
+    for word in words[:-1]:
+        if ends_sentence(word["w"]):
+            return min(end, word["to"] + HOOK_PAD), word["to"]
+    return end, voice
+
+
+def part_two_timeline(timeline: dict, hook: int, previous: int, cut: int, frames: int) -> dict:
+    segments, captions = timeline["segments"], timeline["captions"]
+    start = hook + cut - previous + INTRO
+    opening = trim_segment(segments[0], hook)
+    before = next(s for s in segments if s["from"] == previous)
+    before = {**shift_segment(before, previous - hook), "to": start}
+    rest = [shift_segment(s, cut - start) for s in segments if s["from"] >= cut]
+    if not rest:
+        raise common.IdeoError("aucune scène après la coupe.")
+    rest[-1]["to"] = frames
+    kept = [c for c in (trim_caption(g, hook) for g in captions if g["from"] < hook) if c]
+    kept += [shift_caption(g, previous - hook) for g in captions if previous <= g["from"] < cut]
+    kept += [shift_caption(g, cut - start) for g in captions if g["from"] >= cut]
+    return {**timeline, "durationInFrames": frames, "segments": [opening, before] + rest, "captions": kept}
 
 
 def slice_timeline(timeline: dict, start: int, stop: int, frames: int) -> dict:
@@ -120,13 +186,24 @@ def _fit(samples: np.ndarray, frames: int) -> np.ndarray:
     return np.concatenate([samples, np.zeros(size - len(samples), dtype=np.float32)])
 
 
-def first_audio(samples: np.ndarray, cut: int, voice_end: float, frames: int) -> np.ndarray:
-    stop = int(round(cut / FPS * RATE))
-    head = samples[:stop].copy()
-    fade_from = min(int(round(voice_end * RATE)), stop - int(MIN_FADE * RATE))
+def _sample(frame: int) -> int:
+    return int(round(frame / FPS * RATE))
+
+
+def clip_audio(samples: np.ndarray, start: int, stop: int, voice_end: float, fade_in: bool) -> np.ndarray:
+    first = _sample(start)
+    piece = _fit(samples[first:_sample(stop)].copy(), stop - start)
+    if fade_in:
+        ramp = min(len(piece), int(FADE_IN * RATE))
+        piece[:ramp] *= np.linspace(0.0, 1.0, ramp, dtype=np.float32)
+    fade_from = min(int(round(voice_end * RATE)) - first, len(piece) - int(MIN_FADE * RATE))
     fade_from = max(0, fade_from)
-    head[fade_from:] *= np.linspace(1.0, 0.0, len(head) - fade_from, dtype=np.float32)
-    return _fit(head, frames)
+    piece[fade_from:] *= np.linspace(1.0, 0.0, len(piece) - fade_from, dtype=np.float32)
+    return piece
+
+
+def first_audio(samples: np.ndarray, cut: int, voice_end: float, frames: int) -> np.ndarray:
+    return _fit(clip_audio(samples, 0, cut, voice_end, False), frames)
 
 
 def second_audio(samples: np.ndarray, cut: int, frames: int) -> np.ndarray:
@@ -134,6 +211,17 @@ def second_audio(samples: np.ndarray, cut: int, frames: int) -> np.ndarray:
     ramp = min(len(tail), int(FADE_IN * RATE))
     tail[:ramp] *= np.linspace(0.0, 1.0, ramp, dtype=np.float32)
     return _fit(tail, frames)
+
+
+def part_two_audio(samples: np.ndarray, cut: dict) -> np.ndarray:
+    hook, previous, at = cut["hook"], cut["previous"], cut["cut"]
+    pieces = [
+        clip_audio(samples, 0, hook, cut["hook_voice"] / FPS, False),
+        clip_audio(samples, previous, at, cut["voice_end"], True),
+        np.zeros(_sample(INTRO), dtype=np.float32),
+    ]
+    rest = cut["frames"][1] - (hook + at - previous + INTRO)
+    return np.concatenate(pieces + [second_audio(samples, at, rest)])
 
 
 def outputs(job: Path) -> list[Path]:
@@ -183,16 +271,17 @@ def plan_cut(job: Path) -> dict | None:
     content_end = _frame(offsets[-1]["end"] - frappe.tail_seconds(plan, part, assemble.TAIL))
     series = series_plan(plan, part)
     cards = [end_card(series, n) for n in range(1, COUNT + 1)]
-    extras = [tail_frames(card) for card in cards]
-    candidates = boundaries(names, scenes)
-    k = choose_cut(starts, candidates, content_end, extras[0], extras[1])
+    extras = [tail_frames(cards[0]), tail_frames(cards[1]) + INTRO]
+    hook, hook_voice = recap_hook(timeline)
+    candidates = short_recaps(starts, boundaries(names, scenes))
+    k = choose_cut(starts, candidates, content_end, extras[0], extras[1], hook)
     if k is None:
         raise common.IdeoError("aucune fin de phrase entre deux scènes où couper la vidéo.")
-    cut = starts[k]
-    frames = [cut + extras[0], content_end - cut + extras[1]]
+    frames = list(lengths(starts, k, content_end, extras[0], extras[1], hook))
     return {"plan": plan, "part": part, "part_dir": part_dir, "timeline": timeline, "series": series,
-            "cards": cards, "cut": cut, "scene": k, "frames": frames, "limit": limit,
-            "voice_end": _voice_end(offsets[k - 1])}
+            "cards": cards, "cut": starts[k], "previous": starts[k - 1], "scene": k, "frames": frames, "limit": limit,
+            "voice_end": _voice_end(offsets[k - 1]), "hook": hook, "hook_voice": hook_voice,
+            "recap": recap_length(starts, k, hook)}
 
 
 def build(job: Path, cut: dict) -> list[dict]:
@@ -202,7 +291,10 @@ def build(job: Path, cut: dict) -> list[dict]:
     pieces = []
     bounds = [(0, cut["cut"]), (cut["cut"], timeline["durationInFrames"])]
     for n, ((start, stop), card, frames, cover) in enumerate(zip(bounds, cut["cards"], cut["frames"], covers), start=1):
-        sliced = slice_timeline(timeline, start, stop, frames)
+        if n == 1:
+            sliced = slice_timeline(timeline, start, stop, frames)
+        else:
+            sliced = part_two_timeline(timeline, cut["hook"], cut["previous"], cut["cut"], frames)
         sliced.update({
             "audio": f"instagram-{n}.wav",
             "watermark": common.WATERMARK_INSTAGRAM,
@@ -210,7 +302,7 @@ def build(job: Path, cut: dict) -> list[dict]:
             "chapter": {**timeline["chapter"], "part": n, "total": COUNT, "label": i18n.t("part_label", lang)},
         })
         if n > 1:
-            sliced["intro"] = {**cover, "length": INTRO}
+            sliced["intro"] = {**cover, "from": cut["recap"], "length": INTRO + INTRO_FADE}
         pieces.append({"n": n, "timeline": sliced, "cover": cover})
     return pieces
 
@@ -240,7 +332,7 @@ def run(job: Path) -> tuple[list[Path], str]:
     part_dir = cut["part_dir"]
     samples = _read_wav(part_dir / "part.wav")
     audios = [first_audio(samples, cut["cut"], cut["voice_end"], cut["frames"][0]),
-              second_audio(samples, cut["cut"], cut["frames"][1])]
+              part_two_audio(samples, cut)]
     out_dir = job / "out"
     sources = [part_dir / "part.wav", part_dir / "timeline.json"]
     made = []
@@ -266,7 +358,7 @@ def run(job: Path) -> tuple[list[Path], str]:
         made += [mp4, cover_png]
     seconds = [f / FPS for f in cut["frames"]]
     note = (f"Instagram : coupée à {_stamp(cut['cut'] / FPS)} avant la scène {cut['scene']}, "
-            f"partie 1 {seconds[0]:.0f} s, partie 2 {seconds[1]:.0f} s")
+            f"partie 1 {seconds[0]:.0f} s, partie 2 {seconds[1]:.0f} s dont {cut['recap'] / FPS:.0f} s de rappel")
     over = [str(n) for n, s in enumerate(seconds, start=1) if s > cut["limit"]]
     if over:
         note += f", ATTENTION partie {' et '.join(over)} au-delà de {cut['limit']:g} s"

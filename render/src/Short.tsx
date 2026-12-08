@@ -33,12 +33,12 @@ const EndFade: React.FC<{ total: number; card: number }> = ({ total, card }) => 
 
 export const INTRO_FADE = 10;
 
-export const introOpacity = (frame: number, length: number): number =>
-  Math.min(1, Math.max(0, (length - frame) / INTRO_FADE));
+export const introOpacity = (frame: number, length: number, fadeIn: boolean = false): number =>
+  Math.min(1, fadeIn ? (frame + 1) / INTRO_FADE : 1, Math.max(0, (length - frame) / INTRO_FADE));
 
 const OpeningCover: React.FC<{ intro: Intro }> = ({ intro }) => {
-  const opacity = introOpacity(useCurrentFrame(), intro.length);
-  const { length, ...cover } = intro;
+  const opacity = introOpacity(useCurrentFrame(), intro.length, (intro.from ?? 0) > 0);
+  const { length, from, ...cover } = intro;
   return (
     <AbsoluteFill style={{ opacity }}>
       <Freeze frame={COVER_FRAMES - 1}>
@@ -109,7 +109,7 @@ export const Short: React.FC<Timeline> = (timeline) => {
         <EndCard total={timeline.durationInFrames} text={timeline.endCard.text} accent={timeline.endCard.accent} watermark={timeline.watermark} />
       ) : null}
       {timeline.intro ? (
-        <Sequence durationInFrames={timeline.intro.length} layout="none">
+        <Sequence from={timeline.intro.from ?? 0} durationInFrames={timeline.intro.length} layout="none">
           <OpeningCover intro={timeline.intro} />
         </Sequence>
       ) : null}
