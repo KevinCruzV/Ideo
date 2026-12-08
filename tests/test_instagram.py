@@ -141,18 +141,19 @@ def _rendered_job(tmp_path, frames: int) -> tuple:
     part_dir = job / "parts" / "01"
     part_dir.mkdir(parents=True)
     (job / "out").mkdir()
-    scenes = [{"type": "image", "say": f"Phrase {i}.", "src": "0:00", "props": {}} for i in range(1, 10)]
+    scenes = [{"type": "image", "say": f"Phrase {i}.", "src": "0:00", "props": {}} for i in range(1, 20)]
     plan = {"lang": "fr", "parts": [{"n": 1, "title": "Titre", "hook": "Accroche.", "scenes": scenes}]}
     common.save_json(job / "plan.json", plan)
-    starts = [i * frames // 10 for i in range(10)]
+    starts = [0] + [120 + i * (frames - 120) // 19 for i in range(19)]
     segments = [{"kind": "hook", "from": 0, "to": starts[1], "props": {}, "items": []}]
     segments += [{"kind": "scene", "type": "image", "from": a, "to": b, "props": {}, "items": []}
                  for a, b in zip(starts[1:], starts[2:] + [frames])]
     common.save_json(part_dir / "timeline.json", {
         "fps": 30, "width": 1080, "height": 1920, "durationInFrames": frames, "lang": "fr", "audio": "part.wav",
         "watermark": common.WATERMARK, "endCard": {"text": "Abonnez-vous", "accent": "vous"},
-        "chapter": {"part": 1, "total": 1, "title": "Titre", "label": "Partie"}, "segments": segments, "captions": []})
-    names = ["seg_00_hook"] + [f"seg_{i:02d}" for i in range(1, 10)]
+        "chapter": {"part": 1, "total": 1, "title": "Titre", "label": "Partie"}, "segments": segments,
+        "captions": [{"words": [{"w": "Accroche.", "from": 2, "to": 100}], "from": 2, "to": 100}]})
+    names = ["seg_00_hook"] + [f"seg_{i:02d}" for i in range(1, 20)]
     offsets = [{"seg": n, "start": s / 30, "end": s / 30 + 1.0, "clip": None} for n, s in zip(names, starts)]
     offsets[-1]["end"] = frames / 30
     common.save_json(part_dir / "offsets.json", offsets)
@@ -197,11 +198,14 @@ def test_long_video_renders_two_reels_from_the_tiktok_render(tmp_path, monkeypat
     assert first["watermark"] == second["watermark"] == common.WATERMARK_INSTAGRAM
     assert "intro" not in first and second["intro"]["part"] == 2 and second["intro"]["total"] == 2
     assert first["endCard"]["outro"]["text"] == "La suite en partie 2"
-    assert second["segments"][0]["from"] == 0
+    assert second["segments"][0]["from"] == 0 and second["segments"][0]["kind"] == "hook"
+    assert second["segments"][1]["from"] == 120
+    recap = second["intro"]["from"]
+    assert second["segments"][2]["from"] == recap + instagram.INTRO
     assert first["durationInFrames"] <= 180 * 30 and second["durationInFrames"] <= 180 * 30
     for name in ("instagram-1.wav", "instagram-2.wav", "frappe-instagram-1.wav", "frappe-instagram-2.wav"):
         assert (part_dir / name).exists()
-    assert "coupée à 2:30 avant la scène 5" in note
+    assert "partie 2" in note and "de rappel" in note
     rendered.clear()
     instagram.run(job)
     assert rendered == {}
@@ -227,3 +231,77 @@ def test_produce_makes_the_reels_only_for_the_final_voice_and_never_fails_on_the
 
     monkeypatch.setattr(instagram, "run", broken)
     assert cli._instagram_after_produce(job, None) == ([], "Instagram : non produite (part.wav est introuvable)")
+
+
+def _recap_timeline() -> dict:
+    return {
+        "durationInFrames": 1000,
+        "segments": [
+            {"kind": "hook", "from": 0, "to": 120, "props": {"title": "T"}, "items": [], "clicks": [0, 7, 110]},
+            {"kind": "scene", "type": "image", "from": 120, "to": 400, "props": {}, "items": []},
+            {"kind": "scene", "type": "quote", "from": 400, "to": 600, "props": {"text": "q"}, "items": [{"el": "a", "at": 410}],
+             "clicks": [420]},
+            {"kind": "scene", "type": "image", "from": 600, "to": 1000, "props": {}, "items": []},
+        ],
+        "captions": [
+            {"words": [{"w": "Accroche.", "from": 2, "to": 90}], "from": 2, "to": 90},
+            {"words": [{"w": "Avant.", "from": 405, "to": 560}], "from": 405, "to": 560},
+            {"words": [{"w": "Après.", "from": 605, "to": 700}], "from": 605, "to": 700},
+        ],
+    }
+
+
+def test_part_two_opens_on_the_hook_then_the_last_sentence_before_the_cut_then_the_cover():
+    timeline = _recap_timeline()
+    out = instagram.part_two_timeline(timeline, 120, 400, 600, 700)
+    hook, before, after = out["segments"]
+    assert (hook["kind"], hook["from"], hook["to"]) == ("hook", 0, 120)
+    assert (before["type"], before["from"]) == ("quote", 120)
+    assert before["items"] == [{"el": "a", "at": 130}] and before["clicks"] == [140]
+    start = 120 + 200 + instagram.INTRO
+    assert before["to"] == start
+    assert (after["from"], after["to"]) == (start, 700)
+    assert [g["from"] for g in out["captions"]] == [2, 125, start + 5]
+    assert out["durationInFrames"] == 700
+    assert timeline["segments"][2]["from"] == 400
+
+
+def test_recap_keeps_a_short_hook_whole_and_only_the_first_sentence_of_a_long_one():
+    timeline = _recap_timeline()
+    assert instagram.recap_hook(timeline) == (120, 90)
+    timeline["segments"][0]["to"] = timeline["segments"][1]["from"] = 300
+    timeline["captions"][0] = {"words": [{"w": "Un.", "from": 2, "to": 60}, {"w": "Deux", "from": 70, "to": 150},
+                                          {"w": "trois.", "from": 150, "to": 280}], "from": 2, "to": 280}
+    hook, voice = instagram.recap_hook(timeline)
+    assert voice == 60 and hook == 60 + instagram.HOOK_PAD
+    trimmed = instagram.part_two_timeline(timeline, hook, 400, 600, 900)
+    assert trimmed["segments"][0]["to"] == hook and trimmed["segments"][0]["clicks"] == [0, 7]
+    assert [w["w"] for w in trimmed["captions"][0]["words"]] == ["Un.", "Deux"]
+    assert trimmed["captions"][0]["to"] <= hook
+
+
+def test_cut_counts_the_recap_in_the_length_of_part_two():
+    starts = [0, 100, 200, 300, 400, 500, 600]
+    candidates = [2, 3, 4, 5]
+    assert instagram.lengths(starts, 4, 800, 0, 0, 50) == (400, 50 + 100 + 400)
+    assert instagram.choose_cut(starts, candidates, 800, 0, 0) == 4
+    assert instagram.choose_cut(starts, candidates, 800, 0, 0, 120) == 5
+
+
+def test_part_two_audio_lines_up_with_its_timeline():
+    samples = np.full(instagram.RATE * 40, 1000.0, dtype=np.float32)
+    cut = {"hook": 120, "hook_voice": 90, "previous": 400, "cut": 600, "voice_end": 19.0, "frames": [0, 900]}
+    audio = instagram.part_two_audio(samples, cut)
+    assert len(audio) == 900 * instagram.RATE // 30
+    second = lambda f: int(f / 30 * instagram.RATE)
+    assert audio[second(60)] == 1000.0 and audio[second(119)] < 100
+    assert audio[second(121)] == 1000.0
+    silence = audio[second(320):second(320 + instagram.INTRO)]
+    assert not silence.any()
+    assert audio[second(320 + instagram.INTRO + 15)] == 1000.0
+
+
+def test_recap_prefers_a_short_scene_before_the_cut():
+    starts = [0, 100, 200, 300, 700, 800]
+    assert instagram.short_recaps(starts, [2, 3, 4, 5]) == [2, 3, 5]
+    assert instagram.short_recaps([0, 100, 600, 1200], [2, 3]) == [2, 3]
