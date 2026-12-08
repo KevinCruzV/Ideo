@@ -4,7 +4,7 @@ STRINGS = {
         "voices_line": "Voix citées : {names}",
         "end_card": "Abonnez-vous",
         "end_card_accent": "vous",
-        "next_part": "La suite en partie",
+        "next_part": "Suite dans la partie",
         "next_part_accent": "partie",
     },
     "en": {
