@@ -9,8 +9,6 @@ from ideo import assemble, common, config, frappe, i18n, render
 
 FPS = render.FPS
 RATE = assemble.RATE
-INTRO = 40
-INTRO_FADE = 10
 RECAP_HOOK_MAX = 6.0
 HOOK_PAD = 12
 RECAP_SCENE_MAX = 8.0
@@ -118,7 +116,7 @@ def recap_hook(timeline: dict) -> tuple[int, int]:
 
 def part_two_timeline(timeline: dict, hook: int, previous: int, cut: int, frames: int) -> dict:
     segments, captions = timeline["segments"], timeline["captions"]
-    start = hook + cut - previous + INTRO
+    start = hook + cut - previous
     opening = trim_segment(segments[0], hook)
     before = next(s for s in segments if s["from"] == previous)
     before = {**shift_segment(before, previous - hook), "to": start}
@@ -212,9 +210,8 @@ def part_two_audio(samples: np.ndarray, cut: dict) -> np.ndarray:
     pieces = [
         clip_audio(samples, 0, hook, cut["hook_voice"] / FPS, False),
         clip_audio(samples, previous, at, cut["voice_end"], True),
-        np.zeros(_sample(INTRO), dtype=np.float32),
     ]
-    rest = cut["frames"][1] - (hook + at - previous + INTRO)
+    rest = cut["frames"][1] - (hook + at - previous)
     return np.concatenate(pieces + [second_audio(samples, at, rest)])
 
 
@@ -264,7 +261,7 @@ def plan_cut(job: Path) -> dict | None:
     starts = [s["from"] for s in timeline["segments"]]
     content_end = _frame(offsets[-1]["end"] - frappe.tail_seconds(plan, part, assemble.TAIL))
     series = series_plan(plan, part)
-    extras = [TAIL_FRAMES, TAIL_FRAMES + INTRO]
+    extras = [TAIL_FRAMES, TAIL_FRAMES]
     hook, hook_voice = recap_hook(timeline)
     candidates = short_recaps(starts, boundaries(names, scenes))
     k = choose_cut(starts, candidates, content_end, extras[0], extras[1], hook)
@@ -294,8 +291,6 @@ def build(job: Path, cut: dict) -> list[dict]:
             "endCard": end_card(lang),
             "chapter": {**timeline["chapter"], "part": n, "total": COUNT, "label": i18n.t("part_label", lang)},
         })
-        if n > 1:
-            sliced["intro"] = {**cover, "from": cut["recap"], "length": INTRO + INTRO_FADE}
         pieces.append({"n": n, "timeline": sliced, "cover": cover})
     return pieces
 
