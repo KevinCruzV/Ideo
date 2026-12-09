@@ -100,9 +100,7 @@ def test_slice_shifts_every_frame_and_keeps_the_props():
     assert timeline["segments"][1]["from"] == 100
 
 
-def test_both_reels_end_on_the_plain_follow_card():
-    card = instagram.end_card("fr")
-    assert card == {"text": "Abonnez-vous", "accent": "vous"}
+def test_reels_keep_the_plain_tail():
     assert instagram.TAIL_FRAMES == round(instagram.assemble.TAIL * instagram.FPS)
 
 
@@ -191,14 +189,14 @@ def test_long_video_renders_two_reels_from_the_tiktok_render(tmp_path, monkeypat
     first, second = rendered["instagram-1.mp4"], rendered["instagram-2.mp4"]
     assert first["watermark"] == second["watermark"] == common.WATERMARK_INSTAGRAM
     assert "intro" not in first and "intro" not in second
-    assert first["endCard"] == second["endCard"] == {"text": "Abonnez-vous", "accent": "vous"}
+    assert first["endCard"] == {"text": "Abonnez-vous", "accent": "vous", "next": {"text": "Suite partie 2", "accent": "partie 2"}}
+    assert second["endCard"] == {"text": "Abonnez-vous", "accent": "vous"}
     assert second["segments"][0]["from"] == 0 and second["segments"][0]["kind"] == "hook"
     assert second["segments"][1]["from"] == 120
     assert second["segments"][2]["from"] == second["segments"][1]["to"]
     assert first["durationInFrames"] <= 180 * 30 and second["durationInFrames"] <= 180 * 30
     for name in ("instagram-1.wav", "instagram-2.wav"):
         assert (part_dir / name).exists()
-    assert not list(part_dir.glob("frappe-instagram-*.wav"))
     assert "partie 2" in note and "de rappel" in note
     rendered.clear()
     instagram.run(job)

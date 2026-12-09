@@ -43,3 +43,11 @@ def test_voices_line_in_every_voiced_language():
     for lang in voice.EDGE_VOICES:
         assert i18n.t("voices_line", lang, names="Zed").count("Zed") == 1
         assert lang == "en" or i18n.t("voices_line", lang, names="Zed") != i18n.t("voices_line", "en", names="Zed")
+
+
+def test_end_card_announces_the_next_part_then_asks_to_subscribe():
+    assert i18n.end_card("fr") == {"text": "Abonnez-vous", "accent": "vous"}
+    assert i18n.end_card("fr", 1, 3)["next"] == {"text": "Suite partie 2", "accent": "partie 2"}
+    assert i18n.end_card("fr", 2, 3)["next"]["text"] == "Suite partie 3"
+    assert "next" not in i18n.end_card("fr", 3, 3)
+    assert i18n.end_card("en", 1, 2)["next"]["text"] == "Next: part 2"

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ideo import assemble, common, config, frappe, i18n, render
+from ideo import assemble, common, config, i18n, render
 
 FPS = render.FPS
 RATE = assemble.RATE
@@ -144,10 +144,6 @@ def series_plan(plan: dict, part: dict) -> dict:
     return {**plan, "parts": [{**base, "n": n} for n in range(1, COUNT + 1)]}
 
 
-def end_card(lang: str) -> dict:
-    return {"text": i18n.t("end_card", lang), "accent": i18n.t("end_card_accent", lang)}
-
-
 TAIL_FRAMES = math.ceil(round(assemble.TAIL * FPS, 6))
 
 
@@ -259,7 +255,7 @@ def plan_cut(job: Path) -> dict | None:
         raise common.IdeoError("timeline.json ne correspond plus à offsets.json : relance produce.")
     scenes = {f"seg_{i:02d}": scene for i, scene in enumerate(part["scenes"], start=1)}
     starts = [s["from"] for s in timeline["segments"]]
-    content_end = _frame(offsets[-1]["end"] - frappe.tail_seconds(plan, part, assemble.TAIL))
+    content_end = _frame(offsets[-1]["end"] - assemble.TAIL)
     series = series_plan(plan, part)
     extras = [TAIL_FRAMES, TAIL_FRAMES]
     hook, hook_voice = recap_hook(timeline)
@@ -288,7 +284,7 @@ def build(job: Path, cut: dict) -> list[dict]:
         sliced.update({
             "audio": f"instagram-{n}.wav",
             "watermark": common.WATERMARK_INSTAGRAM,
-            "endCard": end_card(lang),
+            "endCard": i18n.end_card(lang, n, COUNT),
             "chapter": {**timeline["chapter"], "part": n, "total": COUNT, "label": i18n.t("part_label", lang)},
         })
         pieces.append({"n": n, "timeline": sliced, "cover": cover})
