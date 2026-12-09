@@ -190,12 +190,11 @@ def test_long_video_renders_two_reels_from_the_tiktok_render(tmp_path, monkeypat
     assert [p.name for p in made] == ["instagram-1.mp4", "instagram-cover-1.png", "instagram-2.mp4", "instagram-cover-2.png"]
     first, second = rendered["instagram-1.mp4"], rendered["instagram-2.mp4"]
     assert first["watermark"] == second["watermark"] == common.WATERMARK_INSTAGRAM
-    assert "intro" not in first and second["intro"]["part"] == 2 and second["intro"]["total"] == 2
+    assert "intro" not in first and "intro" not in second
     assert first["endCard"] == second["endCard"] == {"text": "Abonnez-vous", "accent": "vous"}
     assert second["segments"][0]["from"] == 0 and second["segments"][0]["kind"] == "hook"
     assert second["segments"][1]["from"] == 120
-    recap = second["intro"]["from"]
-    assert second["segments"][2]["from"] == recap + instagram.INTRO
+    assert second["segments"][2]["from"] == second["segments"][1]["to"]
     assert first["durationInFrames"] <= 180 * 30 and second["durationInFrames"] <= 180 * 30
     for name in ("instagram-1.wav", "instagram-2.wav"):
         assert (part_dir / name).exists()
@@ -246,14 +245,14 @@ def _recap_timeline() -> dict:
     }
 
 
-def test_part_two_opens_on_the_hook_then_the_last_sentence_before_the_cut_then_the_cover():
+def test_part_two_opens_on_the_hook_then_the_last_sentence_before_the_cut_then_goes_on():
     timeline = _recap_timeline()
     out = instagram.part_two_timeline(timeline, 120, 400, 600, 700)
     hook, before, after = out["segments"]
     assert (hook["kind"], hook["from"], hook["to"]) == ("hook", 0, 120)
     assert (before["type"], before["from"]) == ("quote", 120)
     assert before["items"] == [{"el": "a", "at": 130}] and before["clicks"] == [140]
-    start = 120 + 200 + instagram.INTRO
+    start = 120 + 200
     assert before["to"] == start
     assert (after["from"], after["to"]) == (start, 700)
     assert [g["from"] for g in out["captions"]] == [2, 125, start + 5]
@@ -291,9 +290,7 @@ def test_part_two_audio_lines_up_with_its_timeline():
     second = lambda f: int(f / 30 * instagram.RATE)
     assert audio[second(60)] == 1000.0 and audio[second(119)] < 100
     assert audio[second(121)] == 1000.0
-    silence = audio[second(320):second(320 + instagram.INTRO)]
-    assert not silence.any()
-    assert audio[second(320 + instagram.INTRO + 15)] == 1000.0
+    assert audio[second(320 + 15)] == 1000.0
 
 
 def test_recap_prefers_a_short_scene_before_the_cut():

@@ -9,7 +9,7 @@ import { END_CARD, EndCard, TypedCard, cardLength } from "./chrome/EndCard";
 import { actPhoto, ChapterCard } from "./chrome/ChapterCard";
 import { BeatsContext, localBeats } from "./scenes/beats";
 import { cleanItems, earlyItems, str } from "./scenes/coerce";
-import { hookFrameType } from "./scenes/Hook";
+import { hookFrameType, recapTag, RecapTagContext } from "./scenes/Hook";
 import { resolveScene } from "./scenes/registry";
 import { SceneFrame } from "./scenes/SceneFrame";
 import { Cover, COVER_FRAMES } from "./Cover";
@@ -51,6 +51,7 @@ const OpeningCover: React.FC<{ intro: Intro }> = ({ intro }) => {
 export const Short: React.FC<Timeline> = (timeline) => {
   const cues = backdropCues(timeline.segments);
   return (
+    <RecapTagContext.Provider value={recapTag(timeline.chapter)}>
     <AbsoluteFill>
       <Background />
       {timeline.audio ? <Audio src={staticFile(timeline.audio)} /> : null}
@@ -114,5 +115,6 @@ export const Short: React.FC<Timeline> = (timeline) => {
         </Sequence>
       ) : null}
     </AbsoluteFill>
+    </RecapTagContext.Provider>
   );
 };

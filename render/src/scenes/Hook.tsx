@@ -23,6 +23,12 @@ export const OPENING_MAX = 116;
 export const OPENING_MIN = 64;
 export const OPENING_W = 760;
 export const OPENING_TOP = 470;
+export const RECAP_TAG_SIZE = 56;
+
+export const recapTag = (chapter?: { part: number; total: number; label: string }): string | null =>
+  chapter && chapter.total > 1 && chapter.part > 1 ? `${chapter.label} ${chapter.part}` : null;
+
+export const RecapTagContext = React.createContext<string | null>(null);
 
 export const keepTogether = (title: string, accent: string): string => {
   const wanted = accent.trim();
@@ -36,12 +42,30 @@ export const openingSize = (title: string, accent?: string): number => {
   return size;
 };
 
-const OpeningTitle: React.FC<{ title: string; accent: string }> = ({ title, accent }) => {
+const OpeningTitle: React.FC<{ title: string; accent: string; tag: string | null }> = ({ title, accent, tag }) => {
   const joined = keepTogether(title, accent);
   const parts = markParts(joined, accent ? keepTogether(accent, accent) : undefined);
   return (
     <>
       <AbsoluteFill style={{ background: "linear-gradient(100deg, rgba(13,15,18,.86) 0%, rgba(13,15,18,.55) 48%, transparent 78%)" }} />
+      {tag ? (
+        <div
+          style={{
+            position: "absolute",
+            left: layout.safeLeft - 40,
+            bottom: 1920 - OPENING_TOP + 24,
+            fontFamily: fonts.brand,
+            fontWeight: 700,
+            fontSize: RECAP_TAG_SIZE,
+            lineHeight: 1.1,
+            color: DOCU.ink,
+            textShadow: "0 4px 30px rgba(0,0,0,.7)",
+            whiteSpace: "nowrap",
+          }}
+        >
+          <Mark>{tag}</Mark>
+        </div>
+      ) : null}
       <div
         style={{
           position: "absolute",
@@ -73,12 +97,13 @@ const OpeningTitle: React.FC<{ title: string; accent: string }> = ({ title, acce
 
 export const Hook: React.FC<SceneProps> = ({ props, from, to }) => {
   const view = hookView(props);
+  const tag = React.useContext(RecapTagContext);
   const title = props.role === "question" ? "" : str(props.title);
   if (view === "photo")
     return (
       <>
         <Photo src={photoSource(props.photo) as string} seed={num(props.drift) ?? 0} from={from} to={to} />
-        {title ? <OpeningTitle title={title} accent={str(props.accent)} /> : null}
+        {title ? <OpeningTitle title={title} accent={str(props.accent)} tag={tag} /> : null}
       </>
     );
   if (view === "none") return null;
