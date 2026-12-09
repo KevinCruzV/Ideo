@@ -4,7 +4,7 @@ import wave
 import numpy as np
 import pytest
 
-from ideo import cli, common, config, frappe, instagram
+from ideo import cli, common, config, instagram
 
 
 def _names(count: int, outro: bool = False) -> list[str]:
@@ -100,16 +100,10 @@ def test_slice_shifts_every_frame_and_keeps_the_props():
     assert timeline["segments"][1]["from"] == 100
 
 
-def test_part_one_calls_part_two_and_part_two_ends_like_a_series():
-    plan = {"lang": "fr", "parts": [{"n": 1, "title": "L'affaire Viry-Châtillon", "accent": "Viry", "scenes": [], "hook": "h"}]}
-    series = instagram.series_plan(plan, plan["parts"][0])
-    first, second = instagram.end_card(series, 1), instagram.end_card(series, 2)
-    assert first["part"] == "Partie 1" and second["part"] == "Partie 2"
-    assert first["outro"]["text"] == "Suite dans la partie 2"
-    assert first["outro"]["accent"] in first["outro"]["text"]
-    assert second["outro"]["text"] == "Abonnez-vous"
-    assert first["sound"] != second["sound"]
-    assert instagram.tail_frames(first) >= first["length"] + frappe.END_FADE
+def test_both_reels_end_on_the_plain_follow_card():
+    card = instagram.end_card("fr")
+    assert card == {"text": "Abonnez-vous", "accent": "vous"}
+    assert instagram.TAIL_FRAMES == round(instagram.assemble.TAIL * instagram.FPS)
 
 
 def test_audio_of_part_one_fades_after_the_last_word_and_part_two_starts_at_the_cut():
@@ -197,37 +191,19 @@ def test_long_video_renders_two_reels_from_the_tiktok_render(tmp_path, monkeypat
     first, second = rendered["instagram-1.mp4"], rendered["instagram-2.mp4"]
     assert first["watermark"] == second["watermark"] == common.WATERMARK_INSTAGRAM
     assert "intro" not in first and second["intro"]["part"] == 2 and second["intro"]["total"] == 2
-    assert first["endCard"]["outro"]["text"] == "Suite dans la partie 2"
+    assert first["endCard"] == second["endCard"] == {"text": "Abonnez-vous", "accent": "vous"}
     assert second["segments"][0]["from"] == 0 and second["segments"][0]["kind"] == "hook"
     assert second["segments"][1]["from"] == 120
     recap = second["intro"]["from"]
     assert second["segments"][2]["from"] == recap + instagram.INTRO
     assert first["durationInFrames"] <= 180 * 30 and second["durationInFrames"] <= 180 * 30
-    for name in ("instagram-1.wav", "instagram-2.wav", "frappe-instagram-1.wav", "frappe-instagram-2.wav"):
+    for name in ("instagram-1.wav", "instagram-2.wav"):
         assert (part_dir / name).exists()
+    assert not list(part_dir.glob("frappe-instagram-*.wav"))
     assert "partie 2" in note and "de rappel" in note
     rendered.clear()
     instagram.run(job)
     assert rendered == {}
-
-
-def test_next_part_card_is_a_cover_on_the_first_photo_of_part_two():
-    series = {"lang": "fr", "series_title": "L'affaire des Panama Papers",
-              "parts": [{"n": 1, "title": "L'affaire des Panama Papers", "accent": "Panama Papers"},
-                        {"n": 2, "title": "L'affaire des Panama Papers", "accent": "Panama Papers"}]}
-    segments = [{"from": 0, "props": {"photo": "photo-avant.jpg"}},
-                {"from": 300, "props": {"video": "archive-salon.mp4"}},
-                {"from": 400, "props": {"image": "illus-123.png"}},
-                {"from": 500, "props": {"backdrop": "photo-elysee.jpg"}}]
-    photo = instagram.next_photo(segments, 300)
-    assert photo == "photo-elysee.jpg"
-    assert instagram.next_photo(segments[:3], 300) == "illus-123.png"
-    assert instagram.next_photo(segments[:2], 300) is None
-    first = instagram.end_card(series, 1, photo)
-    assert first["outro"]["cover"] == {"title": "Suite dans la partie 2", "part": 1, "total": 1, "label": "Partie",
-                                       "accent": "partie 2", "photo": "photo-elysee.jpg"}
-    assert "outro" not in instagram.end_card(series, 2, photo) or "cover" not in instagram.end_card(series, 2, photo)["outro"]
-    assert "photo" not in instagram.end_card(series, 1)["outro"]["cover"]
 
 
 def test_instagram_command_is_known():

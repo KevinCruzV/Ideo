@@ -146,42 +146,11 @@ def series_plan(plan: dict, part: dict) -> dict:
     return {**plan, "parts": [{**base, "n": n} for n in range(1, COUNT + 1)]}
 
 
-PHOTO_KEYS = ("photo", "image", "backdrop")
-PICTURES = (".jpg", ".jpeg", ".png", ".webp")
+def end_card(lang: str) -> dict:
+    return {"text": i18n.t("end_card", lang), "accent": i18n.t("end_card_accent", lang)}
 
 
-def next_photo(segments: list[dict], cut: int) -> str | None:
-    names = [value for s in segments if s["from"] >= cut for key in PHOTO_KEYS
-             if isinstance(value := (s.get("props") or {}).get(key), str) and value.lower().endswith(PICTURES)]
-    for prefix in ("photo-", "illus-"):
-        found = next((name for name in names if name.startswith(prefix)), None)
-        if found:
-            return found
-    return None
-
-
-def next_cover(series: dict, n: int, photo: str | None) -> dict:
-    lang = series["lang"]
-    title = f"{i18n.t('next_part', lang)} {n + 1}"
-    cover = {"title": title, "part": n, "total": 1, "label": i18n.t("part_label", lang),
-             "accent": f"{i18n.t('next_part_accent', lang)} {n + 1}"}
-    if photo:
-        cover["photo"] = photo
-    return cover
-
-
-def end_card(series: dict, n: int, photo: str | None = None, last: int = COUNT) -> dict:
-    card = frappe.series_card(series, series["parts"][n - 1])
-    card["sound"] = f"frappe-instagram-{n}.wav"
-    if n < last:
-        lang = series["lang"]
-        frappe.add_outro(card, f"{i18n.t('next_part', lang)} {n + 1}", f"{i18n.t('next_part_accent', lang)} {n + 1}",
-                         next_cover(series, n, photo))
-    return card
-
-
-def tail_frames(card: dict) -> int:
-    return math.ceil(round(frappe.card_tail(card, assemble.TAIL) * FPS, 6))
+TAIL_FRAMES = math.ceil(round(assemble.TAIL * FPS, 6))
 
 
 def _frame(seconds: float) -> int:
@@ -295,18 +264,15 @@ def plan_cut(job: Path) -> dict | None:
     starts = [s["from"] for s in timeline["segments"]]
     content_end = _frame(offsets[-1]["end"] - frappe.tail_seconds(plan, part, assemble.TAIL))
     series = series_plan(plan, part)
-    cards = [end_card(series, n) for n in range(1, COUNT + 1)]
-    extras = [tail_frames(cards[0]), tail_frames(cards[1]) + INTRO]
+    extras = [TAIL_FRAMES, TAIL_FRAMES + INTRO]
     hook, hook_voice = recap_hook(timeline)
     candidates = short_recaps(starts, boundaries(names, scenes))
     k = choose_cut(starts, candidates, content_end, extras[0], extras[1], hook)
     if k is None:
         raise common.IdeoError("aucune fin de phrase entre deux scènes où couper la vidéo.")
     frames = list(lengths(starts, k, content_end, extras[0], extras[1], hook))
-    photo = next_photo(timeline["segments"], starts[k])
-    cards = [end_card(series, n, photo) for n in range(1, COUNT + 1)]
     return {"plan": plan, "part": part, "part_dir": part_dir, "timeline": timeline, "series": series,
-            "cards": cards, "cut": starts[k], "previous": starts[k - 1], "scene": k, "frames": frames, "limit": limit,
+            "cut": starts[k], "previous": starts[k - 1], "scene": k, "frames": frames, "limit": limit,
             "voice_end": _voice_end(offsets[k - 1]), "hook": hook, "hook_voice": hook_voice,
             "recap": recap_length(starts, k, hook)}
 
@@ -317,7 +283,7 @@ def build(job: Path, cut: dict) -> list[dict]:
     covers = [render.cover_props(cut["series"], p, job) for p in cut["series"]["parts"]]
     pieces = []
     bounds = [(0, cut["cut"]), (cut["cut"], timeline["durationInFrames"])]
-    for n, ((start, stop), card, frames, cover) in enumerate(zip(bounds, cut["cards"], cut["frames"], covers), start=1):
+    for n, ((start, stop), frames, cover) in enumerate(zip(bounds, cut["frames"], covers), start=1):
         if n == 1:
             sliced = slice_timeline(timeline, start, stop, frames)
         else:
@@ -325,7 +291,7 @@ def build(job: Path, cut: dict) -> list[dict]:
         sliced.update({
             "audio": f"instagram-{n}.wav",
             "watermark": common.WATERMARK_INSTAGRAM,
-            "endCard": card,
+            "endCard": end_card(lang),
             "chapter": {**timeline["chapter"], "part": n, "total": COUNT, "label": i18n.t("part_label", lang)},
         })
         if n > 1:
@@ -365,8 +331,6 @@ def run(job: Path) -> tuple[list[Path], str]:
     made = []
     for piece, audio in zip(build(job, cut), audios):
         n = piece["n"]
-        card = piece["timeline"]["endCard"]
-        frappe.write_typing(part_dir / card["sound"], card)
         _write_wav(part_dir / piece["timeline"]["audio"], audio)
         photo = piece["cover"].get("photo")
         if photo and not (part_dir / photo).exists():
