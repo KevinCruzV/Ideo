@@ -467,7 +467,12 @@ MOTION_MAX = 4
 def _can_move(segment: dict) -> bool:
     if segment.get("kind") != "scene" or segment.get("type") not in MOTION_TYPES:
         return False
-    return segment["type"] == "map" or isinstance(segment.get("props", {}).get("cutout"), str)
+    props = segment.get("props", {})
+    if segment["type"] == "map":
+        return True
+    if segment["type"] == "image" and not str(props.get("headline") or "").strip():
+        return False
+    return isinstance(props.get("cutout"), str)
 
 
 def assign_motion(segments: list[dict]) -> None:

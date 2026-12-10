@@ -844,6 +844,8 @@ def _cut(kind_type, frm, cut=True):
     segment = _photo(kind_type, f"photo-{frm}.jpg", frm, frm + 100)
     if cut:
         segment["props"]["cutout"] = f"cut-photo-{frm}.png"
+    if kind_type == "image":
+        segment["props"]["headline"] = "979 sociétés"
     return segment
 
 
@@ -863,6 +865,13 @@ def test_a_part_keeps_most_of_its_photos_raw():
     timeline.assign_motion(segments)
     moving = [i for i, s in enumerate(segments) if s["props"].get("motion")]
     assert moving == [0, 3, 6, 9]
+
+
+def test_a_place_without_headline_stays_raw():
+    segment = _cut("image", 0)
+    del segment["props"]["headline"]
+    timeline.assign_motion([segment])
+    assert "motion" not in segment["props"]
 
 
 def test_a_photo_without_cutout_never_moves():

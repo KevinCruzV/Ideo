@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cloudPart, coverBox, docKeyTop, flyZoom, headlineWords, ringLength, sizeOf } from "./motion";
+import { cloudPart, docKeyTop, flyZoom, headlineWords, ringLength, sizeOf } from "./motion";
 
 describe("motion helpers", () => {
   it("measures a circle like its perimeter", () => {
@@ -23,13 +23,6 @@ describe("motion helpers", () => {
   it("places the readable line of a document on its row", () => {
     expect(docKeyTop(0)).toBe(241);
     expect(docKeyTop(8)).toBe(241 + 8 * 54);
-  });
-
-  it("covers a box without leaving any gap", () => {
-    const placed = coverBox([1000, 500], { left: 0, top: 0, width: 400, height: 400 });
-    expect(placed.height).toBe(400);
-    expect(placed.width).toBe(800);
-    expect(placed.left).toBe(-200);
   });
 
   it("refuses a broken size", () => {

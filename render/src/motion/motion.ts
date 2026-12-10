@@ -33,15 +33,6 @@ export const flyZoom = (frame: number): number =>
 
 export const docKeyTop = (row: number): number => DOC_HEAD + row * DOC_ROW;
 
-export type Placed = { left: number; top: number; width: number; height: number };
-
-export const coverBox = (size: [number, number], box: Placed): Placed => {
-  const scale = Math.max(box.width / size[0], box.height / size[1]);
-  const width = size[0] * scale;
-  const height = size[1] * scale;
-  return { left: box.left + (box.width - width) / 2, top: box.top + (box.height - height) / 2, width, height };
-};
-
 export const sizeOf = (value: unknown): [number, number] | null =>
   Array.isArray(value) && value.length === 2 && value.every((v) => typeof v === "number" && Number.isFinite(v) && v > 0)
     ? [value[0] as number, value[1] as number]

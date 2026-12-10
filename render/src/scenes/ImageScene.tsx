@@ -4,7 +4,6 @@ import { Photo } from "../docu/Photo";
 import { DOCU } from "../docu/tokens";
 import { HeadlineMotion } from "../motion/HeadlineMotion";
 import { headlineWords, sizeOf } from "../motion/motion";
-import { ObjectMotion } from "../motion/ObjectMotion";
 import { fonts, layout } from "../theme";
 import { num, photoSource, str } from "./coerce";
 import { Fade } from "./Fade";
@@ -50,14 +49,9 @@ export const ImageScene: React.FC<SceneProps> = ({ props, items, from, to }) => 
 
   const cutout = photoSource(props.cutout);
   const cutSize = sizeOf(props.photo_size);
-  if (props.motion === true && cutout && cutSize) {
-    const headline = headlineWords(str(props.headline)).join(" ");
-    const duration = Math.max(1, to - from);
-    return headline ? (
-      <HeadlineMotion cutout={cutout} size={cutSize} headline={headline} caption={caption} captionAt={captionAt} duration={duration} />
-    ) : (
-      <ObjectMotion image={image} cutout={cutout} size={cutSize} caption={caption} captionAt={captionAt} duration={duration} />
-    );
+  const headline = headlineWords(str(props.headline)).join(" ");
+  if (props.motion === true && cutout && cutSize && headline) {
+    return <HeadlineMotion cutout={cutout} size={cutSize} headline={headline} caption={caption} captionAt={captionAt} duration={Math.max(1, to - from)} />;
   }
 
   if (props.frame === "plein") {

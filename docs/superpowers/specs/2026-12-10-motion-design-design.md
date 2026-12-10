@@ -13,7 +13,7 @@ Les vidéos font encore statiques : les photos restent figées dans leur cadre. 
   4. Document caviardé : nouvelle scène `document`, page inclinée sous une lampe, une seule ligne lisible surlignée en rouge, tampon facultatif bien lisible.
   5. Carte avec nuages : arrivée dans les nuages qui s'écartent, puis la caméra descend sur les pays cités.
 - Détourage local par le Mac (Vision, comme la détection de visage), sans crédit, sans réseau.
-- Alternance automatique : pour `person-card`, `image` et `map`, une scène sur trois d'un même type prend l'effet animé, 4 au plus par partie, jamais deux scènes animées de suite (photos et extraits bruts le reste du temps, pour que ça fasse naturel).
+- Alternance automatique : pour `person-card` et `map` (et `image` seulement avec un `headline`, l'objet qui sort du cadre est retiré car il rend mal sur les paysages), une scène sur trois d'un même type prend l'effet animé, 4 au plus par partie, jamais deux scènes animées de suite (photos et extraits bruts le reste du temps, pour que ça fasse naturel).
 
 ## Hors champ
 
