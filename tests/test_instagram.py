@@ -64,6 +64,21 @@ def test_balanced_cut_gives_the_shortest_longer_part():
     assert instagram.choose_cuts(starts, [2, 3], 800, 2, 30, 0) == (min(sizes, key=sizes.get),)
 
 
+def test_cut_goes_after_a_cliffhanger_scene_when_the_parts_fit():
+    starts = [0, 100, 200, 300, 400, 500, 600]
+    names = _names(6)
+    scenes = _scenes(6, seg_02={"suite": True})
+    found = instagram.boundaries(names, scenes)
+    cliffs = instagram.cliffhangers(names, scenes, found)
+    assert cliffs == [3]
+    ks, on_cliffs = instagram.pick_cuts(starts, found, cliffs, 800, 600, 0, 0)
+    assert ks == (3,) and on_cliffs is True
+    ks, on_cliffs = instagram.pick_cuts(starts, found, cliffs, 800, 450, 0, 0)
+    assert ks == (4,) and on_cliffs is False
+    ks, on_cliffs = instagram.pick_cuts(starts, found, [], 800, 600, 0, 0)
+    assert ks == (4,) and on_cliffs is False
+
+
 def test_cut_returns_nothing_without_a_sentence_boundary():
     assert instagram.choose_cuts([0, 100, 400, 500], [], 900, 2, 0, 0) is None
     assert instagram.choose_parts([0, 100, 400, 500], [], 900, 300, 0, 0) is None

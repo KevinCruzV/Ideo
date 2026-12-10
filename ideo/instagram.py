@@ -83,6 +83,19 @@ def choose_parts(starts: list[int], candidates: list[int], content_end: int, lim
     return best[1] if best else None
 
 
+def cliffhangers(names: list[str], scenes: dict, candidates: list[int]) -> list[int]:
+    return [k for k in candidates if (scenes.get(names[k - 1]) or {}).get("suite") is True]
+
+
+def pick_cuts(starts: list[int], candidates: list[int], cliffs: list[int], content_end: int, limit: int, tail: int,
+              hook: int = 0) -> tuple[tuple[int, ...] | None, bool]:
+    if cliffs:
+        ks = choose_parts(starts, cliffs, content_end, limit, tail, hook)
+        if ks and max(part_lengths(starts, ks, content_end, tail, hook)) <= limit:
+            return ks, True
+    return choose_parts(starts, candidates, content_end, limit, tail, hook), False
+
+
 def shift_segment(segment: dict, offset: int) -> dict:
     out = {**segment, "from": segment["from"] - offset, "to": segment["to"] - offset}
     if segment.get("items"):
@@ -316,8 +329,9 @@ def plan_cut(job: Path) -> dict | None:
     starts = [s["from"] for s in timeline["segments"]]
     content_end = _frame(offsets[-1]["end"] - assemble.TAIL)
     hook, hook_voice = recap_hook(timeline)
-    candidates = short_recaps(starts, boundaries(names, scenes))
-    ks = choose_parts(starts, candidates, content_end, int(limit * FPS), TAIL_FRAMES, hook)
+    found = boundaries(names, scenes)
+    cliffs = cliffhangers(names, scenes, found)
+    ks, on_cliffs = pick_cuts(starts, short_recaps(starts, found), cliffs, content_end, int(limit * FPS), TAIL_FRAMES, hook)
     if ks is None:
         raise common.IdeoError("aucune fin de phrase entre deux scènes où couper la vidéo.")
     frames = part_lengths(starts, ks, content_end, TAIL_FRAMES, hook)
@@ -325,7 +339,7 @@ def plan_cut(job: Path) -> dict | None:
              "recap": recap_length(starts, k, hook)} for k in ks]
     return {"plan": plan, "part": part, "part_dir": part_dir, "timeline": timeline,
             "series": series_plan(plan, part, len(frames)), "cuts": cuts, "frames": frames, "limit": limit,
-            "hook": hook, "hook_voice": hook_voice}
+            "hook": hook, "hook_voice": hook_voice, "cliffs": bool(cliffs), "on_cliffs": on_cliffs}
 
 
 def build(job: Path, cut: dict) -> list[dict]:
@@ -405,6 +419,12 @@ def run(job: Path) -> tuple[list[Path], str]:
     sizes = ", ".join(f"partie {n} {s:.0f} s" for n, s in enumerate(seconds, start=1))
     recaps = " et ".join(f"{c['recap'] / FPS:.0f}" for c in cut["cuts"])
     note = f"Instagram : {len(seconds)} parties, coupées à {stamps}, {sizes}, dont {recaps} s de rappel"
+    if cut.get("on_cliffs"):
+        note += ", coupes sur les cliffhangers"
+    elif cut.get("cliffs"):
+        note += ", coupes hors cliffhangers (parties trop longues)"
+    else:
+        note += ", aucun cliffhanger marqué"
     over = [str(n) for n, s in enumerate(seconds, start=1) if s > cut["limit"]]
     if over:
         note += f", ATTENTION partie {' et '.join(over)} au-delà de {cut['limit']:g} s"
