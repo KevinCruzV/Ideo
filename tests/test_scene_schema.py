@@ -15,7 +15,7 @@ COMPONENTS = {
     "counter": "Counter", "timeline": "Timeline", "icon-grid": "IconGrid", "stamp": "Stamp", "quote": "Quote",
     "object-state": "ObjectState", "shape-diagram": "ShapeDiagram", "mascot": "Mascot",
     "map": "MapScene", "body": "BodyScene", "board": "Board", "illustration": "Illustration",
-    "archive": "ArchiveScene",
+    "archive": "ArchiveScene", "document": "DocumentScene",
 }
 NOT_READ = {"illustration": {"prompt"}, "archive": {"label"}}
 PENDING_FIXTURES = {"map", "body"}
@@ -276,3 +276,12 @@ def test_map_place_can_light_everything_except_itself():
     assert scene_schema.check_props("map", ok, "x") == []
     bad = {"focus": "world", "places": [{"code": "us", "label": "US", "area": "world", "except": "oui"}]}
     assert scene_schema.check_props("map", bad, "x")
+
+
+def test_a_document_needs_its_line_and_keeps_its_texts_short():
+    ok = {"title": "Rapport de la commission", "line": "l'État a été « capturé »", "stamp": "Confidentiel"}
+    assert scene_schema.check_props("document", ok, "x") == []
+    assert scene_schema.check_props("document", {"title": "Rapport"}, "x") != []
+    assert scene_schema.check_props("image", {"query": "tower", "headline": "x" * 40}, "x") != []
+    assert scene_schema.check_props("image", {"query": "tower", "headline": "979 sociétés offshore"}, "x") == []
+    assert scene_schema.check_props("person-card", {"name": "Jacob Zuma", "year": "2009"}, "x") == []

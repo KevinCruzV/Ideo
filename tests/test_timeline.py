@@ -3,7 +3,7 @@ import math
 
 import pytest
 
-from ideo import align, assemble, common, illustration, timeline
+from ideo import align, assemble, common, face, illustration, timeline
 
 
 def test_anchor_found_with_normalisation():
@@ -883,6 +883,7 @@ def test_staging_adds_the_cutout_and_the_scenes_receive_it(tmp_path, monkeypatch
         return True
 
     monkeypatch.setattr(cutout, "cut", fake_cut)
+    monkeypatch.setattr(face, "size", lambda path: [800, 1200])
     staged = {p["person"]: p for p in timeline._stage_photo(job, out)}
     assert staged["A B"]["cutout"] == "cut-photo-a-b.png"
     assert staged["tower"]["cutout"] == "cut-photo-img-tower.png"
@@ -890,3 +891,11 @@ def test_staging_adds_the_cutout_and_the_scenes_receive_it(tmp_path, monkeypatch
     assert (out / "cut-photo-a-b.png").exists() and not (out / "cut-old.png").exists()
     card = timeline._with_photo({"type": "person-card", "props": {"name": "A B", "photo": True}}, list(staged.values()))
     assert card["props"]["cutout"] == "cut-photo-a-b.png"
+    assert card["props"]["photo_size"] == [800, 1200]
+
+
+def test_a_moving_scene_drops_its_camera_clicks():
+    segment = _cut("person-card", 0)
+    segment["clicks"] = [3, 9]
+    timeline.assign_motion([segment])
+    assert segment["props"]["motion"] is True and "clicks" not in segment

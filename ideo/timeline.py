@@ -241,7 +241,7 @@ def _stage_photo(job: Path, out_dir: Path) -> list[dict]:
         entry = _backfill_face(job, entry)
         shutil.copyfile(Path(job) / entry["image"], out_dir / entry["image"])
         entry = _stage_cutout(job, out_dir, entry)
-        found = face.size(Path(job) / entry["image"]) if "face" in entry else None
+        found = face.size(Path(job) / entry["image"]) if "face" in entry or "cutout" in entry else None
         staged.append({**entry, "photo_size": found} if found else entry)
     return staged
 
@@ -305,7 +305,9 @@ def _with_photo(scene: dict, staged: list[dict]) -> dict:
 
 
 def _cutout_of(found: dict) -> dict:
-    return {"cutout": found["cutout"]} if isinstance(found.get("cutout"), str) else {}
+    if not isinstance(found.get("cutout"), str) or not _numbers(found.get("photo_size"), 2):
+        return {}
+    return {"cutout": found["cutout"], "photo_size": found["photo_size"]}
 
 
 def _numbers(value, count: int) -> bool:
@@ -477,6 +479,7 @@ def assign_motion(segments: list[dict]) -> None:
             moving = turn % 2 == 0 and not previous
         if moving:
             segment["props"] = {**segment["props"], "motion": True}
+            segment.pop("clicks", None)
         previous = moving
 
 

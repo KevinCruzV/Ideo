@@ -5,6 +5,8 @@ import { JohnDoe } from "../docu/JohnDoe";
 import { FACE_MARGIN, FaceFrame, faceBox, faceCenter } from "../docu/FaceFrame";
 import { Photo } from "../docu/Photo";
 import { Grain } from "../docu/Grain";
+import { sizeOf } from "../motion/motion";
+import { PortraitMotion } from "../motion/PortraitMotion";
 import { DOCU } from "../docu/tokens";
 import { fitText } from "../text/fit";
 import { BRAND_WIDE, fonts, layout } from "../theme";
@@ -157,6 +159,27 @@ export const PersonCard: React.FC<SceneProps> = ({ props, items, from, to }) => 
           ) : null}
         </div>
       </AbsoluteFill>
+    );
+  }
+
+  const cutout = photoSource(props.cutout);
+  const cutSize = sizeOf(props.photo_size);
+  if (props.motion === true && cutout && cutSize) {
+    const box = pairOf(props.face, 4);
+    return (
+      <PortraitMotion
+        photo={photo}
+        cutout={cutout}
+        size={cutSize}
+        face={box}
+        name={nameText}
+        role={role}
+        year={str(props.year)}
+        photoAt={photoAt}
+        nameAt={nameAt}
+        roleAt={roleAt}
+        duration={Math.max(1, to - from)}
+      />
     );
   }
 
