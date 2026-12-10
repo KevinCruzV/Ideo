@@ -105,6 +105,9 @@ def cover_props(plan: dict, part: dict, job: Path | None = None) -> dict:
     }
     if part.get("accent"):
         props["accent"] = part["accent"]
+    final = i18n.STRINGS.get(lang, {}).get("final_tag")
+    if final and props["total"] > 1 and props["part"] == props["total"]:
+        props["finalTag"] = final
     if plan.get("mood") == "dark":
         props["mood"] = "dark"
     if job is not None:

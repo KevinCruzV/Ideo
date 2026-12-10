@@ -6,6 +6,7 @@ STRINGS = {
         "end_card_accent": "vous",
         "next_part": "Suite",
         "next_cover": "Suite dans la",
+        "final_tag": "Partie finale",
     },
     "en": {
         "part_label": "Part",
@@ -14,6 +15,7 @@ STRINGS = {
         "end_card_accent": "more",
         "next_part": "Next:",
         "next_cover": "Next:",
+        "final_tag": "Final part",
     },
     "es": {
         "part_label": "Parte",

@@ -5,6 +5,9 @@ describe("cover", () => {
   it("shows the part tag only for a series", () => {
     expect(partTag("Partie", 1, 1)).toBeNull();
     expect(partTag("Partie", 2, 3)).toBe("Partie 2");
+    expect(partTag("Partie", 3, 3, "Partie finale")).toBe("Partie finale");
+    expect(partTag("Partie", 2, 3, "Partie finale")).toBe("Partie 2");
+    expect(partTag("Partie", 1, 1, "Partie finale")).toBeNull();
   });
 
   it("puts the part tag above the title, inside the 3:4 crop, even for a five line title", () => {
