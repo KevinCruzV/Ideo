@@ -175,6 +175,36 @@ def slice_timeline(timeline: dict, start: int, stop: int, frames: int) -> dict:
     return {**timeline, "durationInFrames": frames, "segments": segments, "captions": captions}
 
 
+PHOTO_KEYS = ("photo", "image", "backdrop")
+PICTURES = (".jpg", ".jpeg", ".png", ".webp")
+
+
+def next_photo(segments: list[dict], cut: int) -> str | None:
+    names = [value for s in segments if s["from"] >= cut for key in PHOTO_KEYS
+             if isinstance(value := (s.get("props") or {}).get(key), str) and value.lower().endswith(PICTURES)]
+    for prefix in ("photo-", "illus-"):
+        found = next((name for name in names if name.startswith(prefix)), None)
+        if found:
+            return found
+    return None
+
+
+def next_cover(lang: str, n: int, photo: str | None) -> dict:
+    accent = f"{i18n.t('part_label', lang).lower()} {n + 1}"
+    cover = {"title": f"{i18n.t('next_cover', lang)} {accent}", "part": n, "total": 1,
+             "label": i18n.t("part_label", lang), "accent": accent}
+    if photo:
+        cover["photo"] = photo
+    return cover
+
+
+def end_card(lang: str, n: int, count: int, segments: list[dict], cut: int | None) -> dict:
+    card = i18n.end_card(lang, n, count)
+    if n < count and cut is not None:
+        card["cover"] = next_cover(lang, n, next_photo(segments, cut))
+    return card
+
+
 def series_plan(plan: dict, part: dict, count: int) -> dict:
     base = {key: part[key] for key in ("title", "accent", "cover", "scenes", "hook") if key in part}
     return {**plan, "parts": [{**base, "n": n} for n in range(1, count + 1)]}
@@ -328,7 +358,7 @@ def build(job: Path, cut: dict) -> list[dict]:
         sliced.update({
             "audio": f"instagram-{n}.wav",
             "watermark": common.WATERMARK_INSTAGRAM,
-            "endCard": i18n.end_card(lang, n, count),
+            "endCard": end_card(lang, n, count, timeline["segments"], stops[n - 1] if n < count else None),
             "chapter": {**timeline["chapter"], "part": n, "total": count, "label": i18n.t("part_label", lang)},
         })
         pieces.append({"n": n, "timeline": sliced, "cover": cover})

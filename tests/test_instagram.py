@@ -205,7 +205,8 @@ def test_long_video_renders_two_reels_from_the_tiktok_render(tmp_path, monkeypat
     first, second = rendered["instagram-1.mp4"], rendered["instagram-2.mp4"]
     assert first["watermark"] == second["watermark"] == common.WATERMARK_INSTAGRAM
     assert "intro" not in first and "intro" not in second
-    assert first["endCard"] == {"text": "Abonnez-vous", "accent": "vous", "next": {"text": "Suite partie 2", "accent": "partie 2"}}
+    assert {k: v for k, v in first["endCard"].items() if k != "cover"} == {"text": "Abonnez-vous", "accent": "vous", "next": {"text": "Suite partie 2", "accent": "partie 2"}}
+    assert first["endCard"]["cover"]["title"] == "Suite dans la partie 2"
     assert second["endCard"] == {"text": "Abonnez-vous", "accent": "vous"}
     assert second["segments"][0]["from"] == 0 and second["segments"][0]["kind"] == "hook"
     assert second["segments"][1]["from"] == 120
@@ -217,6 +218,21 @@ def test_long_video_renders_two_reels_from_the_tiktok_render(tmp_path, monkeypat
     rendered.clear()
     instagram.run(job)
     assert rendered == {}
+
+
+def test_next_part_ends_on_a_cover_with_the_first_photo_of_the_next_part():
+    segments = [{"from": 0, "props": {"photo": "photo-avant.jpg"}},
+                {"from": 300, "props": {"video": "archive-salon.mp4"}},
+                {"from": 400, "props": {"image": "illus-123.png"}},
+                {"from": 500, "props": {"backdrop": "photo-elysee.jpg"}}]
+    assert instagram.next_photo(segments, 300) == "photo-elysee.jpg"
+    assert instagram.next_photo(segments[:3], 300) == "illus-123.png"
+    assert instagram.next_photo(segments[:2], 300) is None
+    first = instagram.end_card("fr", 1, 2, segments, 300)
+    assert first["cover"] == {"title": "Suite dans la partie 2", "part": 1, "total": 1, "label": "Partie",
+                              "accent": "partie 2", "photo": "photo-elysee.jpg"}
+    assert "cover" not in instagram.end_card("fr", 2, 2, segments, None)
+    assert "photo" not in instagram.end_card("fr", 1, 2, segments[:2], 300)["cover"]
 
 
 def test_instagram_command_is_known():
@@ -400,9 +416,11 @@ def test_long_video_renders_three_reels_and_drops_a_stale_fourth(tmp_path, monke
         reel = rendered[f"instagram-{n}.mp4"]
         assert reel["durationInFrames"] <= 180 * 30
         assert reel["chapter"]["total"] == 3 and reel["chapter"]["part"] == n
-        assert reel["endCard"] == instagram.i18n.end_card("fr", n, 3)
+        assert {k: v for k, v in reel["endCard"].items() if k != "cover"} == instagram.i18n.end_card("fr", n, 3)
     assert rendered["instagram-2.mp4"]["endCard"]["next"]["text"] == "Suite partie 3"
+    assert rendered["instagram-2.mp4"]["endCard"]["cover"]["title"] == "Suite dans la partie 3"
     assert "next" not in rendered["instagram-3.mp4"]["endCard"]
+    assert "cover" not in rendered["instagram-3.mp4"]["endCard"]
     for n in (2, 3):
         reel = rendered[f"instagram-{n}.mp4"]
         assert reel["segments"][0]["kind"] == "hook" and "intro" not in reel

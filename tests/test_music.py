@@ -279,12 +279,25 @@ def test_choice_aucune_beats_the_config(job_with_voice_fixtures, library, home):
     assert info["track"] is None and "missing" not in info
 
 
-def test_a_choice_pointing_nowhere_is_reported_as_missing(job_with_voice_fixtures, library, home):
+def test_a_choice_pointing_nowhere_stops_the_render(job_with_voice_fixtures, library, home):
     job = job_with_voice_fixtures
     write_config(home, {"music_dir": str(library)})
     music.write_choice(job, "inconnu")
-    assemble.assemble_part(job, 1)
-    assert common.load_json(job / "parts" / "01" / "music.json")["missing"] is True
+    with pytest.raises(common.IdeoError, match="introuvable") as err:
+        assemble.assemble_part(job, 1)
+    assert "« inconnu »" in str(err.value) and str(library) in str(err.value)
+    assert not (job / "parts" / "01" / "music.json").exists()
+
+
+def test_a_chosen_track_missing_from_the_folder_stops_the_render(job_with_voice_fixtures, library, home, tmp_path):
+    job = job_with_voice_fixtures
+    write_config(home, {"music_dir": str(library)})
+    music.write_choice(job, "gamma")
+    empty = tmp_path / "copie-sans-musique"
+    empty.mkdir()
+    write_config(home, {"music_dir": str(empty)})
+    with pytest.raises(common.IdeoError, match="Rendu arrêté"):
+        assemble.assemble_part(job, 1)
 
 
 def test_changing_the_choice_rebuilds_the_part_but_not_the_voice(job_with_voice_fixtures, library, home):
