@@ -16,6 +16,7 @@ export type Segment = {
   audio?: { kind: string; from: number; to: number; levels: number[] };
 };
 
+export type OutroCoverProps = { title: string; photo?: string | null; part: number; total: number; label: string; accent?: string };
 export type Intro = { title: string; photo?: string | null; part: number; total: number; label: string; mood?: "dark"; accent?: string; from?: number; length: number };
 
 export type Chapter = { part: number; total: number; title: string; label: string };
@@ -30,7 +31,7 @@ export type Timeline = {
   lang: string;
   audio: string | null;
   watermark: string;
-  endCard?: { text: string; accent: string; next?: { text: string; accent: string } };
+  endCard?: { text: string; accent: string; next?: { text: string; accent: string }; cover?: OutroCoverProps };
   chapter: Chapter;
   intro?: Intro;
   segments: Segment[];
