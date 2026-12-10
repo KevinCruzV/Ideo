@@ -574,6 +574,16 @@ def test_tension_must_be_a_boolean(job_with_fixtures):
     assert any("« tension » doit être true ou false" in e for e in plan_check.check_plan(job_with_fixtures))
 
 
+def test_suite_must_be_a_boolean(job_with_fixtures):
+    plan = load(job_with_fixtures)
+    plan["parts"][0]["scenes"][2]["suite"] = "oui"
+    write(job_with_fixtures, plan)
+    assert any("« suite » doit être true ou false" in e for e in plan_check.check_plan(job_with_fixtures))
+    plan["parts"][0]["scenes"][2]["suite"] = True
+    write(job_with_fixtures, plan)
+    assert not any("« suite »" in e for e in plan_check.check_plan(job_with_fixtures))
+
+
 def test_fondu_fin_must_be_a_boolean(job_with_fixtures):
     plan = load(job_with_fixtures)
     plan["parts"][0]["scenes"][2]["fondu_fin"] = "oui"
