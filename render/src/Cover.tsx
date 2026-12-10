@@ -15,6 +15,7 @@ export type CoverProps = {
   label: string;
   mood?: "dark";
   accent?: string;
+  finalTag?: string;
 };
 
 export const COVER_FRAMES = 60;
@@ -31,8 +32,8 @@ const TITLE_LINES = 5;
 export const TAG_SIZE = 64;
 export const TAG_GAP = 36;
 
-export const partTag = (label: string, part: number, total: number): string | null =>
-  total > 1 ? `${label} ${part}` : null;
+export const partTag = (label: string, part: number, total: number, finalTag?: string): string | null =>
+  total > 1 ? (part === total && finalTag ? finalTag : `${label} ${part}`) : null;
 
 export const coverTagBottom = (lines: number, size: number): number =>
   1920 - coverTitleBox(lines, size).top + TAG_GAP;
@@ -63,11 +64,11 @@ export const lineParts = (lines: string[], accent?: string): { before: string; m
   });
 };
 
-export const Cover: React.FC<CoverProps> = ({ title, photo, part, total, label, accent }) => {
+export const Cover: React.FC<CoverProps> = ({ title, photo, part, total, label, accent, finalTag }) => {
   const picture = photoSource(photo);
   const fit = coverTitleFit(title);
   const parts = lineParts(fit.lines, accent);
-  const tag = partTag(label, part, total);
+  const tag = partTag(label, part, total, finalTag);
   return (
     <AbsoluteFill style={{ background: DOCU.bg }}>
       {picture ? <Photo src={picture} from={0} to={COVER_FRAMES} amount={0} bottomFrom={40} /> : null}

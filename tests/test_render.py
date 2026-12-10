@@ -283,6 +283,17 @@ def test_cover_props_take_title_part_and_mood(job_sources):
     assert props["part"] == 1 and props["total"] == 1
 
 
+def test_last_part_cover_says_final_part(job_sources):
+    plan = common.load_json(job_sources / "plan.json")
+    first = plan["parts"][0]
+    plan["parts"] = [{**first, "n": n} for n in (1, 2, 3)]
+    plan["lang"] = "fr"
+    assert render.cover_props(plan, plan["parts"][2])["finalTag"] == "Partie finale"
+    assert "finalTag" not in render.cover_props(plan, plan["parts"][1])
+    plan["parts"] = plan["parts"][:1]
+    assert "finalTag" not in render.cover_props(plan, plan["parts"][0])
+
+
 def store_photo(job, person, image="photo.jpg"):
     common.save_json(job / Path(image).with_suffix(".json").name, {"person": person, "extension": Path(image).suffix[1:]})
     (job / image).write_bytes(b"jpg")
