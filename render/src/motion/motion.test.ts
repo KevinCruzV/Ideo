@@ -37,3 +37,15 @@ describe("motion helpers", () => {
     expect(sizeOf("800x1200")).toBeNull();
   });
 });
+
+describe("portrait framing", () => {
+  it("puts a face of reasonable size above the captions", async () => {
+    const { subjectBox } = await import("./PortraitMotion");
+    const face = [0.35, 0.2, 0.3, 0.2];
+    const box = subjectBox([800, 1200], face);
+    const faceY = box.top + (face[1] + face[3] / 2) * box.height;
+    expect(faceY).toBeCloseTo(900);
+    expect(face[2] * box.width).toBeGreaterThanOrEqual(280);
+    expect(face[2] * box.width).toBeLessThan(400);
+  });
+});

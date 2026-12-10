@@ -4,11 +4,11 @@ import { Grain } from "../docu/Grain";
 import { DOCU } from "../docu/tokens";
 import { fitText } from "../text/fit";
 import { fonts, layout } from "../theme";
-import { clamp, reveal } from "./motion";
+import { clamp, MOTION_TOP, reveal } from "./motion";
 
 export const HEADLINE_FIT = { maxWidth: 760, maxLines: 3, max: 150, min: 64 };
 const LEFT = 110;
-const TOP = 200;
+const TOP = MOTION_TOP;
 const BUILDING_H = 1300;
 const LINE_GAP = [10, 22, 32];
 const TAG_W = layout.width - layout.safeRight - layout.safeLeft;

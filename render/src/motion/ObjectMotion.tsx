@@ -6,7 +6,7 @@ import { fitText } from "../text/fit";
 import { fonts, layout } from "../theme";
 import { clamp, coverBox, easeOut, reveal } from "./motion";
 
-export const OBJECT_FRAME = { left: 60, top: 470, width: 960, height: 640 } as const;
+export const OBJECT_FRAME = { left: 96, top: 470, width: 804, height: 600 } as const;
 const LINE = 5;
 const TAG_W = layout.width - layout.safeRight - layout.safeLeft;
 

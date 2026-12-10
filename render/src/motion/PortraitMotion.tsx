@@ -4,11 +4,14 @@ import { Grain } from "../docu/Grain";
 import { DOCU } from "../docu/tokens";
 import { fitText } from "../text/fit";
 import { fonts, layout } from "../theme";
-import { clamp, drawLeft, reveal, ringLength } from "./motion";
+import { clamp, drawLeft, MOTION_TOP, reveal, ringLength } from "./motion";
 
 const SUBJECT_W = 820;
 const SUBJECT_MAX_H = 1500;
-const TAG_TOP = 250;
+const TAG_TOP = MOTION_TOP;
+const FACE_Y = 900;
+const FACE_W = 280;
+const MAX_W = 1100;
 const TAG_LEFT = layout.safeLeft;
 const TAG_W = layout.width - layout.safeRight - layout.safeLeft;
 const YEAR_MIN_TOP = 560;
@@ -29,7 +32,15 @@ type Props = {
   duration: number;
 };
 
-export const subjectBox = (size: [number, number]) => {
+export const subjectBox = (size: [number, number], face: number[] | null = null) => {
+  if (face) {
+    const fx = face[0] + face[2] / 2;
+    const fy = face[1] + face[3] / 2;
+    const ratio = size[1] / size[0];
+    const width = Math.min(MAX_W, Math.max(FACE_W / face[2], SUBJECT_W * 0.7));
+    const height = width * ratio;
+    return { left: layout.safeCenterX - fx * width, top: FACE_Y - fy * height, width, height };
+  }
   const scale = Math.min(SUBJECT_W / size[0], SUBJECT_MAX_H / size[1]);
   const width = size[0] * scale;
   const height = size[1] * scale;
@@ -40,7 +51,7 @@ export const PortraitMotion: React.FC<Props> = ({ photo, cutout, size, face, nam
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const p = interpolate(frame, [0, duration], [0, 1], clamp);
-  const box = subjectBox(size);
+  const box = subjectBox(size, face);
 
   const camera = interpolate(p, [0, 1], [1, 1.06]);
   const enter = spring({ frame: frame - photoAt, fps, config: { damping: 16, mass: 1.1 } });
@@ -118,6 +129,8 @@ export const PortraitMotion: React.FC<Props> = ({ photo, cutout, size, face, nam
             transformOrigin: "50% 100%",
             filter: `${PORTRAIT_FILTER} drop-shadow(0 30px 60px rgba(0,0,0,.75))`,
             opacity: interpolate(enter, [0, 0.3], [0, 1], clamp),
+            maskImage: "linear-gradient(to bottom, black 72%, transparent 100%)",
+            WebkitMaskImage: "linear-gradient(to bottom, black 72%, transparent 100%)",
           }}
         />
         {ring && lineTo ? (

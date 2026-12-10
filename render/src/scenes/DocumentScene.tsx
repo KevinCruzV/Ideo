@@ -21,7 +21,7 @@ const REDACTED = new Set([1, 4, 10, 13]);
 const KEY_ROW = 8;
 const DIVE = 1.25;
 export const DOC_TITLE_FIT = { maxWidth: PAGE_W - 2 * PAD, maxLines: 2, max: 34, min: 26 };
-export const DOC_LINE_FIT = { maxWidth: PAGE_W - 2 * PAD, maxLines: 2, max: 34, min: 26 };
+export const DOC_LINE_FIT = { maxWidth: PAGE_W - 2 * PAD, maxLines: 2, max: 46, min: 28 };
 export const DOC_STAMP_FIT = { maxWidth: 520, maxLines: 1, max: 58, min: 36 };
 
 export const DocumentScene: React.FC<SceneProps> = ({ props, items, from, to }) => {

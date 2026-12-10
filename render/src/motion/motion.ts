@@ -7,6 +7,7 @@ export const FLY_FRAMES = 60;
 export const DOC_HEAD = 241;
 export const DOC_ROW = 54;
 export const HEADLINE_WORDS = 3;
+export const MOTION_TOP = 380;
 
 export const drawLeft = (frame: number, at: number, length: number): number =>
   interpolate(frame, [at, at + length], [1, 0], { ...clamp, easing: easeOut });
