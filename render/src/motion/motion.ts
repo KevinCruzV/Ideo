@@ -20,7 +20,7 @@ export const ringLength = (rx: number, ry: number): number =>
 
 export const headlineWords = (text: string): string[] =>
   text
-    .replace(/—/g, " ")
+    .replace(/[\u2013\u2014]/g, " ")
     .split(/\s+/)
     .filter((w) => w.length > 0)
     .slice(0, HEADLINE_WORDS);

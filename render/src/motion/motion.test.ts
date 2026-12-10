@@ -9,6 +9,7 @@ describe("motion helpers", () => {
   it("keeps three words at most for a headline", () => {
     expect(headlineWords("979 sociétés  offshore en plus")).toEqual(["979", "sociétés", "offshore"]);
     expect(headlineWords("   ")).toEqual([]);
+    expect(headlineWords("pas un pot-de-vin")).toEqual(["pas", "un", "pot-de-vin"]);
   });
 
   it("opens the clouds then flies in to the map", () => {
