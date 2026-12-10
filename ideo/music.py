@@ -292,6 +292,14 @@ def selected(job: Path) -> tuple[str, Path | None]:
     return ("auto", None) if config.music_enabled() else ("none", None)
 
 
+def missing_choice(job: Path) -> str:
+    choice = read_choice(job) or {}
+    where = choice.get("path") or str(config.music_dir())
+    return (f"musique choisie introuvable : « {choice.get('choice')} » n'est pas dans {where}. "
+            f"Rendu arrêté pour ne pas sortir une vidéo sans musique. Lance la vidéo depuis le dossier qui contient "
+            f"« musique », ou change de morceau avec « ideo musique {Path(job).name} <choix> ».")
+
+
 def signature(job: Path | None = None) -> dict:
     mode, target = selected(job) if job else ("auto" if config.music_enabled() else "none", None)
     choice = read_choice(job) if job else None
@@ -343,8 +351,7 @@ def mix(raw: Path, offsets: list[dict], job: Path, out_dir: Path, work: Path, lo
         return info
     if mode == "choice":
         if target is None:
-            info["missing"] = True
-            return info
+            raise common.IdeoError(missing_choice(job))
         track = target
     else:
         available = tracks(config.music_dir())
