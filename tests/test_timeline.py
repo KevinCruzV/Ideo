@@ -838,3 +838,55 @@ def test_a_small_photo_is_never_shown_full_screen(tmp_path, monkeypatch):
     assert timeline._image_frame(tmp_path, "big.jpg", 0) == "cadre"
     assert timeline._image_frame(tmp_path, "big.jpg", None) == "plein"
     assert timeline._image_frame(tmp_path, "small.jpg", None) == "cadre"
+
+
+def _cut(kind_type, frm, cut=True):
+    segment = _photo(kind_type, f"photo-{frm}.jpg", frm, frm + 100)
+    if cut:
+        segment["props"]["cutout"] = f"cut-photo-{frm}.png"
+    return segment
+
+
+def _map(frm):
+    return {"kind": "scene", "type": "map", "from": frm, "to": frm + 100, "props": {"focus": "europe", "places": []}, "items": []}
+
+
+def test_one_scene_in_two_moves_and_never_two_in_a_row():
+    segments = [_cut("person-card", 0), _cut("person-card", 100), _cut("image", 200), _cut("person-card", 300), _map(400), _map(500)]
+    timeline.assign_motion(segments)
+    assert [s["props"].get("motion", False) for s in segments] == [True, False, True, False, True, False]
+
+
+def test_a_photo_without_cutout_never_moves():
+    segments = [_cut("person-card", 0, cut=False), _cut("image", 100, cut=False), _hook(200, 300)]
+    timeline.assign_motion(segments)
+    assert not any(s["props"].get("motion") for s in segments)
+
+
+def test_staging_adds_the_cutout_and_the_scenes_receive_it(tmp_path, monkeypatch):
+    from ideo import cutout
+
+    job = tmp_path / "job"
+    job.mkdir()
+    out = tmp_path / "part"
+    out.mkdir()
+    common.save_json(job / "photo-a-b.json", {"person": "A B", "extension": "jpg"})
+    (job / "photo-a-b.jpg").write_bytes(b"jpg-a")
+    common.save_json(job / "photo-img-tower.json", {"person": "tower", "kind": "image", "extension": "jpg"})
+    (job / "photo-img-tower.jpg").write_bytes(b"jpg-t")
+    common.save_json(job / "photo-logo.json", {"person": "Logo", "kind": "logo", "extension": "png"})
+    (job / "photo-logo.png").write_bytes(b"png-l")
+    (out / "cut-old.png").write_bytes(b"old")
+
+    def fake_cut(src, dst):
+        Path(dst).write_bytes(b"cut")
+        return True
+
+    monkeypatch.setattr(cutout, "cut", fake_cut)
+    staged = {p["person"]: p for p in timeline._stage_photo(job, out)}
+    assert staged["A B"]["cutout"] == "cut-photo-a-b.png"
+    assert staged["tower"]["cutout"] == "cut-photo-img-tower.png"
+    assert "cutout" not in staged["Logo"]
+    assert (out / "cut-photo-a-b.png").exists() and not (out / "cut-old.png").exists()
+    card = timeline._with_photo({"type": "person-card", "props": {"name": "A B", "photo": True}}, list(staged.values()))
+    assert card["props"]["cutout"] == "cut-photo-a-b.png"
