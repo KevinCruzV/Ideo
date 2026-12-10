@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Pas de commentaires dans le code, pas de tiret cadratin, aucun nom de chaîne ou de créateur.
-- Détourage refusé sous 4 % ou au-dessus de 90 % d'opacité ; tout échec revient à l'effet photo actuel sans erreur.
+- Détourage refusé sous 4 % ou au-dessus de 80 % d'opacité ; tout échec revient à l'effet photo actuel sans erreur.
 - Jamais deux scènes `motion` de suite ; une sur deux par type (`person-card`, `image`, `map`), la première du type animée.
 - Couleurs : `DOCU` seulement (fond sombre, accent rouge pour désigner).
 
@@ -31,7 +31,7 @@
 
 **Files:** Create `ideo/cutout.py`, `tests/test_cutout.py`.
 
-**Interfaces:** Produces `cutout.cut(src: Path, dst: Path) -> bool`, `cutout.cached(job: Path, image: Path) -> Path | None` (cache `job/cutouts/<digest>.png`, marqueur `<digest>.none`), `cutout.MIN_SHARE = 0.04`, `cutout.MAX_SHARE = 0.90`.
+**Interfaces:** Produces `cutout.cut(src: Path, dst: Path) -> bool`, `cutout.cached(job: Path, image: Path) -> Path | None` (cache `job/cutouts/<digest>.png`, marqueur `<digest>.none`), `cutout.MIN_SHARE = 0.04`, `cutout.MAX_SHARE = 0.80`.
 
 - [ ] Tests : `cut` renvoie False quand `_mask` lève une exception ou renvoie None ; False quand `_share` vaut 0.02 ou 0.95 (et `dst` supprimé) ; True à 0.3. `cached` n'appelle `cut` qu'une fois pour la même photo (marqueur `.none` compris).
 - [ ] Implémenter : `_mask(src, dst) -> bool` (VNGenerateForegroundInstanceMaskRequest, generateMaskedImageOfInstances, écriture PNG par CGImageDestination), `_share(png) -> float` (NSBitmapImageRep, part des pixels d'alpha > 128, échantillonnage par numpy).

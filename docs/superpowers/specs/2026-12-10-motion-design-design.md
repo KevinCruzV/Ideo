@@ -34,7 +34,7 @@ Les vidéos font encore statiques : les photos restent figées dans leur cadre. 
 
 ## Conception
 
-- `ideo/cutout.py` : `cut(src, dst)` lance la requête Vision de sujet au premier plan, écrit un PNG transparent, puis mesure la part opaque. Refus si elle est sous 4 % ou au-dessus de 90 %. Résultat mis en cache dans le job par empreinte de la photo.
+- `ideo/cutout.py` : `cut(src, dst)` lance la requête Vision de sujet au premier plan, écrit un PNG transparent, puis mesure la part opaque. Refus si elle est sous 4 % ou au-dessus de 80 %. Résultat mis en cache dans le job par empreinte de la photo.
 - `timeline.py` : chaque photo mise en scène reçoit `cutout` quand le détourage marche ; `person-card` et `image` le reçoivent dans leurs props. Une passe d'alternance pose `motion: true`.
 - Plan : `person-card` gagne `year` facultatif, `image` gagne `headline` facultatif, nouvelle scène `document` (`title`*, `line`*, `stamp`). Le guide du plan explique quand les utiliser.
 - Remotion : `PersonCard`, `ImageScene` et `MapScene` passent à leur version animée quand `motion` est vrai (et `cutout` présent pour les deux premiers). Nouvelle scène `DocumentScene`. Les temps suivent les mots (`items`) comme les autres scènes.
