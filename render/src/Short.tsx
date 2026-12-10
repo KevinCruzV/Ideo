@@ -5,7 +5,7 @@ import { CLICK_FRAMES, CLICK_VOLUME, ClicksContext } from "./docu/Clicks";
 import { Background } from "./chrome/Background";
 import { Captions } from "./chrome/Captions";
 import { Watermark } from "./chrome/Watermark";
-import { END_CARD, EndCard, TypedCard, cardLength } from "./chrome/EndCard";
+import { END_CARD, EndCard } from "./chrome/EndCard";
 import { actPhoto, ChapterCard } from "./chrome/ChapterCard";
 import { BeatsContext, localBeats } from "./scenes/beats";
 import { cleanItems, earlyItems, str } from "./scenes/coerce";
@@ -95,19 +95,9 @@ export const Short: React.FC<Timeline> = (timeline) => {
       )}
       <Captions groups={timeline.captions} />
       <Watermark text={timeline.watermark} />
-      <EndFade total={timeline.durationInFrames} card={cardLength(timeline.endCard)} />
-      {timeline.endCard?.keys ? (
-        <Sequence from={timeline.durationInFrames - cardLength(timeline.endCard)} layout="none">
-          <TypedCard text={timeline.endCard.text} accent={timeline.endCard.accent} part={timeline.endCard.part ?? ""} keys={timeline.endCard.keys} />
-          {timeline.endCard.sound ? <Audio src={staticFile(timeline.endCard.sound)} /> : null}
-          {timeline.endCard.outro ? (
-            <Sequence from={timeline.endCard.outro.at} layout="none">
-              <EndCard total={END_CARD} text={timeline.endCard.outro.text} accent={timeline.endCard.outro.accent} watermark={timeline.watermark} />
-            </Sequence>
-          ) : null}
-        </Sequence>
-      ) : timeline.endCard ? (
-        <EndCard total={timeline.durationInFrames} text={timeline.endCard.text} accent={timeline.endCard.accent} watermark={timeline.watermark} />
+      <EndFade total={timeline.durationInFrames} card={END_CARD} />
+      {timeline.endCard ? (
+        <EndCard total={timeline.durationInFrames} text={timeline.endCard.text} accent={timeline.endCard.accent} watermark={timeline.watermark} next={timeline.endCard.next} />
       ) : null}
       {timeline.intro ? (
         <Sequence from={timeline.intro.from ?? 0} durationInFrames={timeline.intro.length} layout="none">

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ideo import assemble, common, config, frappe, i18n, render
+from ideo import assemble, common, config, i18n, render
 
 FPS = render.FPS
 RATE = assemble.RATE
@@ -167,10 +167,6 @@ def series_plan(plan: dict, part: dict, count: int) -> dict:
     return {**plan, "parts": [{**base, "n": n} for n in range(1, count + 1)]}
 
 
-def end_card(lang: str) -> dict:
-    return {"text": i18n.t("end_card", lang), "accent": i18n.t("end_card_accent", lang)}
-
-
 TAIL_FRAMES = math.ceil(round(assemble.TAIL * FPS, 6))
 
 
@@ -288,7 +284,7 @@ def plan_cut(job: Path) -> dict | None:
         raise common.IdeoError("timeline.json ne correspond plus à offsets.json : relance produce.")
     scenes = {f"seg_{i:02d}": scene for i, scene in enumerate(part["scenes"], start=1)}
     starts = [s["from"] for s in timeline["segments"]]
-    content_end = _frame(offsets[-1]["end"] - frappe.tail_seconds(plan, part, assemble.TAIL))
+    content_end = _frame(offsets[-1]["end"] - assemble.TAIL)
     hook, hook_voice = recap_hook(timeline)
     candidates = short_recaps(starts, boundaries(names, scenes))
     ks = choose_parts(starts, candidates, content_end, int(limit * FPS), TAIL_FRAMES, hook)
@@ -318,7 +314,7 @@ def build(job: Path, cut: dict) -> list[dict]:
         sliced.update({
             "audio": f"instagram-{n}.wav",
             "watermark": common.WATERMARK_INSTAGRAM,
-            "endCard": end_card(lang),
+            "endCard": i18n.end_card(lang, n, count),
             "chapter": {**timeline["chapter"], "part": n, "total": count, "label": i18n.t("part_label", lang)},
         })
         pieces.append({"n": n, "timeline": sliced, "cover": cover})
