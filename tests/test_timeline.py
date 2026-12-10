@@ -851,10 +851,18 @@ def _map(frm):
     return {"kind": "scene", "type": "map", "from": frm, "to": frm + 100, "props": {"focus": "europe", "places": []}, "items": []}
 
 
-def test_one_scene_in_two_moves_and_never_two_in_a_row():
-    segments = [_cut("person-card", 0), _cut("person-card", 100), _cut("image", 200), _cut("person-card", 300), _map(400), _map(500)]
+def test_one_scene_in_three_moves_and_never_two_in_a_row():
+    kinds = ["person-card", "person-card", "image", "person-card", "person-card", "map", "map"]
+    segments = [_map(i * 100) if k == "map" else _cut(k, i * 100) for i, k in enumerate(kinds)]
     timeline.assign_motion(segments)
-    assert [s["props"].get("motion", False) for s in segments] == [True, False, True, False, True, False]
+    assert [s["props"].get("motion", False) for s in segments] == [True, False, True, False, True, False, False]
+
+
+def test_a_part_keeps_most_of_its_photos_raw():
+    segments = [_map(i * 100) for i in range(13)]
+    timeline.assign_motion(segments)
+    moving = [i for i, s in enumerate(segments) if s["props"].get("motion")]
+    assert moving == [0, 3, 6, 9]
 
 
 def test_a_photo_without_cutout_never_moves():

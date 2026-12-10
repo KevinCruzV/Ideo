@@ -460,6 +460,8 @@ def assign_drift(segments: list[dict]) -> None:
 
 
 MOTION_TYPES = ("person-card", "image", "map")
+MOTION_EVERY = 3
+MOTION_MAX = 4
 
 
 def _can_move(segment: dict) -> bool:
@@ -471,13 +473,15 @@ def _can_move(segment: dict) -> bool:
 def assign_motion(segments: list[dict]) -> None:
     turns: dict[str, int] = {}
     previous = False
+    count = 0
     for segment in segments:
         moving = False
         if _can_move(segment):
             turn = turns.get(segment["type"], 0)
             turns[segment["type"]] = turn + 1
-            moving = turn % 2 == 0 and not previous
+            moving = turn % MOTION_EVERY == 0 and not previous and count < MOTION_MAX
         if moving:
+            count += 1
             segment["props"] = {**segment["props"], "motion": True}
             segment.pop("clicks", None)
         previous = moving
