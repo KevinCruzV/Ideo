@@ -4,7 +4,10 @@ import shutil
 import signal
 import socket
 import subprocess
+import tempfile
 from pathlib import Path
+
+import numpy as np
 
 from ideo import common, i18n, photo, plan_check, textmatch
 
@@ -15,6 +18,10 @@ HEIGHT = 1920
 DURATION_TOLERANCE = 0.2
 EXCERPT_WORDS = 8
 COVER_FRAME = 59
+SCAN_SIZE = (72, 128)
+TILES = (8, 6)
+GLITCH_JUMP = 12
+STEADY_RATIO = 3
 
 
 def _plan(job: Path) -> dict:
@@ -254,7 +261,9 @@ def _render(job: Path, n: int) -> Path:
     if not plan_check.MIN_SECONDS <= probe["duration"] <= plan_check.MAX_SECONDS:
         common.progress(job, f"ATTENTION partie {n:02d} : durée réelle {probe['duration']:.1f} s, hors de "
                              f"{plan_check.MIN_SECONDS} à {plan_check.MAX_SECONDS} s")
-    common.mark(job, step, True, f"{out.name}, {probe['duration']:.1f} s")
+    repaired = probe.get("repaired") or []
+    note = f", {len(repaired)} image(s) ratée(s) refaite(s)" if repaired else ""
+    common.mark(job, step, True, f"{out.name}, {probe['duration']:.1f} s{note}")
     return out
 
 
@@ -273,7 +282,92 @@ def render_short(timeline: Path, public_dir: Path, out: Path, log: Path) -> dict
     )
     if not out.exists():
         raise common.IdeoError(f"le rendu n'a produit aucun fichier : voir {log}")
-    return verify_mp4(out, frames)
+    repaired = repair_frames(timeline, public_dir, out, log)
+    return {**verify_mp4(out, frames), "repaired": repaired}
+
+
+def frame_tiles(path: Path) -> np.ndarray:
+    width, height = SCAN_SIZE
+    rows, cols = TILES
+    empty = np.zeros((0, rows, cols), dtype=np.int16)
+    binary = shutil.which("ffmpeg")
+    if not binary:
+        return empty
+    try:
+        raw = subprocess.run(
+            [binary, "-v", "error", "-i", str(path), "-vf", f"scale={width}:{height},format=gray", "-f", "rawvideo", "-"],
+            capture_output=True, check=False,
+        ).stdout
+    except OSError:
+        return empty
+    size = width * height
+    if not raw or len(raw) % size:
+        return empty
+    frames = np.frombuffer(raw, np.uint8).reshape(-1, height, width).astype(np.int16)
+    tiles = frames.reshape(len(frames), rows, height // rows, cols, width // cols).mean(axis=(2, 4))
+    return tiles.astype(np.int16)
+
+
+def _jump(frame: np.ndarray, before: np.ndarray, after: np.ndarray) -> int:
+    return int(min(np.abs(frame - before).max(), np.abs(frame - after).max()))
+
+
+def isolated_frames(tiles: np.ndarray) -> list[int]:
+    found = []
+    for k in range(1, len(tiles) - 1):
+        jump = _jump(tiles[k], tiles[k - 1], tiles[k + 1])
+        steady = int(np.abs(tiles[k - 1] - tiles[k + 1]).max())
+        if jump > GLITCH_JUMP and steady * STEADY_RATIO < jump:
+            found.append(k)
+    return found
+
+
+def render_stills(timeline: Path, public_dir: Path, frames: list[int], out_dir: Path, log: Path) -> dict[int, Path]:
+    common.run(
+        [_pnpm(), "--dir", str(REPO / "render"), "exec", "node", "scripts/stills.mjs", str(Path(timeline).resolve()),
+         str(Path(out_dir).resolve()), "--frames", ",".join(str(k) for k in frames),
+         "--public", str(Path(public_dir).resolve())],
+        log,
+    )
+    paths = {k: Path(out_dir) / f"f{k:05d}.png" for k in frames}
+    return {k: p for k, p in paths.items() if p.exists()}
+
+
+def splice_frames(video: Path, stills: dict[int, Path], log: Path) -> None:
+    video = Path(video)
+    temp = video.with_name(f"{video.stem}.repare{video.suffix}")
+    inputs = ["-i", str(video)]
+    chain = []
+    last = "0:v"
+    for i, (k, still) in enumerate(sorted(stills.items()), start=1):
+        inputs += ["-loop", "1", "-i", str(still)]
+        chain.append(f"[{i}:v]format=yuv420p[s{i}];[{last}][s{i}]overlay=enable='eq(n\\,{k})':shortest=1[v{i}]")
+        last = f"v{i}"
+    common.run(
+        ["ffmpeg", "-y", *inputs, "-filter_complex", ";".join(chain), "-map", f"[{last}]", "-map", "0:a?",
+         "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", str(temp)],
+        log,
+    )
+    if not temp.exists():
+        raise common.IdeoError(f"les images ratées n'ont pas pu être remplacées : voir {log}")
+    temp.replace(video)
+
+
+def repair_frames(timeline: Path, public_dir: Path, out: Path, log: Path) -> list[int]:
+    tiles = frame_tiles(out)
+    suspects = isolated_frames(tiles)
+    if not suspects:
+        return []
+    with tempfile.TemporaryDirectory(dir=Path(out).parent) as tmp:
+        stills = render_stills(timeline, public_dir, suspects, Path(tmp), log)
+        fixed = {}
+        for k, still in stills.items():
+            alone = frame_tiles(still)
+            if len(alone) == 1 and _jump(alone[0], tiles[k - 1], tiles[k + 1]) <= GLITCH_JUMP:
+                fixed[k] = still
+        if fixed:
+            splice_frames(out, fixed, log)
+    return sorted(fixed)
 
 
 def orphan_browsers(listing: str) -> list[int]:

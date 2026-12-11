@@ -41,6 +41,7 @@ Quand une vidéo finie dure plus que `instagram_max_seconds` (dans `config.json`
 ## Le skill se relit, se contrôle et apprend
 
 - Avant le rendu, `check` refuse les erreurs et signale des points à relire (année sans date à l'écran, rythme haché, scène trop chargée) que le modèle corrige en un passage.
+- Juste après chaque rendu (TikTok et Instagram), ideo cherche les images isolées qui ne ressemblent à aucune de leurs voisines : Chrome en rate parfois une au hasard (rectangle noir, page vide). Il refait ces images une à une et remplace celles qui sortent cette fois comme leurs voisines. Un flash voulu ressort identique et reste. Compter environ une minute de plus par rendu.
 - Après le rendu, un contrôle automatique écrit `out/qc.md` (silences, scènes figées, sous-titres, volume, durée).
 - Tes remarques sur une vidéo deviennent des leçons dans `skills/ideo/references/lecons.md`, relues à chaque vidéo. Une faute qui revient sur deux vidéos devient une leçon toute seule.
 - Les défauts que seul du code peut corriger s'accumulent dans `retours.md`.
