@@ -31,7 +31,7 @@ const momentsOf = (segment) => {
 };
 
 const serveUrl = await bundle({ entryPoint: path.join(root, "src/index.ts"), ...(publicDir ? { publicDir: path.resolve(publicDir) } : {}) });
-const browser = await openBrowser("chrome", { browserExecutable });
+const browser = await openBrowser("chrome", { browserExecutable, chromeMode: "chrome-for-testing" });
 
 for (const job of jobs) {
   const timeline = JSON.parse(await readFile(path.resolve(root, job.fixture), "utf8"));
