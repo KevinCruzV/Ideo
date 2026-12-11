@@ -50,7 +50,7 @@ export const DocumentScene: React.FC<SceneProps> = ({ props, items, from, to }) 
   const rowTop = (i: number) => docKeyTop(i) + (i > KEY_ROW ? keyH - DOC_ROW : 0);
 
   return (
-    <AbsoluteFill style={{ background: DOCU.bg, overflow: "hidden", perspective: 1700 }}>
+    <AbsoluteFill style={{ background: DOCU.bg, overflow: "hidden" }}>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 35%, rgba(201,140,80,.16) 0%, transparent 55%)" }} />
       <div
         style={{
@@ -60,7 +60,7 @@ export const DocumentScene: React.FC<SceneProps> = ({ props, items, from, to }) 
           width: PAGE_W,
           height: PAGE_H,
           background: PAPER,
-          transform: `translateY(${ty}px) rotateX(${tiltX}deg) rotateZ(${tiltZ}deg) scale(${scale})`,
+          transform: `translateY(${ty}px) rotate(${tiltZ}deg) scale(${scale}, ${scale * Math.cos((tiltX * Math.PI) / 180)})`,
           transformOrigin: `28% ${((keyTop + keyH / 2) / PAGE_H) * 100}%`,
           boxShadow: "0 60px 120px rgba(0,0,0,.8)",
           fontFamily: fonts.type,
