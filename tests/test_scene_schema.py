@@ -17,7 +17,7 @@ COMPONENTS = {
     "map": "MapScene", "body": "BodyScene", "board": "Board", "illustration": "Illustration",
     "archive": "ArchiveScene", "document": "DocumentScene",
 }
-NOT_READ = {"illustration": {"prompt"}, "archive": {"label"}}
+NOT_READ = {"illustration": {"prompt"}, "archive": {"label"}, "person-card": {"brut"}}
 PENDING_FIXTURES = {"map", "body"}
 SHARED = {"kicker": REPO / "render" / "src" / "scenes" / "SceneFrame.tsx", "source": REPO / "render" / "src" / "scenes" / "SceneFrame.tsx"}
 SHORT = REPO / "render" / "src" / "Short.tsx"

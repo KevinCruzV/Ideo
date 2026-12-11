@@ -468,6 +468,8 @@ def _can_move(segment: dict) -> bool:
     if segment.get("kind") != "scene" or segment.get("type") not in MOTION_TYPES:
         return False
     props = segment.get("props", {})
+    if props.get("brut") is True:
+        return False
     if segment["type"] == "map":
         return True
     if segment["type"] == "image" and not str(props.get("headline") or "").strip():
