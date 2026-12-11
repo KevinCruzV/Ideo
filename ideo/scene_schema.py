@@ -2,7 +2,7 @@ import math
 import re
 import unicodedata
 
-TIMELINE_PROPS = frozenset({"variant", "image", "face", "photo_size", "frame", "backdrop", "drift", "video", "clip_seconds"})
+TIMELINE_PROPS = frozenset({"variant", "image", "face", "photo_size", "frame", "backdrop", "drift", "video", "clip_seconds", "cutout", "motion"})
 TEXT = "text"
 NUMBER = "number"
 LABEL = "label"
@@ -112,11 +112,11 @@ SCHEMA = {
         "required": {"name": TEXT},
         "optional": {"role": TEXT, "hair": HAIRS, "hair_color": HAIR_COLORS, "facial": FACIALS, "hat": HATS,
                      "glasses": BOOL, "outfit": OUTFITS, "skin": SKINS, "gender": GENDERS, "age": AGES, "job": JOBS,
-                     "photo": BOOL},
+                     "photo": BOOL, "year": TEXT},
         "el": ("avatar", "name", "role"),
     },
     "artwork": {"required": {"title": TEXT}, "optional": {"artist": TEXT}, "el": ("title", "artist")},
-    "image": {"required": {"query": TEXT}, "optional": {"caption": TEXT, "plein": BOOL}, "el": ("caption",)},
+    "image": {"required": {"query": TEXT}, "optional": {"caption": TEXT, "plein": BOOL, "headline": TEXT}, "el": ("caption",)},
     "archive": {"required": {"label": TEXT}, "optional": {"caption": TEXT}, "el": ("caption",)},
     "fact-chips": {"required": {"chips": text_list(6)}, "optional": {"icons": {"list": ICON, "max": 6}}, "el": ("chips.<i>",)},
     "stack-list": {"required": {"items": text_list(5)}, "optional": {}, "el": ("items.<i>",)},
@@ -156,6 +156,7 @@ SCHEMA = {
         "optional": {"links": text_list(3)},
         "el": ("nodes.<i>", "links.<i>"),
     },
+    "document": {"required": {"title": TEXT, "line": TEXT}, "optional": {"stamp": TEXT}, "el": ("title", "line", "stamp")},
     "illustration": {
         "required": {"prompt": TEXT, "style": ILLUSTRATION_STYLES},
         "optional": {"tag": TEXT},
@@ -181,9 +182,9 @@ LEGACY_PROPS = {
 PART_CAPS = {"hook": 60, "title": 40, "question": 60, "accent": 40}
 TEXT_CAPS = {
     "key-title": {"text": 90, "accent": 40},
-    "person-card": {"name": 48, "role": 100},
+    "person-card": {"name": 48, "role": 100, "year": 9},
     "artwork": {"title": 48, "artist": 40},
-    "image": {"caption": 40},
+    "image": {"caption": 40, "headline": 28},
     "archive": {"caption": 40},
     "fact-chips": {"chips": 28},
     "stack-list": {"items": 60},
@@ -199,6 +200,7 @@ TEXT_CAPS = {
     "body": {"marks.label": 28},
     "board": {"nodes.label": 24, "links": 20},
     "illustration": {"tag": 28},
+    "document": {"title": 40, "line": 60, "stamp": 16},
 }
 for _kind, _fields in TEXT_CAPS.items():
     _fields["kicker"] = KICKER_CAP

@@ -1,5 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { coverTitleFit } from "../Cover";
+import { HEADLINE_FIT } from "../motion/HeadlineMotion";
+import { YEAR_FIT } from "../motion/PortraitMotion";
+import { DOC_LINE_FIT, DOC_STAMP_FIT, DOC_TITLE_FIT } from "../scenes/DocumentScene";
 import { layout } from "../theme";
 import { FitOptions, fitText, splitKey, textWidth } from "./fit";
 
@@ -30,6 +33,11 @@ const CAPS: Record<string, Cap> = {
   "person-card.role": { cap: 100, fit: { maxWidth: BOX_W - 40, maxLines: 4, max: 62, min: 44 } },
   "artwork.title": { cap: 48, fit: { maxWidth: BOX_W, maxLines: 2, max: 96, min: 56 } },
   "artwork.artist": { cap: 40, fit: { maxWidth: BOX_W - 40, maxLines: 2, max: 60, min: 44 } },
+  "person-card.year": { cap: 9, fit: YEAR_FIT },
+  "image.headline": { cap: 28, fit: HEADLINE_FIT, upper: true },
+  "document.title": { cap: 40, fit: DOC_TITLE_FIT, upper: true },
+  "document.line": { cap: 60, fit: DOC_LINE_FIT },
+  "document.stamp": { cap: 16, fit: DOC_STAMP_FIT, upper: true },
   "image.caption": { cap: 40, fit: { maxWidth: BOX_W, maxLines: 2, max: 80, min: 48 } },
   "archive.caption": { cap: 40, fit: { maxWidth: ARCHIVE_LABEL_W, maxLines: 2, max: 40, min: 40 } },
   "counter.label": { cap: 60, fit: { maxWidth: BOX_W, maxLines: 3, max: 82, min: 56 } },

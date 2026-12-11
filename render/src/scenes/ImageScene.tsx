@@ -2,6 +2,8 @@ import React from "react";
 import { AbsoluteFill } from "remotion";
 import { Photo } from "../docu/Photo";
 import { DOCU } from "../docu/tokens";
+import { HeadlineMotion } from "../motion/HeadlineMotion";
+import { headlineWords, sizeOf } from "../motion/motion";
 import { fonts, layout } from "../theme";
 import { num, photoSource, str } from "./coerce";
 import { Fade } from "./Fade";
@@ -43,6 +45,13 @@ export const ImageScene: React.FC<SceneProps> = ({ props, items, from, to }) => 
         ) : null}
       </AbsoluteFill>
     );
+  }
+
+  const cutout = photoSource(props.cutout);
+  const cutSize = sizeOf(props.photo_size);
+  const headline = headlineWords(str(props.headline)).join(" ");
+  if (props.motion === true && cutout && cutSize && headline) {
+    return <HeadlineMotion cutout={cutout} size={cutSize} headline={headline} caption={caption} captionAt={captionAt} duration={Math.max(1, to - from)} />;
   }
 
   if (props.frame === "plein") {

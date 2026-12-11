@@ -8,7 +8,7 @@ import shutil
 
 import numpy as np
 
-from ideo import align, archive, clic, face, illustration, plan_check, common, i18n, openverse, photo, textmatch, voice
+from ideo import align, archive, clic, cutout, face, illustration, plan_check, common, i18n, openverse, photo, textmatch, voice
 
 FPS = 30
 WIDTH = 1080
@@ -218,14 +218,30 @@ def _backfill_face(job: Path, entry: dict) -> dict:
     return {**clean, "face": found, "face_of": current}
 
 
+CUT_KINDS = (photo.PERSON, photo.IMAGE)
+CUT_PREFIX = "cut-"
+
+
+def _stage_cutout(job: Path, out_dir: Path, entry: dict) -> dict:
+    if entry.get("kind", photo.PERSON) not in CUT_KINDS:
+        return entry
+    found = cutout.cached(job, Path(job) / entry["image"])
+    if found is None:
+        return entry
+    name = f"{CUT_PREFIX}{Path(entry['image']).stem}.png"
+    shutil.copyfile(found, out_dir / name)
+    return {**entry, "cutout": name}
+
+
 def _stage_photo(job: Path, out_dir: Path) -> list[dict]:
-    for stale in out_dir.glob("photo*.*"):
+    for stale in [*out_dir.glob("photo*.*"), *out_dir.glob(f"{CUT_PREFIX}*.png")]:
         stale.unlink()
     staged = []
     for entry in photo.all_stored(job):
         entry = _backfill_face(job, entry)
         shutil.copyfile(Path(job) / entry["image"], out_dir / entry["image"])
-        found = face.size(Path(job) / entry["image"]) if "face" in entry else None
+        entry = _stage_cutout(job, out_dir, entry)
+        found = face.size(Path(job) / entry["image"]) if "face" in entry or "cutout" in entry else None
         staged.append({**entry, "photo_size": found} if found else entry)
     return staged
 
@@ -260,7 +276,7 @@ def _with_photo(scene: dict, staged: list[dict]) -> dict:
     props = scene.get("props", {})
     if scene.get("type") == "image":
         found = openverse.stored(staged, props.get("query", "")) if isinstance(props.get("query"), str) else None
-        return {**scene, "props": {**props, "image": found["image"]}} if found else scene
+        return {**scene, "props": {**props, "image": found["image"], **_cutout_of(found)}} if found else scene
     if scene.get("type") == "artwork":
         title = props.get("title")
         found = photo.match(photo.of_kind(staged, (photo.ARTWORK, photo.LOGO)), title) if isinstance(title, str) else None
@@ -285,7 +301,13 @@ def _with_photo(scene: dict, staged: list[dict]) -> dict:
     found = photo.match(photo.of_kind(staged, photo.PERSON), name) if isinstance(name, str) else None
     if found is None:
         return {**scene, "props": {k: v for k, v in props.items() if k != "photo"}}
-    return {**scene, "props": {**props, "photo": found["image"], **_face_of(found)}}
+    return {**scene, "props": {**props, "photo": found["image"], **_face_of(found), **_cutout_of(found)}}
+
+
+def _cutout_of(found: dict) -> dict:
+    if not isinstance(found.get("cutout"), str) or not _numbers(found.get("photo_size"), 2):
+        return {}
+    return {"cutout": found["cutout"], "photo_size": found["photo_size"]}
 
 
 def _numbers(value, count: int) -> bool:
@@ -437,6 +459,39 @@ def assign_drift(segments: list[dict]) -> None:
             index += 1
 
 
+MOTION_TYPES = ("person-card", "image", "map")
+MOTION_EVERY = 3
+MOTION_MAX = 4
+
+
+def _can_move(segment: dict) -> bool:
+    if segment.get("kind") != "scene" or segment.get("type") not in MOTION_TYPES:
+        return False
+    props = segment.get("props", {})
+    if segment["type"] == "map":
+        return True
+    if segment["type"] == "image" and not str(props.get("headline") or "").strip():
+        return False
+    return isinstance(props.get("cutout"), str)
+
+
+def assign_motion(segments: list[dict]) -> None:
+    turns: dict[str, int] = {}
+    previous = False
+    count = 0
+    for segment in segments:
+        moving = False
+        if _can_move(segment):
+            turn = turns.get(segment["type"], 0)
+            turns[segment["type"]] = turn + 1
+            moving = turn % MOTION_EVERY == 0 and not previous and count < MOTION_MAX
+        if moving:
+            count += 1
+            segment["props"] = {**segment["props"], "motion": True}
+            segment.pop("clicks", None)
+        previous = moving
+
+
 def assign_clicks(segments: list[dict]) -> None:
     seen: set[str] = set()
     bursts = 0
@@ -577,6 +632,7 @@ def _build(job: Path, n: int, total: int) -> Path:
 
     assign_clicks(segments)
     assign_drift(segments)
+    assign_motion(segments)
     clic.write_shutter(out_dir / "clic.wav")
 
     timeline = {
