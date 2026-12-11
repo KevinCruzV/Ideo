@@ -321,7 +321,7 @@ def plan_cut(job: Path) -> dict | None:
     offsets = common.load_json(part_dir / "offsets.json")
     total = timeline["durationInFrames"]
     if total <= limit * FPS:
-        return {"short": True, "seconds": total / FPS, "limit": limit, "video": video}
+        return {"short": True, "seconds": total / FPS, "limit": limit, "part_dir": part_dir, "timeline": timeline}
     names = [o["seg"] for o in offsets]
     if len(names) != len(timeline["segments"]):
         raise common.IdeoError("timeline.json ne correspond plus à offsets.json : relance produce.")
@@ -377,6 +377,20 @@ def _fresh(out: Path, props_path: Path, props: dict, sources: list[Path]) -> boo
     return out.stat().st_mtime >= newest
 
 
+def _single_reel(job: Path, cut: dict) -> Path:
+    clear(job, keep=1)
+    for cover in Path(job).glob("out/instagram-cover-[0-9]*.png"):
+        cover.unlink()
+    part_dir = cut["part_dir"]
+    props = {**cut["timeline"], "watermark": common.WATERMARK_INSTAGRAM}
+    props_path = part_dir / "instagram-1.json"
+    mp4 = Path(job) / "out" / "instagram-1.mp4"
+    if not _fresh(mp4, props_path, props, [part_dir / "part.wav", part_dir / "timeline.json"]):
+        common.save_json(props_path, props)
+        render.render_short(props_path, part_dir, mp4, Path(job) / "logs" / "instagram-1.log")
+    return mp4
+
+
 def run(job: Path) -> tuple[list[Path], str]:
     job = Path(job)
     cut = plan_cut(job)
@@ -384,9 +398,9 @@ def run(job: Path) -> tuple[list[Path], str]:
         clear(job)
         return [], "Instagram : vidéo déjà en série, poste les parties TikTok telles quelles"
     if cut.get("short"):
-        clear(job)
-        return [], (f"Instagram : la vidéo dure {cut['seconds']:.0f} s, sous la limite de {cut['limit']:g} s, "
-                    f"poste {cut['video'].name} telle quelle")
+        return [_single_reel(job, cut).resolve()], (
+            f"Instagram : la vidéo dure {cut['seconds']:.0f} s, sous la limite de {cut['limit']:g} s, "
+            f"un seul Reel avec la signature {common.WATERMARK_INSTAGRAM}")
     part_dir = cut["part_dir"]
     samples = _read_wav(part_dir / "part.wav")
     first = cut["cuts"][0]

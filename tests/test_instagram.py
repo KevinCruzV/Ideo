@@ -174,14 +174,27 @@ def _rendered_job(tmp_path, frames: int) -> tuple:
     return job, part_dir
 
 
-def test_short_video_is_posted_as_is_and_stale_reels_are_removed(tmp_path):
+def test_short_video_becomes_one_reel_with_the_instagram_signature(tmp_path, monkeypatch):
     (common._root() / "config.json").write_text(json.dumps({"instagram_max_seconds": 180}), encoding="utf-8")
-    job, _ = _rendered_job(tmp_path, 150 * 30)
-    (job / "out" / "instagram-1.mp4").write_bytes(b"old")
+    job, part_dir = _rendered_job(tmp_path, 150 * 30)
+    (job / "out" / "instagram-2.mp4").write_bytes(b"old")
+    rendered = {}
+
+    def fake_short(timeline, public_dir, out, log):
+        rendered[out.name] = common.load_json(timeline)
+        out.write_bytes(b"mp4")
+        return {}
+
+    monkeypatch.setattr(instagram.render, "render_short", fake_short)
     made, note = instagram.run(job)
-    assert made == []
-    assert "video.mp4 telle quelle" in note
-    assert not (job / "out" / "instagram-1.mp4").exists()
+    assert [p.name for p in made] == ["instagram-1.mp4"]
+    tiktok = common.load_json(part_dir / "timeline.json")
+    assert rendered["instagram-1.mp4"] == {**tiktok, "watermark": common.WATERMARK_INSTAGRAM}
+    assert "un seul Reel" in note and common.WATERMARK_INSTAGRAM in note
+    assert not (job / "out" / "instagram-2.mp4").exists()
+    rendered.clear()
+    instagram.run(job)
+    assert rendered == {}
 
 
 def test_long_video_renders_two_reels_from_the_tiktok_render(tmp_path, monkeypatch):
