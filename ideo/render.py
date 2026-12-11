@@ -277,11 +277,12 @@ def render_short(timeline: Path, public_dir: Path, out: Path, log: Path) -> dict
 
 
 def orphan_browsers(listing: str) -> list[int]:
-    shell = str(REPO / "render" / "node_modules" / ".remotion" / "chrome-headless-shell")
+    browsers = REPO / "render" / "node_modules" / ".remotion"
+    shells = tuple(str(browsers / name) for name in ("chrome-headless-shell", "chrome-for-testing"))
     found = []
     for line in listing.splitlines():
         parts = line.split(None, 2)
-        if len(parts) == 3 and parts[0].isdigit() and parts[1] == "1" and parts[2].startswith(shell):
+        if len(parts) == 3 and parts[0].isdigit() and parts[1] == "1" and parts[2].startswith(shells):
             found.append(int(parts[0]))
     return found
 

@@ -458,10 +458,13 @@ def test_cover_props_recopie_accent(job_sources):
 
 def test_orphan_render_browsers_are_found_by_their_parent():
     shell = str(render.REPO / "render" / "node_modules" / ".remotion" / "chrome-headless-shell" / "x" / "chrome-headless-shell")
+    testing = str(render.REPO / "render" / "node_modules" / ".remotion" / "chrome-for-testing" / "x" / "Google Chrome for Testing")
     listing = "\n".join([
         f"  101     1 {shell} about:blank",
         f"  102   101 {shell} --type=renderer",
         f"  201   900 {shell} about:blank",
         "  301     1 /usr/bin/other",
+        f"  401     1 {testing} --headless",
+        f"  402   401 {testing} --type=renderer",
     ])
-    assert render.orphan_browsers(listing) == [101]
+    assert render.orphan_browsers(listing) == [101, 401]
