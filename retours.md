@@ -256,6 +256,60 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
 - [ ] [2026-12-06] (qpkxkupSQVs) Voix finale : la réécoute a entendu « 8 acquittés » comme « a quitter » et a coupé « quitter » comme mot ajouté, ce qui ampute le mot.
 - [ ] [2026-12-06] (qpkxkupSQVs) Voix ElevenLabs : le prénom Foued est prononcé « fouer » dans certaines prises seulement ; il faudrait une prononciation fixe sans refaire les autres phrases.
 - [ ] [2026-12-06] (qpkxkupSQVs) Voix finale : une respiration en fin de segment, réentendue comme le mot « leur », reste dans la vidéo juste avant une citation.
+- [ ] [2026-12-08] (bhrH7oZEkXk) Les textes et éléments (compteurs, cartes, citations, légendes) ne sont pas alignés entre eux d’une scène à l’autre : il faut une même grille d’alignement pour tout.
+- [ ] [2026-12-08] (bhrH7oZEkXk) Certains titres en gris (kicker, légendes, source comme « Selon le Canard enchaîné ») ne se lisent pas sur le fond sombre.
+- [ ] [2026-12-08] (bhrH7oZEkXk) Les cartons de date ou de lieu (kicker des scènes break) et les citations audio restent sur fond noir : Kevin veut une photo ou un dessin derrière.
+- [ ] [2026-12-08] (bhrH7oZEkXk) Les extraits d’archive sont toujours muets : impossible de faire entendre un son d’origine (ici la gifle AFP), il a fallu le mixer à la main après le rendu.
+- [ ] [2026-12-08] (bhrH7oZEkXk) Le texte des titres clés (ex. « Sept ans de guerre ») est trop petit et ses lignes trop serrées : le grossir comme les dates et aérer l’interligne.
+- [ ] [2026-12-08] (bhrH7oZEkXk) Les cartons de date restent sur fond noir : mettre une photo du sujet derrière, ou un fondu.
+- [ ] [2026-12-08] (bhrH7oZEkXk) La musique s’arrête net à la fin de la vidéo : il faut un fondu de sortie.
+- [ ] [2026-12-08] (7t8k6u_5wHA) Certains extraits audio sont coupés avant la fin de la phrase, surtout le premier.
+- [ ] [2026-12-08] (7t8k6u_5wHA) Les cadres orange autour des photos sont parfois trop gros et sortent de la zone visible sur TikTok.
+- [ ] [2026-12-08] (7t8k6u_5wHA) La source écrite en bas d’un écran (« Document révélé par L’Humanité ») est grisée et presque illisible.
+- [ ] [2026-12-08] (7t8k6u_5wHA) Quand on remplace la photo d’une personne sous le même nom de fichier, la couverture n’est pas refaite et garde l’ancienne photo.
+- [ ] [2026-12-09] (mKGFsDbvBsA) Accroche floue : préciser le pays d’un titre (« le président sud-africain ») et prendre le verbe exact (« contrôlaient » plutôt que « ont acheté »).
+- [ ] [2026-12-09] (mKGFsDbvBsA) Title : écrire les nombres en chiffres (« Un président acheté par 3 frères »).
+- [ ] [2026-12-09] (mKGFsDbvBsA) Nouveau personnage posé brusquement (« Les frères Gupta préparent ce jour ») : l’amener par une mise en scène (« Dans l’ombre, trois frères… »).
+- [ ] [2026-12-09] (mKGFsDbvBsA) Nommer la famille dès sa première apparition dans l’acte (« chez un petit épicier du nom de Gupta »).
+- [ ] [2026-12-09] (mKGFsDbvBsA) Phrase sans verbe posée seule (« Une famille modeste. ») : bizarre, écrire une phrase complète qui dit pourquoi ce détail compte.
+- [ ] [2026-12-09] (mKGFsDbvBsA) On saute de fait en fait sans les introduire : chaque fait a une transition qui dit pourquoi il arrive, relire tout le plan avant check.
+- [ ] [2026-12-09] (mKGFsDbvBsA) Photo dans un cadre rouge sans caption : le cadre s’affiche sans bandeau ; exiger une caption sur chaque image ou passer la photo en plein écran.
+- [ ] [2026-12-10] (mKGFsDbvBsA) Voix trop robotique : chaque scène doit couler de la précédente (« Mais », « Alors », « Pour ça »), jamais deux constats secs collés (« Il s’oppose. Ils veulent sa tête. »).
+- [ ] [2026-12-10] (mKGFsDbvBsA) Chaque action dit son mobile : pourquoi un adjoint remplace son chef, pourquoi on menace, pourquoi on lance une chaîne ; chaque somme dit qui paie (« l’argent public »).
+- [ ] [2026-12-10] (mKGFsDbvBsA) Les extraits de la source qui sont ses propres animations (pantins, schémas, noms animés) ne montrent rien de réel : ne garder que de vraies prises de vue.
+- [ ] [2026-12-10] (mKGFsDbvBsA) Textes de la vidéo mal centrés et mal alignés (titres, dates, légendes) : tout aligner et centrer.
+- [ ] [2026-12-10] (mKGFsDbvBsA) Carton de partie sur fond noir trop long : fondu noir très rapide, ou carton posé sur la photo ou la vidéo de la scène.
+- [ ] [2026-12-10] (mKGFsDbvBsA) Annonces de partie robotiques : le say d’une scène de partie ne doit pas sonner comme un titre (« Leur projet le plus fou : … »), il raconte.
+- [ ] [2026-12-10] (mKGFsDbvBsA) Vérifier chaque image contre sa phrase avant d’annoncer : légende « En jet privé » posée sur des tours de Dubaï, photo de studio laide pour une chaîne de télé.
+- [ ] [2026-12-10] (mKGFsDbvBsA) Deux phrases qui se suivent répètent le même nom (« projet ») : varier ou remplacer par un pronom.
+- [ ] [2026-12-10] (mKGFsDbvBsA) Un chiffre lâché seul en fin de phrase (« : 100 millions ») sonne bizarre : dire ce qu’il mesure avec un verbe.
+- [ ] [2026-12-10] (mKGFsDbvBsA) Quand on présente une entreprise, dire concrètement ce qu’elle vend et à qui, pas seulement « appels d’offres » ou le secteur.
+- [ ] [2026-12-10] (mKGFsDbvBsA) Fiche avec deux personnes sur la photo : le rendu ne pose ni cadre ni bandeau orange (un seul visage géré) ; il en faut un par visage.
+- [ ] [2026-12-10] (mKGFsDbvBsA) Voix ElevenLabs : respirations audibles et fins de phrase avalées ou mal prononcées ; réécouter chaque phrase (transcription) avant d’annoncer la version finale.
+- [ ] [2026-12-11] (FW4dz1qrMtw) Les petits titres (kicker, titre d’œuvre, tag) s’affichent en gris discret et on ne comprend pas leur rôle : les retirer ou les mettre en bandeau orange avec texte blanc bien visible.
+- [ ] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : raconter comme un documentaire, chaque phrase liée à la précédente par une cause ou un temps, jamais une suite de faits secs.
+- [ ] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : ne pas répéter le nom de l’entreprise centrale plus d’une fois dans l’accroche et les premières scènes.
+- [ ] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : la première image doit être la plus choc de la vidéo, jamais un objet banal comme des billets.
+- [ ] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : dire qui fait l’action (qui achète, qui paie) et comment on sait ce qu’on affirme (qui l’a découvert, avec quelle preuve).
+- [ ] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : quand un document déclenche l’histoire (lettre, rapport), dire d’abord ce qu’il contient, puis ses conséquences.
+- [ ] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : expliquer la cause de chaque événement clé (garde à vue, prison, silence) avant de passer au suivant.
+- [ ] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : deux chiffres d’une même scène sont reliés par leur lien (la caution oblige à écrire un livre), jamais juxtaposés.
+- [ ] [2026-12-11] (MldWlA_vCmo) Le petit titre (kicker) doit avoir un bandeau orange derrière son texte, comme les légendes des photos.
+- [ ] [2026-12-11] (MldWlA_vCmo) Un extrait archive de la vidéo source montre le visage du youtuber vers 1:52 (étiquette letter to pope) : le filtre sans visage l’a laissé passer.
+- [ ] [2026-12-11] (MldWlA_vCmo) La scène body de l’autopsie a un fond noir, et ses étiquettes (Sur le dos, Nuque Étranglé) n’ont ni le style ni la place de nos légendes rouges.
+- [ ] [2026-12-11] (MldWlA_vCmo) Règles de texte refusées car lecons.md est plein, à intégrer : photo derrière chaque citation audio ; expliquer chaque banque ou organisation à sa première mention ; dire où manque un montant ; un doute se dit en phrase affirmative ; un jeu de mots (Blackfriars) rappelle d’où il vient ; un suspect institutionnel ne se confond pas avec son chef ; une lettre citée est suivie de ce qu’elle veut dire ; une personne citée de nouveau est représentée (« l’archevêque Marcinkus ») ; un nouveau témoin s’annonce « un ancien mafieux du nom de » ; une déduction se dit avec son raisonnement (« donc ce n’est pas lui qui ») ; une suite de verdicts ou de dates se raconte avec des mots de liaison (car, mais, pourtant), jamais en liste, surtout en fin de vidéo.
+- [ ] [2026-12-11] (MldWlA_vCmo) Tous les textes à l’écran et les dates (kicker, année en haut à droite, légendes) doivent être alignés et centrés.
+- [ ] [2026-12-11] (MldWlA_vCmo) Règle de texte refusée car lecons.md est plein : un dessin montre une seule corde, jamais deux, et jamais une corde nouée en boucle (ça fait IA).
+- [ ] [2026-12-12] (MldWlA_vCmo) Un titre de rupture court comme « Qui est Calvi ? » passait sur deux lignes : il doit tenir sur une seule.
+- [ ] [2026-12-12] (MldWlA_vCmo) Fiche personne : quand le visage est haut dans une petite photo, la photo descend et laisse une grosse bande noire en haut.
+- [ ] [2026-12-12] (MldWlA_vCmo) Tableau d’enquête : un portrait en pied (Licio Gelli) est recadré au torse, la tête coupée hors de la polaroïd.
+- [ ] [2026-12-12] (MldWlA_vCmo) Une photo de lieu au début (le pont) restait en petit cadre alors qu’elle devait remplir l’écran.
+- [ ] [2026-12-12] (MldWlA_vCmo) Texte : deux phrases qui se suivent répétaient le même lieu (Londres), et un fait (la liste de la P2 saisie) ne disait pas ce qu’il apporte à l’histoire.
+- [ ] [2026-12-12] (MldWlA_vCmo) Extrait de lettre lu dans la source : il était coupé au milieu de la phrase au lieu d’aller jusqu’au bout.
+- [ ] [2026-12-12] (MldWlA_vCmo) Les effets animés (motion design) ne plaisent pas : Kevin veut la vidéo sans aucun effet animé.
+- [ ] [2026-12-12] (MldWlA_vCmo) Une reconstitution argile montre une foule de mannequins sans raison : une seule personne au plus, ou le décor seul.
+- [ ] [2026-12-12] (MldWlA_vCmo) Une photo abstraite de métal pour illustrer le rideau de fer et le communisme ne va pas : il faut une vraie photo d’époque (mur, mirador, frontière).
+- [ ] [2026-12-12] (MldWlA_vCmo) Les extraits vidéo coupés dans la source commencent par 2 à 3 images du youtubeur avant la coupe : il faut couper l’extrait après le changement de plan.
 
 ## Défauts détectés
 
