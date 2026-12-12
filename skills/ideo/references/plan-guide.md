@@ -192,6 +192,7 @@ Illustration au style `trait`, pour expliquer un objet ou un mécanisme :
 - `items` dans l'ordre où leurs mots sont dits ; deux éléments peuvent partager un mot.
 - Chaque texte affiché est repris, même brièvement, dans le `say` : jamais un fait visible que la voix ne dit pas.
 - Premier élément sur un des premiers mots du `say` (le code le montre de toute façon au début), dernier sur un mot de la dernière phrase, sinon l'écran reste figé pendant que la voix continue.
+- Jamais plus d'une douzaine de mots (5 secondes de voix) entre deux éléments : ancre-en un vers le milieu du `say`.
 
 ## 7. Citations et sons
 

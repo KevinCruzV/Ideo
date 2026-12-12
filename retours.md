@@ -172,7 +172,7 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
 - [ ] [2026-11-29] (N6Thgwh8nR0) Il manque trois types de scènes documentaires : coupure de presse (une de journal, article surligné), photo d’archive de l’événement, document original présenté comme pièce à conviction.
 - [ ] [2026-11-29] (N6Thgwh8nR0) ideo photo a renvoyé le portrait d’un autre Fernando Pereira : vérifier que la photo trouvée est la bonne personne.
 - [x] [2026-11-29] (N6Thgwh8nR0) Le carton de début d’acte (kicker en grand) se superpose au texte d’un key-title ou au document d’un counter pendant la première seconde : les deux textes se chevauchent.
-- [ ] [2026-12-01] (-QvdRMJT4RM) Le rendu Remotion d’une vidéo longue (environ 7 300 images) est tué par le système (SIGKILL) en cours de route, sans doute faute de mémoire ; il passe parfois à la relance.
+- [x] [2026-12-01] (-QvdRMJT4RM) Le rendu Remotion d’une vidéo longue (environ 7 300 images) est tué par le système (SIGKILL) en cours de route, sans doute faute de mémoire ; il passe parfois à la relance.
   Entretien du 2026-12-01 : non reproduit hors de ce job ; les navigateurs orphelins (ligne suivante), qui occupaient la mémoire, sont désormais fermés avant chaque rendu.
 - [x] [2026-12-01] (-QvdRMJT4RM) Après un rendu tué (SIGKILL), les chrome-headless-shell de Remotion restent orphelins et font échouer les rendus suivants ; produce devrait les fermer avant de lancer.
   Entretien du 2026-12-01 : render ferme les chrome-headless-shell orphelins (parent 1) avant de lancer Remotion.
@@ -230,7 +230,7 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
 - [ ] [2026-12-03] (yRmj855P_bA) La photo fournie par l’utilisateur (227 px de large) est pixelisée en plein écran sous l’accroche.
   Essayé : une scène image dont la photo fait moins de 720 px reste en cadre au lieu du plein écran ; l’accroche, elle, agrandit encore la photo.
 - [x] [2026-12-04] (yRmj855P_bA) En voix ElevenLabs, la fin de certaines phrases est coupée net (« exemplaires », « lingots d’or ») : le fichier s’arrête encore en plein son, sans fin de mot.
-- [ ] [2026-12-04] (ruC6bOChuDs) Les dessins argile ajoutent des foules de silhouettes grises sans visage, comme des mannequins, et des figurants en plus quand la consigne demande deux personnes.
+- [x] [2026-12-04] (ruC6bOChuDs) Les dessins argile ajoutent des foules de silhouettes grises sans visage, comme des mannequins, et des figurants en plus quand la consigne demande deux personnes.
 - [ ] [2026-12-04] (ruC6bOChuDs) Les extraits archive laissent passer des visages de profil, avec lunettes ou derrière une vitre de voiture, et l’extrait peut finir sur un visage.
 - [ ] [2026-12-04] (ruC6bOChuDs) Sur la fiche person-card, l’étiquette orange du nom déborde du cadre rouge autour du visage.
 - [ ] [2026-12-05] (qpkxkupSQVs) Sur les tableaux d’enquête (board), les fiches sortent de l’écran et on n’en voit que la moitié.
@@ -286,7 +286,7 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
 - [ ] [2026-12-10] (mKGFsDbvBsA) Quand on présente une entreprise, dire concrètement ce qu’elle vend et à qui, pas seulement « appels d’offres » ou le secteur.
 - [ ] [2026-12-10] (mKGFsDbvBsA) Fiche avec deux personnes sur la photo : le rendu ne pose ni cadre ni bandeau orange (un seul visage géré) ; il en faut un par visage.
 - [ ] [2026-12-10] (mKGFsDbvBsA) Voix ElevenLabs : respirations audibles et fins de phrase avalées ou mal prononcées ; réécouter chaque phrase (transcription) avant d’annoncer la version finale.
-- [ ] [2026-12-11] (FW4dz1qrMtw) Les petits titres (kicker, titre d’œuvre, tag) s’affichent en gris discret et on ne comprend pas leur rôle : les retirer ou les mettre en bandeau orange avec texte blanc bien visible.
+- [x] [2026-12-11] (FW4dz1qrMtw) Les petits titres (kicker, titre d’œuvre, tag) s’affichent en gris discret et on ne comprend pas leur rôle : les retirer ou les mettre en bandeau orange avec texte blanc bien visible.
 - [ ] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : raconter comme un documentaire, chaque phrase liée à la précédente par une cause ou un temps, jamais une suite de faits secs.
 - [ ] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : ne pas répéter le nom de l’entreprise centrale plus d’une fois dans l’accroche et les premières scènes.
 - [ ] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : la première image doit être la plus choc de la vidéo, jamais un objet banal comme des billets.
@@ -294,22 +294,22 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
 - [ ] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : quand un document déclenche l’histoire (lettre, rapport), dire d’abord ce qu’il contient, puis ses conséquences.
 - [ ] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : expliquer la cause de chaque événement clé (garde à vue, prison, silence) avant de passer au suivant.
 - [ ] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : deux chiffres d’une même scène sont reliés par leur lien (la caution oblige à écrire un livre), jamais juxtaposés.
-- [ ] [2026-12-11] (MldWlA_vCmo) Le petit titre (kicker) doit avoir un bandeau orange derrière son texte, comme les légendes des photos.
-- [ ] [2026-12-11] (MldWlA_vCmo) Un extrait archive de la vidéo source montre le visage du youtuber vers 1:52 (étiquette letter to pope) : le filtre sans visage l’a laissé passer.
+- [x] [2026-12-11] (MldWlA_vCmo) Le petit titre (kicker) doit avoir un bandeau orange derrière son texte, comme les légendes des photos.
+- [x] [2026-12-11] (MldWlA_vCmo) Un extrait archive de la vidéo source montre le visage du youtuber vers 1:52 (étiquette letter to pope) : le filtre sans visage l’a laissé passer.
 - [ ] [2026-12-11] (MldWlA_vCmo) La scène body de l’autopsie a un fond noir, et ses étiquettes (Sur le dos, Nuque Étranglé) n’ont ni le style ni la place de nos légendes rouges.
 - [ ] [2026-12-11] (MldWlA_vCmo) Règles de texte refusées car lecons.md est plein, à intégrer : photo derrière chaque citation audio ; expliquer chaque banque ou organisation à sa première mention ; dire où manque un montant ; un doute se dit en phrase affirmative ; un jeu de mots (Blackfriars) rappelle d’où il vient ; un suspect institutionnel ne se confond pas avec son chef ; une lettre citée est suivie de ce qu’elle veut dire ; une personne citée de nouveau est représentée (« l’archevêque Marcinkus ») ; un nouveau témoin s’annonce « un ancien mafieux du nom de » ; une déduction se dit avec son raisonnement (« donc ce n’est pas lui qui ») ; une suite de verdicts ou de dates se raconte avec des mots de liaison (car, mais, pourtant), jamais en liste, surtout en fin de vidéo.
 - [ ] [2026-12-11] (MldWlA_vCmo) Tous les textes à l’écran et les dates (kicker, année en haut à droite, légendes) doivent être alignés et centrés.
 - [ ] [2026-12-11] (MldWlA_vCmo) Règle de texte refusée car lecons.md est plein : un dessin montre une seule corde, jamais deux, et jamais une corde nouée en boucle (ça fait IA).
-- [ ] [2026-12-12] (MldWlA_vCmo) Un titre de rupture court comme « Qui est Calvi ? » passait sur deux lignes : il doit tenir sur une seule.
+- [x] [2026-12-12] (MldWlA_vCmo) Un titre de rupture court comme « Qui est Calvi ? » passait sur deux lignes : il doit tenir sur une seule.
 - [ ] [2026-12-12] (MldWlA_vCmo) Fiche personne : quand le visage est haut dans une petite photo, la photo descend et laisse une grosse bande noire en haut.
 - [ ] [2026-12-12] (MldWlA_vCmo) Tableau d’enquête : un portrait en pied (Licio Gelli) est recadré au torse, la tête coupée hors de la polaroïd.
 - [ ] [2026-12-12] (MldWlA_vCmo) Une photo de lieu au début (le pont) restait en petit cadre alors qu’elle devait remplir l’écran.
 - [ ] [2026-12-12] (MldWlA_vCmo) Texte : deux phrases qui se suivent répétaient le même lieu (Londres), et un fait (la liste de la P2 saisie) ne disait pas ce qu’il apporte à l’histoire.
 - [ ] [2026-12-12] (MldWlA_vCmo) Extrait de lettre lu dans la source : il était coupé au milieu de la phrase au lieu d’aller jusqu’au bout.
-- [ ] [2026-12-12] (MldWlA_vCmo) Les effets animés (motion design) ne plaisent pas : Kevin veut la vidéo sans aucun effet animé.
-- [ ] [2026-12-12] (MldWlA_vCmo) Une reconstitution argile montre une foule de mannequins sans raison : une seule personne au plus, ou le décor seul.
+- [x] [2026-12-12] (MldWlA_vCmo) Les effets animés (motion design) ne plaisent pas : Kevin veut la vidéo sans aucun effet animé.
+- [x] [2026-12-12] (MldWlA_vCmo) Une reconstitution argile montre une foule de mannequins sans raison : une seule personne au plus, ou le décor seul.
 - [ ] [2026-12-12] (MldWlA_vCmo) Une photo abstraite de métal pour illustrer le rideau de fer et le communisme ne va pas : il faut une vraie photo d’époque (mur, mirador, frontière).
-- [ ] [2026-12-12] (MldWlA_vCmo) Les extraits vidéo coupés dans la source commencent par 2 à 3 images du youtubeur avant la coupe : il faut couper l’extrait après le changement de plan.
+- [x] [2026-12-12] (MldWlA_vCmo) Les extraits vidéo coupés dans la source commencent par 2 à 3 images du youtubeur avant la coupe : il faut couper l’extrait après le changement de plan.
 
 ## Défauts détectés
 
