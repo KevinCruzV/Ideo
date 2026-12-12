@@ -13,6 +13,8 @@ STEP = 0.5
 HALF_WINDOW = 15.0
 MIN_CLIP = 4.0
 MAX_CLIP = 6.0
+CUT_MARGIN = 0.04
+CUT_THRESHOLD = 10
 PREFIX = "archive-"
 KIND = "archive"
 TMP = ".archive-tmp"
@@ -88,6 +90,18 @@ def pick(good: list[bool], start: float, at: float) -> tuple[float, float] | Non
         return None
     centre = min(max(at, s + length / 2), e - length / 2)
     return centre - length / 2, centre + length / 2
+
+
+def trim_to_cuts(a: float, b: float, cuts: list[float]) -> tuple[float, float]:
+    start, end = a, b
+    for c in cuts:
+        if a - STEP < c <= a + STEP:
+            start = max(start, round(c + CUT_MARGIN, 2))
+        if b - STEP <= c < b + STEP:
+            end = min(end, round(c - CUT_MARGIN, 2))
+    if end - start < MIN_CLIP:
+        return a, b
+    return start, end
 
 
 def slug(label: str) -> str:
@@ -178,6 +192,19 @@ def _frames(video: Path, start: float, log: Path) -> list[tuple[list[tuple[float
     return list(zip(boxes, texts, spreads))
 
 
+def _cuts(video: Path, start: float, log: Path) -> list[float]:
+    found = video.parent / "cuts.txt"
+    try:
+        common.run([_ffmpeg(), "-y", "-i", str(video), "-an", "-vf",
+                    f"scdet=threshold={CUT_THRESHOLD},metadata=print:key=lavfi.scd.time:file={found}", "-f", "null", "-"], log)
+    except common.IdeoError:
+        return []
+    if not found.exists():
+        return []
+    times = re.findall(r"lavfi\.scd\.time=([0-9.]+)", found.read_text(encoding="utf-8", errors="replace"))
+    return [start + float(t) for t in times]
+
+
 def _cut(video: Path, a: float, b: float, start: float, dest: Path, log: Path) -> None:
     common.run([_ffmpeg(), "-y", "-ss", f"{a - start:.3f}", "-i", str(video), "-t", f"{b - a:.3f}",
                 "-an", "-vf", f"{BAND},scale=1080:1920", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(dest)], log)
@@ -235,7 +262,7 @@ def find(job: Path, arg: str) -> str:
             if all(boxes is not None and texts is not None for boxes, texts, _ in frames):
                 common.save_json(job / f"{_name(label)}.json", {"label": label, "at": at, "video": None, "kind": KIND})
             return f"OK archive : « {label} » : {NONE}"
-        a, b = chosen
+        a, b = trim_to_cuts(*chosen, _cuts(video, start, log))
         clip = tmp / "clip.mp4"
         _cut(video, a, b, start, clip, log)
         real = _duration(clip)

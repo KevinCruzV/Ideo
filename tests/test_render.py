@@ -554,3 +554,9 @@ def test_splice_puts_the_still_on_its_frame_only_and_keeps_the_sound(tmp_path):
     assert abs(int(after[3].mean()) - int(before[3].mean())) < 4
     assert abs(int(after[5].mean()) - int(before[5].mean())) < 4
     assert render.probe_media(video)["has_audio"] is True
+
+
+def test_long_renders_use_fewer_browsers_and_a_longer_timeout():
+    assert "--concurrency=2" in render.render_limits(7800)
+    assert "--timeout=120000" in render.render_limits(7800)
+    assert not any(a.startswith("--concurrency") for a in render.render_limits(2000))

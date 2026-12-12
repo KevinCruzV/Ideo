@@ -853,37 +853,10 @@ def _map(frm):
     return {"kind": "scene", "type": "map", "from": frm, "to": frm + 100, "props": {"focus": "europe", "places": []}, "items": []}
 
 
-def test_one_scene_in_three_moves_and_never_two_in_a_row():
-    kinds = ["person-card", "person-card", "image", "person-card", "person-card", "map", "map"]
+def test_no_scene_ever_moves_even_with_a_cutout():
+    kinds = ["person-card", "image", "person-card", "map", "person-card", "map", "image"]
     segments = [_map(i * 100) if k == "map" else _cut(k, i * 100) for i, k in enumerate(kinds)]
-    timeline.assign_motion(segments)
-    assert [s["props"].get("motion", False) for s in segments] == [True, False, True, False, True, False, False]
-
-
-def test_a_part_keeps_most_of_its_photos_raw():
-    segments = [_map(i * 100) for i in range(13)]
-    timeline.assign_motion(segments)
-    moving = [i for i, s in enumerate(segments) if s["props"].get("motion")]
-    assert moving == [0, 3, 6, 9]
-
-
-def test_a_place_without_headline_stays_raw():
-    segment = _cut("image", 0)
-    del segment["props"]["headline"]
-    timeline.assign_motion([segment])
-    assert "motion" not in segment["props"]
-
-
-def test_a_person_kept_raw_by_the_plan_never_moves():
-    segment = _cut("person-card", 0)
-    segment["props"]["brut"] = True
-    timeline.assign_motion([segment])
-    assert "motion" not in segment["props"]
-
-
-def test_a_photo_without_cutout_never_moves():
-    segments = [_cut("person-card", 0, cut=False), _cut("image", 100, cut=False), _hook(200, 300)]
-    timeline.assign_motion(segments)
+    timeline.finish_segments(segments)
     assert not any(s["props"].get("motion") for s in segments)
 
 
@@ -916,10 +889,3 @@ def test_staging_adds_the_cutout_and_the_scenes_receive_it(tmp_path, monkeypatch
     card = timeline._with_photo({"type": "person-card", "props": {"name": "A B", "photo": True}}, list(staged.values()))
     assert card["props"]["cutout"] == "cut-photo-a-b.png"
     assert card["props"]["photo_size"] == [800, 1200]
-
-
-def test_a_moving_scene_drops_its_camera_clicks():
-    segment = _cut("person-card", 0)
-    segment["clicks"] = [3, 9]
-    timeline.assign_motion([segment])
-    assert segment["props"]["motion"] is True and "clicks" not in segment

@@ -250,3 +250,9 @@ def test_clay_image_never_gets_contours(tmp_path, home, monkeypatch):
     path = illustration.generate(tmp_path, "a room", "argile", 1)
     assert path.read_bytes() == b"orig"
     assert calls == []
+
+
+def test_clay_style_never_asks_for_a_crowd():
+    clay = illustration.STYLES["argile"]
+    assert "all people" not in clay
+    assert "no crowd" in clay and "no background figures" in clay

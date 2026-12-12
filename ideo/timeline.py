@@ -459,39 +459,9 @@ def assign_drift(segments: list[dict]) -> None:
             index += 1
 
 
-MOTION_TYPES = ("person-card", "image", "map")
-MOTION_EVERY = 3
-MOTION_MAX = 4
-
-
-def _can_move(segment: dict) -> bool:
-    if segment.get("kind") != "scene" or segment.get("type") not in MOTION_TYPES:
-        return False
-    props = segment.get("props", {})
-    if props.get("brut") is True:
-        return False
-    if segment["type"] == "map":
-        return True
-    if segment["type"] == "image" and not str(props.get("headline") or "").strip():
-        return False
-    return isinstance(props.get("cutout"), str)
-
-
-def assign_motion(segments: list[dict]) -> None:
-    turns: dict[str, int] = {}
-    previous = False
-    count = 0
-    for segment in segments:
-        moving = False
-        if _can_move(segment):
-            turn = turns.get(segment["type"], 0)
-            turns[segment["type"]] = turn + 1
-            moving = turn % MOTION_EVERY == 0 and not previous and count < MOTION_MAX
-        if moving:
-            count += 1
-            segment["props"] = {**segment["props"], "motion": True}
-            segment.pop("clicks", None)
-        previous = moving
+def finish_segments(segments: list[dict]) -> None:
+    assign_clicks(segments)
+    assign_drift(segments)
 
 
 def assign_clicks(segments: list[dict]) -> None:
@@ -632,9 +602,7 @@ def _build(job: Path, n: int, total: int) -> Path:
                                         "levels": audio_levels(out_dir / "part.wav", start / FPS, stop / FPS)}
             segments.append(segment)
 
-    assign_clicks(segments)
-    assign_drift(segments)
-    assign_motion(segments)
+    finish_segments(segments)
     clic.write_shutter(out_dir / "clic.wav")
 
     timeline = {

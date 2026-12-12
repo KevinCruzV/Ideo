@@ -18,7 +18,7 @@ CONTOURS_FILTER = "format=gray,edgedetect=low=0.08:high=0.2:mode=wires,dilation"
 TIMEOUT_SECONDS = 600
 
 STYLES = {
-    "argile": "3D render documentary reconstruction, all people are smooth matte grey clay mannequins with completely blank featureless faces, no eyes, no nose, no mouth, monochrome dark blue-grey palette, a single warm orange lamp as the only light source, soft volumetric haze, shallow depth of field, cinematic low key lighting, quiet and sober mood, no text",
+    "argile": "3D render documentary reconstruction, only the people the scene names and none if it names nobody, no crowd, no extras, no background figures, any person shown is a smooth matte grey clay mannequin with a completely blank featureless face, no eyes, no nose, no mouth, monochrome dark blue-grey palette, a single warm orange lamp as the only light source, soft volumetric haze, shallow depth of field, cinematic low key lighting, quiet and sober mood, no text",
     "trait": "sober documentary storyboard sketch, thin warm off-white chalk lines on a deep navy black background, minimal, editorial, muted, a single small warm orange light as the only color accent, generous dark empty space, no shading, no gradients, no text, no letters, no numbers",
 }
 

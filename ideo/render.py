@@ -267,6 +267,18 @@ def _render(job: Path, n: int) -> Path:
     return out
 
 
+LONG_FRAMES = 6000
+LONG_CONCURRENCY = 2
+RENDER_TIMEOUT_MS = 120000
+
+
+def render_limits(frames: int) -> list[str]:
+    limits = [f"--timeout={RENDER_TIMEOUT_MS}"]
+    if frames > LONG_FRAMES:
+        limits.append(f"--concurrency={LONG_CONCURRENCY}")
+    return limits
+
+
 def render_short(timeline: Path, public_dir: Path, out: Path, log: Path) -> dict:
     pnpm = _pnpm()
     close_orphan_browsers()
@@ -277,7 +289,7 @@ def render_short(timeline: Path, public_dir: Path, out: Path, log: Path) -> dict
     out.unlink(missing_ok=True)
     common.run(
         [pnpm, "--dir", str(REPO / "render"), "exec", "remotion", "render", "Short", str(Path(out).resolve()),
-         f"--props={Path(timeline).resolve()}", f"--public-dir={Path(public_dir).resolve()}", f"--port={_free_port()}"],
+         f"--props={Path(timeline).resolve()}", f"--public-dir={Path(public_dir).resolve()}", f"--port={_free_port()}", *render_limits(frames)],
         log,
     )
     if not out.exists():

@@ -291,3 +291,45 @@ def test_part_hash_follows_the_stored_clip(tmp_path):
 def test_the_render_fingerprint_covers_the_archive_code():
     from ideo import pipeline
     assert "archive" in pipeline.RENDER_CODE
+
+
+def test_trim_to_cuts_starts_after_a_cut_just_inside_the_clip():
+    assert archive.trim_to_cuts(100.0, 105.0, [100.12]) == (100.16, 105.0)
+
+
+def test_trim_to_cuts_ends_before_a_cut_just_before_the_end():
+    assert archive.trim_to_cuts(100.0, 105.0, [104.7]) == (100.0, 104.66)
+
+
+def test_trim_to_cuts_ignores_cuts_far_from_the_edges():
+    assert archive.trim_to_cuts(100.0, 105.0, [98.0, 102.5, 107.0]) == (100.0, 105.0)
+
+
+def test_trim_to_cuts_keeps_the_clip_when_too_little_would_remain():
+    assert archive.trim_to_cuts(100.0, 104.2, [100.4]) == (100.0, 104.2)
+
+
+def test_find_cuts_the_clip_after_the_shot_change(tmp_path, monkeypatch):
+    job = tmp_path
+    common.save_json(job / "info.json", {"duration": 600, "webpage_url": "u"})
+    monkeypatch.setattr(archive.sponsor, "sponsor_ranges", lambda job, info: ([], []))
+
+    def download(url, start, end, tmp, log):
+        tmp.mkdir(parents=True, exist_ok=True)
+        video = tmp / "video.mp4"
+        video.write_bytes(b"x")
+        return video
+
+    monkeypatch.setattr(archive, "_download", download)
+    monkeypatch.setattr(archive, "_frames", lambda video, start, log: [([], [], 50.0)] * 61)
+    monkeypatch.setattr(archive, "_cuts", lambda video, start, log: [start + 12.2])
+    cuts = []
+
+    def cut(video, a, b, start, dest, log):
+        cuts.append((a, b))
+        dest.write_bytes(b"clip")
+
+    monkeypatch.setattr(archive, "_cut", cut)
+    monkeypatch.setattr(archive, "_duration", lambda path: None)
+    archive.find(job, "0:30 dome")
+    assert cuts[0][0] > 27.2
