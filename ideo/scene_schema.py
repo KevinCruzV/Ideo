@@ -112,7 +112,7 @@ SCHEMA = {
         "required": {"name": TEXT},
         "optional": {"role": TEXT, "hair": HAIRS, "hair_color": HAIR_COLORS, "facial": FACIALS, "hat": HATS,
                      "glasses": BOOL, "outfit": OUTFITS, "skin": SKINS, "gender": GENDERS, "age": AGES, "job": JOBS,
-                     "photo": BOOL, "year": TEXT},
+                     "photo": BOOL, "year": TEXT, "brut": BOOL},
         "el": ("avatar", "name", "role"),
     },
     "artwork": {"required": {"title": TEXT}, "optional": {"artist": TEXT}, "el": ("title", "artist")},

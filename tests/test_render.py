@@ -468,3 +468,89 @@ def test_orphan_render_browsers_are_found_by_their_parent():
         f"  402   401 {testing} --type=renderer",
     ])
     assert render.orphan_browsers(listing) == [101, 401]
+
+
+def still_tiles(*frames):
+    import numpy as np
+
+    return np.array([np.full(render.TILES, v, dtype=np.int16) for v in frames])
+
+
+def test_a_lone_frame_unlike_both_neighbours_is_suspect():
+    tiles = still_tiles(40, 40, 40, 40, 40, 40)
+    tiles[3][2][1] = 200
+    assert render.isolated_frames(tiles) == [3]
+
+
+def test_a_cut_a_fade_and_a_steady_shot_are_not_suspect():
+    assert render.isolated_frames(still_tiles(40, 40, 40, 120, 120, 120)) == []
+    assert render.isolated_frames(still_tiles(10, 20, 30, 40, 50, 60)) == []
+    assert render.isolated_frames(still_tiles(40, 40, 40, 40)) == []
+
+
+def repair_setup(tmp_path, monkeypatch, video, alone):
+    out = tmp_path / "video.mp4"
+    out.write_bytes(b"mp4")
+    spliced = []
+    stills = {}
+
+    def tiles(path):
+        return alone if Path(path).suffix == ".png" else video
+
+    def render_stills(timeline, public_dir, frames, out_dir, log):
+        stills["frames"] = list(frames)
+        made = {}
+        for k in frames:
+            made[k] = Path(out_dir) / f"f{k:05d}.png"
+            made[k].write_bytes(b"png")
+        return made
+
+    monkeypatch.setattr(render, "frame_tiles", tiles)
+    monkeypatch.setattr(render, "render_stills", render_stills)
+    monkeypatch.setattr(render, "splice_frames", lambda video, fixed, log: spliced.append(sorted(fixed)))
+    return out, spliced, stills
+
+
+def test_a_broken_frame_is_rendered_again_alone_and_swapped_in(tmp_path, monkeypatch):
+    video = still_tiles(40, 40, 40, 40, 40)
+    video[2][0][0] = 0
+    video[2][4][3] = 0
+    out, spliced, stills = repair_setup(tmp_path, monkeypatch, video, still_tiles(40))
+    fixed = render.repair_frames(tmp_path / "timeline.json", tmp_path, out, tmp_path / "render.log")
+    assert stills["frames"] == [2]
+    assert spliced == [[2]]
+    assert fixed == [2]
+
+
+def test_a_flash_that_renders_the_same_alone_is_kept(tmp_path, monkeypatch):
+    video = still_tiles(40, 40, 230, 40, 40)
+    out, spliced, _ = repair_setup(tmp_path, monkeypatch, video, still_tiles(230))
+    assert render.repair_frames(tmp_path / "timeline.json", tmp_path, out, tmp_path / "render.log") == []
+    assert spliced == []
+
+
+def test_a_clean_render_asks_for_no_still(tmp_path, monkeypatch):
+    out, spliced, stills = repair_setup(tmp_path, monkeypatch, still_tiles(40, 40, 40, 40), still_tiles(40))
+    assert render.repair_frames(tmp_path / "timeline.json", tmp_path, out, tmp_path / "render.log") == []
+    assert stills == {} and spliced == []
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg absent")
+def test_splice_puts_the_still_on_its_frame_only_and_keeps_the_sound(tmp_path):
+    import subprocess
+
+    video = tmp_path / "video.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=gray:s=1080x1920:r=30:d=0.3",
+                    "-f", "lavfi", "-i", "sine=f=440:d=0.3", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                    "-c:a", "aac", "-shortest", str(video)], check=True)
+    still = tmp_path / "f00004.png"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=white:s=1080x1920",
+                    "-frames:v", "1", str(still)], check=True)
+    before = render.frame_tiles(video)
+    render.splice_frames(video, {4: still}, tmp_path / "splice.log")
+    after = render.frame_tiles(video)
+    assert len(after) == len(before) == 9
+    assert after[4].min() > before[4].max() + 50
+    assert abs(int(after[3].mean()) - int(before[3].mean())) < 4
+    assert abs(int(after[5].mean()) - int(before[5].mean())) < 4
+    assert render.probe_media(video)["has_audio"] is True

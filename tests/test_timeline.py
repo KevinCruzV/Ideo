@@ -874,6 +874,13 @@ def test_a_place_without_headline_stays_raw():
     assert "motion" not in segment["props"]
 
 
+def test_a_person_kept_raw_by_the_plan_never_moves():
+    segment = _cut("person-card", 0)
+    segment["props"]["brut"] = True
+    timeline.assign_motion([segment])
+    assert "motion" not in segment["props"]
+
+
 def test_a_photo_without_cutout_never_moves():
     segments = [_cut("person-card", 0, cut=False), _cut("image", 100, cut=False), _hook(200, 300)]
     timeline.assign_motion(segments)

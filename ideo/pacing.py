@@ -363,7 +363,10 @@ def _trailing_breath(pcm: np.ndarray, start: int) -> tuple[int, int, int] | None
     if 0 < end - onset <= round(FRAGMENT_MAX * RATE / FRAME) and dip < onset:
         end = dip
     first = back(end, lambda db: BREATH_FLOOR_DB < db < THRESHOLD_DB)
-    if end - first < round(TRAIL_MIN * RATE / FRAME):
+    silent = back(first, lambda db: db <= BREATH_FLOOR_DB)
+    if first - silent >= round(FRAGMENT_GAP * RATE / FRAME):
+        first = silent
+    elif end - first < round(TRAIL_MIN * RATE / FRAME):
         return None
     if sum(db >= THRESHOLD_DB for db in levels[:first]) < round(TRAIL_SPEECH * RATE / FRAME):
         return None

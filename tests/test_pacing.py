@@ -328,6 +328,14 @@ def test_a_breath_and_a_cut_sound_hidden_in_the_last_word_are_muted():
     assert np.max(np.abs(out[int(0.53 * RATE):])) == 0
 
 
+def test_a_short_breath_left_alone_after_a_silence_at_the_end_is_muted():
+    pcm = np.concatenate([tone(0.5), quiet(0.3), (breath(0.15) * 0.5).astype(np.int16), quiet(0.1)])
+    words = words_of(("Gupta.", 0.0, 1.0))
+    out = pacing.gate_breaths(pcm, words)
+    assert np.array_equal(out[:int(0.5 * RATE)], pcm[:int(0.5 * RATE)])
+    assert np.max(np.abs(out[int(0.8 * RATE):])) == 0
+
+
 def test_a_last_word_said_after_a_breath_is_kept():
     pcm = np.concatenate([breath(0.4), quiet(0.03), tone(0.2)])
     words = words_of(("là.", 0.0, 0.63))
