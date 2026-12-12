@@ -2,7 +2,7 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import { photoSource } from "../scenes/coerce";
 import { DOCU } from "../docu/tokens";
-import { fitText, textWidth } from "../text/fit";
+import { fitText, glue, textWidth } from "../text/fit";
 import { unboundedEm } from "../text/unbounded";
 import { ACT_LABEL, splitLabel } from "../scenes/coerce";
 import { fonts, layout } from "../theme";
@@ -39,12 +39,17 @@ export const cardParts = (kicker: string): { label: string; title: string } => {
 };
 
 const CARD_MIN = 56;
+export const CARD_LINE = 72;
 
 export const cardFit = (text: string) => {
   const room = CARD_ROOM;
   const real = unboundedEm(text);
   const scale = real > 0 ? Math.min(1, textWidth(text, 1) / real) : 1;
-  const fit = fitText(text, { maxWidth: room * scale, maxLines: 3, max: CARD_SIZE, min: CARD_MIN });
+  const single = fitText(text, { maxWidth: room * scale, maxLines: 1, max: CARD_SIZE, min: CARD_LINE });
+  const fit =
+    single.lines.length === 1 && single.lines[0] === glue(text.trim())
+      ? single
+      : fitText(text, { maxWidth: room * scale, maxLines: 3, max: CARD_SIZE, min: CARD_MIN });
   const widest = Math.max(0, ...fit.lines.map(unboundedEm));
   let size = fit.size;
   while (size > 2 && widest * size > room) size -= 2;

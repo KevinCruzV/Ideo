@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { CAPTION_FONT, CAPTION_LINE_CHARS, captionLines, captionTokens, captionWord } from "./Captions";
-import { actPhoto, CARD_LEFT, CARD_ROOM, CARD_SCRIM, cardFades, cardFit, cardParts, cardScrim } from "./ChapterCard";
+import { actPhoto, CARD_LEFT, CARD_LINE, CARD_ROOM, CARD_SCRIM, cardFades, cardFit, cardParts, cardScrim } from "./ChapterCard";
 import { unboundedEm } from "../text/unbounded";
 import { content, layout, safeWindow } from "../theme";
 
@@ -73,6 +73,17 @@ describe("carton de chapitre", () => {
       const fit = cardFit(title);
       for (const line of fit.lines) expect(unboundedEm(line) * fit.size).toBeLessThanOrEqual(room);
     }
+  });
+
+  test("un titre court tient sur une seule ligne", () => {
+    const fit = cardFit("Qui est Calvi ?");
+    expect(fit.lines).toHaveLength(1);
+    expect(fit.size).toBeGreaterThanOrEqual(CARD_LINE);
+  });
+
+  test("un titre long garde plusieurs lignes en grand", () => {
+    const fit = cardFit("Les conséquences internationales");
+    expect(fit.lines.length).toBeGreaterThan(1);
   });
 });
 
