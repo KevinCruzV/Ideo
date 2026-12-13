@@ -3,7 +3,8 @@ import { layout, visibleStageTop } from "../theme";
 import { columnArea } from "./Column";
 import { AREA_BOTTOM_GAP } from "./FitBox";
 import { IMAGE_FRAME } from "./ImageScene";
-import { bleedSourceTop, centersText, DATE_SIZE, DATE_TOP, framedImage, SOURCE_LINE, SOURCE_TOP } from "./SceneFrame";
+import { TAG_PAD_BOTTOM, TAG_PAD_TOP } from "./Kicker";
+import { bleedSourceTop, centersText, DATE_SIZE, DATE_TOP, framedImage, SOURCE_LINE, SOURCE_SIZE, SOURCE_TAG_SIZE, SOURCE_TOP } from "./SceneFrame";
 import { STAGE_H } from "./Stage";
 
 const DATE_BOTTOM = DATE_TOP + 2 * DATE_SIZE * 1.05;
@@ -55,5 +56,11 @@ describe("surtitre et source du compteur", () => {
     expect(centersText("shape-diagram")).toBe(false);
     expect(centersText("quote")).toBe(true);
     expect(centersText(undefined)).toBe(false);
+  });
+});
+
+describe("étiquette de source", () => {
+  test("tient dans la ligne réservée à la source", () => {
+    expect(SOURCE_TAG_SIZE * 1.2 + TAG_PAD_TOP + TAG_PAD_BOTTOM).toBeLessThanOrEqual(SOURCE_SIZE * 1.2);
   });
 });
