@@ -7,6 +7,21 @@ import { stripAct } from "./coerce";
 
 export const KICKER_SIZE = 46;
 
+export const TAG_PAD_TOP = 4;
+export const TAG_PAD_BOTTOM = 6;
+
+export const tagStyle = (size: number): React.CSSProperties => ({
+  display: "inline-block",
+  background: DOCU.accent,
+  color: DOCU.ink,
+  padding: `${TAG_PAD_TOP}px 12px ${TAG_PAD_BOTTOM}px`,
+  fontFamily: fonts.text,
+  fontWeight: 700,
+  fontSize: size,
+  lineHeight: 1.2,
+  whiteSpace: "nowrap",
+});
+
 export const kickerStyle = (size: number, left: number, center: boolean): React.CSSProperties => ({
   position: "absolute",
   left: center ? SAFE_L + SAFE_W / 2 : left,

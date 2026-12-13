@@ -5,7 +5,7 @@ import { DOCU } from "../docu/tokens";
 import { fonts, layout, visibleStageTop } from "../theme";
 import { photoSource, str, stripAct } from "./coerce";
 import { IMAGE_FRAME } from "./ImageScene";
-import { Kicker } from "./Kicker";
+import { Kicker, tagStyle } from "./Kicker";
 import { BOX_CX, BOX_L, SAFE_L, SAFE_W, STAGE_H, Stage } from "./Stage";
 
 const SAFE_SHIFT = layout.safeCenterX - BOX_CX;
@@ -18,6 +18,7 @@ export const BLEED_KICKER_SHIFT = visibleStageTop - layout.stageTop;
 export const DATE_SIZE = 56;
 export const DATE_TOP = 262;
 export const SOURCE_SIZE = 40;
+export const SOURCE_TAG_SIZE = 30;
 export const SOURCE_TOP = STAGE_H - SOURCE_SIZE * 1.6;
 export const SOURCE_LINE = SOURCE_SIZE * layout.safeScale * 1.2;
 const SOURCE_GAP = 12;
@@ -75,15 +76,9 @@ const Source: React.FC<{ text: string; bleed: boolean; top?: number; center?: bo
       textAlign: center ? "center" : undefined,
       top: top ?? SOURCE_TOP,
       maxWidth: center ? undefined : 720,
-      fontFamily: fonts.text,
-      fontWeight: 500,
-      fontSize: bleed ? SOURCE_SIZE * layout.safeScale : SOURCE_SIZE,
-      lineHeight: 1.2,
-      color: DOCU.mute,
-      textShadow: bleed ? SHADOW : undefined,
     }}
   >
-    {text}
+    <span style={tagStyle(bleed ? SOURCE_TAG_SIZE * layout.safeScale : SOURCE_TAG_SIZE)}>{text}</span>
   </div>
 );
 
