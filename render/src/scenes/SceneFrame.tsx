@@ -9,9 +9,7 @@ import { BOX_CX, Stage } from "./Stage";
 
 const SAFE_SHIFT = layout.safeCenterX - BOX_CX;
 
-export const TEXT_ONLY_TYPES: ReadonlySet<string> = new Set(["key-title", "stamp"]);
-
-export const frameShift = (type?: string): number => (type && TEXT_ONLY_TYPES.has(type) ? layout.width / 2 - BOX_CX : SAFE_SHIFT);
+export const frameShift = (_type?: string): number => SAFE_SHIFT;
 
 export const BLEED_KICKER_SHIFT = visibleStageTop - layout.stageTop;
 export const DATE_SIZE = 56;

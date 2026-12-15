@@ -25,12 +25,12 @@ describe("cadre de scène", () => {
     expect(frameScale(undefined)).toBe(layout.safeScale);
   });
 
-  test("un texte seul est centré sur le milieu de l'écran sans toucher les boutons de TikTok", () => {
-    ["key-title", "stamp"].forEach((type) => {
-      expect(BOX_CX + frameShift(type)).toBe(layout.width / 2);
-      expect(BOX_CX + frameShift(type) + (BOX_W / 2) * frameScale(type)).toBeLessThanOrEqual(900);
+  test("un texte seul est centré sur l'axe des sous-titres, comme les autres écrans", () => {
+    ["key-title", "stamp", "counter", "quote"].forEach((type) => {
+      expect(BOX_CX + frameShift(type)).toBe(layout.safeCenterX);
+      expect(BOX_CX + frameShift(type) + (BOX_W / 2) * frameScale(type)).toBeLessThanOrEqual(layout.width - layout.safeRight);
+      expect(BOX_CX + frameShift(type) - (BOX_W / 2) * frameScale(type)).toBeGreaterThanOrEqual(layout.safeLeft - 12);
     });
-    expect(BOX_CX + frameShift("counter")).toBe(layout.safeCenterX);
   });
 
   test("le surtitre des scènes plein cadre descend sous l'en-tête", () => {
