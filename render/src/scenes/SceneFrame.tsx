@@ -17,6 +17,8 @@ export const frameShift = (type?: string): number => (type && TEXT_ONLY_TYPES.ha
 export const BLEED_KICKER_SHIFT = visibleStageTop - layout.stageTop;
 export const DATE_SIZE = 56;
 export const DATE_TOP = 262;
+export const DATE_W = 520;
+export const DATE_LEFT = layout.safeCenterX - DATE_W / 2;
 export const SOURCE_SIZE = 40;
 export const SOURCE_TAG_SIZE = 30;
 export const SOURCE_TOP = STAGE_H - SOURCE_SIZE * 1.6;
@@ -51,10 +53,10 @@ const DateMark: React.FC<{ text: string }> = ({ text }) => (
   <div
     style={{
       position: "absolute",
-      right: layout.safeRight,
+      left: DATE_LEFT,
       top: DATE_TOP,
-      maxWidth: 520,
-      textAlign: "right",
+      width: DATE_W,
+      textAlign: "center",
       fontFamily: fonts.brand,
       fontWeight: 700,
       fontSize: DATE_SIZE,
