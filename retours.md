@@ -353,6 +353,8 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
 - [x] [2026-12-15] (a93Q3_sd1Gk) Instagram : quand la version finale dépasse la limite d’un Reel de moins de 5 %, sortir un seul Reel accéléré (au plus 4 à 5 %, hauteur de voix gardée) au lieu de couper en deux parties ; fait à la main le 15/12
 - [ ] [2026-12-15] (-kimMR3eFPA) Avec la voix ElevenLabs plus lente, des plans d’archive débordent sur les titres incrustés de la vidéo source (fin du plan Tour Eiffel, début du plan jet) ; une respiration reste en fin de phrase ; le mot « après » est coupé net en fin de phrase payante : vérifier bords des archives, respirations et fins de mots après finale.
   Entretien du 2026-12-15 : un plan voisin d’une à deux secondes est maintenant coupé aux bords de l’extrait ; respirations et fins de mots non traitées. Non corrigé.
+- [ ] [2026-12-15] Rendu partiel : chaque recollage réencode les zones reprises (crf 16), la perte s’accumule après plusieurs retours sur la même vidéo ; prévoir un rendu complet tous les 3 ou 4 recollages
+- [ ] [2026-12-15] check pourrait vérifier seul : kicker et caption dans la même scène, plus de deux board, dernière scène en reconstitution, nombres en lettres dans le title
 
 ## Défauts détectés
 
