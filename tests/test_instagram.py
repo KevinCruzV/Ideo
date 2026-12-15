@@ -197,6 +197,43 @@ def test_short_video_becomes_one_reel_with_the_instagram_signature(tmp_path, mon
     assert rendered == {}
 
 
+def test_a_video_just_over_the_limit_becomes_one_faster_reel(tmp_path, monkeypatch):
+    (common._root() / "config.json").write_text(json.dumps({"instagram_max_seconds": 180}), encoding="utf-8")
+    job, part_dir = _rendered_job(tmp_path, 5572)
+    (job / "out" / "instagram-2.mp4").write_bytes(b"old")
+    rendered, sped = [], []
+
+    def fake_short(timeline, public_dir, out, log):
+        rendered.append(out.name)
+        out.write_bytes(b"mp4")
+        return {}
+
+    monkeypatch.setattr(instagram.render, "render_short", fake_short)
+    monkeypatch.setattr(instagram, "speed_up", lambda video, speed, log: sped.append((video.name, speed)))
+    made, note = instagram.run(job)
+    assert [p.name for p in made] == ["instagram-1.mp4"]
+    assert rendered == ["instagram-1.mp4"] and sped == [("instagram-1.mp4", 1.04)]
+    assert "accéléré de 4 %" in note and "un seul Reel" in note
+    assert not (job / "out" / "instagram-2.mp4").exists()
+    rendered.clear()
+    instagram.run(job)
+    assert rendered == [] and len(sped) == 1
+
+
+def test_a_video_far_over_the_limit_is_still_cut_in_parts(tmp_path):
+    (common._root() / "config.json").write_text(json.dumps({"instagram_max_seconds": 180}), encoding="utf-8")
+    job, _ = _rendered_job(tmp_path, 200 * 30)
+    cut = instagram.plan_cut(job)
+    assert "short" not in cut and len(cut["frames"]) == 2
+
+
+def test_the_reel_speed_is_the_smallest_whole_percent_that_fits():
+    assert instagram.reel_speed(5572, 180) == 1.04
+    assert instagram.reel_speed(5400, 180) == 1.0
+    assert instagram.reel_speed(5401, 180) == 1.01
+    assert instagram.reel_speed(5700, 180) is None
+
+
 def test_long_video_renders_two_reels_from_the_tiktok_render(tmp_path, monkeypatch):
     (common._root() / "config.json").write_text(json.dumps({"instagram_max_seconds": 180}), encoding="utf-8")
     job, part_dir = _rendered_job(tmp_path, 300 * 30)

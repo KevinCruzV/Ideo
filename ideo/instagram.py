@@ -19,6 +19,7 @@ OUTRO_SEG = "seg_99_outro"
 MIN_FADE = 0.05
 FADE_IN = 0.02
 MAX_PARTS = 4
+MAX_SPEED = 1.05
 
 
 def ends_sentence(text) -> bool:
@@ -320,8 +321,10 @@ def plan_cut(job: Path) -> dict | None:
     timeline = common.load_json(part_dir / "timeline.json")
     offsets = common.load_json(part_dir / "offsets.json")
     total = timeline["durationInFrames"]
-    if total <= limit * FPS:
-        return {"short": True, "seconds": total / FPS, "limit": limit, "part_dir": part_dir, "timeline": timeline}
+    speed = reel_speed(total, limit)
+    if speed is not None:
+        return {"short": True, "seconds": total / FPS, "limit": limit, "part_dir": part_dir, "timeline": timeline,
+                "speed": speed}
     names = [o["seg"] for o in offsets]
     if len(names) != len(timeline["segments"]):
         raise common.IdeoError("timeline.json ne correspond plus à offsets.json : relance produce.")
@@ -377,17 +380,48 @@ def _fresh(out: Path, props_path: Path, props: dict, sources: list[Path]) -> boo
     return out.stat().st_mtime >= newest
 
 
+def reel_speed(total: int, limit: float) -> float | None:
+    ratio = total / (limit * FPS)
+    if ratio <= 1:
+        return 1.0
+    if ratio > MAX_SPEED:
+        return None
+    return math.ceil(round(ratio * 100, 6)) / 100
+
+
+def speed_up(video: Path, speed: float, log: Path) -> None:
+    video = Path(video)
+    temp = video.with_name(f"{video.stem}.vite{video.suffix}")
+    common.run(
+        ["ffmpeg", "-y", "-i", str(video), "-filter_complex",
+         f"[0:v]setpts=PTS/{speed},fps={FPS}[v];[0:a]atempo={speed}[a]", "-map", "[v]", "-map", "[a]",
+         "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "320k",
+         "-movflags", "+faststart", str(temp)],
+        log,
+    )
+    if not temp.exists():
+        raise common.IdeoError(f"l'accélération du Reel a échoué : voir {log}")
+    temp.replace(video)
+
+
 def _single_reel(job: Path, cut: dict) -> Path:
     clear(job, keep=1)
     for cover in Path(job).glob("out/instagram-cover-[0-9]*.png"):
         cover.unlink()
     part_dir = cut["part_dir"]
+    speed = cut.get("speed", 1.0)
     props = {**cut["timeline"], "watermark": common.WATERMARK_INSTAGRAM}
     props_path = part_dir / "instagram-1.json"
+    speed_path = part_dir / "instagram-vitesse.json"
     mp4 = Path(job) / "out" / "instagram-1.mp4"
-    if not _fresh(mp4, props_path, props, [part_dir / "part.wav", part_dir / "timeline.json"]):
+    same_speed = speed_path.exists() and common.load_json(speed_path) == {"speed": speed}
+    if not same_speed or not _fresh(mp4, props_path, props, [part_dir / "part.wav", part_dir / "timeline.json"]):
+        log = Path(job) / "logs" / "instagram-1.log"
         common.save_json(props_path, props)
-        render.render_short(props_path, part_dir, mp4, Path(job) / "logs" / "instagram-1.log")
+        render.render_short(props_path, part_dir, mp4, log)
+        if speed > 1:
+            speed_up(mp4, speed, log)
+        common.save_json(speed_path, {"speed": speed})
     return mp4
 
 
@@ -398,7 +432,13 @@ def run(job: Path) -> tuple[list[Path], str]:
         clear(job)
         return [], "Instagram : vidéo déjà en série, poste les parties TikTok telles quelles"
     if cut.get("short"):
-        return [_single_reel(job, cut).resolve()], (
+        reel = _single_reel(job, cut).resolve()
+        if cut.get("speed", 1.0) > 1:
+            return [reel], (
+                f"Instagram : la vidéo dure {cut['seconds']:.0f} s pour une limite de {cut['limit']:g} s, "
+                f"un seul Reel accéléré de {round((cut['speed'] - 1) * 100)} %, sans rien couper, "
+                f"avec la signature {common.WATERMARK_INSTAGRAM}")
+        return [reel], (
             f"Instagram : la vidéo dure {cut['seconds']:.0f} s, sous la limite de {cut['limit']:g} s, "
             f"un seul Reel avec la signature {common.WATERMARK_INSTAGRAM}")
     part_dir = cut["part_dir"]
