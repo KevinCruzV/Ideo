@@ -74,8 +74,8 @@ const OnPhoto: React.FC<{ props: Record<string, unknown>; look: CounterLook; sho
           </div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 34 }}>
-            {caption}
             <div style={{ padding: "18px 44px 24px", background: "rgba(13,15,18,.82)", border: `8px solid ${DOCU.accent}`, opacity: 0.4 + 0.6 * line }}>{value}</div>
+            {caption}
           </div>
         )}
       </FitBox>
