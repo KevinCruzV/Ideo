@@ -231,6 +231,8 @@ def test_the_reel_speed_is_the_smallest_whole_percent_that_fits():
     assert instagram.reel_speed(5572, 180) == 1.04
     assert instagram.reel_speed(5400, 180) == 1.0
     assert instagram.reel_speed(5401, 180) == 1.01
+    assert instagram.reel_speed(5616, 180) == 1.04
+    assert instagram.reel_speed(5617, 180) is None
     assert instagram.reel_speed(5700, 180) is None
 
 

@@ -577,8 +577,8 @@ def splice_job(job, monkeypatch, calls, lengths=(200, 220, 200, 200), same_pictu
     common.save_json(part_dir / "timeline.json", splice_timeline(lengths))
     kept = job / "rendus"
     kept.mkdir()
-    common.save_json(kept / "01.json", splice_timeline([200, 200, 200, 200]))
     (kept / "01.mp4").write_bytes(b"avant")
+    common.save_json(kept / "01.json", {"timeline": splice_timeline([200, 200, 200, 200]), "assets": {}, "size": 5})
 
     def run(cmd, log):
         calls.append(cmd)
@@ -609,7 +609,8 @@ def test_a_changed_scene_is_rendered_alone_and_spliced_into_the_previous_video(j
     assert [a for c in calls for a in c if a.startswith("--frames=")] == ["--frames=170-457"]
     assert any(c[0] == "ffmpeg" and str(kept / "01.mp4") in c for c in calls)
     assert not (kept / "01.mp4").exists()
-    assert common.load_json(kept / "01.json")["durationInFrames"] == 820
+    saved = common.load_json(kept / "01.json")
+    assert saved["timeline"]["durationInFrames"] == 820 and saved["size"] == out.stat().st_size
     assert "partiel" in common.read_status(job_sources)["steps"]["render-01"]["detail"]
 
 
@@ -645,14 +646,64 @@ def test_a_previous_video_older_than_the_render_code_is_not_spliced(job_sources,
     assert len(full_renders(job_sources, calls)) == 1
 
 
-def test_the_previous_video_is_kept_only_with_its_timeline(tmp_path):
+def test_the_previous_video_is_kept_only_with_its_own_timeline(tmp_path):
     video = tmp_path / "out" / "video.mp4"
     video.parent.mkdir()
     video.write_bytes(b"v")
     render.keep_previous(tmp_path, 1, video)
     assert not video.exists() and not (tmp_path / "rendus" / "01.mp4").exists()
-    video.write_bytes(b"v")
     (tmp_path / "rendus").mkdir()
-    (tmp_path / "rendus" / "01.json").write_text("{}", encoding="utf-8")
+    common.save_json(tmp_path / "rendus" / "01.json", {"timeline": {}, "assets": {}, "size": 9})
+    video.write_bytes(b"v")
+    render.keep_previous(tmp_path, 1, video)
+    assert not video.exists() and not (tmp_path / "rendus" / "01.mp4").exists()
+    common.save_json(tmp_path / "rendus" / "01.json", {"timeline": {}, "assets": {}, "size": 1})
+    video.write_bytes(b"v")
     render.keep_previous(tmp_path, 1, video)
     assert not video.exists() and (tmp_path / "rendus" / "01.mp4").read_bytes() == b"v"
+
+
+def test_a_photo_replaced_under_the_same_name_is_rendered_again(job_sources, monkeypatch):
+    calls = []
+    kept = splice_job(job_sources, monkeypatch, calls, lengths=(200, 200, 200, 200))
+    part_dir = job_sources / "parts" / "01"
+    for path in (part_dir / "timeline.json", kept / "01.json"):
+        data = common.load_json(path)
+        timeline = data.get("timeline", data)
+        timeline["segments"][2]["props"] = {"image": "photo-img-pont.jpg"}
+        if "timeline" in data:
+            data["assets"] = {"photo-img-pont.jpg": "ancienne"}
+        common.save_json(path, data)
+    (part_dir / "photo-img-pont.jpg").write_bytes(b"nouvelle photo")
+    render.render_part(job_sources, 1)
+    assert [a for c in calls for a in c if a.startswith("--frames=")] == ["--frames=370-637"]
+    assert common.load_json(kept / "01.json")["assets"]["photo-img-pont.jpg"] != "ancienne"
+
+
+def test_any_failure_of_the_splice_falls_back_to_a_full_render(job_sources, monkeypatch):
+    calls = []
+    kept = splice_job(job_sources, monkeypatch, calls)
+    (kept / "01.json").write_text("{pas du json", encoding="utf-8")
+    render.render_part(job_sources, 1)
+    assert len(full_renders(job_sources, calls)) == 1
+
+    def boom(*a):
+        raise KeyError("from")
+
+    monkeypatch.setattr(render, "render_spliced", boom)
+    (job_sources / "out" / "video.mp4").unlink()
+    render.render_part(job_sources, 1)
+    assert len(full_renders(job_sources, calls)) == 2
+
+
+def test_the_checked_pictures_sit_on_both_sides_of_every_seam():
+    parts = [("old", 0, 170), ("new", 170, 458), ("old", 438, 800)]
+    assert render.check_frames(parts) == [167, 460, 639]
+
+
+def test_glitched_frames_of_a_splice_are_repaired_like_a_full_render(job_sources, monkeypatch):
+    calls = []
+    splice_job(job_sources, monkeypatch, calls)
+    monkeypatch.setattr(render, "repair_frames", lambda timeline, public_dir, out, log: [12])
+    render.render_part(job_sources, 1)
+    assert "1 image(s) ratée(s) refaite(s)" in common.read_status(job_sources)["steps"]["render-01"]["detail"]

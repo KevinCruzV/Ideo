@@ -19,7 +19,7 @@ OUTRO_SEG = "seg_99_outro"
 MIN_FADE = 0.05
 FADE_IN = 0.02
 MAX_PARTS = 4
-MAX_SPEED = 1.05
+MAX_SPEED = 1.04
 
 
 def ends_sentence(text) -> bool:

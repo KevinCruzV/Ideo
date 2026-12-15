@@ -26,7 +26,7 @@ KEPT = "rendus"
 SPLICE_SHARE = 0.6
 SPLICE_CRF = 12
 SPLICE_DRIFT = 8
-SPLICE_CHECKS = 3
+SPLICE_CHECKS = 10
 
 
 def _plan(job: Path) -> dict:
@@ -266,7 +266,7 @@ def _render(job: Path, n: int) -> Path:
     probe = None
     try:
         probe = render_spliced(job, n, timeline, part_dir, out, log)
-    except common.IdeoError as err:
+    except Exception as err:
         common.progress(job, f"ATTENTION partie {n:02d} : rendu partiel abandonné ({err}), rendu complet")
     if probe is None:
         probe = render_short(timeline, part_dir, out, log)
@@ -279,7 +279,8 @@ def _render(job: Path, n: int) -> Path:
         note += f", rendu partiel ({round(100 * probe['spliced'])} % des images refaites)"
     video, snapshot = kept_paths(job, n)
     snapshot.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(timeline, snapshot)
+    shown = common.load_json(timeline)
+    common.save_json(snapshot, {"timeline": shown, "assets": _assets(shown, part_dir), "size": out.stat().st_size})
     video.unlink(missing_ok=True)
     common.mark(job, step, True, f"{out.name}, {probe['duration']:.1f} s{note}")
     return out
@@ -290,15 +291,48 @@ def kept_paths(job: Path, n: int) -> tuple[Path, Path]:
     return folder / f"{n:02d}.mp4", folder / f"{n:02d}.json"
 
 
+def _assets(timeline: dict, public_dir: Path) -> dict:
+    return {name: photo.digest(Path(public_dir) / name) for name in sorted(splice.files(timeline))
+            if (Path(public_dir) / name).is_file()}
+
+
+def _saved(snapshot: Path) -> dict | None:
+    try:
+        data = common.load_json(snapshot)
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) and isinstance(data.get("timeline"), dict) else None
+
+
 def keep_previous(job: Path, n: int, video: Path) -> None:
     video = Path(video)
     if not video.exists():
         return
     kept, snapshot = kept_paths(job, n)
-    if snapshot.exists():
+    saved = _saved(snapshot)
+    if saved is not None and saved.get("size") == video.stat().st_size:
         video.replace(kept)
     else:
         video.unlink()
+
+
+def check_frames(parts: list[tuple[str, int, int]]) -> list[int]:
+    total = sum(end - start for _, start, end in parts)
+    frames = set()
+    widest = (0, None)
+    cursor = 0
+    for kind, start, end in parts:
+        length = end - start
+        if kind == "old" and length >= 8:
+            if cursor > 0:
+                frames.add(cursor + 2)
+            if cursor + length < total:
+                frames.add(cursor + length - 3)
+            widest = max(widest, (length, cursor + length // 2), key=lambda found: found[0])
+        cursor += length
+    if widest[1] is not None:
+        frames.add(widest[1])
+    return sorted(frames)[:SPLICE_CHECKS]
 
 
 def _remotion(output: Path, timeline: Path, public_dir: Path, log: Path, *extra: str) -> None:
@@ -339,13 +373,7 @@ def _join(previous: Path, parts: list[tuple[str, int, int]], clips: list[Path], 
 
 
 def _matches(timeline: Path, public_dir: Path, out: Path, parts: list[tuple[str, int, int]], log: Path) -> bool:
-    spots = []
-    cursor = 0
-    for kind, start, end in parts:
-        if kind == "old":
-            spots.append((end - start, cursor + (end - start) // 2))
-        cursor += end - start
-    frames = sorted({spot for _, spot in sorted(spots, reverse=True)[:SPLICE_CHECKS - 1]} | ({spots[-1][1]} if spots else set()))
+    frames = check_frames(parts)
     if not frames:
         return True
     tiles = frame_tiles(out)
@@ -360,13 +388,18 @@ def _matches(timeline: Path, public_dir: Path, out: Path, parts: list[tuple[str,
 
 def render_spliced(job: Path, n: int, timeline: Path, public_dir: Path, out: Path, log: Path) -> dict | None:
     previous, snapshot = kept_paths(job, n)
-    if not previous.exists() or not snapshot.exists() or previous.stat().st_mtime < _render_src_version():
+    saved = _saved(snapshot)
+    if saved is None or not previous.exists() or previous.stat().st_size != saved.get("size"):
         return None
-    new, old = common.load_json(timeline), common.load_json(snapshot)
+    if previous.stat().st_mtime < _render_src_version():
+        return None
+    new, old = common.load_json(timeline), saved["timeline"]
     total = new["durationInFrames"]
-    if not splice.comparable(new, old):
+    before, now = saved.get("assets") or {}, _assets(new, public_dir)
+    stale = {name for name in set(before) | set(now) if before.get(name) != now.get(name)}
+    if not splice.comparable(new, old, stale):
         return None
-    spans = splice.ranges(new, old)
+    spans = splice.ranges(new, old, stale)
     if splice.share(spans, total) > SPLICE_SHARE:
         return None
     try:
@@ -396,7 +429,8 @@ def render_spliced(job: Path, n: int, timeline: Path, public_dir: Path, out: Pat
     if not _matches(timeline, public_dir, out, parts, log):
         Path(out).unlink(missing_ok=True)
         return None
-    return {**probe, "repaired": [], "spliced": splice.share(spans, total)}
+    repaired = repair_frames(timeline, public_dir, Path(out), log)
+    return {**probe, "repaired": repaired, "spliced": splice.share(spans, total)}
 
 
 LONG_FRAMES = 6000
