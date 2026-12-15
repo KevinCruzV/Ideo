@@ -151,7 +151,8 @@ def archive_clips(job: Path | None, part: dict) -> list[dict] | None:
     for label in labels:
         meta = archive.stored(job, label) if job is not None else None
         if meta is not None:
-            found.append({key: meta.get(key) for key in ("label", "at", "start", "end")})
+            found.append({**{key: meta.get(key) for key in ("label", "at", "start", "end")},
+                          "digest": photo.digest(Path(job) / meta["video"])})
     return found
 
 
