@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { CAPTION_FONT, CAPTION_LINE_CHARS, captionLines, captionTokens, captionWord } from "./Captions";
-import { actPhoto, CARD_LEFT, CARD_LINE, CARD_ROOM, CARD_SCRIM, cardFades, cardFit, cardParts, cardScrim } from "./ChapterCard";
+import { actPhoto, CARD_LEFT, CARD_LINE, CARD_ROOM, CARD_SCRIM, cardFades, cardFit, cardParts, cardPhoto, cardScrim } from "./ChapterCard";
 import { unboundedEm } from "../text/unbounded";
 import { content, layout, safeWindow } from "../theme";
 
@@ -116,5 +116,14 @@ describe("carton de début d'acte", () => {
     expect(cardScrim("counter")).toBe(1);
     expect(cardScrim("image")).toBe(CARD_SCRIM);
     expect(cardScrim("illustration")).toBe(CARD_SCRIM);
+  });
+
+  test("sur une scène de texte qui a une photo de fond, il se pose sur cette photo", () => {
+    const segments = [{ kind: "scene", props: { text: "Titre", backdrop: "photo-img-pont.jpg" }, break: true }];
+    expect(actPhoto(segments, 0)).toBe("photo-img-pont.jpg");
+    expect(cardPhoto("key-title", "photo-img-pont.jpg")).toBe("photo-img-pont.jpg");
+    expect(cardScrim("key-title", "photo-img-pont.jpg")).toBe(CARD_SCRIM);
+    expect(cardPhoto("image", "photo-img-pont.jpg")).toBeNull();
+    expect(cardPhoto("key-title", null)).toBeNull();
   });
 });

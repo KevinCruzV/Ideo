@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { hookFrameType, hookView, recapTag } from "./Hook";
+import { layout } from "../theme";
+import { hookFrameType, hookView, OPENING_LEFT, OPENING_W, recapTag } from "./Hook";
+import { DATE_LEFT, DATE_W } from "./SceneFrame";
 
 describe("accroche et question de fin", () => {
   test("l'accroche s'ouvre sur une photo quand il y en a une", () => {
@@ -24,5 +26,17 @@ describe("numéro de partie au rappel", () => {
     expect(recapTag({ part: 1, total: 3, label: "Partie" })).toBeNull();
     expect(recapTag({ part: 1, total: 1, label: "Partie" })).toBeNull();
     expect(recapTag(undefined)).toBeNull();
+  });
+});
+
+describe("gros textes centrés", () => {
+  test("le titre d'ouverture est centré sur l'axe des sous-titres", () => {
+    expect(OPENING_LEFT + OPENING_W / 2).toBe(layout.safeCenterX);
+  });
+
+  test("la date en grand est centrée sur le même axe", () => {
+    expect(DATE_LEFT + DATE_W / 2).toBe(layout.safeCenterX);
+    expect(DATE_LEFT).toBeGreaterThanOrEqual(layout.safeLeft);
+    expect(DATE_LEFT + DATE_W).toBeLessThanOrEqual(layout.width - layout.safeRight);
   });
 });

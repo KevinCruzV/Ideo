@@ -288,6 +288,17 @@ def test_part_hash_follows_the_stored_clip(tmp_path):
     assert pipeline.part_hash(plan, part) == pipeline.part_hash(plan, part)
 
 
+def test_part_hash_follows_the_clip_file(tmp_path):
+    from ideo import pipeline
+    job = make_job(tmp_path)
+    plan = {"lang": "fr", "parts": [{"n": 1, "title": "t", "hook": "Accroche.", "scenes": [{"type": "archive", "say": "Un extrait.", "props": {"label": "fridge"}}]}]}
+    part = plan["parts"][0]
+    write_stored(job, "fridge", at=35.0, start=40.0, end=45.0)
+    before = pipeline.part_hash(plan, part, job)
+    (job / "archive-fridge.mp4").write_bytes(b"un autre montage")
+    assert pipeline.part_hash(plan, part, job) != before
+
+
 def test_the_render_fingerprint_covers_the_archive_code():
     from ideo import pipeline
     assert "archive" in pipeline.RENDER_CODE
@@ -306,7 +317,19 @@ def test_trim_to_cuts_ignores_cuts_far_from_the_edges():
 
 
 def test_trim_to_cuts_keeps_the_clip_when_too_little_would_remain():
-    assert archive.trim_to_cuts(100.0, 104.2, [100.4]) == (100.0, 104.2)
+    assert archive.trim_to_cuts(100.0, 104.2, [101.9]) == (100.0, 104.2)
+
+
+def test_trim_to_cuts_drops_a_second_of_the_previous_shot():
+    assert archive.trim_to_cuts(100.0, 106.0, [101.43, 101.6]) == (101.64, 106.0)
+
+
+def test_trim_to_cuts_drops_a_second_of_the_next_shot():
+    assert archive.trim_to_cuts(100.0, 106.0, [104.6]) == (100.0, 104.56)
+
+
+def test_trim_to_cuts_keeps_one_clean_edge_when_both_would_leave_too_little():
+    assert archive.trim_to_cuts(100.0, 105.0, [101.5, 103.6]) == (101.54, 105.0)
 
 
 def test_find_cuts_the_clip_after_the_shot_change(tmp_path, monkeypatch):

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ideo import common, i18n, photo, plan_check, textmatch
+from ideo import common, i18n, photo, plan_check, splice, textmatch
 
 REPO = Path(__file__).resolve().parent.parent
 FPS = 30
@@ -22,6 +22,11 @@ SCAN_SIZE = (72, 128)
 TILES = (8, 6)
 GLITCH_JUMP = 12
 STEADY_RATIO = 3
+KEPT = "rendus"
+SPLICE_SHARE = 0.6
+SPLICE_CRF = 12
+SPLICE_DRIFT = 8
+SPLICE_CHECKS = 10
 
 
 def _plan(job: Path) -> dict:
@@ -257,14 +262,175 @@ def _render(job: Path, n: int) -> Path:
     ):
         return out
 
-    probe = render_short(timeline, part_dir, out, job / "logs" / f"render-{n:02d}.log")
+    log = job / "logs" / f"render-{n:02d}.log"
+    probe = None
+    try:
+        probe = render_spliced(job, n, timeline, part_dir, out, log)
+    except Exception as err:
+        common.progress(job, f"ATTENTION partie {n:02d} : rendu partiel abandonné ({err}), rendu complet")
+    if probe is None:
+        probe = render_short(timeline, part_dir, out, log)
     if not plan_check.MIN_SECONDS <= probe["duration"] <= plan_check.MAX_SECONDS:
         common.progress(job, f"ATTENTION partie {n:02d} : durée réelle {probe['duration']:.1f} s, hors de "
                              f"{plan_check.MIN_SECONDS} à {plan_check.MAX_SECONDS} s")
     repaired = probe.get("repaired") or []
     note = f", {len(repaired)} image(s) ratée(s) refaite(s)" if repaired else ""
+    if "spliced" in probe:
+        note += f", rendu partiel ({round(100 * probe['spliced'])} % des images refaites)"
+    video, snapshot = kept_paths(job, n)
+    snapshot.parent.mkdir(parents=True, exist_ok=True)
+    shown = common.load_json(timeline)
+    common.save_json(snapshot, {"timeline": shown, "assets": _assets(shown, part_dir), "size": out.stat().st_size})
+    video.unlink(missing_ok=True)
     common.mark(job, step, True, f"{out.name}, {probe['duration']:.1f} s{note}")
     return out
+
+
+def kept_paths(job: Path, n: int) -> tuple[Path, Path]:
+    folder = Path(job) / KEPT
+    return folder / f"{n:02d}.mp4", folder / f"{n:02d}.json"
+
+
+def _assets(timeline: dict, public_dir: Path) -> dict:
+    return {name: photo.digest(Path(public_dir) / name) for name in sorted(splice.files(timeline))
+            if (Path(public_dir) / name).is_file()}
+
+
+def _saved(snapshot: Path) -> dict | None:
+    try:
+        data = common.load_json(snapshot)
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) and isinstance(data.get("timeline"), dict) else None
+
+
+def keep_previous(job: Path, n: int, video: Path) -> None:
+    video = Path(video)
+    if not video.exists():
+        return
+    kept, snapshot = kept_paths(job, n)
+    saved = _saved(snapshot)
+    if saved is not None and saved.get("size") == video.stat().st_size:
+        video.replace(kept)
+    else:
+        video.unlink()
+
+
+def check_frames(parts: list[tuple[str, int, int]]) -> list[int]:
+    total = sum(end - start for _, start, end in parts)
+    frames = set()
+    widest = (0, None)
+    cursor = 0
+    for kind, start, end in parts:
+        length = end - start
+        if kind == "old" and length >= 8:
+            if cursor > 0:
+                frames.add(cursor + 2)
+            if cursor + length < total:
+                frames.add(cursor + length - 3)
+            widest = max(widest, (length, cursor + length // 2), key=lambda found: found[0])
+        cursor += length
+    if widest[1] is not None:
+        frames.add(widest[1])
+    return sorted(frames)[:SPLICE_CHECKS]
+
+
+def _remotion(output: Path, timeline: Path, public_dir: Path, log: Path, *extra: str) -> None:
+    common.run(
+        [_pnpm(), "--dir", str(REPO / "render"), "exec", "remotion", "render", "Short", str(Path(output).resolve()),
+         f"--props={Path(timeline).resolve()}", f"--public-dir={Path(public_dir).resolve()}", f"--port={_free_port()}",
+         f"--timeout={RENDER_TIMEOUT_MS}", *extra],
+        log,
+    )
+    if not Path(output).exists():
+        raise common.IdeoError(f"le rendu partiel n'a pas produit {Path(output).name} : voir {log}")
+
+
+def _join(previous: Path, parts: list[tuple[str, int, int]], clips: list[Path], sound: Path, out: Path, log: Path) -> None:
+    sound_codec = ["-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-movflags", "+faststart", str(out)]
+    if not clips:
+        common.run(["ffmpeg", "-y", "-i", str(previous), "-i", str(sound), "-map", "0:v", "-map", "1:a",
+                    "-c:v", "copy", *sound_codec], log)
+        return
+    olds = [p for p in parts if p[0] == "old"]
+    graph = [f"[0:v]split={len(olds)}" + "".join(f"[o{i}]" for i in range(len(olds)))] if olds else []
+    inputs = ["-i", str(previous)]
+    labels = []
+    old_index = 0
+    for kind, start, end in parts:
+        label = f"[p{len(labels)}]"
+        if kind == "old":
+            graph.append(f"[o{old_index}]trim=start_frame={start}:end_frame={end},setpts=PTS-STARTPTS{label}")
+            old_index += 1
+        else:
+            graph.append(f"[{len(inputs) // 2}:v]setpts=PTS-STARTPTS,format=yuv420p{label}")
+            inputs += ["-i", str(clips[len(inputs) // 2 - 1])]
+        labels.append(label)
+    graph.append("".join(labels) + f"concat=n={len(labels)}:v=1:a=0[v]")
+    common.run(["ffmpeg", "-y", *inputs, "-i", str(sound), "-filter_complex", ";".join(graph), "-map", "[v]",
+                "-map", f"{len(inputs) // 2}:a", "-r", str(FPS), "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p",
+                *sound_codec], log)
+
+
+def _matches(timeline: Path, public_dir: Path, out: Path, parts: list[tuple[str, int, int]], log: Path) -> bool:
+    frames = check_frames(parts)
+    if not frames:
+        return True
+    tiles = frame_tiles(out)
+    with tempfile.TemporaryDirectory(dir=Path(out).parent) as tmp:
+        stills = render_stills(timeline, public_dir, frames, Path(tmp), log)
+        for k in frames:
+            alone = frame_tiles(stills[k]) if k in stills else []
+            if len(alone) != 1 or k >= len(tiles) or int(np.abs(alone[0] - tiles[k]).max()) > SPLICE_DRIFT:
+                return False
+    return True
+
+
+def render_spliced(job: Path, n: int, timeline: Path, public_dir: Path, out: Path, log: Path) -> dict | None:
+    previous, snapshot = kept_paths(job, n)
+    saved = _saved(snapshot)
+    if saved is None or not previous.exists() or previous.stat().st_size != saved.get("size"):
+        return None
+    if previous.stat().st_mtime < _render_src_version():
+        return None
+    new, old = common.load_json(timeline), saved["timeline"]
+    total = new["durationInFrames"]
+    before, now = saved.get("assets") or {}, _assets(new, public_dir)
+    stale = {name for name in set(before) | set(now) if before.get(name) != now.get(name)}
+    if not splice.comparable(new, old, stale):
+        return None
+    spans = splice.ranges(new, old, stale)
+    if splice.share(spans, total) > SPLICE_SHARE:
+        return None
+    try:
+        parts = splice.pieces(new, old, spans)
+    except ValueError:
+        return None
+    if abs(probe_media(previous)["duration"] - old["durationInFrames"] / FPS) > DURATION_TOLERANCE:
+        return None
+    close_orphan_browsers()
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    log.parent.mkdir(parents=True, exist_ok=True)
+    log.unlink(missing_ok=True)
+    Path(out).unlink(missing_ok=True)
+    with tempfile.TemporaryDirectory(dir=previous.parent) as tmp:
+        work = Path(tmp)
+        sound = work / "son.wav"
+        _remotion(sound, timeline, public_dir, log)
+        clips = []
+        for k, (kind, start, end) in enumerate(parts):
+            if kind == "new":
+                clips.append(work / f"morceau-{k}.mp4")
+                _remotion(clips[-1], timeline, public_dir, log, f"--frames={start}-{end - 1}", "--muted", f"--crf={SPLICE_CRF}")
+        _join(previous, parts, clips, sound, Path(out), log)
+    if not Path(out).exists():
+        raise common.IdeoError(f"le recollage n'a produit aucun fichier : voir {log}")
+    probe = verify_mp4(out, total)
+    if not _matches(timeline, public_dir, out, parts, log):
+        Path(out).unlink(missing_ok=True)
+        return None
+    repaired = repair_frames(timeline, public_dir, Path(out), log)
+    return {**probe, "repaired": repaired, "spliced": splice.share(spans, total)}
 
 
 LONG_FRAMES = 6000

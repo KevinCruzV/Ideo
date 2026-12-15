@@ -14,6 +14,8 @@ HALF_WINDOW = 15.0
 MIN_CLIP = 4.0
 MAX_CLIP = 6.0
 CUT_MARGIN = 0.04
+EDGE = 2.0
+MIN_SHOT = 3.0
 CUT_THRESHOLD = 10
 PREFIX = "archive-"
 KIND = "archive"
@@ -95,13 +97,14 @@ def pick(good: list[bool], start: float, at: float) -> tuple[float, float] | Non
 def trim_to_cuts(a: float, b: float, cuts: list[float]) -> tuple[float, float]:
     start, end = a, b
     for c in cuts:
-        if a - STEP < c <= a + STEP:
+        if a - STEP < c <= a + EDGE:
             start = max(start, round(c + CUT_MARGIN, 2))
-        if b - STEP <= c < b + STEP:
+        if b - EDGE <= c < b + STEP:
             end = min(end, round(c - CUT_MARGIN, 2))
-    if end - start < MIN_CLIP:
-        return a, b
-    return start, end
+    for s, e in ((start, end), (start, b), (a, end)):
+        if e - s >= MIN_SHOT:
+            return s, e
+    return a, b
 
 
 def slug(label: str) -> str:

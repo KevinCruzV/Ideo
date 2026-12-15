@@ -21,7 +21,8 @@ export const hookFrameType = (props: Record<string, unknown>): string | undefine
 
 export const OPENING_MAX = 116;
 export const OPENING_MIN = 64;
-export const OPENING_W = 760;
+export const OPENING_W = 720;
+export const OPENING_LEFT = layout.safeCenterX - OPENING_W / 2;
 export const OPENING_TOP = 470;
 export const RECAP_TAG_SIZE = 56;
 
@@ -47,12 +48,13 @@ const OpeningTitle: React.FC<{ title: string; accent: string; tag: string | null
   const parts = markParts(joined, accent ? keepTogether(accent, accent) : undefined);
   return (
     <>
-      <AbsoluteFill style={{ background: "linear-gradient(100deg, rgba(13,15,18,.86) 0%, rgba(13,15,18,.55) 48%, transparent 78%)" }} />
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(13,15,18,.2) 0%, rgba(13,15,18,.62) 28%, rgba(13,15,18,.62) 46%, transparent 70%)" }} />
       {tag ? (
         <div
           style={{
             position: "absolute",
-            left: layout.safeLeft - 40,
+            left: layout.safeCenterX,
+            transform: "translateX(-50%)",
             bottom: 1920 - OPENING_TOP + 24,
             fontFamily: fonts.brand,
             fontWeight: 700,
@@ -69,9 +71,10 @@ const OpeningTitle: React.FC<{ title: string; accent: string; tag: string | null
       <div
         style={{
           position: "absolute",
-          left: layout.safeLeft - 40,
+          left: OPENING_LEFT,
           top: OPENING_TOP,
           width: OPENING_W,
+          textAlign: "center",
           fontFamily: fonts.brand,
           fontWeight: 700,
           fontSize: openingSize(title, accent),

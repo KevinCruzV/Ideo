@@ -24,7 +24,7 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
 - [x] [2026-11-22] (Wj8lKdCGpY0) Les sons de transition sont presque toujours les mêmes d’une scène à l’autre : ça devient redondant, il faut les varier.
 - [x] [2026-11-22] (sSm_FQ3lsg4) Fait divers, horreur, catastrophe : la direction artistique (couleurs, fonds, dessins) doit devenir sombre, pas les couleurs gaies habituelles.
 - [x] [2026-11-22] (sSm_FQ3lsg4) Biographie ou histoire : il faut voir la tête de la personne principale, en grand et ressemblante, et la revoir au fil de l’histoire.
-- [ ] [2026-11-22] (sSm_FQ3lsg4) La citation utilisée est lue par le youtuber, pas par la personne citée : vérifier que la voix de l’extrait n’est pas celle du narrateur.
+- [x] [2026-11-22] (sSm_FQ3lsg4) La citation utilisée est lue par le youtuber, pas par la personne citée : vérifier que la voix de l’extrait n’est pas celle du narrateur.
   Entretien du 2026-11-29 : rien de nouveau, toujours aucun repère de locuteur. Non automatisé.
   Entretien du 2026-11-27 (b) : aucun repère de locuteur dans words.json, aucun contrôle automatique possible ; la leçon et le guide restent la seule garde. Non automatisé.
   Entretien du 2026-11-27 : words.json ne contient toujours aucun locuteur ; le guide interdit déjà la citation lue par le présentateur. Non automatisé.
@@ -237,80 +237,124 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
 - [ ] [2026-12-05] (qpkxkupSQVs) Pouvoir afficher une citation audio en petit, sans écrire son texte, par-dessus un extrait vidéo de la source.
 - [ ] [2026-12-05] (qpkxkupSQVs) La scène body n’affiche pas la silhouette, seulement les étiquettes « Assis » et « Cerveau » sur fond noir.
 - [ ] [2026-12-05] (qpkxkupSQVs) La limite de 8 s par citation coupe les passages longs (l’avocat de Foued) au point qu’on ne comprend plus le sens.
-- [ ] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : dans une affaire, l’accroche dit l’année, l’institution en cause et le tort concret, sur le modèle « Comment en <année>, la police française a envoyé <nombre> innocents en prison ».
-- [ ] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : jamais de photo de monument (château, cathédrale, palais) pour figurer un tribunal, une police ou une institution.
-- [ ] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : quand une personne n’existe qu’en image floutée, garder le cadre large de l’image source (décor, étiquette, document) plutôt qu’un gros plan sur le flou.
-- [ ] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : comme citation audio, seulement la vraie voix enregistrée (garde à vue filmée, interview), jamais un passage relu par une voix off depuis une retranscription.
-- [ ] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : prendre le temps d’expliquer, chaque étape d’une manipulation avec sa scène et son contexte, quitte à aller vers 4 ou 5 minutes.
-- [ ] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : avant une citation difficile à suivre seule, une scène dit la situation et ce que la personne cherche à obtenir ; passage le plus clair, au besoin deux citations courtes.
-- [ ] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : la scène body seulement pour le corps ou la santé, jamais pour illustrer une théorie dans un récit.
-- [ ] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : chaque photo montre clairement ce que dit la phrase ; sinon un extrait de la source ou une reconstitution.
-- [ ] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : quand la source a ses propres images fortes (gardes à vue filmées, documents), miser d’abord sur ses extraits vidéo et ses sons, puis sur les reconstitutions, et seulement ensuite sur des photos trouvées.
-- [ ] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : une personne publique citée a sa vraie photo : si ideo photo ne trouve rien de libre, la chercher ailleurs et l’ajouter avec photo-manuel.
-- [ ] [2026-12-06] (qpkxkupSQVs) Règle à ajouter : dans un documentaire d’affaire, ne pas s’adresser au spectateur (« Écoute comment… », « Regarde ») : la voix raconte, sans tutoyer.
-- [ ] [2026-12-06] (qpkxkupSQVs) Règle à ajouter : ne jamais montrer en plein écran un graphique, un schéma ou un document mis en page par la vidéo source (on voit qu’il vient de YouTube) : préférer ses plans filmés, une reconstitution ou une photo.
-- [ ] [2026-12-06] (qpkxkupSQVs) Règle à ajouter : une personne anonyme connue seulement par une pastille floutée est montrée en reconstitution (dessin), pas en photo de fiche.
-- [ ] [2026-12-06] (qpkxkupSQVs) Règle à ajouter : quand des politiques réagissent, leur donner plusieurs scènes, avec leur fiche et leur vraie voix si la source les fait entendre.
-- [ ] [2026-12-06] (qpkxkupSQVs) Un extrait (archive) peut commencer sur un autre plan de la source puis enchaîner (carton puis feu) : le découpage devrait démarrer sur le plan voulu.
+- [x] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : dans une affaire, l’accroche dit l’année, l’institution en cause et le tort concret, sur le modèle « Comment en <année>, la police française a envoyé <nombre> innocents en prison ».
+- [x] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : jamais de photo de monument (château, cathédrale, palais) pour figurer un tribunal, une police ou une institution.
+- [x] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : quand une personne n’existe qu’en image floutée, garder le cadre large de l’image source (décor, étiquette, document) plutôt qu’un gros plan sur le flou.
+- [x] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : comme citation audio, seulement la vraie voix enregistrée (garde à vue filmée, interview), jamais un passage relu par une voix off depuis une retranscription.
+- [x] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : prendre le temps d’expliquer, chaque étape d’une manipulation avec sa scène et son contexte, quitte à aller vers 4 ou 5 minutes.
+- [x] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : avant une citation difficile à suivre seule, une scène dit la situation et ce que la personne cherche à obtenir ; passage le plus clair, au besoin deux citations courtes.
+- [x] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : la scène body seulement pour le corps ou la santé, jamais pour illustrer une théorie dans un récit.
+- [x] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : chaque photo montre clairement ce que dit la phrase ; sinon un extrait de la source ou une reconstitution.
+- [x] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : quand la source a ses propres images fortes (gardes à vue filmées, documents), miser d’abord sur ses extraits vidéo et ses sons, puis sur les reconstitutions, et seulement ensuite sur des photos trouvées.
+- [x] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : une personne publique citée a sa vraie photo : si ideo photo ne trouve rien de libre, la chercher ailleurs et l’ajouter avec photo-manuel.
+- [x] [2026-12-06] (qpkxkupSQVs) Règle à ajouter : dans un documentaire d’affaire, ne pas s’adresser au spectateur (« Écoute comment… », « Regarde ») : la voix raconte, sans tutoyer.
+- [x] [2026-12-06] (qpkxkupSQVs) Règle à ajouter : ne jamais montrer en plein écran un graphique, un schéma ou un document mis en page par la vidéo source (on voit qu’il vient de YouTube) : préférer ses plans filmés, une reconstitution ou une photo.
+- [x] [2026-12-06] (qpkxkupSQVs) Règle à ajouter : une personne anonyme connue seulement par une pastille floutée est montrée en reconstitution (dessin), pas en photo de fiche.
+- [x] [2026-12-06] (qpkxkupSQVs) Règle à ajouter : quand des politiques réagissent, leur donner plusieurs scènes, avec leur fiche et leur vraie voix si la source les fait entendre.
+- [x] [2026-12-06] (qpkxkupSQVs) Un extrait (archive) peut commencer sur un autre plan de la source puis enchaîner (carton puis feu) : le découpage devrait démarrer sur le plan voulu.
 - [ ] [2026-12-06] (qpkxkupSQVs) Voix ElevenLabs v3 : beaucoup de prises s’arrêtent net sur la dernière syllabe (au même moment, tout oublier, le juge décidera), dès l’audio renvoyé par l’API.
 - [ ] [2026-12-06] (qpkxkupSQVs) Voix finale : la réécoute a entendu « 8 acquittés » comme « a quitter » et a coupé « quitter » comme mot ajouté, ce qui ampute le mot.
 - [ ] [2026-12-06] (qpkxkupSQVs) Voix ElevenLabs : le prénom Foued est prononcé « fouer » dans certaines prises seulement ; il faudrait une prononciation fixe sans refaire les autres phrases.
 - [ ] [2026-12-06] (qpkxkupSQVs) Voix finale : une respiration en fin de segment, réentendue comme le mot « leur », reste dans la vidéo juste avant une citation.
 - [ ] [2026-12-08] (bhrH7oZEkXk) Les textes et éléments (compteurs, cartes, citations, légendes) ne sont pas alignés entre eux d’une scène à l’autre : il faut une même grille d’alignement pour tout.
 - [ ] [2026-12-08] (bhrH7oZEkXk) Certains titres en gris (kicker, légendes, source comme « Selon le Canard enchaîné ») ne se lisent pas sur le fond sombre.
-- [ ] [2026-12-08] (bhrH7oZEkXk) Les cartons de date ou de lieu (kicker des scènes break) et les citations audio restent sur fond noir : Kevin veut une photo ou un dessin derrière.
+- [x] [2026-12-08] (bhrH7oZEkXk) Les cartons de date ou de lieu (kicker des scènes break) et les citations audio restent sur fond noir : Kevin veut une photo ou un dessin derrière.
 - [ ] [2026-12-08] (bhrH7oZEkXk) Les extraits d’archive sont toujours muets : impossible de faire entendre un son d’origine (ici la gifle AFP), il a fallu le mixer à la main après le rendu.
 - [ ] [2026-12-08] (bhrH7oZEkXk) Le texte des titres clés (ex. « Sept ans de guerre ») est trop petit et ses lignes trop serrées : le grossir comme les dates et aérer l’interligne.
-- [ ] [2026-12-08] (bhrH7oZEkXk) Les cartons de date restent sur fond noir : mettre une photo du sujet derrière, ou un fondu.
+- [x] [2026-12-08] (bhrH7oZEkXk) Les cartons de date restent sur fond noir : mettre une photo du sujet derrière, ou un fondu.
 - [ ] [2026-12-08] (bhrH7oZEkXk) La musique s’arrête net à la fin de la vidéo : il faut un fondu de sortie.
 - [ ] [2026-12-08] (7t8k6u_5wHA) Certains extraits audio sont coupés avant la fin de la phrase, surtout le premier.
 - [ ] [2026-12-08] (7t8k6u_5wHA) Les cadres orange autour des photos sont parfois trop gros et sortent de la zone visible sur TikTok.
 - [ ] [2026-12-08] (7t8k6u_5wHA) La source écrite en bas d’un écran (« Document révélé par L’Humanité ») est grisée et presque illisible.
 - [ ] [2026-12-08] (7t8k6u_5wHA) Quand on remplace la photo d’une personne sous le même nom de fichier, la couverture n’est pas refaite et garde l’ancienne photo.
-- [ ] [2026-12-09] (mKGFsDbvBsA) Accroche floue : préciser le pays d’un titre (« le président sud-africain ») et prendre le verbe exact (« contrôlaient » plutôt que « ont acheté »).
-- [ ] [2026-12-09] (mKGFsDbvBsA) Title : écrire les nombres en chiffres (« Un président acheté par 3 frères »).
-- [ ] [2026-12-09] (mKGFsDbvBsA) Nouveau personnage posé brusquement (« Les frères Gupta préparent ce jour ») : l’amener par une mise en scène (« Dans l’ombre, trois frères… »).
-- [ ] [2026-12-09] (mKGFsDbvBsA) Nommer la famille dès sa première apparition dans l’acte (« chez un petit épicier du nom de Gupta »).
-- [ ] [2026-12-09] (mKGFsDbvBsA) Phrase sans verbe posée seule (« Une famille modeste. ») : bizarre, écrire une phrase complète qui dit pourquoi ce détail compte.
-- [ ] [2026-12-09] (mKGFsDbvBsA) On saute de fait en fait sans les introduire : chaque fait a une transition qui dit pourquoi il arrive, relire tout le plan avant check.
-- [ ] [2026-12-09] (mKGFsDbvBsA) Photo dans un cadre rouge sans caption : le cadre s’affiche sans bandeau ; exiger une caption sur chaque image ou passer la photo en plein écran.
-- [ ] [2026-12-10] (mKGFsDbvBsA) Voix trop robotique : chaque scène doit couler de la précédente (« Mais », « Alors », « Pour ça »), jamais deux constats secs collés (« Il s’oppose. Ils veulent sa tête. »).
-- [ ] [2026-12-10] (mKGFsDbvBsA) Chaque action dit son mobile : pourquoi un adjoint remplace son chef, pourquoi on menace, pourquoi on lance une chaîne ; chaque somme dit qui paie (« l’argent public »).
-- [ ] [2026-12-10] (mKGFsDbvBsA) Les extraits de la source qui sont ses propres animations (pantins, schémas, noms animés) ne montrent rien de réel : ne garder que de vraies prises de vue.
-- [ ] [2026-12-10] (mKGFsDbvBsA) Textes de la vidéo mal centrés et mal alignés (titres, dates, légendes) : tout aligner et centrer.
-- [ ] [2026-12-10] (mKGFsDbvBsA) Carton de partie sur fond noir trop long : fondu noir très rapide, ou carton posé sur la photo ou la vidéo de la scène.
-- [ ] [2026-12-10] (mKGFsDbvBsA) Annonces de partie robotiques : le say d’une scène de partie ne doit pas sonner comme un titre (« Leur projet le plus fou : … »), il raconte.
-- [ ] [2026-12-10] (mKGFsDbvBsA) Vérifier chaque image contre sa phrase avant d’annoncer : légende « En jet privé » posée sur des tours de Dubaï, photo de studio laide pour une chaîne de télé.
-- [ ] [2026-12-10] (mKGFsDbvBsA) Deux phrases qui se suivent répètent le même nom (« projet ») : varier ou remplacer par un pronom.
-- [ ] [2026-12-10] (mKGFsDbvBsA) Un chiffre lâché seul en fin de phrase (« : 100 millions ») sonne bizarre : dire ce qu’il mesure avec un verbe.
-- [ ] [2026-12-10] (mKGFsDbvBsA) Quand on présente une entreprise, dire concrètement ce qu’elle vend et à qui, pas seulement « appels d’offres » ou le secteur.
+- [x] [2026-12-09] (mKGFsDbvBsA) Accroche floue : préciser le pays d’un titre (« le président sud-africain ») et prendre le verbe exact (« contrôlaient » plutôt que « ont acheté »).
+- [x] [2026-12-09] (mKGFsDbvBsA) Title : écrire les nombres en chiffres (« Un président acheté par 3 frères »).
+- [x] [2026-12-09] (mKGFsDbvBsA) Nouveau personnage posé brusquement (« Les frères Gupta préparent ce jour ») : l’amener par une mise en scène (« Dans l’ombre, trois frères… »).
+- [x] [2026-12-09] (mKGFsDbvBsA) Nommer la famille dès sa première apparition dans l’acte (« chez un petit épicier du nom de Gupta »).
+- [x] [2026-12-09] (mKGFsDbvBsA) Phrase sans verbe posée seule (« Une famille modeste. ») : bizarre, écrire une phrase complète qui dit pourquoi ce détail compte.
+- [x] [2026-12-09] (mKGFsDbvBsA) On saute de fait en fait sans les introduire : chaque fait a une transition qui dit pourquoi il arrive, relire tout le plan avant check.
+- [x] [2026-12-09] (mKGFsDbvBsA) Photo dans un cadre rouge sans caption : le cadre s’affiche sans bandeau ; exiger une caption sur chaque image ou passer la photo en plein écran.
+- [x] [2026-12-10] (mKGFsDbvBsA) Voix trop robotique : chaque scène doit couler de la précédente (« Mais », « Alors », « Pour ça »), jamais deux constats secs collés (« Il s’oppose. Ils veulent sa tête. »).
+- [x] [2026-12-10] (mKGFsDbvBsA) Chaque action dit son mobile : pourquoi un adjoint remplace son chef, pourquoi on menace, pourquoi on lance une chaîne ; chaque somme dit qui paie (« l’argent public »).
+- [x] [2026-12-10] (mKGFsDbvBsA) Les extraits de la source qui sont ses propres animations (pantins, schémas, noms animés) ne montrent rien de réel : ne garder que de vraies prises de vue.
+- [x] [2026-12-10] (mKGFsDbvBsA) Textes de la vidéo mal centrés et mal alignés (titres, dates, légendes) : tout aligner et centrer.
+- [x] [2026-12-10] (mKGFsDbvBsA) Carton de partie sur fond noir trop long : fondu noir très rapide, ou carton posé sur la photo ou la vidéo de la scène.
+- [x] [2026-12-10] (mKGFsDbvBsA) Annonces de partie robotiques : le say d’une scène de partie ne doit pas sonner comme un titre (« Leur projet le plus fou : … »), il raconte.
+- [x] [2026-12-10] (mKGFsDbvBsA) Vérifier chaque image contre sa phrase avant d’annoncer : légende « En jet privé » posée sur des tours de Dubaï, photo de studio laide pour une chaîne de télé.
+- [x] [2026-12-10] (mKGFsDbvBsA) Deux phrases qui se suivent répètent le même nom (« projet ») : varier ou remplacer par un pronom.
+- [x] [2026-12-10] (mKGFsDbvBsA) Un chiffre lâché seul en fin de phrase (« : 100 millions ») sonne bizarre : dire ce qu’il mesure avec un verbe.
+- [x] [2026-12-10] (mKGFsDbvBsA) Quand on présente une entreprise, dire concrètement ce qu’elle vend et à qui, pas seulement « appels d’offres » ou le secteur.
 - [ ] [2026-12-10] (mKGFsDbvBsA) Fiche avec deux personnes sur la photo : le rendu ne pose ni cadre ni bandeau orange (un seul visage géré) ; il en faut un par visage.
 - [ ] [2026-12-10] (mKGFsDbvBsA) Voix ElevenLabs : respirations audibles et fins de phrase avalées ou mal prononcées ; réécouter chaque phrase (transcription) avant d’annoncer la version finale.
 - [x] [2026-12-11] (FW4dz1qrMtw) Les petits titres (kicker, titre d’œuvre, tag) s’affichent en gris discret et on ne comprend pas leur rôle : les retirer ou les mettre en bandeau orange avec texte blanc bien visible.
-- [ ] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : raconter comme un documentaire, chaque phrase liée à la précédente par une cause ou un temps, jamais une suite de faits secs.
-- [ ] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : ne pas répéter le nom de l’entreprise centrale plus d’une fois dans l’accroche et les premières scènes.
-- [ ] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : la première image doit être la plus choc de la vidéo, jamais un objet banal comme des billets.
-- [ ] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : dire qui fait l’action (qui achète, qui paie) et comment on sait ce qu’on affirme (qui l’a découvert, avec quelle preuve).
-- [ ] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : quand un document déclenche l’histoire (lettre, rapport), dire d’abord ce qu’il contient, puis ses conséquences.
-- [ ] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : expliquer la cause de chaque événement clé (garde à vue, prison, silence) avant de passer au suivant.
-- [ ] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : deux chiffres d’une même scène sont reliés par leur lien (la caution oblige à écrire un livre), jamais juxtaposés.
+- [x] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : raconter comme un documentaire, chaque phrase liée à la précédente par une cause ou un temps, jamais une suite de faits secs.
+- [x] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : ne pas répéter le nom de l’entreprise centrale plus d’une fois dans l’accroche et les premières scènes.
+- [x] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : la première image doit être la plus choc de la vidéo, jamais un objet banal comme des billets.
+- [x] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : dire qui fait l’action (qui achète, qui paie) et comment on sait ce qu’on affirme (qui l’a découvert, avec quelle preuve).
+- [x] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : quand un document déclenche l’histoire (lettre, rapport), dire d’abord ce qu’il contient, puis ses conséquences.
+- [x] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : expliquer la cause de chaque événement clé (garde à vue, prison, silence) avant de passer au suivant.
+- [x] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : deux chiffres d’une même scène sont reliés par leur lien (la caution oblige à écrire un livre), jamais juxtaposés.
 - [x] [2026-12-11] (MldWlA_vCmo) Le petit titre (kicker) doit avoir un bandeau orange derrière son texte, comme les légendes des photos.
 - [ ] [2026-12-11] (MldWlA_vCmo) Un extrait archive de la vidéo source montre le visage du youtuber vers 1:52 (étiquette letter to pope) : le filtre sans visage l’a laissé passer.
   Essayé le 12/12 : la coupe après le changement de plan ne retire que les images du présentateur aux bords de l’extrait ; un visage au milieu n’est pas encore filtré.
 - [ ] [2026-12-11] (MldWlA_vCmo) La scène body de l’autopsie a un fond noir, et ses étiquettes (Sur le dos, Nuque Étranglé) n’ont ni le style ni la place de nos légendes rouges.
-- [ ] [2026-12-11] (MldWlA_vCmo) Règles de texte refusées car lecons.md est plein, à intégrer : photo derrière chaque citation audio ; expliquer chaque banque ou organisation à sa première mention ; dire où manque un montant ; un doute se dit en phrase affirmative ; un jeu de mots (Blackfriars) rappelle d’où il vient ; un suspect institutionnel ne se confond pas avec son chef ; une lettre citée est suivie de ce qu’elle veut dire ; une personne citée de nouveau est représentée (« l’archevêque Marcinkus ») ; un nouveau témoin s’annonce « un ancien mafieux du nom de » ; une déduction se dit avec son raisonnement (« donc ce n’est pas lui qui ») ; une suite de verdicts ou de dates se raconte avec des mots de liaison (car, mais, pourtant), jamais en liste, surtout en fin de vidéo.
-- [ ] [2026-12-11] (MldWlA_vCmo) Tous les textes à l’écran et les dates (kicker, année en haut à droite, légendes) doivent être alignés et centrés.
-- [ ] [2026-12-11] (MldWlA_vCmo) Règle de texte refusée car lecons.md est plein : un dessin montre une seule corde, jamais deux, et jamais une corde nouée en boucle (ça fait IA).
+- [x] [2026-12-11] (MldWlA_vCmo) Règles de texte refusées car lecons.md est plein, à intégrer : photo derrière chaque citation audio ; expliquer chaque banque ou organisation à sa première mention ; dire où manque un montant ; un doute se dit en phrase affirmative ; un jeu de mots (Blackfriars) rappelle d’où il vient ; un suspect institutionnel ne se confond pas avec son chef ; une lettre citée est suivie de ce qu’elle veut dire ; une personne citée de nouveau est représentée (« l’archevêque Marcinkus ») ; un nouveau témoin s’annonce « un ancien mafieux du nom de » ; une déduction se dit avec son raisonnement (« donc ce n’est pas lui qui ») ; une suite de verdicts ou de dates se raconte avec des mots de liaison (car, mais, pourtant), jamais en liste, surtout en fin de vidéo.
+- [x] [2026-12-11] (MldWlA_vCmo) Tous les textes à l’écran et les dates (kicker, année en haut à droite, légendes) doivent être alignés et centrés.
+- [x] [2026-12-11] (MldWlA_vCmo) Règle de texte refusée car lecons.md est plein : un dessin montre une seule corde, jamais deux, et jamais une corde nouée en boucle (ça fait IA).
 - [x] [2026-12-12] (MldWlA_vCmo) Un titre de rupture court comme « Qui est Calvi ? » passait sur deux lignes : il doit tenir sur une seule.
 - [ ] [2026-12-12] (MldWlA_vCmo) Fiche personne : quand le visage est haut dans une petite photo, la photo descend et laisse une grosse bande noire en haut.
 - [ ] [2026-12-12] (MldWlA_vCmo) Tableau d’enquête : un portrait en pied (Licio Gelli) est recadré au torse, la tête coupée hors de la polaroïd.
 - [ ] [2026-12-12] (MldWlA_vCmo) Une photo de lieu au début (le pont) restait en petit cadre alors qu’elle devait remplir l’écran.
-- [ ] [2026-12-12] (MldWlA_vCmo) Texte : deux phrases qui se suivent répétaient le même lieu (Londres), et un fait (la liste de la P2 saisie) ne disait pas ce qu’il apporte à l’histoire.
+- [x] [2026-12-12] (MldWlA_vCmo) Texte : deux phrases qui se suivent répétaient le même lieu (Londres), et un fait (la liste de la P2 saisie) ne disait pas ce qu’il apporte à l’histoire.
 - [ ] [2026-12-12] (MldWlA_vCmo) Extrait de lettre lu dans la source : il était coupé au milieu de la phrase au lieu d’aller jusqu’au bout.
 - [x] [2026-12-12] (MldWlA_vCmo) Les effets animés (motion design) ne plaisent pas : Kevin veut la vidéo sans aucun effet animé.
 - [x] [2026-12-12] (MldWlA_vCmo) Une reconstitution argile montre une foule de mannequins sans raison : une seule personne au plus, ou le décor seul.
-- [ ] [2026-12-12] (MldWlA_vCmo) Une photo abstraite de métal pour illustrer le rideau de fer et le communisme ne va pas : il faut une vraie photo d’époque (mur, mirador, frontière).
+- [x] [2026-12-12] (MldWlA_vCmo) Une photo abstraite de métal pour illustrer le rideau de fer et le communisme ne va pas : il faut une vraie photo d’époque (mur, mirador, frontière).
 - [x] [2026-12-12] (MldWlA_vCmo) Les extraits vidéo coupés dans la source commencent par 2 à 3 images du youtubeur avant la coupe : il faut couper l’extrait après le changement de plan.
+- [ ] [2026-12-12] (5v0gz2zkqXQ-insta) Impossible d’ouvrir sur un extrait avec son vrai son avant l’accroche : la voix de l’accroche passe toujours en premier et les archives sont muettes, il a fallu coller l’extrait CNews à la main devant les Reels.
+- [ ] [2026-12-12] (5v0gz2zkqXQ-insta) Quand la scène 1 est une archive, la photo de l’accroche et du carton Partie 2 est prise sur la première image du plan (ici un désert) au lieu d’une photo du sujet, sans moyen de la choisir dans le plan.
+- [ ] [2026-12-13] (5v0gz2zkqXQ-insta) Extrait d’actualité en ouverture : il faut un bandeau orange avec la phrase clé à la place des sous-titres d’origine, et pouvoir supprimer la carte d’accroche qui suit.
+- [ ] [2026-12-13] (5v0gz2zkqXQ-insta) Les petits textes gris de source (« Selon les juges », « Jugement de… ») font bizarre à l’écran : ne plus afficher le champ source.
+- [ ] [2026-12-13] (eyOu40UxdfA) Un key-title dont l’accent passe sur deux lignes (« Le mark to market ») fait se chevaucher les deux bandeaux rouges.
+- [ ] [2026-12-13] (eyOu40UxdfA) Une image avec « plein »: true reste en petit cadre sur fond noir quand c’est la scène d’ouverture ou un début de chapitre (« break ») et que la photo fait moins de 720 px de large (timeline.py ignore « plein » dans ce cas).
+- [ ] [2026-12-13] (eyOu40UxdfA) La voix ElevenLabs prononce mal « direction » dans « Il prend la direction d’Enron Finance » alors que la transcription ne voit pas l’erreur.
+- [ ] [2026-12-13] (eyOu40UxdfA) Le filtre de respirations (gate_breaths, _trailing_breath) prend la sifflante finale d’un mot comme « fasse » pour un souffle et la coupe : le dernier mot de la vidéo est tronqué.
+- [ ] [2026-12-13] (eyOu40UxdfA) Un souffle reste audible en fin de phrase (après « par Enron ») : la transcription fait durer le dernier mot jusqu’au bout du fichier, donc le filtre de respirations ne coupe pas l’inspiration finale.
+- [x] [2026-12-13] (eyOu40UxdfA) produce refait tout le rendu Remotion et l’export Instagram même quand seul le son change ; il faudrait remixer la piste et la recoller sur la vidéo existante.
+  Entretien du 2026-12-15 : la vidéo garde ses images quand seul le son change (piste refaite et recollée) ; l’export Instagram est encore rendu en entier.
+- [ ] [2026-12-14] (mKGFsDbvBsA-2) Les gros titres (key-title) ne sont pas bien centrés : les lignes ne sont pas alignées entre elles.
+- [ ] [2026-12-14] (mKGFsDbvBsA-2) Certains écrans de titre ou de chiffres (break, counter) paraissent encore sur fond noir, ou sur un fond si assombri qu’il semble noir.
+- [ ] [2026-12-14] (mKGFsDbvBsA-2) La commande archive refuse tout plan avec un visage : impossible de prendre dans la source les vidéos de manifestations, d’arrestation ou de discours, que l’utilisateur veut voir.
+- [ ] [2026-12-14] (5v0gz2zkqXQ-insta) Sur le tableau d’enquête à 4 photos, l’étiquette de source en bas à droite cache la photo de la dernière personne : la placer ailleurs.
+- [ ] [2026-12-14] (5v0gz2zkqXQ-insta) En Reels, la partie 2 reprend l’accroche de la partie 1 et la musique s’éteint puis repart après l’accroche et après le rappel : il faut une accroche propre à chaque partie et une musique continue.
+- [x] [2026-12-14] (mKGFsDbvBsA-2) produce refait tout le rendu image même quand seules quelques scènes changent : il faudrait rendre seulement les scènes modifiées (remotion --frames) et les recoller dans la vidéo existante.
+- [ ] [2026-12-14] (5v0gz2zkqXQ-insta) Des respirations de la voix restent audibles dans les pauses entre deux phrases (Reel 2 à 0:41 et 0:44) ; il faut les couper au montage de la voix.
+- [x] [2026-12-15] (-kimMR3eFPA) Le personnage central de l’affaire (Gilbert Chikli) n’avait pas de photo libre sur Wikipédia et la vidéo est sortie sans son visage : chercher une autre source de photo pour le protagoniste.
+- [x] [2026-12-15] (-kimMR3eFPA) Règles de texte refusées car lecons.md est plein (40) : nommer l’entreprise d’une victime anonyme ; tout fait de contexte (otages, rançon) dit où, qui et pourquoi ; chaque étape d’une arnaque dit pourquoi la victime paie et ce qu’on lui promet ; pas de question rhétorique floue ; expliquer pourquoi un détail trahit le menteur ; un voyage ou un avion montré est raconté ; la chute finale tient en une phrase liée par « mais ».
+- [ ] [2026-12-15] (a93Q3_sd1Gk) Un extrait archive qui montre la photo d’un visage est recadré beaucoup trop serré en plein écran vertical
+  Entretien du 2026-12-15 : non traité, la coupe garde la bande centrale 9:16 ; il faudrait un cadre large sur fond flou choisi dans le plan. Non corrigé.
+- [x] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Dans l’accroche, une personne est nommée avec son prénom et son nom, jamais le nom seul.
+- [x] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Une citation doit se comprendre seule : prendre le passage où la personne dit clairement sa position, pas une formule imagée.
+- [x] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Ne jamais dire deux fois la même année dans une phrase ou dans deux phrases qui se suivent.
+- [x] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Pas d’incise sans verbe du type « un tel en tête » : dire clairement qui fait quoi à qui.
+- [x] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Quand un témoin met quelqu’un en cause, dire ce qu’il a vu lui-même et d’où lui vient le nom.
+- [x] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Avant la décision d’un personnage, dire la question qu’on lui pose et ce qui est en jeu.
+- [x] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Une photo de fond ne sert qu’une fois par vidéo, et jamais une photo générique déjà vue dans d’autres vidéos comme le drapeau français.
+- [x] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Une phrase qui ouvre une action nomme la personne qui agit, pas « il », surtout après un carton de texte.
+- [x] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Une personne désignée par son rôle est située par son lien avec les personnages déjà connus, et nommée si elle compte dans la fin.
+- [x] [2026-12-15] (a93Q3_sd1Gk) Des extraits archive commencent par une seconde du plan précédent (un témoin interviewé aujourd’hui, ou un titre de chapitre incrusté) : la coupe doit partir après le changement de plan
+- [x] [2026-12-15] (a93Q3_sd1Gk) produce ne voit pas qu’un extrait archive a changé quand le plan est identique : le fichier de l’extrait doit compter dans l’empreinte de la partie
+- [x] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Une photo de fond montre la personne, le lieu ou l’objet dont parle l’écran ; une photo d’ambiance sans rapport (kiosque à journaux) est refusée.
+- [x] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Une personne déjà présentée est rappelée avec les mêmes mots qu’à sa première mention, jamais par une périphrase nouvelle comme « son adversaire de la Justice ».
+- [x] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : La pointe finale s’accroche à la phrase d’avant par « Mais » (« Mais jamais son meurtrier. »), pas une phrase nominale sèche.
+- [x] [2026-12-15] (a93Q3_sd1Gk) Rendu partiel fait à la main le 15/12 et validé : comparer l’ancienne et la nouvelle timeline scène par scène, rendre seulement les scènes changées avec remotion --frames (marge 30 images + fondu 8), piste son par remotion render en .wav, recoller avec ffmpeg concat ; à intégrer dans produce
+- [x] [2026-12-15] (-kimMR3eFPA) Les gros textes ne sont pas centrés horizontalement : le titre d’ouverture est calé à gauche et les surtitres (« 2015 à 2017 », « Fin 2017 », « Chantilly, 1er mars 2016 ») à droite ; Kevin veut tous les gros textes bien centrés.
+- [x] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Ne colle pas un lien entre deux personnes en bout de phrase (« connaît Delon ») : la fiche présente la personne, le lien se raconte dans une scène ou ne se dit pas.
+- [x] [2026-12-15] (a93Q3_sd1Gk) Instagram : quand la version finale dépasse la limite d’un Reel de moins de 5 %, sortir un seul Reel accéléré (au plus 4 à 5 %, hauteur de voix gardée) au lieu de couper en deux parties ; fait à la main le 15/12
+- [ ] [2026-12-15] (-kimMR3eFPA) Avec la voix ElevenLabs plus lente, des plans d’archive débordent sur les titres incrustés de la vidéo source (fin du plan Tour Eiffel, début du plan jet) ; une respiration reste en fin de phrase ; le mot « après » est coupé net en fin de phrase payante : vérifier bords des archives, respirations et fins de mots après finale.
+  Entretien du 2026-12-15 : un plan voisin d’une à deux secondes est maintenant coupé aux bords de l’extrait ; respirations et fins de mots non traitées. Non corrigé.
+- [ ] [2026-12-15] Rendu partiel : chaque recollage réencode les zones reprises (crf 16), la perte s’accumule après plusieurs retours sur la même vidéo ; prévoir un rendu complet tous les 3 ou 4 recollages
+- [ ] [2026-12-15] check pourrait vérifier seul : kicker et caption dans la même scène, plus de deux board, dernière scène en reconstitution, nombres en lettres dans le title
 
 ## Défauts détectés
 

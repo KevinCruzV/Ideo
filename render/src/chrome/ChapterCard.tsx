@@ -1,5 +1,5 @@
 import React from "react";
-import { useCurrentFrame } from "remotion";
+import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
 import { photoSource } from "../scenes/coerce";
 import { DOCU } from "../docu/tokens";
 import { fitText, glue, textWidth } from "../text/fit";
@@ -18,7 +18,7 @@ type ActSegment = { props?: unknown; break?: boolean };
 
 const segmentPhoto = (segment: ActSegment): string | null => {
   const props = segment.props && typeof segment.props === "object" ? (segment.props as Record<string, unknown>) : {};
-  return photoSource(props.photo) ?? photoSource(props.image);
+  return photoSource(props.photo) ?? photoSource(props.image) ?? photoSource(props.backdrop);
 };
 
 export const actPhoto = (segments: ActSegment[], index: number): string | null => {
@@ -68,21 +68,32 @@ export const cardFades = (frame: number, length: number): { text: number; scrim:
 
 export const CARD_SCRIM = 0.62;
 
-export const cardScrim = (type?: string): number => (type && BLEED_TYPES.has(type) ? CARD_SCRIM : 1);
+export const CARD_PHOTO_FILTER = "grayscale(0.6) brightness(0.7)";
 
-export const ChapterCard: React.FC<{ text: string; duration: number; photo?: string | null; type?: string }> = ({ text, duration, type }) => {
+export const cardPhoto = (type?: string, photo?: string | null): string | null => (type && BLEED_TYPES.has(type) ? null : photo ?? null);
+
+export const cardScrim = (type?: string, photo?: string | null): number => ((type && BLEED_TYPES.has(type)) || photo ? CARD_SCRIM : 1);
+
+export const ChapterCard: React.FC<{ text: string; duration: number; photo?: string | null; type?: string }> = ({ text, duration, photo, type }) => {
   const frame = useCurrentFrame();
   const length = cardLength(duration);
   if (frame >= length) return null;
   const parts = cardParts(text);
   const fit = cardFit(parts.title);
   const fades = cardFades(frame, length);
+  const shown = cardPhoto(type, photo);
   return (
+    <>
+    {shown ? (
+      <AbsoluteFill style={{ background: DOCU.bg, overflow: "hidden", opacity: fades.scrim }}>
+        <Img src={staticFile(shown)} style={{ width: "100%", height: "100%", objectFit: "cover", filter: CARD_PHOTO_FILTER }} />
+      </AbsoluteFill>
+    ) : null}
     <div
       style={{
         position: "absolute",
         inset: 0,
-        background: `rgba(13,15,18,${cardScrim(type)})`,
+        background: `rgba(13,15,18,${cardScrim(type, shown)})`,
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
@@ -104,5 +115,6 @@ export const ChapterCard: React.FC<{ text: string; duration: number; photo?: str
       ))}
       </div>
     </div>
+    </>
   );
 };
