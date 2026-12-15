@@ -311,6 +311,45 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
 - [x] [2026-12-12] (MldWlA_vCmo) Une reconstitution argile montre une foule de mannequins sans raison : une seule personne au plus, ou le décor seul.
 - [ ] [2026-12-12] (MldWlA_vCmo) Une photo abstraite de métal pour illustrer le rideau de fer et le communisme ne va pas : il faut une vraie photo d’époque (mur, mirador, frontière).
 - [x] [2026-12-12] (MldWlA_vCmo) Les extraits vidéo coupés dans la source commencent par 2 à 3 images du youtubeur avant la coupe : il faut couper l’extrait après le changement de plan.
+- [ ] [2026-12-12] (5v0gz2zkqXQ-insta) Impossible d’ouvrir sur un extrait avec son vrai son avant l’accroche : la voix de l’accroche passe toujours en premier et les archives sont muettes, il a fallu coller l’extrait CNews à la main devant les Reels.
+- [ ] [2026-12-12] (5v0gz2zkqXQ-insta) Quand la scène 1 est une archive, la photo de l’accroche et du carton Partie 2 est prise sur la première image du plan (ici un désert) au lieu d’une photo du sujet, sans moyen de la choisir dans le plan.
+- [ ] [2026-12-13] (5v0gz2zkqXQ-insta) Extrait d’actualité en ouverture : il faut un bandeau orange avec la phrase clé à la place des sous-titres d’origine, et pouvoir supprimer la carte d’accroche qui suit.
+- [ ] [2026-12-13] (5v0gz2zkqXQ-insta) Les petits textes gris de source (« Selon les juges », « Jugement de… ») font bizarre à l’écran : ne plus afficher le champ source.
+- [ ] [2026-12-13] (eyOu40UxdfA) Un key-title dont l’accent passe sur deux lignes (« Le mark to market ») fait se chevaucher les deux bandeaux rouges.
+- [ ] [2026-12-13] (eyOu40UxdfA) Une image avec « plein »: true reste en petit cadre sur fond noir quand c’est la scène d’ouverture ou un début de chapitre (« break ») et que la photo fait moins de 720 px de large (timeline.py ignore « plein » dans ce cas).
+- [ ] [2026-12-13] (eyOu40UxdfA) La voix ElevenLabs prononce mal « direction » dans « Il prend la direction d’Enron Finance » alors que la transcription ne voit pas l’erreur.
+- [ ] [2026-12-13] (eyOu40UxdfA) Le filtre de respirations (gate_breaths, _trailing_breath) prend la sifflante finale d’un mot comme « fasse » pour un souffle et la coupe : le dernier mot de la vidéo est tronqué.
+- [ ] [2026-12-13] (eyOu40UxdfA) Un souffle reste audible en fin de phrase (après « par Enron ») : la transcription fait durer le dernier mot jusqu’au bout du fichier, donc le filtre de respirations ne coupe pas l’inspiration finale.
+- [ ] [2026-12-13] (eyOu40UxdfA) produce refait tout le rendu Remotion et l’export Instagram même quand seul le son change ; il faudrait remixer la piste et la recoller sur la vidéo existante.
+- [ ] [2026-12-14] (mKGFsDbvBsA-2) Les gros titres (key-title) ne sont pas bien centrés : les lignes ne sont pas alignées entre elles.
+- [ ] [2026-12-14] (mKGFsDbvBsA-2) Certains écrans de titre ou de chiffres (break, counter) paraissent encore sur fond noir, ou sur un fond si assombri qu’il semble noir.
+- [ ] [2026-12-14] (mKGFsDbvBsA-2) La commande archive refuse tout plan avec un visage : impossible de prendre dans la source les vidéos de manifestations, d’arrestation ou de discours, que l’utilisateur veut voir.
+- [ ] [2026-12-14] (5v0gz2zkqXQ-insta) Sur le tableau d’enquête à 4 photos, l’étiquette de source en bas à droite cache la photo de la dernière personne : la placer ailleurs.
+- [ ] [2026-12-14] (5v0gz2zkqXQ-insta) En Reels, la partie 2 reprend l’accroche de la partie 1 et la musique s’éteint puis repart après l’accroche et après le rappel : il faut une accroche propre à chaque partie et une musique continue.
+- [ ] [2026-12-14] (mKGFsDbvBsA-2) produce refait tout le rendu image même quand seules quelques scènes changent : il faudrait rendre seulement les scènes modifiées (remotion --frames) et les recoller dans la vidéo existante.
+- [ ] [2026-12-14] (5v0gz2zkqXQ-insta) Des respirations de la voix restent audibles dans les pauses entre deux phrases (Reel 2 à 0:41 et 0:44) ; il faut les couper au montage de la voix.
+- [ ] [2026-12-15] (-kimMR3eFPA) Le personnage central de l’affaire (Gilbert Chikli) n’avait pas de photo libre sur Wikipédia et la vidéo est sortie sans son visage : chercher une autre source de photo pour le protagoniste.
+- [ ] [2026-12-15] (-kimMR3eFPA) Règles de texte refusées car lecons.md est plein (40) : nommer l’entreprise d’une victime anonyme ; tout fait de contexte (otages, rançon) dit où, qui et pourquoi ; chaque étape d’une arnaque dit pourquoi la victime paie et ce qu’on lui promet ; pas de question rhétorique floue ; expliquer pourquoi un détail trahit le menteur ; un voyage ou un avion montré est raconté ; la chute finale tient en une phrase liée par « mais ».
+- [ ] [2026-12-15] (a93Q3_sd1Gk) Un extrait archive qui montre la photo d’un visage est recadré beaucoup trop serré en plein écran vertical
+- [ ] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Dans l’accroche, une personne est nommée avec son prénom et son nom, jamais le nom seul.
+- [ ] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Une citation doit se comprendre seule : prendre le passage où la personne dit clairement sa position, pas une formule imagée.
+- [ ] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Ne jamais dire deux fois la même année dans une phrase ou dans deux phrases qui se suivent.
+- [ ] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Pas d’incise sans verbe du type « un tel en tête » : dire clairement qui fait quoi à qui.
+- [ ] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Quand un témoin met quelqu’un en cause, dire ce qu’il a vu lui-même et d’où lui vient le nom.
+- [ ] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Avant la décision d’un personnage, dire la question qu’on lui pose et ce qui est en jeu.
+- [ ] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Une photo de fond ne sert qu’une fois par vidéo, et jamais une photo générique déjà vue dans d’autres vidéos comme le drapeau français.
+- [ ] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Une phrase qui ouvre une action nomme la personne qui agit, pas « il », surtout après un carton de texte.
+- [ ] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Une personne désignée par son rôle est située par son lien avec les personnages déjà connus, et nommée si elle compte dans la fin.
+- [ ] [2026-12-15] (a93Q3_sd1Gk) Des extraits archive commencent par une seconde du plan précédent (un témoin interviewé aujourd’hui, ou un titre de chapitre incrusté) : la coupe doit partir après le changement de plan
+- [ ] [2026-12-15] (a93Q3_sd1Gk) produce ne voit pas qu’un extrait archive a changé quand le plan est identique : le fichier de l’extrait doit compter dans l’empreinte de la partie
+- [ ] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Une photo de fond montre la personne, le lieu ou l’objet dont parle l’écran ; une photo d’ambiance sans rapport (kiosque à journaux) est refusée.
+- [ ] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Une personne déjà présentée est rappelée avec les mêmes mots qu’à sa première mention, jamais par une périphrase nouvelle comme « son adversaire de la Justice ».
+- [ ] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : La pointe finale s’accroche à la phrase d’avant par « Mais » (« Mais jamais son meurtrier. »), pas une phrase nominale sèche.
+- [ ] [2026-12-15] (a93Q3_sd1Gk) Rendu partiel fait à la main le 15/12 et validé : comparer l’ancienne et la nouvelle timeline scène par scène, rendre seulement les scènes changées avec remotion --frames (marge 30 images + fondu 8), piste son par remotion render en .wav, recoller avec ffmpeg concat ; à intégrer dans produce
+- [ ] [2026-12-15] (-kimMR3eFPA) Les gros textes ne sont pas centrés horizontalement : le titre d’ouverture est calé à gauche et les surtitres (« 2015 à 2017 », « Fin 2017 », « Chantilly, 1er mars 2016 ») à droite ; Kevin veut tous les gros textes bien centrés.
+- [ ] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Ne colle pas un lien entre deux personnes en bout de phrase (« connaît Delon ») : la fiche présente la personne, le lien se raconte dans une scène ou ne se dit pas.
+- [ ] [2026-12-15] (a93Q3_sd1Gk) Instagram : quand la version finale dépasse la limite d’un Reel de moins de 5 %, sortir un seul Reel accéléré (au plus 4 à 5 %, hauteur de voix gardée) au lieu de couper en deux parties ; fait à la main le 15/12
+- [ ] [2026-12-15] (-kimMR3eFPA) Avec la voix ElevenLabs plus lente, des plans d’archive débordent sur les titres incrustés de la vidéo source (fin du plan Tour Eiffel, début du plan jet) ; une respiration reste en fin de phrase ; le mot « après » est coupé net en fin de phrase payante : vérifier bords des archives, respirations et fins de mots après finale.
 
 ## Défauts détectés
 
