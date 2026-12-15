@@ -27,6 +27,7 @@ SPLICE_SHARE = 0.6
 SPLICE_CRF = 12
 SPLICE_DRIFT = 8
 SPLICE_CHECKS = 10
+SPLICE_MAX = 3
 
 
 def _plan(job: Path) -> dict:
@@ -280,7 +281,8 @@ def _render(job: Path, n: int) -> Path:
     video, snapshot = kept_paths(job, n)
     snapshot.parent.mkdir(parents=True, exist_ok=True)
     shown = common.load_json(timeline)
-    common.save_json(snapshot, {"timeline": shown, "assets": _assets(shown, part_dir), "size": out.stat().st_size})
+    common.save_json(snapshot, {"timeline": shown, "assets": _assets(shown, part_dir), "size": out.stat().st_size,
+                                "splices": probe.get("splices", 0)})
     video.unlink(missing_ok=True)
     common.mark(job, step, True, f"{out.name}, {probe['duration']:.1f} s{note}")
     return out
@@ -393,6 +395,9 @@ def render_spliced(job: Path, n: int, timeline: Path, public_dir: Path, out: Pat
         return None
     if previous.stat().st_mtime < _render_src_version():
         return None
+    count = int(saved.get("splices") or 0)
+    if count >= SPLICE_MAX:
+        return None
     new, old = common.load_json(timeline), saved["timeline"]
     total = new["durationInFrames"]
     before, now = saved.get("assets") or {}, _assets(new, public_dir)
@@ -430,7 +435,7 @@ def render_spliced(job: Path, n: int, timeline: Path, public_dir: Path, out: Pat
         Path(out).unlink(missing_ok=True)
         return None
     repaired = repair_frames(timeline, public_dir, Path(out), log)
-    return {**probe, "repaired": repaired, "spliced": splice.share(spans, total)}
+    return {**probe, "repaired": repaired, "spliced": splice.share(spans, total), "splices": count + bool(clips)}
 
 
 LONG_FRAMES = 6000
