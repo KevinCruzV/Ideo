@@ -16,7 +16,7 @@ VOICE_FILES = ("voice-info.json", "voice-quality.json", "voice-prosody.json", "v
 PART_FILES = ASSEMBLY_FILES + VOICE_FILES
 SCORE_FILES = ("voice-quality.json", "voice-prosody.json")
 RENDER_CODE = ("align", "archive", "assemble", "clic", "countries", "face", "i18n", "illustration", "music", "openverse", "pacing", "photo", "render",
-               "scene_schema", "sfx", "timeline")
+               "scene_schema", "sfx", "splice", "timeline")
 VOICE_CODE = ("align", "eleven", "fidelity", "hookvoice", "lexicon", "numbers", "pacing", "prosody", "textmatch", "voice")
 REPO = Path(__file__).resolve().parent.parent
 REDONE: set[int] = set()
@@ -252,10 +252,10 @@ def invalidate(job: Path, n: int, keep_voice: bool = False, wanted: list[str] | 
         for path in list(part_dir.glob("seg_*")) + [part_dir / name for name in VOICE_FILES]:
             path.unlink(missing_ok=True)
     out = job / "out"
-    for name in (f"partie-{n:02d}.mp4", f"description-{n:02d}.txt"):
-        (out / name).unlink(missing_ok=True)
+    render.keep_previous(job, n, out / f"partie-{n:02d}.mp4")
+    (out / f"description-{n:02d}.txt").unlink(missing_ok=True)
     if n == 1:
-        (out / "video.mp4").unlink(missing_ok=True)
+        render.keep_previous(job, n, out / "video.mp4")
         (out / "description.txt").unlink(missing_ok=True)
     _unmark(job, [f"{step}-{n:02d}" for step in PART_STEPS])
 

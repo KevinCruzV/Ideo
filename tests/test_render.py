@@ -560,3 +560,99 @@ def test_long_renders_use_fewer_browsers_and_a_longer_timeout():
     assert "--concurrency=2" in render.render_limits(7800)
     assert "--timeout=120000" in render.render_limits(7800)
     assert not any(a.startswith("--concurrency") for a in render.render_limits(2000))
+
+
+def splice_timeline(lengths):
+    segments, cursor = [], 0
+    for length in lengths:
+        segments.append({"kind": "scene", "type": "image", "from": cursor, "to": cursor + length, "props": {"query": "pont"}})
+        cursor += length
+    return {"durationInFrames": cursor, "segments": segments, "captions": []}
+
+
+def splice_job(job, monkeypatch, calls, lengths=(200, 220, 200, 200), same_pictures=True):
+    part_dir = job / "parts" / "01"
+    part_dir.mkdir(parents=True, exist_ok=True)
+    (part_dir / "part.wav").write_bytes(b"x")
+    common.save_json(part_dir / "timeline.json", splice_timeline(lengths))
+    kept = job / "rendus"
+    kept.mkdir()
+    common.save_json(kept / "01.json", splice_timeline([200, 200, 200, 200]))
+    (kept / "01.mp4").write_bytes(b"avant")
+
+    def run(cmd, log):
+        calls.append(cmd)
+        for arg in cmd:
+            if arg.endswith((".mp4", ".wav")) and not Path(arg).exists():
+                Path(arg).write_bytes(b"x")
+
+    def probe(path):
+        frames = 800 if Path(path).parent.name == "rendus" else sum(lengths)
+        return {**GOOD, "duration": frames / 30}
+
+    monkeypatch.setattr(common, "run", run)
+    monkeypatch.setattr(render, "probe_media", probe)
+    monkeypatch.setattr(render, "close_orphan_browsers", lambda: None)
+    monkeypatch.setattr(render, "_matches", lambda *a: same_pictures)
+    return kept
+
+
+def full_renders(job, calls):
+    return [c for c in calls if "remotion" in c and str(job / "out" / "video.mp4") in c]
+
+
+def test_a_changed_scene_is_rendered_alone_and_spliced_into_the_previous_video(job_sources, monkeypatch):
+    calls = []
+    kept = splice_job(job_sources, monkeypatch, calls)
+    out = render.render_part(job_sources, 1)
+    assert out.exists() and full_renders(job_sources, calls) == []
+    assert [a for c in calls for a in c if a.startswith("--frames=")] == ["--frames=170-457"]
+    assert any(c[0] == "ffmpeg" and str(kept / "01.mp4") in c for c in calls)
+    assert not (kept / "01.mp4").exists()
+    assert common.load_json(kept / "01.json")["durationInFrames"] == 820
+    assert "partiel" in common.read_status(job_sources)["steps"]["render-01"]["detail"]
+
+
+def test_a_sound_only_change_keeps_every_picture(job_sources, monkeypatch):
+    calls = []
+    splice_job(job_sources, monkeypatch, calls, lengths=(200, 200, 200, 200))
+    render.render_part(job_sources, 1)
+    assert [a for c in calls for a in c if a.startswith("--frames=")] == []
+    join = next(c for c in calls if c[0] == "ffmpeg")
+    assert join[join.index("-c:v") + 1] == "copy"
+
+
+def test_a_splice_whose_pictures_differ_is_rendered_again_in_full(job_sources, monkeypatch):
+    calls = []
+    splice_job(job_sources, monkeypatch, calls, same_pictures=False)
+    render.render_part(job_sources, 1)
+    assert len(full_renders(job_sources, calls)) == 1
+
+
+def test_too_many_changed_pictures_go_straight_to_a_full_render(job_sources, monkeypatch):
+    calls = []
+    splice_job(job_sources, monkeypatch, calls, lengths=(210, 220, 230, 200))
+    render.render_part(job_sources, 1)
+    assert len(full_renders(job_sources, calls)) == 1
+    assert [a for c in calls for a in c if a.startswith("--frames=")] == []
+
+
+def test_a_previous_video_older_than_the_render_code_is_not_spliced(job_sources, monkeypatch):
+    calls = []
+    splice_job(job_sources, monkeypatch, calls)
+    monkeypatch.setattr(render, "_render_src_version", lambda: time.time() + 3600)
+    render.render_part(job_sources, 1)
+    assert len(full_renders(job_sources, calls)) == 1
+
+
+def test_the_previous_video_is_kept_only_with_its_timeline(tmp_path):
+    video = tmp_path / "out" / "video.mp4"
+    video.parent.mkdir()
+    video.write_bytes(b"v")
+    render.keep_previous(tmp_path, 1, video)
+    assert not video.exists() and not (tmp_path / "rendus" / "01.mp4").exists()
+    video.write_bytes(b"v")
+    (tmp_path / "rendus").mkdir()
+    (tmp_path / "rendus" / "01.json").write_text("{}", encoding="utf-8")
+    render.keep_previous(tmp_path, 1, video)
+    assert not video.exists() and (tmp_path / "rendus" / "01.mp4").read_bytes() == b"v"
