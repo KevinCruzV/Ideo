@@ -512,3 +512,39 @@ def test_fact_chips_are_flagged_as_off_style(job):
     plan = plan_of(scene(kind="fact-chips", props={"chips": ["Un", "Deux"]}), scene(kind="stamp"))
     assert only(plan, job, "fact-chips")
     assert not only(plan_of(scene(kind="stamp"), scene(kind="quote", props={"text": "t"})), job, "fact-chips")
+
+
+def test_a_kicker_and_a_caption_on_the_same_scene_are_flagged(job):
+    both = scene(kind="image", props={"query": "pont", "kicker": "1991", "caption": "Le pont"})
+    assert "deux-etiquettes" in codes_of(plan_of(both, scene(kind="stamp")), job)
+    alone = scene(kind="image", props={"query": "pont", "caption": "Le pont"})
+    assert "deux-etiquettes" not in codes_of(plan_of(scene(kind="stamp"), alone), job)
+
+
+def test_more_than_two_boards_are_flagged(job):
+    board = scene(kind="board", props={"nodes": []})
+    photo = scene(kind="image", props={"query": "pont"})
+    assert "trop-de-board" in codes_of(plan_of(board, photo, board, photo, board), job)
+    assert "trop-de-board" not in codes_of(plan_of(board, photo, board, photo), job)
+
+
+def test_a_last_scene_in_reconstruction_is_flagged(job):
+    drawn = scene(kind="illustration", props={"prompt": "un homme devant sa porte"})
+    photo = scene(kind="image", props={"query": "pont"})
+    assert "fin-en-reconstitution" in codes_of(plan_of(photo, drawn), job)
+    assert "fin-en-reconstitution" not in codes_of(plan_of(drawn, photo), job)
+
+
+@pytest.mark.parametrize("field, text, flagged", [
+    ("title", "Un président acheté par trois frères", True),
+    ("hook", "Deux juges enterrent le dossier.", True),
+    ("title", "Un président acheté par 3 frères", False),
+    ("hook", "Un mort dans une décharge a sali un président.", False),
+    ("title", "Le scandale du stade neuf", False),
+    ("hook", "Il gagne dix pour cent de la vente.", True),
+    ("hook", "Il garde 10 pour cent de la vente.", False),
+])
+def test_numbers_spelled_out_in_the_title_or_the_hook_are_flagged(job, field, text, flagged):
+    plan = plan_of(scene(kind="image", props={"query": "pont"}))
+    plan["parts"][0][field] = text
+    assert ("nombre-en-lettres" in codes_of(plan, job)) is flagged

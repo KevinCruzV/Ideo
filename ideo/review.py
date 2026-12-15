@@ -72,6 +72,9 @@ GRAVE_ALL = frozenset(w for words in GRAVE.values() for w in words)
 OPENING_TYPES = frozenset({"image", "artwork", "illustration", "person-card"})
 MIN_PEOPLE = 4
 SCENES_PER_PERSON = 10
+MAX_BOARDS = 2
+SPELLED = frozenset({"deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize",
+                     "quatorze", "quinze", "seize", "vingt", "trente", "quarante", "cinquante", "soixante", "cent", "mille"})
 
 
 def _scene_where(part: int, index: int) -> str:
@@ -222,6 +225,14 @@ def _has_date(scene: dict) -> bool:
     return any(YEAR.search(text) for text in _screen_values(props))
 
 
+def _spelled(text) -> str | None:
+    words = _words(text) if isinstance(text, str) else []
+    for before, word, after in zip([""] + words, words, words[1:]):
+        if word in SPELLED and after not in SPELLED and (before, word) != ("pour", "cent"):
+            return word
+    return None
+
+
 def _line(code: str, where: str, finding: str, todo: str) -> tuple[str, str]:
     return code, f"RELIRE : {where} : {finding}. {todo}"
 
@@ -236,6 +247,12 @@ def _part_findings(part: dict, n: int, out: list, lang: str = "fr") -> None:
     scenes = part["scenes"]
     where = f"Partie {n}"
     count = len(scenes)
+    if lang == "fr":
+        for field in ("title", "hook"):
+            word = _spelled(part.get(field))
+            if word:
+                out.append((2, *_line("nombre-en-lettres", f"{where}, « {field} »", f"le nombre « {word} » est écrit en lettres",
+                                      "Écris-le en chiffres (« 3 frères »)")))
     for i, scene in enumerate(scenes, 1):
         say = _say(scene)
         props = scene.get("props") or {}
@@ -249,6 +266,9 @@ def _part_findings(part: dict, n: int, out: list, lang: str = "fr") -> None:
         if kind == "counter" and not props.get("unit") and PERCENT.search(say.lower()):
             out.append((2, *_line("compteur-sans-unite", _scene_where(n, i), "compteur sans unité alors que le « say » parle de pourcentage",
                                   "Ajoute « unit » (par exemple « % ») sur le compteur")))
+        if props.get("kicker") and props.get("caption"):
+            out.append((2, *_line("deux-etiquettes", _scene_where(n, i), "un « kicker » et une « caption » sur la même scène",
+                                  "Garde une seule étiquette : le kicker pour une date ou un lieu, sinon la caption")))
         if _crowded(scene):
             out.append((2, *_line("scene-trop-chargee", _scene_where(n, i),
                                   f"scène « {kind} » chargée de textes longs",
@@ -348,6 +368,13 @@ def _part_findings(part: dict, n: int, out: list, lang: str = "fr") -> None:
     if short:
         out.append((3, *_line("say-trop-court", where, f"scène(s) {_scene_list(short)} de moins de {SHORT_SAY} mots de « say »",
                              "Fusionne avec une scène voisine ou développe le texte")))
+    boards = [i for i, s in enumerate(scenes, 1) if s.get("type") == "board"]
+    if len(boards) > MAX_BOARDS:
+        out.append((2, *_line("trop-de-board", f"{where}, scènes {_scene_list(boards)}", f"{len(boards)} scènes « board »",
+                              f"Garde-en {MAX_BOARDS} au plus, pour révéler un lien caché entre des personnes, et raconte les autres sur des photos")))
+    if scenes and scenes[-1].get("type") == "illustration":
+        out.append((2, *_line("fin-en-reconstitution", _scene_where(n, count), "la dernière scène est une reconstitution dessinée",
+                              "Finis sur une vraie photo ou un extrait de la source")))
     if scenes and _say(scenes[-1]).strip().endswith("?"):
         out.append((1, *_line("fin-en-question", _scene_where(n, count), "la dernière scène est une question",
                              "Finis sur une phrase en pointe tirée de la source (ironie sèche, retournement), pas par une question")))
