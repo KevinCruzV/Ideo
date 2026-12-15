@@ -178,6 +178,7 @@ LEGACY_PROPS = {
     "mascot": frozenset({"pose"}),
     "body": frozenset({"setting", "tone"}),
 }
+LEGACY_PROPS = {kind: frozenset(LEGACY_PROPS.get(kind, ())) | {"source"} for kind in SCHEMA}
 
 PART_CAPS = {"hook": 60, "title": 40, "question": 60, "accent": 40}
 TEXT_CAPS = {

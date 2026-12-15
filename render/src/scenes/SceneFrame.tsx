@@ -4,9 +4,8 @@ import type { BackdropCue } from "../docu/flow";
 import { DOCU } from "../docu/tokens";
 import { fonts, layout, visibleStageTop } from "../theme";
 import { photoSource, str, stripAct } from "./coerce";
-import { IMAGE_FRAME } from "./ImageScene";
-import { Kicker, tagStyle } from "./Kicker";
-import { BOX_CX, BOX_L, SAFE_L, SAFE_W, STAGE_H, Stage } from "./Stage";
+import { Kicker } from "./Kicker";
+import { BOX_CX, Stage } from "./Stage";
 
 const SAFE_SHIFT = layout.safeCenterX - BOX_CX;
 
@@ -19,11 +18,6 @@ export const DATE_SIZE = 56;
 export const DATE_TOP = 262;
 export const DATE_W = 520;
 export const DATE_LEFT = layout.safeCenterX - DATE_W / 2;
-export const SOURCE_SIZE = 40;
-export const SOURCE_TAG_SIZE = 30;
-export const SOURCE_TOP = STAGE_H - SOURCE_SIZE * 1.6;
-export const SOURCE_LINE = SOURCE_SIZE * layout.safeScale * 1.2;
-const SOURCE_GAP = 12;
 const SHADOW = "0 2px 14px rgba(0,0,0,.85)";
 
 export const BLEED_TYPES: ReadonlySet<string> = new Set(["image", "artwork", "person-card", "illustration", "board", "map", "archive", "document"]);
@@ -43,11 +37,6 @@ export const bigDate = (kicker: string): boolean => YEAR.test(kicker);
 
 export const framedImage = (type: string | undefined, props: Record<string, unknown>): boolean =>
   type === "image" && photoSource(props.image) !== null && props.frame !== "plein";
-
-export const bleedSourceTop = (framed: boolean, plainKicker: boolean): number => {
-  if (!framed) return visibleStageTop + 64;
-  return (plainKicker ? visibleStageTop : IMAGE_FRAME.top) - SOURCE_GAP - SOURCE_LINE;
-};
 
 const DateMark: React.FC<{ text: string }> = ({ text }) => (
   <div
@@ -69,25 +58,9 @@ const DateMark: React.FC<{ text: string }> = ({ text }) => (
   </div>
 );
 
-const Source: React.FC<{ text: string; bleed: boolean; top?: number; center?: boolean }> = ({ text, bleed, top, center = false }) => (
-  <div
-    style={{
-      position: "absolute",
-      left: center ? SAFE_L : bleed ? layout.safeLeft : BOX_L,
-      width: center ? SAFE_W : undefined,
-      textAlign: center ? "center" : undefined,
-      top: top ?? SOURCE_TOP,
-      maxWidth: center ? undefined : 720,
-    }}
-  >
-    <span style={tagStyle(bleed ? SOURCE_TAG_SIZE * layout.safeScale : SOURCE_TAG_SIZE)}>{text}</span>
-  </div>
-);
-
 export const SceneFrame: React.FC<{ props: Record<string, unknown>; type?: string; cue?: BackdropCue | null; from?: number; opensAct?: boolean; children: React.ReactNode }> = ({ props, type, cue = null, from = 0, opensAct = false, children }) => {
   const bleed = frameScale(type) === 1;
   const kicker = opensAct || sourceInside(type, props) ? "" : stripAct(str(props.kicker));
-  const source = sourceInside(type, props) ? "" : str(props.source).slice(0, 40);
   const dated = kicker !== "" && bigDate(kicker);
   return (
     <div style={{ position: "absolute", inset: 0 }}>
@@ -101,11 +74,6 @@ export const SceneFrame: React.FC<{ props: Record<string, unknown>; type?: strin
         }}
       >
         {children}
-        {source && !bleed ? (
-          <Stage>
-            <Source text={source} bleed={false} center={centersText(type)} />
-          </Stage>
-        ) : null}
       </div>
       {kicker && !dated ? (
         <div style={{ position: "absolute", inset: 0, transform: `translateY(${BLEED_KICKER_SHIFT}px)` }}>
@@ -115,7 +83,6 @@ export const SceneFrame: React.FC<{ props: Record<string, unknown>; type?: strin
         </div>
       ) : null}
       {dated ? <DateMark text={kicker} /> : null}
-      {source && bleed ? <Source text={source} bleed top={bleedSourceTop(framedImage(type, props), kicker !== "" && !dated)} /> : null}
     </div>
   );
 };

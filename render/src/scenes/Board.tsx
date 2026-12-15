@@ -6,8 +6,6 @@ import { DOCU } from "../docu/tokens";
 import { fonts, layout } from "../theme";
 import { photoSource, str } from "./coerce";
 import type { SceneProps } from "./registry";
-import { tagStyle } from "./Kicker";
-import { SOURCE_TAG_SIZE } from "./SceneFrame";
 import { enterFor } from "./timing";
 
 export const MAX_NODES = 4;
@@ -323,11 +321,6 @@ export const Board: React.FC<SceneProps> = ({ props, items, from, to }) => {
       </div>
       <AbsoluteFill style={{ background: `linear-gradient(to bottom, rgba(13,15,18,.7) 0%, transparent 16%, transparent 70%, ${DOCU.bg} 100%)` }} />
       <Grain />
-      {str(props.source) ? (
-        <div style={{ position: "absolute", right: layout.safeRight - 40, top: layout.captionTop - 70 }}>
-          <span style={tagStyle(SOURCE_TAG_SIZE)}>{str(props.source).slice(0, 40)}</span>
-        </div>
-      ) : null}
     </AbsoluteFill>
   );
 };

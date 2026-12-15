@@ -915,3 +915,4 @@ def test_the_hook_of_a_video_that_opens_on_an_archive_takes_the_cover_picture():
     assert timeline._cover_picture({"cover": "tower"}, [clip, desert, subject]) == "photo-img-tower.jpg"
     assert timeline._cover_picture({}, [clip, desert, subject]) is None
     assert timeline._cover_picture({"cover": "tower"}, [desert, subject]) is None
+
