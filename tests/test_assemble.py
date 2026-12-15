@@ -126,6 +126,21 @@ def test_gaps_are_marked_by_position():
     assert (assemble.GAP_HOOK, assemble.GAP_SCENE, assemble.GAP_BREAK) == (0.60, 0.30, 0.90)
 
 
+def test_every_sentence_starts_on_a_video_frame(job_with_voice_fixtures, monkeypatch):
+    job = job_with_voice_fixtures
+    real = assemble._voice_pcm
+    monkeypatch.setattr(assemble, "_voice_pcm", lambda *a, **k: real(*a, **k) + bytes(2 * 555))
+    assemble.assemble_part(job, 1)
+    offsets = common.load_json(job / "parts" / "01" / "offsets.json")
+    for o in offsets:
+        assert o["start"] * 30 == pytest.approx(round(o["start"] * 30), abs=0.01)
+
+
+def test_the_pause_grows_to_the_next_video_frame():
+    assert assemble._to_frame(1.0) == 0
+    assert assemble._to_frame(1.01) == pytest.approx(1120 / 48000)
+
+
 def test_break_scene_gets_the_long_pause(job_with_voice_fixtures):
     job = job_with_voice_fixtures
     plan = common.load_json(job / "plan.json")

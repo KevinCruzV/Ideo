@@ -12,6 +12,7 @@ import numpy as np
 from ideo import common, music, pacing, textmatch, voice
 
 RATE = 48000
+FRAME = RATE // 30
 GAP_HOOK = 0.60
 GAP_SCENE = 0.30
 GAP_TENSION = 0.10
@@ -114,6 +115,10 @@ def _voice_pcm(out_dir: Path, name: str, soften: bool = False, clean_start: bool
 
 def _silence(seconds: float) -> bytes:
     return bytes(2 * round(seconds * RATE))
+
+
+def _to_frame(cursor: float) -> float:
+    return (-round(cursor * RATE)) % FRAME / RATE
 
 
 def _seconds(pcm: bytes) -> float:
@@ -292,6 +297,7 @@ def _assemble(job: Path, n: int) -> Path:
         for index, name in enumerate(names):
             if index:
                 gap = _gap(names, index, scenes, after_clip)
+                gap += _to_frame(cursor + gap)
                 if gap > 0:
                     chunks.append(_silence(gap))
                     cursor += gap
