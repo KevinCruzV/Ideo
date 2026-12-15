@@ -139,18 +139,26 @@ def write_cover(job: Path, n: int) -> Path:
     props = cover_props(plan, part, job)
     part_dir = job / "parts" / f"{n:02d}"
     part_dir.mkdir(parents=True, exist_ok=True)
+    shown = None
     if props.get("photo"):
         shutil.copyfile(job / props["photo"], part_dir / props["photo"])
+        shown = photo.digest(job / props["photo"])
     props_path = part_dir / "cover.json"
+    digest_path = part_dir / "cover.digest"
     out = cover_path(job, plan, n)
     if (
         out.exists()
         and props_path.exists()
         and common.load_json(props_path) == props
+        and (digest_path.read_text() if digest_path.exists() else None) == shown
         and out.stat().st_mtime >= _render_src_version()
     ):
         return out
     common.save_json(props_path, props)
+    if shown is None:
+        digest_path.unlink(missing_ok=True)
+    else:
+        digest_path.write_text(shown)
     return still_cover(props_path, part_dir, out, job / "logs" / f"cover-{n:02d}.log")
 
 

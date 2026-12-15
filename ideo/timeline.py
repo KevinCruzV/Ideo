@@ -19,7 +19,7 @@ FIRST_ITEM_FRAMES = 9
 UNCAPPED = frozenset({"object-state"})
 VARIED = frozenset({"stamp", "counter"})
 BACKDROP_TYPES = frozenset({"counter", "shape-diagram", "quote", "stamp", "key-title", "fact-chips", "stack-list",
-                            "timeline", "object-state", "mascot"})
+                            "timeline", "object-state", "mascot", "body"})
 VARIANTS = 3
 SENTENCE_END = (".", "!", "?", "…")
 CLOSERS = "»”\"')]"
@@ -344,6 +344,23 @@ def _image_frame(job: Path, image: str, seen: int | None) -> str:
     return "cadre" if seen % 2 == 0 else "plein"
 
 
+def _frame_of(job: Path, props: dict, seen: int | None) -> str:
+    if props.get("plein") is True:
+        return "plein"
+    return _image_frame(job, props.get("image"), seen)
+
+
+def _cover_picture(part: dict, scenes: list[dict]) -> str | None:
+    cover = part.get("cover")
+    if not scenes or scenes[0].get("type") != "archive" or not isinstance(cover, str):
+        return None
+    for scene in scenes:
+        props = scene.get("props", {})
+        if scene.get("type") == "image" and props.get("query") == cover and isinstance(props.get("image"), str):
+            return props["image"]
+    return None
+
+
 def _bookend_photos(scenes: dict, staged: list[dict]) -> tuple[str | None, str | None]:
     found = []
     person = None
@@ -409,6 +426,10 @@ def _backdrops(scenes: list[dict]) -> list[str | None]:
             nearest = [pictures[at] for at in range(i - 1, -1, -1)
                        if pictures[at] and pictures[at] not in out[-1:] and uses.get(pictures[at], 0) < MAX_BACKDROP_USES]
             choice = nearest[0] if nearest else None
+        if not choice and scene.get("type") == "counter":
+            older = sorted((uses.get(pictures[at], 0), i - at, pictures[at]) for at in range(i)
+                           if pictures[at] and pictures[at] not in out[-1:])
+            choice = older[0][2] if older else None
         if not choice and scene.get("type") == "timeline":
             nearest = [pictures[at] for at in range(i - 1, -1, -1) if pictures[at]]
             choice = nearest[0] if nearest else None
@@ -548,6 +569,7 @@ def _build(job: Path, n: int, total: int) -> Path:
     opening = _opening_picture(list(resolved.values()))
     if opening:
         first_photo = opening
+    first_photo = _cover_picture(part, list(resolved.values())) or first_photo
     for entry, begin, finish in zip(offsets, starts, ends):
         name = entry["seg"]
         words_path = out_dir / f"{name}.words.json"
@@ -580,10 +602,9 @@ def _build(job: Path, n: int, total: int) -> Path:
                 props = {**props, "variant": turns[scene["type"]] % VARIANTS}
                 turns[scene["type"]] += 1
             if scene["type"] == "image" and (scene.get("break") is True or (opening and props.get("image") == opening and name == "seg_01")):
-                props = {**props, "frame": _image_frame(job, props.get("image"), None)}
+                props = {**props, "frame": _frame_of(job, props, None)}
             elif scene["type"] == "image":
-                frame = "plein" if props.get("plein") is True else _image_frame(job, props.get("image"), images_seen)
-                props = {**props, "frame": frame}
+                props = {**props, "frame": _frame_of(job, props, images_seen)}
                 images_seen += 1
             segment = {"kind": "scene", "type": scene["type"], "from": begin, "to": finish,
                        "props": props, "items": items}

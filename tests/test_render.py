@@ -732,3 +732,18 @@ def test_after_three_splices_the_next_render_is_full_and_the_count_starts_again(
     assert len(full_renders(job_sources, calls)) == 1
     assert [a for c in calls for a in c if a.startswith("--frames=")] == []
     assert common.load_json(kept / "01.json")["splices"] == 0
+
+
+def test_cover_is_rendered_again_when_its_photo_changed_under_the_same_name(job_sources, monkeypatch):
+    calls = []
+    monkeypatch.setattr(common, "run", fake_still(calls))
+    store_photo(job_sources, "Ada Lovelace")
+    plan = common.load_json(job_sources / "plan.json")
+    plan["parts"][0]["scenes"][0] = {**plan["parts"][0]["scenes"][0], **person_card("Ada Lovelace")}
+    common.save_json(job_sources / "plan.json", plan)
+    render.write_cover(job_sources, 1)
+    render.write_cover(job_sources, 1)
+    assert len(calls) == 1
+    (job_sources / "photo.jpg").write_bytes(b"une autre photo")
+    render.write_cover(job_sources, 1)
+    assert len(calls) == 2

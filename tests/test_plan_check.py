@@ -418,7 +418,20 @@ def test_items_on_the_same_word_keep_their_order(job_with_fixtures):
     assert plan_check.check_plan(job_with_fixtures) == []
 
 
-def test_quote_longer_than_eight_seconds_is_an_error(job_with_fixtures):
+LONG_QUOTE = ("Les résultats montraient une chute très rapide dès les premières heures. "
+              "Nous oublions la plupart de ce que nous apprenons en moins d'une journée")
+
+
+def test_a_quote_that_runs_to_the_end_of_its_sentence_may_last_fifteen_seconds(job_with_fixtures):
+    plan = load(job_with_fixtures)
+    plan["parts"][0]["scenes"][4]["props"]["text"] = LONG_QUOTE
+    write(job_with_fixtures, plan)
+    assert plan_check.QUOTE_MAX_SECONDS == 15.0
+    assert not [e for e in plan_check.check_plan(job_with_fixtures) if "la citation dure" in e]
+
+
+def test_quote_longer_than_the_limit_is_an_error(job_with_fixtures, monkeypatch):
+    monkeypatch.setattr(plan_check, "QUOTE_MAX_SECONDS", 8.0)
     plan = load(job_with_fixtures)
     plan["parts"][0]["scenes"][4]["props"]["text"] = (
         "Les résultats montraient une chute très rapide dès les premières heures. "

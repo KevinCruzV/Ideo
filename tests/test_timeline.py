@@ -889,3 +889,29 @@ def test_staging_adds_the_cutout_and_the_scenes_receive_it(tmp_path, monkeypatch
     card = timeline._with_photo({"type": "person-card", "props": {"name": "A B", "photo": True}}, list(staged.values()))
     assert card["props"]["cutout"] == "cut-photo-a-b.png"
     assert card["props"]["photo_size"] == [800, 1200]
+
+
+def test_plein_is_obeyed_even_on_a_small_photo_that_opens_the_video_or_an_act(tmp_path, monkeypatch):
+    monkeypatch.setattr(timeline.face, "size", lambda path: [400, 300])
+    assert timeline._frame_of(tmp_path, {"image": "small.jpg", "plein": True}, None) == "plein"
+    assert timeline._frame_of(tmp_path, {"image": "small.jpg", "plein": True}, 0) == "plein"
+    assert timeline._frame_of(tmp_path, {"image": "small.jpg"}, None) == "cadre"
+
+
+def test_a_number_screen_takes_an_older_photo_again_rather_than_a_black_screen():
+    scenes = [pic("a.png"), text("counter"), text("quote"), text("stamp"), text("counter")]
+    assert timeline._backdrops(scenes) == [None, "a.png", None, None, "a.png"]
+
+
+def test_a_body_scene_sits_on_a_photo_like_the_other_text_screens():
+    scenes = [pic("a.png"), text("quote"), text("stamp"), text("quote"), text("body")]
+    assert timeline._backdrops(scenes)[-1] == "a.png"
+
+
+def test_the_hook_of_a_video_that_opens_on_an_archive_takes_the_cover_picture():
+    clip = {"type": "archive", "props": {"clip": "archive-desert.mp4"}}
+    desert = {"type": "image", "props": {"query": "desert", "image": "photo-img-desert.jpg"}}
+    subject = {"type": "image", "props": {"query": "tower", "image": "photo-img-tower.jpg"}}
+    assert timeline._cover_picture({"cover": "tower"}, [clip, desert, subject]) == "photo-img-tower.jpg"
+    assert timeline._cover_picture({}, [clip, desert, subject]) is None
+    assert timeline._cover_picture({"cover": "tower"}, [desert, subject]) is None
