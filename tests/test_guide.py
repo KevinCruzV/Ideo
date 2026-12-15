@@ -194,7 +194,7 @@ DOCU_RULES = {
     "R6": "peut dire d'où il vient dans le `say`",
     "R7": "Particulier mis en cause : son rôle, jamais son nom ni son prénom",
     "R8": "Évite les adjectifs de jugement",
-    "R9": "Dans un récit, parle peu au spectateur",
+    "R9": "Dans un récit, la voix raconte sans s'adresser au spectateur",
     "E1": "une dans les scènes 2 à 5 (la preuve d'entrée)",
     "E2": "dis qui parle et à quel titre, ou quel document et sa date",
     "E3": "Une `quote` peut être un document que la source lit",
@@ -231,7 +231,7 @@ def test_guide_carries_each_ending_advice(rule):
 
 def test_guide_duration_advice_and_no_subscribe_call():
     text = GUIDE.read_text(encoding="utf-8")
-    assert "Vise 150 à 190 s, 210 s au plus en général" in text
+    assert "Vise 140 à 160 s, 210 s au plus en général" in text
     assert "ne rémunère" not in text
     assert "+ 2,7 s de fin" in text and "+ 3 s de fin" not in text
     assert "avant l'appel à s'abonner du code" not in text
