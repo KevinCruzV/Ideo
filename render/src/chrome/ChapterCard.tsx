@@ -11,7 +11,8 @@ import { BLEED_TYPES } from "../scenes/SceneFrame";
 export const CARD_MAX = 45;
 export const CARD_SHARE = 0.45;
 export const CARD_ROOM = 2 * (layout.safeCenterX - layout.safeLeft);
-export const CARD_LEFT = layout.safeCenterX - CARD_ROOM / 2;
+export const CARD_LEFT = layout.safeLeft;
+export const CARD_ALIGN = "left";
 export const CARD_SIZE = 104;
 
 type ActSegment = { props?: unknown; break?: boolean };
@@ -97,13 +98,13 @@ export const ChapterCard: React.FC<{ text: string; duration: number; photo?: str
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
-        alignItems: "center",
-        textAlign: "center",
+        alignItems: "flex-start",
+        textAlign: CARD_ALIGN,
         padding: `0 ${layout.width - CARD_LEFT - CARD_ROOM}px 0 ${CARD_LEFT}px`,
         opacity: fades.scrim,
       }}
     >
-      <div style={{ opacity: fades.text, display: "flex", flexDirection: "column", alignItems: "center" }}>
+      <div style={{ opacity: fades.text, display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
       {parts.label ? <div style={{ position: "relative", color: DOCU.mute, fontFamily: fonts.text, fontWeight: 500, fontSize: 36, marginBottom: 28 }}>{parts.label}</div> : null}
       {fit.lines.map((line, i) => (
         <div
