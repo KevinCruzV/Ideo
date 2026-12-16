@@ -391,6 +391,7 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
   Entretien du 2026-12-16 : rendu complet après trois recollages.
 - [x] [2026-12-15] check pourrait vérifier seul : kicker et caption dans la même scène, plus de deux board, dernière scène en reconstitution, nombres en lettres dans le title
   Entretien du 2026-12-16 : quatre constats RELIRE ajoutés.
+- [ ] [2026-12-16] Constats de la relecture du 16/12 non traités : le texte d’une citation reste plafonné à 200 caractères (12 à 13 s, sous la limite de 15 s) ; la fin sifflante garde une durée fixe de 0,18 s au lieu de mesurer la sifflante ; un job déjà recollé avant le 16/12 repart avec un compteur de recollages à zéro
 
 ## Défauts détectés
 
