@@ -356,3 +356,45 @@ def test_find_cuts_the_clip_after_the_shot_change(tmp_path, monkeypatch):
     monkeypatch.setattr(archive, "_duration", lambda path: None)
     archive.find(job, "0:30 dome")
     assert cuts[0][0] > 27.2
+
+
+def test_options_are_read_at_the_end_of_a_moment_and_never_enter_the_label():
+    assert archive.parse_options("1:52 delon bodyguard +entier") == ("1:52 delon bodyguard", {"entier"})
+    assert archive.parse_options("3:10 protest crowd +visages +entier") == ("3:10 protest crowd", {"visages", "entier"})
+    assert archive.parse_options("0:35 fridge") == ("0:35 fridge", set())
+    with pytest.raises(common.IdeoError):
+        archive.parse_options("0:35 fridge +zoom")
+
+
+def test_a_shot_with_faces_is_accepted_only_when_asked():
+    crowd = [(0.3, 0.3, 0.25, 0.2)]
+    assert archive.bad_frame(crowd, 40, []) is True
+    assert archive.bad_frame(crowd, 40, [], faces=True) is False
+    assert archive.bad_frame(crowd, 5, [], faces=True) is True
+    assert archive.bad_frame(crowd, 40, [(0, 0, 0.5, 0.5)], faces=True) is True
+
+
+def test_a_close_face_gets_a_wider_square_and_entier_keeps_the_whole_picture():
+    assert archive.framing([[(0.3, 0.3, 0.5, 0.4)]], set()) == "carre"
+    assert archive.framing([[(0.3, 0.3, 0.1, 0.1)], []], set()) == "bande"
+    assert archive.framing([[]], {"entier"}) == "entier"
+    assert archive.FRAMINGS["bande"] == f"{archive.BAND},scale=1080:1920"
+    for wide in ("carre", "entier"):
+        assert "boxblur" in archive.FRAMINGS[wide] and "overlay" in archive.FRAMINGS[wide]
+    assert "crop=ih:ih" in archive.FRAMINGS["carre"] and "crop=ih:ih" not in archive.FRAMINGS["entier"]
+
+
+def test_find_with_visages_takes_a_shot_full_of_faces_and_remembers_the_options(tmp_path, monkeypatch):
+    job = make_job(tmp_path, duration=600)
+    monkeypatch.setattr(archive, "_download", fake_download)
+    frames = [([(0.3, 0.3, 0.5, 0.4)], [], 40.0)] * 60
+    seen = {}
+    monkeypatch.setattr(archive, "_frames", lambda *a, **k: frames)
+    monkeypatch.setattr(archive, "_cut", lambda video, a, b, start, dest, log, framed="bande": (seen.update(framed=framed), dest.write_bytes(b"clip")))
+    assert archive.find(job, "1:00 protest crowd") == "OK archive : « protest crowd » : aucun plan sans visage"
+    line = archive.find(job, "1:00 protest crowd +visages")
+    assert line.startswith("OK archive : « protest crowd » : 6,0 s trouvées")
+    meta = archive.stored(job, "protest crowd")
+    assert meta["options"] == ["visages"] and meta["framing"] == "carre" and seen == {"framed": "carre"}
+    monkeypatch.setattr(archive, "_download", lambda *a: pytest.fail("téléchargé deux fois"))
+    assert archive.find(job, "1:00 protest crowd +visages") == line
