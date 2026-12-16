@@ -16,6 +16,7 @@ NUMERIC = re.compile(r"^\d+$")
 SENTENCE_END = (".", "!", "?", "…")
 CLOSERS = "»”\"')]"
 NAME_MATCH = 0.7
+SAME_SOUND = 0.75
 OPENER_MATCH = 0.6
 NAME_WINDOW = 3
 SPLIT_MIN = 6
@@ -153,6 +154,8 @@ def keep_count(text: str, heard: list[dict]) -> int | None:
     if not tail or last is None or last[4] != len(got):
         return None
     tag, i1, i2, j1, j2 = tail[-1]
+    if tag == "replace" and difflib.SequenceMatcher(None, "".join(expected[i1:i2]), "".join(got[j1:j2])).ratio() >= SAME_SOUND:
+        return None
     first_extra = j1 if tag == "insert" else j1 + (i2 - i1)
     if first_extra <= 0:
         return None
