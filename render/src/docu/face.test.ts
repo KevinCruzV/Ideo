@@ -122,7 +122,7 @@ describe("étiquette du nom", () => {
     const box = { left: 640, top: 200, width: 440, height: 400 };
     const label = faceLabel("Sigmundur Davíð Gunnlaugsson", "Premier ministre d'Islande", box);
     expect(label.frame.left).toBe(label.left);
-    expect(label.frame.left + label.frame.width).toBe(box.left + box.width);
+    expect(label.frame.left + label.frame.width).toBe(layout.width - layout.safeRight);
     expect(label.frame.left).toBeLessThan(box.left);
   });
 
@@ -131,5 +131,18 @@ describe("étiquette du nom", () => {
     expect(label.left).toBeGreaterThanOrEqual(layout.contentLeft);
     expect(label.left + label.width).toBeLessThanOrEqual(RIGHT);
     expect(label.top + label.height).toBeLessThanOrEqual(layout.captionTop);
+  });
+});
+
+describe("cadre du visage et zone visible", () => {
+  it("un visage qui remplit l'écran garde son cadre entre la marge gauche et les boutons de droite", () => {
+    const label = faceLabel("Bruno Retailleau", "Ministre de l'Intérieur", { left: 0, top: 60, width: 1080, height: 1100 });
+    expect(label.frame.left).toBeGreaterThanOrEqual(layout.contentLeft);
+    expect(label.frame.left + label.frame.width).toBeLessThanOrEqual(layout.width - layout.safeRight);
+  });
+
+  it("un visage déjà dans la zone visible garde son cadre tel quel", () => {
+    const label = faceLabel("Licio Gelli", "", { left: 300, top: 400, width: 300, height: 320 });
+    expect(label.frame).toEqual({ left: 300, top: 400, width: 300, height: 320 });
   });
 });

@@ -916,3 +916,11 @@ def test_the_hook_of_a_video_that_opens_on_an_archive_takes_the_cover_picture():
     assert timeline._cover_picture({}, [clip, desert, subject]) is None
     assert timeline._cover_picture({"cover": "tower"}, [desert, subject]) is None
 
+
+
+def test_a_board_card_carries_the_face_of_its_photo():
+    staged = [{"person": "Licio Gelli", "image": "photo-licio-gelli.jpg", "face": [0.4, 0.02, 0.2, 0.1], "photo_size": [600, 1800]}]
+    scene = {"type": "board", "props": {"nodes": [{"label": "Licio Gelli", "photo": True}, {"label": "Un compte"}]}}
+    nodes = timeline._with_photo(scene, staged)["props"]["nodes"]
+    assert nodes[0] == {"label": "Licio Gelli", "photo": "photo-licio-gelli.jpg", "face": [0.4, 0.02, 0.2, 0.1], "photo_size": [600, 1800]}
+    assert nodes[1] == {"label": "Un compte"}

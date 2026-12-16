@@ -1,9 +1,9 @@
 import React from "react";
-import { AbsoluteFill } from "remotion";
+import { AbsoluteFill, Img, staticFile } from "remotion";
 import { useClicks } from "../docu/Clicks";
 import { JohnDoe } from "../docu/JohnDoe";
 import { FACE_MARGIN, FaceFrame, faceBox, faceCenter } from "../docu/FaceFrame";
-import { Photo } from "../docu/Photo";
+import { Photo, PHOTO_FILTER } from "../docu/Photo";
 import { Grain } from "../docu/Grain";
 import { sizeOf } from "../motion/motion";
 import { PortraitMotion } from "../motion/PortraitMotion";
@@ -33,6 +33,10 @@ export const photoDrop = (face: unknown, photoSize: unknown): number => {
   return box ? Math.round(Math.min(MAX_DROP, Math.max(0, FACE_TOP - box.top))) : 0;
 };
 export const UNKNOWN_TOP = 430;
+const BACKFILL_BLEND = 140;
+
+export const photoBackfill = (drop: number): { height: number; blend: number } | null =>
+  drop > 0 ? { height: PHOTO_H + drop, blend: Math.min(BACKFILL_BLEND, drop) } : null;
 
 const pairOf = (value: unknown, count: number): number[] | null =>
   Array.isArray(value) && value.length === count && value.every((v) => typeof v === "number" && Number.isFinite(v)) ? (value as number[]) : null;
@@ -190,10 +194,17 @@ export const PersonCard: React.FC<SceneProps> = ({ props, items, from, to }) => 
   const framed = faceBox(face, PHOTO_FRAME, "cover", photoSize) !== null;
   const center = framed ? faceCenter(face, PHOTO_FRAME, "cover", photoSize) : null;
   const drop = photoDrop(face, photoSize);
+  const fill = photoBackfill(drop);
+  const blend = fill ? `linear-gradient(to bottom, transparent 0px, black ${fill.blend}px)` : undefined;
 
   return (
     <AbsoluteFill style={{ background: DOCU.bg }}>
-      <Fade at={photoAt} style={{ position: "absolute", left: 0, top: drop, width: layout.width, height: PHOTO_H, overflow: "hidden" }}>
+      {fill ? (
+        <Fade at={photoAt} style={{ position: "absolute", left: 0, top: 0, width: layout.width, height: fill.height, overflow: "hidden" }}>
+          <Img src={staticFile(photo)} style={{ width: "100%", height: "100%", objectFit: "cover", filter: `${PHOTO_FILTER} blur(28px) brightness(.7)`, transform: "scale(1.12)" }} />
+        </Fade>
+      ) : null}
+      <Fade at={photoAt} style={{ position: "absolute", left: 0, top: drop, width: layout.width, height: PHOTO_H, overflow: "hidden", maskImage: blend, WebkitMaskImage: blend }}>
         <Photo src={photo} from={from} to={to} seed={seed} {...(center ? { focus: `${center.x}px ${center.y}px` } : {})} {...(position ? { position } : {})} />
       </Fade>
       {framed ? (

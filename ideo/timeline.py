@@ -291,7 +291,7 @@ def _with_photo(scene: dict, staged: list[dict]) -> dict:
             found = photo.match(people, node["label"]) if node.get("photo") is True and isinstance(node.get("label"), str) else None
             rest = {k: v for k, v in node.items() if k != "photo"}
             if found:
-                nodes.append({**rest, "photo": found["image"]})
+                nodes.append({**rest, "photo": found["image"], **_face_of(found)})
             else:
                 nodes.append({**rest, "person": True} if node.get("photo") is True else rest)
         return {**scene, "props": {**props, "nodes": nodes}}
