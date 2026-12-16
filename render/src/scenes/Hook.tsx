@@ -22,7 +22,8 @@ export const hookFrameType = (props: Record<string, unknown>): string | undefine
 export const OPENING_MAX = 116;
 export const OPENING_MIN = 64;
 export const OPENING_W = 720;
-export const OPENING_LEFT = layout.safeCenterX - OPENING_W / 2;
+export const OPENING_LEFT = layout.safeLeft;
+export const OPENING_ALIGN = "left";
 export const OPENING_TOP = 470;
 export const RECAP_TAG_SIZE = 56;
 
@@ -74,7 +75,7 @@ const OpeningTitle: React.FC<{ title: string; accent: string; tag: string | null
           left: OPENING_LEFT,
           top: OPENING_TOP,
           width: OPENING_W,
-          textAlign: "center",
+          textAlign: OPENING_ALIGN,
           fontFamily: fonts.brand,
           fontWeight: 700,
           fontSize: openingSize(title, accent),

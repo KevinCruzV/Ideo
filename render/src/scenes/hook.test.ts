@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { layout } from "../theme";
-import { hookFrameType, hookView, OPENING_LEFT, OPENING_W, recapTag } from "./Hook";
+import { hookFrameType, hookView, OPENING_ALIGN, OPENING_LEFT, OPENING_W, recapTag } from "./Hook";
 import { DATE_ALIGN, DATE_LEFT, DATE_W } from "./SceneFrame";
 
 describe("accroche et question de fin", () => {
@@ -30,8 +30,10 @@ describe("numéro de partie au rappel", () => {
 });
 
 describe("gros textes centrés", () => {
-  test("le titre d'ouverture est centré sur l'axe des sous-titres", () => {
-    expect(OPENING_LEFT + OPENING_W / 2).toBe(layout.safeCenterX);
+  test("le titre d'ouverture est calé à gauche, comme la date", () => {
+    expect(OPENING_LEFT).toBe(layout.safeLeft);
+    expect(OPENING_ALIGN).toBe("left");
+    expect(OPENING_LEFT + OPENING_W).toBeLessThanOrEqual(layout.width - layout.safeRight);
   });
 
   test("la date en grand est calée à gauche, sur la marge des étiquettes", () => {
