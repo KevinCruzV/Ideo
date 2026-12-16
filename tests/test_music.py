@@ -99,8 +99,16 @@ def test_fades():
     gain = music.fades(10 * RATE)
     assert gain[0] == 0.0 and gain[-1] == 0.0 and gain[5 * RATE] == 1.0
     assert gain[int(1.5 * RATE) - 200] < 1.0 and gain[int(1.5 * RATE) + 5] == 1.0
-    assert gain[-int(2.0 * RATE) + 5] < 1.0 and gain[-int(2.0 * RATE) - 5] == 1.0
+    assert gain[-int(music.FADE_OUT * RATE) + 5] < 1.0 and gain[-int(music.FADE_OUT * RATE) - 5] == 1.0
     assert len(music.fades(RATE)) == RATE
+
+
+def test_the_music_dies_away_slowly_and_is_nearly_silent_in_the_last_half_second():
+    gain = music.fades(10 * RATE)
+    assert music.FADE_OUT >= 3.5
+    last = gain[-RATE // 2:]
+    assert 20 * np.log10(np.sqrt((last ** 2).mean())) < -30
+    assert np.all(np.diff(gain[-int(music.FADE_OUT * RATE):]) <= 0)
 
 
 def test_envelope_levels_follow_speech_pauses_and_source_clips():

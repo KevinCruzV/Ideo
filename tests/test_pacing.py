@@ -467,3 +467,20 @@ def test_a_steady_noise_touching_the_next_word_is_kept_only_briefly():
     words = [{"w": "fin,", "s": 0.0, "e": 0.5}, {"w": "suite", "s": 1.3, "e": 1.8}]
     out = pacing.gate_breaths(pcm.astype(np.int16), words).astype(np.float64)
     assert np.sqrt((out[int(0.7 * rate):int(0.9 * rate)] ** 2).mean()) < 30
+
+
+def test_the_hissing_end_of_a_last_word_is_kept_and_the_breath_after_it_goes():
+    pcm = np.concatenate([tone(0.5), breath(0.15), breath(0.4), quiet(0.1)])
+    out = pacing.gate_breaths(pcm, words_of(("fasse.", 0.0, 1.15)))
+    assert np.array_equal(out[:int(0.65 * RATE)], pcm[:int(0.65 * RATE)])
+    assert np.max(np.abs(out[int(0.72 * RATE):])) == 0
+    plain = pacing.gate_breaths(pcm, words_of(("podcasts.", 0.0, 1.15)))
+    assert np.max(np.abs(plain[int(0.53 * RATE):])) == 0
+
+
+@pytest.mark.parametrize("word, hissing", [
+    ("fasse.", True), ("fassent", True), ("Justice !", True), ("chose", True), ("poches.", True), ("France", True),
+    ("podcasts.", False), ("Paris", False), ("là.", False), ("meurtrier.", False), ("après", False),
+])
+def test_only_a_written_ending_that_is_said_with_a_hiss_counts(word, hissing):
+    assert pacing.hissing_end(word) is hissing
