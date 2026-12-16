@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { layout } from "../theme";
 import { faceBox } from "../docu/FaceFrame";
-import { FACE_TOP, MAX_DROP, frameEntry, liftedFace, personBlock, personBlockTop, photoDrop, photoLift } from "./PersonCard";
+import { FACE_TOP, MAX_DROP, frameEntry, liftedFace, personBlock, personBlockTop, photoBackfill, photoDrop, photoLift } from "./PersonCard";
 
 describe("bandeau de nom", () => {
   test("nom long et rôle de 100 caractères restent entre la marge haute et les sous-titres", () => {
@@ -61,5 +61,16 @@ describe("cadre du visage", () => {
     expect(frameEntry([0, 7, 14], 0, 40)).toBe(0);
     expect(frameEntry([20, 27], 30, 40)).toBe(30);
     expect(frameEntry([], 0, 40)).toBe(40);
+  });
+});
+
+describe("photo descendue sous la barre de TikTok", () => {
+  test("la bande du haut est remplie par la photo floutée, jamais par du noir", () => {
+    expect(photoBackfill(0)).toBeNull();
+    const fill = photoBackfill(180);
+    expect(fill).not.toBeNull();
+    expect(fill!.height).toBe(1280 + 180);
+    expect(fill!.blend).toBeGreaterThan(0);
+    expect(fill!.blend).toBeLessThanOrEqual(180);
   });
 });

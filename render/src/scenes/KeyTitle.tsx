@@ -10,7 +10,8 @@ import { FadeSpan } from "./Fade";
 import type { SceneProps } from "./registry";
 import { enterFor } from "./timing";
 
-export const KEY_TITLE_MAX = 108;
+export const KEY_TITLE_MAX = 132;
+export const KEY_TITLE_LINE = 1.34;
 export const KEY_TITLE_MIN = 40;
 
 export const MARK_PAD_EM = 0.28;
@@ -39,7 +40,7 @@ export const KeyTitle: React.FC<SceneProps> = ({ props, items, from, to }) => {
   const textAt = Math.min(enterFor("text", items, from, to), enterFor("accent", items, from, to));
   return (
     <Column props={props} valign="center">
-      <div style={{ fontFamily: fonts.brand, fontWeight: 700, fontSize: keyTitleSize(text, BOX_W, parts ? parts.mark : undefined), lineHeight: 1.16, color: DOCU.ink, textAlign: "center" }}>
+      <div style={{ fontFamily: fonts.brand, fontWeight: 700, fontSize: keyTitleSize(text, BOX_W, parts ? parts.mark : undefined), lineHeight: KEY_TITLE_LINE, color: DOCU.ink, textAlign: "center" }}>
         {parts ? (
           <>
             <FadeSpan at={textAt}>{parts.before}</FadeSpan>

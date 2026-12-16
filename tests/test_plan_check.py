@@ -418,7 +418,20 @@ def test_items_on_the_same_word_keep_their_order(job_with_fixtures):
     assert plan_check.check_plan(job_with_fixtures) == []
 
 
-def test_quote_longer_than_eight_seconds_is_an_error(job_with_fixtures):
+LONG_QUOTE = ("Les résultats montraient une chute très rapide dès les premières heures. "
+              "Nous oublions la plupart de ce que nous apprenons en moins d'une journée")
+
+
+def test_a_quote_that_runs_to_the_end_of_its_sentence_may_last_fifteen_seconds(job_with_fixtures):
+    plan = load(job_with_fixtures)
+    plan["parts"][0]["scenes"][4]["props"]["text"] = LONG_QUOTE
+    write(job_with_fixtures, plan)
+    assert plan_check.QUOTE_MAX_SECONDS == 15.0
+    assert not [e for e in plan_check.check_plan(job_with_fixtures) if "la citation dure" in e]
+
+
+def test_quote_longer_than_the_limit_is_an_error(job_with_fixtures, monkeypatch):
+    monkeypatch.setattr(plan_check, "QUOTE_MAX_SECONDS", 8.0)
     plan = load(job_with_fixtures)
     plan["parts"][0]["scenes"][4]["props"]["text"] = (
         "Les résultats montraient une chute très rapide dès les premières heures. "
@@ -906,3 +919,10 @@ def test_same_archive_label_twice_refused():
     scenes = [arch("Fridge"), other(), {**other(), "break": True}, arch("fridge")]
     errors = plan_check._archive_errors(scenes, "Partie 1", archive_ctx("fridge"))
     assert any("deux fois" in e and "fridge" in e.lower() for e in errors), errors
+
+
+def test_an_archive_label_that_carries_an_option_says_to_remove_it():
+    errors = plan_check._archive_clip_errors({"label": "protest crowd +visages"}, "Partie 1, scène 3", {"archives": [{"label": "protest crowd"}]})
+    assert len(errors) == 1 and "sans l'option" in errors[0] and "protest crowd" in errors[0]
+    assert plan_check._archive_clip_errors({"label": "protest crowd"}, "Partie 1, scène 3", {"archives": [{"label": "protest crowd"}]}) == []
+

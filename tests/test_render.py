@@ -707,3 +707,43 @@ def test_glitched_frames_of_a_splice_are_repaired_like_a_full_render(job_sources
     monkeypatch.setattr(render, "repair_frames", lambda timeline, public_dir, out, log: [12])
     render.render_part(job_sources, 1)
     assert "1 image(s) ratée(s) refaite(s)" in common.read_status(job_sources)["steps"]["render-01"]["detail"]
+
+
+def test_a_splice_counts_how_many_times_the_kept_pictures_were_encoded_again(job_sources, monkeypatch):
+    calls = []
+    kept = splice_job(job_sources, monkeypatch, calls)
+    render.render_part(job_sources, 1)
+    assert common.load_json(kept / "01.json")["splices"] == 1
+
+
+def test_a_sound_only_splice_copies_the_pictures_and_is_not_counted(job_sources, monkeypatch):
+    calls = []
+    kept = splice_job(job_sources, monkeypatch, calls, lengths=(200, 200, 200, 200))
+    render.render_part(job_sources, 1)
+    assert common.load_json(kept / "01.json")["splices"] == 0
+
+
+def test_after_three_splices_the_next_render_is_full_and_the_count_starts_again(job_sources, monkeypatch):
+    calls = []
+    kept = splice_job(job_sources, monkeypatch, calls)
+    saved = common.load_json(kept / "01.json")
+    common.save_json(kept / "01.json", {**saved, "splices": 3})
+    render.render_part(job_sources, 1)
+    assert len(full_renders(job_sources, calls)) == 1
+    assert [a for c in calls for a in c if a.startswith("--frames=")] == []
+    assert common.load_json(kept / "01.json")["splices"] == 0
+
+
+def test_cover_is_rendered_again_when_its_photo_changed_under_the_same_name(job_sources, monkeypatch):
+    calls = []
+    monkeypatch.setattr(common, "run", fake_still(calls))
+    store_photo(job_sources, "Ada Lovelace")
+    plan = common.load_json(job_sources / "plan.json")
+    plan["parts"][0]["scenes"][0] = {**plan["parts"][0]["scenes"][0], **person_card("Ada Lovelace")}
+    common.save_json(job_sources / "plan.json", plan)
+    render.write_cover(job_sources, 1)
+    render.write_cover(job_sources, 1)
+    assert len(calls) == 1
+    (job_sources / "photo.jpg").write_bytes(b"une autre photo")
+    render.write_cover(job_sources, 1)
+    assert len(calls) == 2

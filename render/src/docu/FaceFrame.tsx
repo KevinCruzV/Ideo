@@ -85,15 +85,15 @@ export const faceLabel = (name: string, role: string, faceArea: Box): Label => {
   const roleH = roleFit.lines.length ? ROLE_GAP + roleFit.lines.length * ROLE_SIZE * ROLE_LEAD : 0;
   const height = PAD_TOP + nameFit.lines.length * NAME_SIZE * NAME_LEAD + roleH + PAD_BOTTOM;
   const left = Math.min(RIGHT - width, Math.max(layout.contentLeft, box.left));
-  box = { ...box, left, width: Math.max(0, box.left + box.width - left) };
+  box = { ...box, left, width: Math.max(0, Math.min(RIGHT, box.left + box.width) - left) };
   const limit = layout.captionTop - CAPTION_GAP;
   const below = box.top + box.height - FACE_LINE;
   const above = box.top - height + FACE_LINE;
   if (below + height <= limit) return { left, top: below, width, height, nameFit, roleFit, frame: box };
   if (above >= layout.marginTop) return { left, top: above, width, height, nameFit, roleFit, frame: box };
-  const top = Math.max(layout.marginTop, Math.min(limit, box.top + box.height) - height);
-  const frame = { ...box, height: Math.max(0, top + height - box.top) };
-  return { left, top, width, height, nameFit, roleFit, frame };
+  const under = Math.max(layout.marginTop, Math.min(limit, box.top + box.height) - height);
+  const frame = { ...box, height: Math.max(0, under + height - box.top) };
+  return { left, top: under, width, height, nameFit, roleFit, frame };
 };
 
 type FaceFrameProps = {

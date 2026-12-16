@@ -25,8 +25,29 @@ BAND = "crop=ih*9/16:ih"
 GRAY_W = 90
 GRAY_H = 160
 NONE = "aucun plan sans visage"
+OPTIONS = frozenset({"visages", "entier"})
+WHOLE_FACE = 0.12
+ON_BLUR = ("split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=24:4,eq=brightness=-0.18[bg];"
+           "[b]{crop}scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2")
+FRAMINGS = {"bande": f"{BAND},scale=1080:1920", "carre": ON_BLUR.format(crop="crop=ih:ih,"), "entier": ON_BLUR.format(crop="")}
 
 _MOMENT = re.compile(r"^\s*(\d+(?::\d{1,2}){1,2})\s+(\S.*?)\s*$")
+
+
+def parse_options(arg: str) -> tuple[str, set[str]]:
+    parts = (arg or "").split()
+    found = {part[1:] for part in parts if part.startswith("+")}
+    unknown = sorted(found - OPTIONS)
+    if unknown:
+        raise common.IdeoError(f"Option inconnue : « +{unknown[0]} ». Options possibles en fin de moment : +visages, +entier.")
+    return " ".join(part for part in parts if not part.startswith("+")), found
+
+
+def framing(boxes: list, options: set[str]) -> str:
+    if "entier" in options:
+        return "entier"
+    close = any(w * h > WHOLE_FACE for frame in boxes for _, _, w, h in frame or [])
+    return "carre" if close else "bande"
 
 
 def parse_moment(arg: str, duration: float | None) -> tuple[float, str]:
@@ -53,10 +74,10 @@ def window(at: float, duration: float | None) -> tuple[float, float]:
 
 
 def bad_frame(boxes: list[tuple[float, float, float, float]] | None, spread: float,
-              texts: list[tuple[float, float, float, float]] | None) -> bool:
+              texts: list[tuple[float, float, float, float]] | None, faces: bool = False) -> bool:
     if boxes is None or texts is None:
         return True
-    if any(w * h > FACE_SHARE for _, _, w, h in boxes):
+    if not faces and any(w * h > FACE_SHARE for _, _, w, h in boxes):
         return True
     if sum(w * h for _, _, w, h in texts) > TEXT_SHARE:
         return True
@@ -208,9 +229,9 @@ def _cuts(video: Path, start: float, log: Path) -> list[float]:
     return [start + float(t) for t in times]
 
 
-def _cut(video: Path, a: float, b: float, start: float, dest: Path, log: Path) -> None:
+def _cut(video: Path, a: float, b: float, start: float, dest: Path, log: Path, framed: str = "bande") -> None:
     common.run([_ffmpeg(), "-y", "-ss", f"{a - start:.3f}", "-i", str(video), "-t", f"{b - a:.3f}",
-                "-an", "-vf", f"{BAND},scale=1080:1920", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(dest)], log)
+                "-an", "-vf", FRAMINGS[framed], "-c:v", "libx264", "-pix_fmt", "yuv420p", str(dest)], log)
     if not dest.exists() or dest.stat().st_size == 0:
         raise common.IdeoError(f"La coupe de l'extrait a échoué. Voir {log}")
 
@@ -242,9 +263,11 @@ def find(job: Path, arg: str) -> str:
     job = Path(job)
     info = common.load_json(job / "info.json")
     duration = info.get("duration")
+    arg, options = parse_options(arg)
     at, label = parse_moment(arg, duration)
+    asked = {"options": sorted(options)} if options else {}
     old = _raw(job, label)
-    if old and old.get("at") == at:
+    if old and old.get("at") == at and set(old.get("options") or []) == options:
         if old.get("video") is None:
             return f"OK archive : « {label} » : {NONE}"
         if _has_video(job, old):
@@ -257,24 +280,30 @@ def find(job: Path, arg: str) -> str:
     try:
         video = _download(info["webpage_url"], start, end, tmp, log)
         frames = _frames(video, start, log)
-        good = [not bad_frame(boxes, spread, texts) and not in_skip(start + i * STEP, skip)
+        good = [not bad_frame(boxes, spread, texts, "visages" in options) and not in_skip(start + i * STEP, skip)
                 for i, (boxes, texts, spread) in enumerate(frames)]
         chosen = pick(good, start, at)
         if chosen is None:
             _forget(job, label)
             if all(boxes is not None and texts is not None for boxes, texts, _ in frames):
-                common.save_json(job / f"{_name(label)}.json", {"label": label, "at": at, "video": None, "kind": KIND})
+                common.save_json(job / f"{_name(label)}.json", {"label": label, "at": at, "video": None, "kind": KIND, **asked})
             return f"OK archive : « {label} » : {NONE}"
         a, b = trim_to_cuts(*chosen, _cuts(video, start, log))
         clip = tmp / "clip.mp4"
-        _cut(video, a, b, start, clip, log)
+        shown = frames[max(0, int((a - start) / STEP)):int((b - start) / STEP) + 1]
+        framed = framing([boxes for boxes, _, _ in shown], options)
+        if framed == "bande":
+            _cut(video, a, b, start, clip, log)
+        else:
+            _cut(video, a, b, start, clip, log, framed=framed)
         real = _duration(clip)
         if real is not None:
             b = a + real
         _forget(job, label)
         dest = job / f"{_name(label)}.mp4"
         shutil.move(str(clip), dest)
-        meta = {"label": label, "at": at, "start": round(a, 2), "end": round(b, 2), "video": dest.name, "kind": KIND}
+        meta = {"label": label, "at": at, "start": round(a, 2), "end": round(b, 2), "video": dest.name, "kind": KIND,
+                **asked, **({"framing": framed} if framed != "bande" else {})}
         common.save_json(job / f"{_name(label)}.json", meta)
         return _found(meta)
     finally:
@@ -289,7 +318,7 @@ def run(job: Path, args: list[str]) -> list[str]:
     duration = common.load_json(job / "info.json").get("duration")
     seen = set()
     for moment in moments:
-        _, label = parse_moment(moment, duration)
+        _, label = parse_moment(parse_options(moment)[0], duration)
         if slug(label) in seen:
             raise common.IdeoError(f"L'étiquette « {label} » est donnée deux fois : chaque moment doit avoir sa propre étiquette.")
         seen.add(slug(label))

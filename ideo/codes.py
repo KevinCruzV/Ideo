@@ -51,7 +51,7 @@ LESSONS = {
     "premier-element-tardif": "Ancre le premier item sur un mot du début du say, ou ajoute un kicker.",
     "duree-hors-cible": "Reste sous 300 s par vidéo : coupe des scènes ou découpe en plusieurs parties.",
     "citation-introuvable": "Recopie une citation mot pour mot depuis la transcription, à moins de 90 s de son src.",
-    "citation-trop-longue": "Choisis une citation de 8 secondes au plus.",
+    "citation-trop-longue": "Choisis une citation de 15 secondes au plus, qui va au bout de sa phrase.",
     "ancre-absente": "Recopie chaque on tel qu'il apparaît dans le say, mot pour mot.",
     "items-desordre": "Classe les items dans l'ordre où leurs mots sont dits dans le say.",
     "texte-trop-long": "Respecte le plafond de caractères de chaque texte à l'écran, sinon il est coupé.",

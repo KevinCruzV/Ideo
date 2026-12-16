@@ -195,7 +195,8 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
 - [x] [2026-12-01] (2wMxldl3Alk) Le tableau d’enquête à fil rouge bugue toujours (décalage vers 1:25), et les écrans de chiffres gardent tous le même design de dossier.
   Entretien du 2026-12-02 (b) : mêmes corrections que ci-dessus (cadre fixe du tableau, trois designs de compteur). Corrigé.
 - [x] [2026-12-01] (2wMxldl3Alk) La carte ne sait pas allumer tous les pays sauf un (« partout sauf aux États-Unis ») : il faudrait un mode monde allumé avec un pays éteint.
-- [ ] [2026-12-01] (2wMxldl3Alk) Les images changent d’un rendu à l’autre sans qu’on le demande : un rendu doit garder les mêmes photos et dessins tant que leur scène ne change pas.
+- [x] [2026-12-01] (2wMxldl3Alk) Les images changent d’un rendu à l’autre sans qu’on le demande : un rendu doit garder les mêmes photos et dessins tant que leur scène ne change pas.
+  Entretien du 2026-12-16 : déjà corrigé le 02/12 (empreinte des photos, dessins en cache par clé), vérifié dans le code.
 - [x] [2026-12-01] (2wMxldl3Alk) Remplacer une photo avec photo-manuel ne relance pas le rendu (« AUCUNE nouvelle vidéo ») : l’empreinte du rendu ignore les photos du job et parts/01 garde l’ancienne copie.
   Entretien du 2026-12-02 : l’empreinte du rendu contient maintenant le contenu de chaque photo du job, donc une photo remplacée relance le rendu sans repayer la voix. Corrigé.
 - [x] [2026-12-01] (2wMxldl3Alk) Une photo remplacée ou recoupée garde l’ancienne position du visage dans son .json : le cadre orange de la fiche tombe à côté de la tête.
@@ -206,7 +207,8 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
   Entretien du 2026-12-02 : le pour cent est écrit en toutes lettres dans le texte envoyé à ElevenLabs et compte dans le minutage du nombre. Corrigé.
 - [x] [2026-12-02] (2wMxldl3Alk) Après « 1988 : » un bruit de souffle reste audible dans la pause du deux-points, et « 20 % » en voix payante gardait la fin de « pour cent » hors du minutage, donc coupée au mixage.
   Entretien du 2026-12-02 : dans une pause, le filtre de souffles gardait tout jusqu’au dernier son fort ; il ne garde plus que la voix voisée et la consonne collée au mot suivant. La pause après « 1988 : » est muette sur la vraie prise. Corrigé.
-- [ ] [2026-12-02] (mtvgz1-bOXY) La séquence d’archive « zéro clic » montrait le youtuber de la vidéo source au lieu de l’objet annoncé : l’archive doit vérifier qu’aucun présentateur n’est à l’écran.
+- [x] [2026-12-02] (mtvgz1-bOXY) La séquence d’archive « zéro clic » montrait le youtuber de la vidéo source au lieu de l’objet annoncé : l’archive doit vérifier qu’aucun présentateur n’est à l’écran.
+  Entretien du 2026-12-16 : les plans voisins sont coupés aux bords depuis le 12/12 et le 15/12 ; les visages restent refusés sans +visages.
 - [x] [2026-12-02] (mtvgz1-bOXY) Sur le tableau d’enquête, une étiquette longue comme « Renseignement marocain » déborde du post-it : le texte doit rétrécir ou passer à la ligne.
   Correction du 2026-12-02 : Le post-it mesure son texte avec la largeur réelle de la police machine à écrire et réduit la taille jusqu’à tenir en deux lignes. Corrigé.
 - [x] [2026-12-02] (mtvgz1-bOXY) L’écran timeline reste presque vide : trois petites lignes en haut à gauche sur fond noir, et la deuxième date arrive après que la voix l’a dite.
@@ -224,19 +226,25 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
 - [x] [2026-12-03] (yRmj855P_bA) La frise (timeline) a un dessin générique qui fait IA : à redessiner en style docu sobre.
 - [ ] [2026-12-03] (yRmj855P_bA) Pas de moyen d’avoir une belle vidéo de lieu (Rome) : seuls les extraits de la source existent, souvent sombres et flous.
 - [ ] [2026-12-03] (yRmj855P_bA) La photo de Licio Gelli (587 px de large) est floue une fois agrandie dans la fiche : il faut préférer une photo plus grande ou ne pas l’agrandir autant.
+  Entretien du 2026-12-16 : pas de règle sûre sans choisir entre réduire la photo et en chercher une autre. Non corrigé.
   Essayé : seules les scènes image gardent une petite photo dans son cadre ; la fiche agrandit encore une photo de 587 px.
 - [x] [2026-12-03] (yRmj855P_bA) Le compteur (962) bouge sans arrêt pendant toute la scène au lieu de se poser une fois le chiffre affiché.
 - [x] [2026-12-03] (yRmj855P_bA) Sur un tableau d’enquête, le fil d’un lien apparaît avant la fiche qu’il relie et pointe vers le vide, puis la fiche arrive par-dessus.
 - [ ] [2026-12-03] (yRmj855P_bA) La photo fournie par l’utilisateur (227 px de large) est pixelisée en plein écran sous l’accroche.
+  Entretien du 2026-12-16 : même question que la photo floue de la fiche. Non corrigé.
   Essayé : une scène image dont la photo fait moins de 720 px reste en cadre au lieu du plein écran ; l’accroche, elle, agrandit encore la photo.
 - [x] [2026-12-04] (yRmj855P_bA) En voix ElevenLabs, la fin de certaines phrases est coupée net (« exemplaires », « lingots d’or ») : le fichier s’arrête encore en plein son, sans fin de mot.
 - [x] [2026-12-04] (ruC6bOChuDs) Les dessins argile ajoutent des foules de silhouettes grises sans visage, comme des mannequins, et des figurants en plus quand la consigne demande deux personnes.
 - [ ] [2026-12-04] (ruC6bOChuDs) Les extraits archive laissent passer des visages de profil, avec lunettes ou derrière une vitre de voiture, et l’extrait peut finir sur un visage.
-- [ ] [2026-12-04] (ruC6bOChuDs) Sur la fiche person-card, l’étiquette orange du nom déborde du cadre rouge autour du visage.
-- [ ] [2026-12-05] (qpkxkupSQVs) Sur les tableaux d’enquête (board), les fiches sortent de l’écran et on n’en voit que la moitié.
+- [x] [2026-12-04] (ruC6bOChuDs) Sur la fiche person-card, l’étiquette orange du nom déborde du cadre rouge autour du visage.
+  Entretien du 2026-12-16 : déjà corrigé les 03/12 et 05/12 (cadre et étiquette partent du même bord) ; le cadre s’arrête maintenant avant les boutons de droite.
+- [x] [2026-12-05] (qpkxkupSQVs) Sur les tableaux d’enquête (board), les fiches sortent de l’écran et on n’en voit que la moitié.
+  Entretien du 2026-12-16 : le cadrage compte la largeur réelle des fiches et tient dans la zone visible jusqu’à la fin du zoom.
 - [ ] [2026-12-05] (qpkxkupSQVs) Pouvoir afficher une citation audio en petit, sans écrire son texte, par-dessus un extrait vidéo de la source.
 - [ ] [2026-12-05] (qpkxkupSQVs) La scène body n’affiche pas la silhouette, seulement les étiquettes « Assis » et « Cerveau » sur fond noir.
-- [ ] [2026-12-05] (qpkxkupSQVs) La limite de 8 s par citation coupe les passages longs (l’avocat de Foued) au point qu’on ne comprend plus le sens.
+  Entretien du 2026-12-16 : la scène reçoit maintenant une photo de fond ; toujours pas de silhouette. Non corrigé.
+- [x] [2026-12-05] (qpkxkupSQVs) La limite de 8 s par citation coupe les passages longs (l’avocat de Foued) au point qu’on ne comprend plus le sens.
+  Entretien du 2026-12-16 : limite portée à 15 s.
 - [x] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : dans une affaire, l’accroche dit l’année, l’institution en cause et le tort concret, sur le modèle « Comment en <année>, la police française a envoyé <nombre> innocents en prison ».
 - [x] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : jamais de photo de monument (château, cathédrale, palais) pour figurer un tribunal, une police ou une institution.
 - [x] [2026-12-05] (qpkxkupSQVs) Règle à ajouter : quand une personne n’existe qu’en image floutée, garder le cadre large de l’image source (décor, étiquette, document) plutôt qu’un gros plan sur le flou.
@@ -253,20 +261,29 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
 - [x] [2026-12-06] (qpkxkupSQVs) Règle à ajouter : quand des politiques réagissent, leur donner plusieurs scènes, avec leur fiche et leur vraie voix si la source les fait entendre.
 - [x] [2026-12-06] (qpkxkupSQVs) Un extrait (archive) peut commencer sur un autre plan de la source puis enchaîner (carton puis feu) : le découpage devrait démarrer sur le plan voulu.
 - [ ] [2026-12-06] (qpkxkupSQVs) Voix ElevenLabs v3 : beaucoup de prises s’arrêtent net sur la dernière syllabe (au même moment, tout oublier, le juge décidera), dès l’audio renvoyé par l’API.
-- [ ] [2026-12-06] (qpkxkupSQVs) Voix finale : la réécoute a entendu « 8 acquittés » comme « a quitter » et a coupé « quitter » comme mot ajouté, ce qui ampute le mot.
-- [ ] [2026-12-06] (qpkxkupSQVs) Voix ElevenLabs : le prénom Foued est prononcé « fouer » dans certaines prises seulement ; il faudrait une prononciation fixe sans refaire les autres phrases.
+- [x] [2026-12-06] (qpkxkupSQVs) Voix finale : la réécoute a entendu « 8 acquittés » comme « a quitter » et a coupé « quitter » comme mot ajouté, ce qui ampute le mot.
+  Entretien du 2026-12-16 : un dernier mot entendu en deux mots proches n’est plus coupé.
+- [x] [2026-12-06] (qpkxkupSQVs) Voix ElevenLabs : le prénom Foued est prononcé « fouer » dans certaines prises seulement ; il faudrait une prononciation fixe sans refaire les autres phrases.
+  Entretien du 2026-12-16 : la commande ideo learn prononciation mot=graphie existe ; aucune entrée n’est ajoutée sans écoute.
 - [ ] [2026-12-06] (qpkxkupSQVs) Voix finale : une respiration en fin de segment, réentendue comme le mot « leur », reste dans la vidéo juste avant une citation.
 - [ ] [2026-12-08] (bhrH7oZEkXk) Les textes et éléments (compteurs, cartes, citations, légendes) ne sont pas alignés entre eux d’une scène à l’autre : il faut une même grille d’alignement pour tout.
-- [ ] [2026-12-08] (bhrH7oZEkXk) Certains titres en gris (kicker, légendes, source comme « Selon le Canard enchaîné ») ne se lisent pas sur le fond sombre.
+- [x] [2026-12-08] (bhrH7oZEkXk) Certains titres en gris (kicker, légendes, source comme « Selon le Canard enchaîné ») ne se lisent pas sur le fond sombre.
+  Entretien du 2026-12-16 : déjà sur bandeau orange depuis le 13/12 ; l’étiquette de source n’est plus affichée.
 - [x] [2026-12-08] (bhrH7oZEkXk) Les cartons de date ou de lieu (kicker des scènes break) et les citations audio restent sur fond noir : Kevin veut une photo ou un dessin derrière.
 - [ ] [2026-12-08] (bhrH7oZEkXk) Les extraits d’archive sont toujours muets : impossible de faire entendre un son d’origine (ici la gifle AFP), il a fallu le mixer à la main après le rendu.
-- [ ] [2026-12-08] (bhrH7oZEkXk) Le texte des titres clés (ex. « Sept ans de guerre ») est trop petit et ses lignes trop serrées : le grossir comme les dates et aérer l’interligne.
+- [x] [2026-12-08] (bhrH7oZEkXk) Le texte des titres clés (ex. « Sept ans de guerre ») est trop petit et ses lignes trop serrées : le grossir comme les dates et aérer l’interligne.
+  Entretien du 2026-12-16 : taille maximale 132 au lieu de 108, interligne 1,34, vérifié sur images.
 - [x] [2026-12-08] (bhrH7oZEkXk) Les cartons de date restent sur fond noir : mettre une photo du sujet derrière, ou un fondu.
-- [ ] [2026-12-08] (bhrH7oZEkXk) La musique s’arrête net à la fin de la vidéo : il faut un fondu de sortie.
-- [ ] [2026-12-08] (7t8k6u_5wHA) Certains extraits audio sont coupés avant la fin de la phrase, surtout le premier.
-- [ ] [2026-12-08] (7t8k6u_5wHA) Les cadres orange autour des photos sont parfois trop gros et sortent de la zone visible sur TikTok.
-- [ ] [2026-12-08] (7t8k6u_5wHA) La source écrite en bas d’un écran (« Document révélé par L’Humanité ») est grisée et presque illisible.
-- [ ] [2026-12-08] (7t8k6u_5wHA) Quand on remplace la photo d’une personne sous le même nom de fichier, la couverture n’est pas refaite et garde l’ancienne photo.
+- [x] [2026-12-08] (bhrH7oZEkXk) La musique s’arrête net à la fin de la vidéo : il faut un fondu de sortie.
+  Entretien du 2026-12-16 : fondu de sortie de 3,5 s en courbe douce au lieu de 2 s linéaires.
+- [x] [2026-12-08] (7t8k6u_5wHA) Certains extraits audio sont coupés avant la fin de la phrase, surtout le premier.
+  Entretien du 2026-12-16 : cause : la limite de 8 s obligeait à couper en pleine phrase ; limite portée à 15 s.
+- [x] [2026-12-08] (7t8k6u_5wHA) Les cadres orange autour des photos sont parfois trop gros et sortent de la zone visible sur TikTok.
+  Entretien du 2026-12-16 : le cadre du visage s’arrête à la marge droite de la zone visible, vérifié sur images.
+- [x] [2026-12-08] (7t8k6u_5wHA) La source écrite en bas d’un écran (« Document révélé par L’Humanité ») est grisée et presque illisible.
+  Entretien du 2026-12-16 : l’étiquette de source n’est plus affichée.
+- [x] [2026-12-08] (7t8k6u_5wHA) Quand on remplace la photo d’une personne sous le même nom de fichier, la couverture n’est pas refaite et garde l’ancienne photo.
+  Entretien du 2026-12-16 : l’empreinte de la photo est comparée avant de garder la couverture.
 - [x] [2026-12-09] (mKGFsDbvBsA) Accroche floue : préciser le pays d’un titre (« le président sud-africain ») et prendre le verbe exact (« contrôlaient » plutôt que « ont acheté »).
 - [x] [2026-12-09] (mKGFsDbvBsA) Title : écrire les nombres en chiffres (« Un président acheté par 3 frères »).
 - [x] [2026-12-09] (mKGFsDbvBsA) Nouveau personnage posé brusquement (« Les frères Gupta préparent ce jour ») : l’amener par une mise en scène (« Dans l’ombre, trois frères… »).
@@ -295,43 +312,59 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
 - [x] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : expliquer la cause de chaque événement clé (garde à vue, prison, silence) avant de passer au suivant.
 - [x] [2026-12-11] (FW4dz1qrMtw) Règle d’écriture : deux chiffres d’une même scène sont reliés par leur lien (la caution oblige à écrire un livre), jamais juxtaposés.
 - [x] [2026-12-11] (MldWlA_vCmo) Le petit titre (kicker) doit avoir un bandeau orange derrière son texte, comme les légendes des photos.
-- [ ] [2026-12-11] (MldWlA_vCmo) Un extrait archive de la vidéo source montre le visage du youtuber vers 1:52 (étiquette letter to pope) : le filtre sans visage l’a laissé passer.
+- [x] [2026-12-11] (MldWlA_vCmo) Un extrait archive de la vidéo source montre le visage du youtuber vers 1:52 (étiquette letter to pope) : le filtre sans visage l’a laissé passer.
+  Entretien du 2026-12-16 : plans voisins coupés aux bords depuis le 12/12 et le 15/12.
   Essayé le 12/12 : la coupe après le changement de plan ne retire que les images du présentateur aux bords de l’extrait ; un visage au milieu n’est pas encore filtré.
 - [ ] [2026-12-11] (MldWlA_vCmo) La scène body de l’autopsie a un fond noir, et ses étiquettes (Sur le dos, Nuque Étranglé) n’ont ni le style ni la place de nos légendes rouges.
+  Entretien du 2026-12-16 : fond photo ajouté ; le style des étiquettes n’a pas changé. Corrigé en partie.
 - [x] [2026-12-11] (MldWlA_vCmo) Règles de texte refusées car lecons.md est plein, à intégrer : photo derrière chaque citation audio ; expliquer chaque banque ou organisation à sa première mention ; dire où manque un montant ; un doute se dit en phrase affirmative ; un jeu de mots (Blackfriars) rappelle d’où il vient ; un suspect institutionnel ne se confond pas avec son chef ; une lettre citée est suivie de ce qu’elle veut dire ; une personne citée de nouveau est représentée (« l’archevêque Marcinkus ») ; un nouveau témoin s’annonce « un ancien mafieux du nom de » ; une déduction se dit avec son raisonnement (« donc ce n’est pas lui qui ») ; une suite de verdicts ou de dates se raconte avec des mots de liaison (car, mais, pourtant), jamais en liste, surtout en fin de vidéo.
 - [x] [2026-12-11] (MldWlA_vCmo) Tous les textes à l’écran et les dates (kicker, année en haut à droite, légendes) doivent être alignés et centrés.
 - [x] [2026-12-11] (MldWlA_vCmo) Règle de texte refusée car lecons.md est plein : un dessin montre une seule corde, jamais deux, et jamais une corde nouée en boucle (ça fait IA).
 - [x] [2026-12-12] (MldWlA_vCmo) Un titre de rupture court comme « Qui est Calvi ? » passait sur deux lignes : il doit tenir sur une seule.
-- [ ] [2026-12-12] (MldWlA_vCmo) Fiche personne : quand le visage est haut dans une petite photo, la photo descend et laisse une grosse bande noire en haut.
-- [ ] [2026-12-12] (MldWlA_vCmo) Tableau d’enquête : un portrait en pied (Licio Gelli) est recadré au torse, la tête coupée hors de la polaroïd.
-- [ ] [2026-12-12] (MldWlA_vCmo) Une photo de lieu au début (le pont) restait en petit cadre alors qu’elle devait remplir l’écran.
+- [x] [2026-12-12] (MldWlA_vCmo) Fiche personne : quand le visage est haut dans une petite photo, la photo descend et laisse une grosse bande noire en haut.
+  Entretien du 2026-12-16 : la bande est remplie par la photo floutée et fondue, vérifié sur images.
+- [x] [2026-12-12] (MldWlA_vCmo) Tableau d’enquête : un portrait en pied (Licio Gelli) est recadré au torse, la tête coupée hors de la polaroïd.
+  Entretien du 2026-12-16 : la fiche reçoit le visage de la photo et se cadre dessus.
+- [x] [2026-12-12] (MldWlA_vCmo) Une photo de lieu au début (le pont) restait en petit cadre alors qu’elle devait remplir l’écran.
+  Entretien du 2026-12-16 : « plein » est obéi aussi en ouverture et en début de chapitre.
 - [x] [2026-12-12] (MldWlA_vCmo) Texte : deux phrases qui se suivent répétaient le même lieu (Londres), et un fait (la liste de la P2 saisie) ne disait pas ce qu’il apporte à l’histoire.
-- [ ] [2026-12-12] (MldWlA_vCmo) Extrait de lettre lu dans la source : il était coupé au milieu de la phrase au lieu d’aller jusqu’au bout.
+- [x] [2026-12-12] (MldWlA_vCmo) Extrait de lettre lu dans la source : il était coupé au milieu de la phrase au lieu d’aller jusqu’au bout.
+  Entretien du 2026-12-16 : limite des citations portée à 15 s.
 - [x] [2026-12-12] (MldWlA_vCmo) Les effets animés (motion design) ne plaisent pas : Kevin veut la vidéo sans aucun effet animé.
 - [x] [2026-12-12] (MldWlA_vCmo) Une reconstitution argile montre une foule de mannequins sans raison : une seule personne au plus, ou le décor seul.
 - [x] [2026-12-12] (MldWlA_vCmo) Une photo abstraite de métal pour illustrer le rideau de fer et le communisme ne va pas : il faut une vraie photo d’époque (mur, mirador, frontière).
 - [x] [2026-12-12] (MldWlA_vCmo) Les extraits vidéo coupés dans la source commencent par 2 à 3 images du youtubeur avant la coupe : il faut couper l’extrait après le changement de plan.
 - [ ] [2026-12-12] (5v0gz2zkqXQ-insta) Impossible d’ouvrir sur un extrait avec son vrai son avant l’accroche : la voix de l’accroche passe toujours en premier et les archives sont muettes, il a fallu coller l’extrait CNews à la main devant les Reels.
-- [ ] [2026-12-12] (5v0gz2zkqXQ-insta) Quand la scène 1 est une archive, la photo de l’accroche et du carton Partie 2 est prise sur la première image du plan (ici un désert) au lieu d’une photo du sujet, sans moyen de la choisir dans le plan.
+- [x] [2026-12-12] (5v0gz2zkqXQ-insta) Quand la scène 1 est une archive, la photo de l’accroche et du carton Partie 2 est prise sur la première image du plan (ici un désert) au lieu d’une photo du sujet, sans moyen de la choisir dans le plan.
+  Entretien du 2026-12-16 : l’accroche prend la photo nommée par « cover » quand la scène 1 est une archive ; le carton des Reels n’a pas changé.
 - [ ] [2026-12-13] (5v0gz2zkqXQ-insta) Extrait d’actualité en ouverture : il faut un bandeau orange avec la phrase clé à la place des sous-titres d’origine, et pouvoir supprimer la carte d’accroche qui suit.
-- [ ] [2026-12-13] (5v0gz2zkqXQ-insta) Les petits textes gris de source (« Selon les juges », « Jugement de… ») font bizarre à l’écran : ne plus afficher le champ source.
-- [ ] [2026-12-13] (eyOu40UxdfA) Un key-title dont l’accent passe sur deux lignes (« Le mark to market ») fait se chevaucher les deux bandeaux rouges.
-- [ ] [2026-12-13] (eyOu40UxdfA) Une image avec « plein »: true reste en petit cadre sur fond noir quand c’est la scène d’ouverture ou un début de chapitre (« break ») et que la photo fait moins de 720 px de large (timeline.py ignore « plein » dans ce cas).
+- [x] [2026-12-13] (5v0gz2zkqXQ-insta) Les petits textes gris de source (« Selon les juges », « Jugement de… ») font bizarre à l’écran : ne plus afficher le champ source.
+  Entretien du 2026-12-16 : plus aucun écran ne lit le champ, qui reste accepté dans les anciens plans.
+- [x] [2026-12-13] (eyOu40UxdfA) Un key-title dont l’accent passe sur deux lignes (« Le mark to market ») fait se chevaucher les deux bandeaux rouges.
+  Entretien du 2026-12-16 : interligne 1,34, vérifié sur « Des procès-bâillons ».
+- [x] [2026-12-13] (eyOu40UxdfA) Une image avec « plein »: true reste en petit cadre sur fond noir quand c’est la scène d’ouverture ou un début de chapitre (« break ») et que la photo fait moins de 720 px de large (timeline.py ignore « plein » dans ce cas).
+  Entretien du 2026-12-16 : « plein » est lu avant la taille de la photo.
 - [ ] [2026-12-13] (eyOu40UxdfA) La voix ElevenLabs prononce mal « direction » dans « Il prend la direction d’Enron Finance » alors que la transcription ne voit pas l’erreur.
-- [ ] [2026-12-13] (eyOu40UxdfA) Le filtre de respirations (gate_breaths, _trailing_breath) prend la sifflante finale d’un mot comme « fasse » pour un souffle et la coupe : le dernier mot de la vidéo est tronqué.
+- [x] [2026-12-13] (eyOu40UxdfA) Le filtre de respirations (gate_breaths, _trailing_breath) prend la sifflante finale d’un mot comme « fasse » pour un souffle et la coupe : le dernier mot de la vidéo est tronqué.
+  Entretien du 2026-12-16 : la fin sifflante écrite (sse, ce, se, che…) garde 0,18 s après la dernière voyelle ; jugé sur un son de synthèse, pas à l’oreille.
 - [ ] [2026-12-13] (eyOu40UxdfA) Un souffle reste audible en fin de phrase (après « par Enron ») : la transcription fait durer le dernier mot jusqu’au bout du fichier, donc le filtre de respirations ne coupe pas l’inspiration finale.
 - [x] [2026-12-13] (eyOu40UxdfA) produce refait tout le rendu Remotion et l’export Instagram même quand seul le son change ; il faudrait remixer la piste et la recoller sur la vidéo existante.
   Entretien du 2026-12-15 : la vidéo garde ses images quand seul le son change (piste refaite et recollée) ; l’export Instagram est encore rendu en entier.
-- [ ] [2026-12-14] (mKGFsDbvBsA-2) Les gros titres (key-title) ne sont pas bien centrés : les lignes ne sont pas alignées entre elles.
+- [x] [2026-12-14] (mKGFsDbvBsA-2) Les gros titres (key-title) ne sont pas bien centrés : les lignes ne sont pas alignées entre elles.
+  Entretien du 2026-12-16 : titres centrés sur l’axe des sous-titres, comme l’ouverture et les dates.
 - [ ] [2026-12-14] (mKGFsDbvBsA-2) Certains écrans de titre ou de chiffres (break, counter) paraissent encore sur fond noir, ou sur un fond si assombri qu’il semble noir.
-- [ ] [2026-12-14] (mKGFsDbvBsA-2) La commande archive refuse tout plan avec un visage : impossible de prendre dans la source les vidéos de manifestations, d’arrestation ou de discours, que l’utilisateur veut voir.
-- [ ] [2026-12-14] (5v0gz2zkqXQ-insta) Sur le tableau d’enquête à 4 photos, l’étiquette de source en bas à droite cache la photo de la dernière personne : la placer ailleurs.
+  Entretien du 2026-12-16 : le compteur reprend une photo déjà vue plutôt que le noir ; la luminosité du fond (0,32) n’a pas changé, à juger à l’œil. Corrigé en partie.
+- [x] [2026-12-14] (mKGFsDbvBsA-2) La commande archive refuse tout plan avec un visage : impossible de prendre dans la source les vidéos de manifestations, d’arrestation ou de discours, que l’utilisateur veut voir.
+  Entretien du 2026-12-16 : option +visages en fin de moment ; un gros plan est cadré plus large sur fond flou.
+- [x] [2026-12-14] (5v0gz2zkqXQ-insta) Sur le tableau d’enquête à 4 photos, l’étiquette de source en bas à droite cache la photo de la dernière personne : la placer ailleurs.
+  Entretien du 2026-12-16 : l’étiquette de source n’est plus affichée.
 - [ ] [2026-12-14] (5v0gz2zkqXQ-insta) En Reels, la partie 2 reprend l’accroche de la partie 1 et la musique s’éteint puis repart après l’accroche et après le rappel : il faut une accroche propre à chaque partie et une musique continue.
 - [x] [2026-12-14] (mKGFsDbvBsA-2) produce refait tout le rendu image même quand seules quelques scènes changent : il faudrait rendre seulement les scènes modifiées (remotion --frames) et les recoller dans la vidéo existante.
 - [ ] [2026-12-14] (5v0gz2zkqXQ-insta) Des respirations de la voix restent audibles dans les pauses entre deux phrases (Reel 2 à 0:41 et 0:44) ; il faut les couper au montage de la voix.
 - [x] [2026-12-15] (-kimMR3eFPA) Le personnage central de l’affaire (Gilbert Chikli) n’avait pas de photo libre sur Wikipédia et la vidéo est sortie sans son visage : chercher une autre source de photo pour le protagoniste.
 - [x] [2026-12-15] (-kimMR3eFPA) Règles de texte refusées car lecons.md est plein (40) : nommer l’entreprise d’une victime anonyme ; tout fait de contexte (otages, rançon) dit où, qui et pourquoi ; chaque étape d’une arnaque dit pourquoi la victime paie et ce qu’on lui promet ; pas de question rhétorique floue ; expliquer pourquoi un détail trahit le menteur ; un voyage ou un avion montré est raconté ; la chute finale tient en une phrase liée par « mais ».
-- [ ] [2026-12-15] (a93Q3_sd1Gk) Un extrait archive qui montre la photo d’un visage est recadré beaucoup trop serré en plein écran vertical
+- [x] [2026-12-15] (a93Q3_sd1Gk) Un extrait archive qui montre la photo d’un visage est recadré beaucoup trop serré en plein écran vertical
+  Entretien du 2026-12-16 : un gros plan de visage passe en carré sur fond flou, +entier garde toute l’image.
   Entretien du 2026-12-15 : non traité, la coupe garde la bande centrale 9:16 ; il faudrait un cadre large sur fond flou choisi dans le plan. Non corrigé.
 - [x] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Dans l’accroche, une personne est nommée avec son prénom et son nom, jamais le nom seul.
 - [x] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Une citation doit se comprendre seule : prendre le passage où la personne dit clairement sa position, pas une formule imagée.
@@ -352,9 +385,13 @@ Une entrée par ligne : `- [ ]` à traiter, `- [x]` traitée. Les défauts signa
 - [x] [2026-12-15] (a93Q3_sd1Gk) Leçon en attente, liste des leçons pleine : Ne colle pas un lien entre deux personnes en bout de phrase (« connaît Delon ») : la fiche présente la personne, le lien se raconte dans une scène ou ne se dit pas.
 - [x] [2026-12-15] (a93Q3_sd1Gk) Instagram : quand la version finale dépasse la limite d’un Reel de moins de 5 %, sortir un seul Reel accéléré (au plus 4 à 5 %, hauteur de voix gardée) au lieu de couper en deux parties ; fait à la main le 15/12
 - [ ] [2026-12-15] (-kimMR3eFPA) Avec la voix ElevenLabs plus lente, des plans d’archive débordent sur les titres incrustés de la vidéo source (fin du plan Tour Eiffel, début du plan jet) ; une respiration reste en fin de phrase ; le mot « après » est coupé net en fin de phrase payante : vérifier bords des archives, respirations et fins de mots après finale.
+  Entretien du 2026-12-16 : bords des archives corrigés le 15/12 ; respiration de fin et mot coupé par l’API non corrigés.
   Entretien du 2026-12-15 : un plan voisin d’une à deux secondes est maintenant coupé aux bords de l’extrait ; respirations et fins de mots non traitées. Non corrigé.
-- [ ] [2026-12-15] Rendu partiel : chaque recollage réencode les zones reprises (crf 16), la perte s’accumule après plusieurs retours sur la même vidéo ; prévoir un rendu complet tous les 3 ou 4 recollages
-- [ ] [2026-12-15] check pourrait vérifier seul : kicker et caption dans la même scène, plus de deux board, dernière scène en reconstitution, nombres en lettres dans le title
+- [x] [2026-12-15] Rendu partiel : chaque recollage réencode les zones reprises (crf 16), la perte s’accumule après plusieurs retours sur la même vidéo ; prévoir un rendu complet tous les 3 ou 4 recollages
+  Entretien du 2026-12-16 : rendu complet après trois recollages.
+- [x] [2026-12-15] check pourrait vérifier seul : kicker et caption dans la même scène, plus de deux board, dernière scène en reconstitution, nombres en lettres dans le title
+  Entretien du 2026-12-16 : quatre constats RELIRE ajoutés.
+- [ ] [2026-12-16] Constats de la relecture du 16/12 non traités : le texte d’une citation reste plafonné à 200 caractères (12 à 13 s, sous la limite de 15 s) ; la fin sifflante garde une durée fixe de 0,18 s au lieu de mesurer la sifflante ; un job déjà recollé avant le 16/12 repart avec un compteur de recollages à zéro
 
 ## Défauts détectés
 

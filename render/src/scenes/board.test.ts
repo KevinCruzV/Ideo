@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { boardNodes, boardSpots, cameraAt, CARD_W, DRIFT, fitAll, linkStarts, MAX_NODES, MONO_EM, NOTE_INNER, nodeFit, pinOf, stringPath, VIEW } from "./Board";
+import { layout } from "../theme";
+import { boardNodes, boardSpots, cameraAt, CARD_W, DRIFT, fitAll, linkStarts, MAX_NODES, MONO_EM, NOTE_INNER, NOTE_W, nodeFit, pinOf, portraitPosition, stringPath, VIEW } from "./Board";
 
 const people = (n: number) => Array.from({ length: n }, (_, i) => ({ label: `P${i}`, photo: "p.jpg", person: false }));
 
@@ -81,5 +82,43 @@ describe("fils du tableau", () => {
 
   test("un fil demandé après ses fiches garde son moment", () => {
     expect(linkStarts([0, 10, 20], [15, 50])).toEqual([15, 50]);
+  });
+});
+
+describe("tableau dans la zone visible", () => {
+  test("photos ou fiches, tout reste entre la marge gauche et les boutons de droite jusqu'à la fin", () => {
+    for (const count of [2, 3, 4]) {
+      for (const notes of [false, true]) {
+        const nodes = Array.from({ length: count }, (_, i) => ({ label: `N${i}`, photo: notes ? null : "p.jpg", person: false, position: "50% 25%" }));
+        const spots = boardSpots(count);
+        const cam = cameraAt(180, 180, spots, nodes);
+        const half = (notes ? NOTE_W : CARD_W) / 2;
+        const xs = spots.flatMap((s) => [VIEW.x + (s.x - half - cam.x) * cam.scale, VIEW.x + (s.x + half - cam.x) * cam.scale]);
+        expect(Math.min(...xs), `${count} ${notes}`).toBeGreaterThanOrEqual(layout.safeLeft);
+        expect(Math.max(...xs), `${count} ${notes}`).toBeLessThanOrEqual(layout.width - layout.safeRight);
+      }
+    }
+  });
+});
+
+describe("portrait d'une fiche du tableau", () => {
+  test("sans visage connu, le haut de la photo est montré", () => {
+    expect(portraitPosition(undefined, undefined)).toBe("50% 25%");
+    expect(portraitPosition([0.4, 0.1, 0.2, 0.1], undefined)).toBe("50% 25%");
+  });
+
+  test("un portrait en pied est cadré sur le visage, pas sur le torse", () => {
+    expect(portraitPosition([0.4, 0.02, 0.2, 0.1], [600, 1800])).toBe("50.0% 0.0%");
+    expect(portraitPosition([0.4, 0.45, 0.2, 0.1], [600, 1800])).toBe("50.0% 50.0%");
+    expect(portraitPosition([0.4, 0.2, 0.2, 0.1], [600, 1800])).toBe("50.0% 12.5%");
+  });
+
+  test("une photo large est cadrée sur le visage de côté", () => {
+    expect(portraitPosition([0.7, 0.3, 0.2, 0.3], [1600, 800])).toBe("100.0% 50.0%");
+  });
+
+  test("la fiche garde le visage et la taille de sa photo", () => {
+    const [node] = boardNodes([{ label: "Licio Gelli", photo: "photo-licio-gelli.jpg", face: [0.4, 0.02, 0.2, 0.1], photo_size: [600, 1800] }]);
+    expect(node.position).toBe("50.0% 0.0%");
   });
 });

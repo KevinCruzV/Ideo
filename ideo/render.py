@@ -27,6 +27,7 @@ SPLICE_SHARE = 0.6
 SPLICE_CRF = 12
 SPLICE_DRIFT = 8
 SPLICE_CHECKS = 10
+SPLICE_MAX = 3
 
 
 def _plan(job: Path) -> dict:
@@ -138,18 +139,26 @@ def write_cover(job: Path, n: int) -> Path:
     props = cover_props(plan, part, job)
     part_dir = job / "parts" / f"{n:02d}"
     part_dir.mkdir(parents=True, exist_ok=True)
+    shown = None
     if props.get("photo"):
         shutil.copyfile(job / props["photo"], part_dir / props["photo"])
+        shown = photo.digest(job / props["photo"])
     props_path = part_dir / "cover.json"
+    digest_path = part_dir / "cover.digest"
     out = cover_path(job, plan, n)
     if (
         out.exists()
         and props_path.exists()
         and common.load_json(props_path) == props
+        and (digest_path.read_text() if digest_path.exists() else None) == shown
         and out.stat().st_mtime >= _render_src_version()
     ):
         return out
     common.save_json(props_path, props)
+    if shown is None:
+        digest_path.unlink(missing_ok=True)
+    else:
+        digest_path.write_text(shown)
     return still_cover(props_path, part_dir, out, job / "logs" / f"cover-{n:02d}.log")
 
 
@@ -280,7 +289,8 @@ def _render(job: Path, n: int) -> Path:
     video, snapshot = kept_paths(job, n)
     snapshot.parent.mkdir(parents=True, exist_ok=True)
     shown = common.load_json(timeline)
-    common.save_json(snapshot, {"timeline": shown, "assets": _assets(shown, part_dir), "size": out.stat().st_size})
+    common.save_json(snapshot, {"timeline": shown, "assets": _assets(shown, part_dir), "size": out.stat().st_size,
+                                "splices": probe.get("splices", 0)})
     video.unlink(missing_ok=True)
     common.mark(job, step, True, f"{out.name}, {probe['duration']:.1f} s{note}")
     return out
@@ -393,6 +403,9 @@ def render_spliced(job: Path, n: int, timeline: Path, public_dir: Path, out: Pat
         return None
     if previous.stat().st_mtime < _render_src_version():
         return None
+    count = int(saved.get("splices") or 0)
+    if count >= SPLICE_MAX:
+        return None
     new, old = common.load_json(timeline), saved["timeline"]
     total = new["durationInFrames"]
     before, now = saved.get("assets") or {}, _assets(new, public_dir)
@@ -430,7 +443,7 @@ def render_spliced(job: Path, n: int, timeline: Path, public_dir: Path, out: Pat
         Path(out).unlink(missing_ok=True)
         return None
     repaired = repair_frames(timeline, public_dir, Path(out), log)
-    return {**probe, "repaired": repaired, "spliced": splice.share(spans, total)}
+    return {**probe, "repaired": repaired, "spliced": splice.share(spans, total), "splices": count + bool(clips)}
 
 
 LONG_FRAMES = 6000

@@ -16,7 +16,7 @@ from ideo import boucles, common, config, history
 RATE = 48000
 EXTENSIONS = (".mp3", ".wav", ".m4a", ".ogg", ".flac", ".aac")
 FADE_IN = 1.5
-FADE_OUT = 2.0
+FADE_OUT = 3.5
 CROSSFADE = 2.0
 SMOOTH = 0.3
 PAUSE_RISE_DB = 6.0
@@ -111,7 +111,7 @@ def fades(length: int) -> np.ndarray:
     gain = np.ones(length, dtype=np.float32)
     fade_in, fade_out = min(int(FADE_IN * RATE), length), min(int(FADE_OUT * RATE), length)
     gain[:fade_in] *= np.linspace(0.0, 1.0, fade_in, dtype=np.float32)
-    gain[length - fade_out:] *= np.linspace(1.0, 0.0, fade_out, dtype=np.float32)
+    gain[length - fade_out:] *= np.linspace(1.0, 0.0, fade_out, dtype=np.float32) ** 2
     return gain
 
 

@@ -1,3 +1,4 @@
+import re
 from typing import Callable
 
 import numpy as np
@@ -47,6 +48,9 @@ CUT_FADE = 0.03
 SOFT_END_DB = -40.0
 HEAD_GAP = 0.06
 VOICED = 0.85
+HISS = re.compile(r"(ss|c|s|ch|z|x|f|ph)es?$|(ss|ch)ent$")
+HISS_MIN_LETTERS = 4
+HISS_KEEP = 0.18
 PITCH_MIN = 70
 PITCH_MAX = 400
 
@@ -412,6 +416,11 @@ def _onset_run(pcm: np.ndarray, b: int) -> int:
     return b
 
 
+def hissing_end(word: str) -> bool:
+    letters = re.sub(r"[^a-zà-ÿœ]", "", word.lower())
+    return len(letters) >= HISS_MIN_LETTERS and bool(HISS.search(letters))
+
+
 def gate_breaths(pcm: np.ndarray, words: list[dict]) -> np.ndarray:
     if not words or not len(pcm):
         return pcm
@@ -423,7 +432,10 @@ def gate_breaths(pcm: np.ndarray, words: list[dict]) -> np.ndarray:
     trailing = _trailing_breath(pcm, round(words[-1]["s"] * RATE))
     if trailing:
         a, sound_end, b = trailing
-        spans.append((_after_last_voiced(pcm, a, sound_end), b))
+        cut = _after_last_voiced(pcm, a, sound_end)
+        if hissing_end(words[-1]["w"]) and cut >= FRAME and _frame_db(pcm, cut - FRAME) >= THRESHOLD_DB:
+            cut = min(sound_end, cut + round(HISS_KEEP * RATE))
+        spans.append((cut, b))
     quiet = _quiet_span(pcm, 0, first - keep)
     if quiet:
         spans.append(quiet)

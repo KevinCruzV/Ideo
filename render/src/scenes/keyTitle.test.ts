@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { unboundedEm } from "../text/unbounded";
-import { keyTitleSize } from "./KeyTitle";
+import { KEY_TITLE_LINE, KEY_TITLE_MAX, keyTitleSize } from "./KeyTitle";
 import { BOX_W } from "./Stage";
 
 describe("titre clé", () => {
@@ -32,6 +32,11 @@ describe("titre clé", () => {
   });
 
   test("un titre court garde la grande taille", () => {
-    expect(keyTitleSize("89 m² dans le 16e")).toBe(108);
+    expect(keyTitleSize("89 m² dans le 16e")).toBe(KEY_TITLE_MAX);
+    expect(KEY_TITLE_MAX).toBeGreaterThanOrEqual(128);
+  });
+
+  test("deux lignes surlignées ne se chevauchent pas : l'interligne dépasse la hauteur du bandeau", () => {
+    expect(KEY_TITLE_LINE).toBeGreaterThanOrEqual(1.32);
   });
 });
