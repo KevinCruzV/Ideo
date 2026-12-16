@@ -15,7 +15,8 @@ export const BLEED_KICKER_SHIFT = visibleStageTop - layout.stageTop;
 export const DATE_SIZE = 56;
 export const DATE_TOP = 262;
 export const DATE_W = 520;
-export const DATE_LEFT = layout.safeCenterX - DATE_W / 2;
+export const DATE_LEFT = layout.safeLeft;
+export const DATE_ALIGN = "left";
 const SHADOW = "0 2px 14px rgba(0,0,0,.85)";
 
 export const BLEED_TYPES: ReadonlySet<string> = new Set(["image", "artwork", "person-card", "illustration", "board", "map", "archive", "document"]);
@@ -43,7 +44,7 @@ const DateMark: React.FC<{ text: string }> = ({ text }) => (
       left: DATE_LEFT,
       top: DATE_TOP,
       width: DATE_W,
-      textAlign: "center",
+      textAlign: DATE_ALIGN,
       fontFamily: fonts.brand,
       fontWeight: 700,
       fontSize: DATE_SIZE,

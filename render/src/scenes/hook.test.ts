@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { layout } from "../theme";
 import { hookFrameType, hookView, OPENING_LEFT, OPENING_W, recapTag } from "./Hook";
-import { DATE_LEFT, DATE_W } from "./SceneFrame";
+import { DATE_ALIGN, DATE_LEFT, DATE_W } from "./SceneFrame";
 
 describe("accroche et question de fin", () => {
   test("l'accroche s'ouvre sur une photo quand il y en a une", () => {
@@ -34,9 +34,9 @@ describe("gros textes centrés", () => {
     expect(OPENING_LEFT + OPENING_W / 2).toBe(layout.safeCenterX);
   });
 
-  test("la date en grand est centrée sur le même axe", () => {
-    expect(DATE_LEFT + DATE_W / 2).toBe(layout.safeCenterX);
-    expect(DATE_LEFT).toBeGreaterThanOrEqual(layout.safeLeft);
+  test("la date en grand est calée à gauche, sur la marge des étiquettes", () => {
+    expect(DATE_LEFT).toBe(layout.safeLeft);
+    expect(DATE_ALIGN).toBe("left");
     expect(DATE_LEFT + DATE_W).toBeLessThanOrEqual(layout.width - layout.safeRight);
   });
 });
