@@ -48,7 +48,8 @@ CUT_FADE = 0.03
 SOFT_END_DB = -40.0
 HEAD_GAP = 0.06
 VOICED = 0.85
-HISS = re.compile(r"(ss|c|s|ch|z|x|f|ph)e(s|nt)?$")
+HISS = re.compile(r"(ss|c|s|ch|z|x|f|ph)es?$|(ss|ch)ent$")
+HISS_MIN_LETTERS = 4
 HISS_KEEP = 0.18
 PITCH_MIN = 70
 PITCH_MAX = 400
@@ -416,7 +417,8 @@ def _onset_run(pcm: np.ndarray, b: int) -> int:
 
 
 def hissing_end(word: str) -> bool:
-    return bool(HISS.search(re.sub(r"[^a-zà-ÿœ]", "", word.lower())))
+    letters = re.sub(r"[^a-zà-ÿœ]", "", word.lower())
+    return len(letters) >= HISS_MIN_LETTERS and bool(HISS.search(letters))
 
 
 def gate_breaths(pcm: np.ndarray, words: list[dict]) -> np.ndarray:

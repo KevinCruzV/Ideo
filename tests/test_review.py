@@ -543,8 +543,19 @@ def test_a_last_scene_in_reconstruction_is_flagged(job):
     ("title", "Le scandale du stade neuf", False),
     ("hook", "Il gagne dix pour cent de la vente.", True),
     ("hook", "Il garde 10 pour cent de la vente.", False),
+    ("hook", "Au départ, ils étaient trois.", True),
+    ("title", "Un stade neuf à Paris", False),
+    ("title", "Les neuf juges du dossier", True),
+    ("hook", "Neuf morts et aucun coupable.", True),
 ])
 def test_numbers_spelled_out_in_the_title_or_the_hook_are_flagged(job, field, text, flagged):
     plan = plan_of(scene(kind="image", props={"query": "pont"}))
     plan["parts"][0][field] = text
     assert ("nombre-en-lettres" in codes_of(plan, job)) is flagged
+
+
+def test_a_year_on_a_scene_with_a_caption_is_asked_in_the_caption_not_in_a_second_label(job):
+    captioned = scene(kind="image", say="En 2018, le pont est fermé pour de bon.", props={"query": "pont", "caption": "Le pont"})
+    found = only(plan_of(scene(kind="stamp"), captioned), job, "année")
+    assert found and "caption" in found[0] and "Ajoute un « kicker »" not in found[0]
+

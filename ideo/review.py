@@ -73,6 +73,8 @@ OPENING_TYPES = frozenset({"image", "artwork", "illustration", "person-card"})
 MIN_PEOPLE = 4
 SCENES_PER_PERSON = 10
 MAX_BOARDS = 2
+BEFORE_A_COUNT = frozenset({"les", "ces", "ses", "mes", "tes", "nos", "vos", "leurs", "de", "des", "en", "par", "pour", "a", "avec", "dans",
+                            "sur", "apres", "pendant", "depuis", "et", "ou", "ont", "contre", "entre", "dont", "sont", "etaient"})
 SPELLED = frozenset({"deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize",
                      "quatorze", "quinze", "seize", "vingt", "trente", "quarante", "cinquante", "soixante", "cent", "mille"})
 
@@ -227,9 +229,12 @@ def _has_date(scene: dict) -> bool:
 
 def _spelled(text) -> str | None:
     words = _words(text) if isinstance(text, str) else []
-    for before, word, after in zip([""] + words, words, words[1:]):
-        if word in SPELLED and after not in SPELLED and (before, word) != ("pour", "cent"):
-            return word
+    for before, word in zip([""] + words, words):
+        if word not in SPELLED or (before, word) == ("pour", "cent"):
+            continue
+        if word == "neuf" and before and before not in BEFORE_A_COUNT:
+            continue
+        return word
     return None
 
 
@@ -261,8 +266,9 @@ def _part_findings(part: dict, n: int, out: list, lang: str = "fr") -> None:
             out.append((2, *_line("compteur-sujet-grave", _scene_where(n, i), "un compteur accompagne un sujet grave",
                                  "Remplace le compteur par une scène sobre (stamp, key-title ou timeline), sans animation de chiffre")))
         if YEAR.search(say) and not _has_date(scene):
-            out.append((2, *_line("annee-sans-kicker", _scene_where(n, i), "le texte cite une année qui n'apparaît pas à l'écran",
-                                 "Ajoute un « kicker » avec la date ou mets l'année dans les props")))
+            todo = ("Mets l'année dans la « caption », sans ajouter de « kicker »" if props.get("caption")
+                    else "Ajoute un « kicker » avec la date ou mets l'année dans les props")
+            out.append((2, *_line("annee-sans-kicker", _scene_where(n, i), "le texte cite une année qui n'apparaît pas à l'écran", todo)))
         if kind == "counter" and not props.get("unit") and PERCENT.search(say.lower()):
             out.append((2, *_line("compteur-sans-unite", _scene_where(n, i), "compteur sans unité alors que le « say » parle de pourcentage",
                                   "Ajoute « unit » (par exemple « % ») sur le compteur")))

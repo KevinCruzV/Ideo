@@ -154,9 +154,15 @@ def keep_count(text: str, heard: list[dict]) -> int | None:
     if not tail or last is None or last[4] != len(got):
         return None
     tag, i1, i2, j1, j2 = tail[-1]
-    if tag == "replace" and difflib.SequenceMatcher(None, "".join(expected[i1:i2]), "".join(got[j1:j2])).ratio() >= SAME_SOUND:
-        return None
     first_extra = j1 if tag == "insert" else j1 + (i2 - i1)
+    if tag == "replace":
+        wanted = "".join(expected[i1:i2])
+        for size in range(i2 - i1, j2 - j1 + 1):
+            if difflib.SequenceMatcher(None, wanted, "".join(got[j1:j1 + size])).ratio() >= SAME_SOUND:
+                if size == j2 - j1:
+                    return None
+                first_extra = j1 + size
+                break
     if first_extra <= 0:
         return None
     return owners[kept[first_extra - 1]] + 1

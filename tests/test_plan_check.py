@@ -919,3 +919,10 @@ def test_same_archive_label_twice_refused():
     scenes = [arch("Fridge"), other(), {**other(), "break": True}, arch("fridge")]
     errors = plan_check._archive_errors(scenes, "Partie 1", archive_ctx("fridge"))
     assert any("deux fois" in e and "fridge" in e.lower() for e in errors), errors
+
+
+def test_an_archive_label_that_carries_an_option_says_to_remove_it():
+    errors = plan_check._archive_clip_errors({"label": "protest crowd +visages"}, "Partie 1, scène 3", {"archives": [{"label": "protest crowd"}]})
+    assert len(errors) == 1 and "sans l'option" in errors[0] and "protest crowd" in errors[0]
+    assert plan_check._archive_clip_errors({"label": "protest crowd"}, "Partie 1, scène 3", {"archives": [{"label": "protest crowd"}]}) == []
+

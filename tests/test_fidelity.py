@@ -147,3 +147,10 @@ def test_a_last_word_heard_as_two_close_words_is_never_cut_as_an_added_word():
     assert fidelity.keep_count("Le tribunal rend son verdict : 8 acquittés.", timed("Le tribunal rend son verdict 8 a quitter")) is None
     assert fidelity.keep_count("Alors qui encaisse.", timed("Alors qui en caisse. coup")) == 4
     assert fidelity.keep_count("Il rend son verdict demain.", timed("Il rend son verdict de loin bravo")) is not None
+
+
+def test_a_word_really_added_after_a_last_word_heard_slightly_differently_is_still_cut():
+    assert fidelity.keep_count("Il est acquitté.", timed("Il est acquittés oui")) == 3
+    assert fidelity.keep_count("Ils sont coupables.", timed("Ils sont coupable ah")) == 3
+    assert fidelity.keep_count("Le tribunal rend son verdict : 8 acquittés.", timed("Le tribunal rend son verdict 8 a quitter oui")) == 8
+

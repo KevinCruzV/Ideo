@@ -207,6 +207,9 @@ MAX_ARCHIVES_PER_ACT = 2
 def _archive_clip_errors(props: dict, where: str, ctx: dict) -> list[str]:
     label = props.get("label")
     stored = {archive.slug(a["label"]) for a in ctx.get("archives") or [] if isinstance(a.get("label"), str)}
+    if isinstance(label, str) and "+" in label and archive.slug(" ".join(w for w in label.split() if not w.startswith("+"))) in stored:
+        plain = " ".join(w for w in label.split() if not w.startswith("+"))
+        return [f"{where} : écris « label » sans l'option, qui ne sert qu'à la commande archive : « {plain} »."]
     if not isinstance(label, str) or archive.slug(label) not in stored:
         return [f"{where} : une scène « archive » demande un extrait gardé pour « {label} » : lance « ideo archive <job> \"m:ss <label>\" » "
                 "et garde la scène seulement si la réponse n'est pas « aucun plan sans visage », avec cette étiquette exacte dans « label ». "

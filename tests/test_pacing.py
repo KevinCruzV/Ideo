@@ -481,6 +481,7 @@ def test_the_hissing_end_of_a_last_word_is_kept_and_the_breath_after_it_goes():
 @pytest.mark.parametrize("word, hissing", [
     ("fasse.", True), ("fassent", True), ("Justice !", True), ("chose", True), ("poches.", True), ("France", True),
     ("podcasts.", False), ("Paris", False), ("là.", False), ("meurtrier.", False), ("après", False),
+    ("innocent.", False), ("récent", False), ("ces", False), ("ses", False), ("ce", False), ("cachent.", True),
 ])
 def test_only_a_written_ending_that_is_said_with_a_hiss_counts(word, hissing):
     assert pacing.hissing_end(word) is hissing
