@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { CAPTION_FONT, CAPTION_LINE_CHARS, captionLines, captionTokens, captionWord } from "./Captions";
-import { actPhoto, CARD_LEFT, CARD_LINE, CARD_ROOM, CARD_SCRIM, cardFades, cardFit, cardParts, cardPhoto, cardScrim } from "./ChapterCard";
+import { actPhoto, CARD_ALIGN, CARD_LEFT, CARD_LINE, CARD_ROOM, CARD_SCRIM, cardFades, cardFit, cardParts, cardPhoto, cardScrim } from "./ChapterCard";
 import { unboundedEm } from "../text/unbounded";
 import { content, layout, safeWindow } from "../theme";
 
@@ -87,10 +87,10 @@ describe("carton de chapitre", () => {
   });
 });
 
-describe("carton d'acte centré", () => {
-  test("le titre est centré sur le même axe que les sous-titres, hors des boutons de TikTok", () => {
-    expect(CARD_LEFT + CARD_ROOM / 2).toBe(layout.safeCenterX);
-    expect(CARD_LEFT).toBeGreaterThanOrEqual(layout.safeLeft);
+describe("carton d'acte calé à gauche", () => {
+  test("le titre part de la marge gauche, hors des boutons de TikTok", () => {
+    expect(CARD_LEFT).toBe(layout.safeLeft);
+    expect(CARD_ALIGN).toBe("left");
     expect(CARD_LEFT + CARD_ROOM).toBeLessThanOrEqual(layout.width - layout.safeRight);
   });
 });
