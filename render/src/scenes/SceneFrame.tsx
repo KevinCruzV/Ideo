@@ -34,6 +34,8 @@ const YEAR = /(?<!\d)(?<!\b(?:vol|article|n°)\.?\s*)(?:1[5-9]\d{2}|20\d{2})(?!\
 
 export const bigDate = (kicker: string): boolean => YEAR.test(kicker);
 
+export const keepDay = (text: string): string => text.replace(/(?<!\d)(\d{1,2}(?:er)?) (?=\p{L})/gu, "$1\u00a0");
+
 export const framedImage = (type: string | undefined, props: Record<string, unknown>): boolean =>
   type === "image" && photoSource(props.image) !== null && props.frame !== "plein";
 
@@ -53,7 +55,7 @@ const DateMark: React.FC<{ text: string }> = ({ text }) => (
       textShadow: SHADOW,
     }}
   >
-    {text}
+    {keepDay(text)}
   </div>
 );
 

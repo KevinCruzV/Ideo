@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { bigDate } from "./SceneFrame";
+import { bigDate, keepDay } from "./SceneFrame";
 
 describe("date en gros sur les photos", () => {
   test("un surtitre qui contient une année devient une date en gros", () => {
@@ -32,5 +32,13 @@ describe("date en gros sur les photos", () => {
     expect(bigDate("Mars 1998")).toBe(true);
     expect(bigDate("1500")).toBe(true);
     expect(bigDate("2099")).toBe(true);
+  });
+});
+
+describe("jour et mois sur la même ligne", () => {
+  test("le jour reste collé au mois", () => {
+    expect(keepDay("Genève, 10 août 1983")).toBe("Genève, 10\u00a0août 1983");
+    expect(keepDay("1er mai 2001")).toBe("1er\u00a0mai 2001");
+    expect(keepDay("Londres, juin 1982")).toBe("Londres, juin 1982");
   });
 });
