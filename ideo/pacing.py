@@ -40,6 +40,7 @@ FRAGMENT_ONSET_DB = -40.0
 FRAGMENT_DB = -60.0
 FRAGMENT_MAX = 0.25
 FRAGMENT_GAP = 0.20
+WORD_ONSET = 0.12
 FAINT_GAP = 0.12
 QUIET_DB = -45.0
 HEAD_MAX = 0.05
@@ -269,7 +270,7 @@ def _faint_tail(pcm: np.ndarray, sound: np.ndarray) -> int | None:
     return start
 
 
-def drop_tail_fragment(pcm: np.ndarray) -> np.ndarray:
+def drop_tail_fragment(pcm: np.ndarray, last_word_start: float | None = None) -> np.ndarray:
     sound = _loud(pcm, FRAGMENT_DB)
     if not sound.any():
         return pcm
@@ -292,9 +293,19 @@ def drop_tail_fragment(pcm: np.ndarray) -> np.ndarray:
             return pcm
         if gap_end - i >= needed:
             break
+    if last_word_start is not None and i * FRAME / RATE <= last_word_start + WORD_ONSET:
+        return pcm
     out = pcm.copy()
     out[gap_end * FRAME:] = 0
     return out
+
+
+def quietest(pcm: np.ndarray, lo: int, hi: int) -> int:
+    lo, hi = max(0, lo), min(len(pcm), hi)
+    if hi - lo < FRAME:
+        return lo
+    starts = range(lo, hi - FRAME + 1, FRAME // 2)
+    return min(starts, key=lambda k: float(np.mean(pcm[k:k + FRAME].astype(np.float64) ** 2)))
 
 
 def fade_cut_end(pcm: np.ndarray) -> np.ndarray:
