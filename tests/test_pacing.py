@@ -526,3 +526,10 @@ def test_the_hissing_end_of_a_last_word_is_kept_and_the_breath_after_it_goes():
 ])
 def test_only_a_written_ending_that_is_said_with_a_hiss_counts(word, hissing):
     assert pacing.hissing_end(word) is hissing
+
+
+def test_the_soft_tail_of_the_last_word_is_kept():
+    pcm = np.concatenate([tone(1.0), quiet(0.05), breath(0.15)])
+    words = words_of(("santé.", 0.0, 1.2))
+    out = pacing.gate_breaths(pcm, words)
+    assert np.array_equal(out[int(1.06 * RATE):int(1.18 * RATE)], pcm[int(1.06 * RATE):int(1.18 * RATE)])

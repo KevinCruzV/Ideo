@@ -439,11 +439,11 @@ def hissing_end(word: str) -> bool:
 def _hidden_breaths(pcm: np.ndarray, words: list[dict]) -> list[tuple[int, int]]:
     spans = []
     joined = _joined(words)
-    for word, after in zip(joined, joined[1:] + [None]):
+    for word, after in zip(joined, joined[1:]):
         if not word["w"].rstrip(CLOSERS).endswith(PHRASE_MARKS):
             continue
         a = round((word["s"] + WORD_ONSET) * RATE)
-        b = len(pcm) if after is None else round(after["s"] * RATE) - round(BREATH_LEAD * RATE)
+        b = round(after["s"] * RATE) - round(BREATH_LEAD * RATE)
         levels = [_frame_db(pcm, at) for at in range(a, b - FRAME + 1, FRAME)]
         i = len(levels)
         while i and levels[i - 1] <= BREATH_FLOOR_DB:
