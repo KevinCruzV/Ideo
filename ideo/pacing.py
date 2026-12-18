@@ -54,6 +54,10 @@ HISS_MIN_LETTERS = 4
 HISS_KEEP = 0.18
 PITCH_MIN = 70
 PITCH_MAX = 400
+HIDDEN_MAX_DB = -30.0
+HIDDEN_MIN = 0.12
+HIDDEN_DIP = 0.02
+HIDDEN_VOICED = 0.25
 
 
 def _loud(pcm: np.ndarray, db: float = THRESHOLD_DB) -> np.ndarray:
@@ -432,6 +436,30 @@ def hissing_end(word: str) -> bool:
     return len(letters) >= HISS_MIN_LETTERS and bool(HISS.search(letters))
 
 
+def _hidden_breaths(pcm: np.ndarray, words: list[dict]) -> list[tuple[int, int]]:
+    spans = []
+    joined = _joined(words)
+    for word, after in zip(joined, joined[1:] + [None]):
+        if not word["w"].rstrip(CLOSERS).endswith(PHRASE_MARKS):
+            continue
+        a = round((word["s"] + WORD_ONSET) * RATE)
+        b = len(pcm) if after is None else round(after["s"] * RATE) - round(BREATH_LEAD * RATE)
+        levels = [_frame_db(pcm, at) for at in range(a, b - FRAME + 1, FRAME)]
+        i = len(levels)
+        while i and levels[i - 1] <= BREATH_FLOOR_DB:
+            i -= 1
+        end = i
+        while i and BREATH_FLOOR_DB < levels[i - 1] < HIDDEN_MAX_DB:
+            i -= 1
+        start = dip = i
+        while dip and levels[dip - 1] <= BREATH_FLOOR_DB:
+            dip -= 1
+        if (dip and start - dip >= round(HIDDEN_DIP * RATE / FRAME) and end - start >= round(HIDDEN_MIN * RATE / FRAME)
+                and sum(_voiced(pcm, a + k * FRAME) for k in range(start, end)) <= HIDDEN_VOICED * (end - start)):
+            spans.append((a + start * FRAME, a + end * FRAME))
+    return spans
+
+
 def gate_breaths(pcm: np.ndarray, words: list[dict]) -> np.ndarray:
     if not words or not len(pcm):
         return pcm
@@ -468,4 +496,7 @@ def gate_breaths(pcm: np.ndarray, words: list[dict]) -> np.ndarray:
     out = pcm.copy()
     for a, b in merged:
         _mute(pcm, out, a, b)
+    source = out.copy()
+    for a, b in _hidden_breaths(source, words):
+        _mute(source, out, a, b)
     return out
