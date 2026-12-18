@@ -159,6 +159,30 @@ def test_a_breath_after_a_comma_is_muted_even_in_a_short_gap():
     assert np.array_equal(out[int(1.2 * RATE):], pcm[int(1.2 * RATE):])
 
 
+def test_a_breath_the_transcript_glues_to_the_word_before_is_muted():
+    pcm = np.concatenate([tone(1.0), quiet(0.05), breath(0.2), quiet(0.3), tone(1.0)])
+    words = words_of(("Justice :", 0.0, 1.3), ("Boulin", 1.55, 2.55))
+    out = pacing.gate_breaths(pcm, words)
+    assert len(out) == len(pcm)
+    assert np.max(np.abs(out[int(1.06 * RATE):int(1.24 * RATE)])) == 0
+    assert np.array_equal(out[:int(1.0 * RATE)], pcm[:int(1.0 * RATE)])
+    assert np.array_equal(out[int(1.55 * RATE):], pcm[int(1.55 * RATE):])
+
+
+def test_a_soft_voiced_ending_after_a_dip_is_kept():
+    pcm = np.concatenate([tone(1.0), quiet(0.05), tone(0.2, amp=500), quiet(0.3), tone(1.0)])
+    words = words_of(("Justice :", 0.0, 1.3), ("Boulin", 1.55, 2.55))
+    out = pacing.gate_breaths(pcm, words)
+    assert np.array_equal(out[int(1.06 * RATE):int(1.24 * RATE)], pcm[int(1.06 * RATE):int(1.24 * RATE)])
+
+
+def test_a_short_noise_after_a_dip_is_kept():
+    pcm = np.concatenate([tone(1.0), quiet(0.05), breath(0.08), quiet(0.3), tone(1.0)])
+    words = words_of(("ministre.", 0.0, 1.2), ("Boulin", 1.43, 2.43))
+    out = pacing.gate_breaths(pcm, words)
+    assert np.array_equal(out[int(1.06 * RATE):int(1.12 * RATE)], pcm[int(1.06 * RATE):int(1.12 * RATE)])
+
+
 def test_speech_the_transcript_puts_in_a_gap_is_never_muted():
     pcm = tone(1.6)
     words = words_of(("trois", 0.0, 0.5), ("heures", 0.7, 1.6))
@@ -502,3 +526,10 @@ def test_the_hissing_end_of_a_last_word_is_kept_and_the_breath_after_it_goes():
 ])
 def test_only_a_written_ending_that_is_said_with_a_hiss_counts(word, hissing):
     assert pacing.hissing_end(word) is hissing
+
+
+def test_the_soft_tail_of_the_last_word_is_kept():
+    pcm = np.concatenate([tone(1.0), quiet(0.05), breath(0.15)])
+    words = words_of(("santé.", 0.0, 1.2))
+    out = pacing.gate_breaths(pcm, words)
+    assert np.array_equal(out[int(1.06 * RATE):int(1.18 * RATE)], pcm[int(1.06 * RATE):int(1.18 * RATE)])
