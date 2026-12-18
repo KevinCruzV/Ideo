@@ -90,11 +90,22 @@ def start_offset(samples: np.ndarray) -> float:
     return 0.0
 
 
+def loop_end(piece: np.ndarray) -> int:
+    rms = _seconds_rms(piece)
+    typical = float(np.median(rms))
+    if len(rms) < INTRO_SECONDS * 2 or typical <= 0:
+        return len(piece)
+    lively = np.flatnonzero(rms >= LIVELY_RATIO * typical)
+    return min(len(piece), (int(lively[-1]) + 1) * RATE) if len(lively) else len(piece)
+
+
 def bed(samples: np.ndarray, offset: float, length: int) -> np.ndarray:
     begin = int(offset * RATE)
     piece = samples[begin:] if begin < len(samples) else samples
     if len(piece) == 0:
         return np.zeros(length, dtype=np.float32)
+    if len(piece) < length:
+        piece = piece[:loop_end(piece)]
     cross = min(int(CROSSFADE * RATE), len(piece) // 2)
     out = piece.copy()
     while len(out) < length:
