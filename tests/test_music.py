@@ -547,3 +547,11 @@ def test_bed_loops_before_the_track_fades_out():
     out = music.bed(samples, 0.0, 70 * RATE)
     seconds = np.sqrt((out.reshape(70, RATE) ** 2).mean(axis=1))
     assert seconds.min() > 0.1
+
+
+def test_bed_skips_a_full_stop_inside_the_track():
+    loud = 0.3 * np.sin(2 * np.pi * 200 * np.arange(10 * RATE) / RATE)
+    samples = np.concatenate([loud, np.zeros(RATE), loud, loud]).astype(np.float32)
+    out = music.bed(samples, 0.0, 60 * RATE)
+    seconds = np.sqrt((out.reshape(60, RATE) ** 2).mean(axis=1))
+    assert seconds.min() > 0.1
