@@ -314,3 +314,14 @@ def test_a_stamp_is_followed_by_a_real_pause():
     assert assemble._gap(names, 3, scenes, False) == assemble.GAP_BREAK
     assert assemble._gap(names, 3, scenes, True) == pytest.approx(assemble.GAP_BREAK - assemble.CLIP_PAD)
     assert assemble._gap(names, 2, scenes, False) == assemble.GAP_SCENE
+
+
+def test_quote_edges_stop_in_the_dip_before_the_next_word():
+    import numpy as np
+    rate = assemble.RATE
+    t = np.arange(int(0.5 * rate))
+    loud = (8000 * np.sin(2 * np.pi * 440 * t / rate)).astype(np.int16)
+    pcm = np.concatenate([np.zeros(int(0.1 * rate), np.int16), loud, np.zeros(int(0.03 * rate), np.int16), loud[:int(0.1 * rate)]])
+    start, end = assemble.quiet_edges(pcm, 10.0, first=10.15, last=10.55)
+    assert 10.0 <= start < 10.1
+    assert 10.6 <= end <= 10.63

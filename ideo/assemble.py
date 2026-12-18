@@ -26,6 +26,7 @@ FADE = 0.08
 QUOTE_WINDOW = 90.0
 QUOTE_MARGIN = 0.15
 QUOTE_TAIL_MAX = 0.45
+EDGE_GAIN = 2.0
 TARGET_LUFS = -14.0
 LOUDNORM = "loudnorm=I=-14:TP=-1.5:LRA=11"
 MEASURED = ("input_i", "input_tp", "input_lra", "input_thresh", "target_offset")
@@ -105,7 +106,7 @@ def _voice_pcm(out_dir: Path, name: str, soften: bool = False, clean_start: bool
         return pcm
     if not timed:
         return pcm
-    raw = pacing.drop_tail_fragment(np.frombuffer(pcm, dtype="<i2"))
+    raw = pacing.drop_tail_fragment(np.frombuffer(pcm, dtype="<i2"), timed[-1].get("s"))
     if clean_start:
         raw = pacing.drop_head_fragment(raw)
     gated = pacing.gate_breaths(raw, timed)
@@ -146,7 +147,7 @@ def _source_duration(path: Path) -> float | None:
         return None
 
 
-def quote_bounds(words: list[dict], text: str, src: str, duration: float | None = None) -> tuple[float, float]:
+def _quote_span(words: list[dict], text: str, src: str) -> tuple[list[dict], tuple[int, int]]:
     center = common.parse_ts(src)
     window = [w for w in words if abs(w["s"] - center) <= QUOTE_WINDOW]
     span = textmatch.find_span([w["w"] for w in window], text)
@@ -154,6 +155,16 @@ def quote_bounds(words: list[dict], text: str, src: str, duration: float | None 
         raise common.IdeoError(
             f"la citation « {text} » est introuvable dans la source autour de {src} (à {int(QUOTE_WINDOW)} s près)."
         )
+    return window, span
+
+
+def quote_core(words: list[dict], text: str, src: str) -> tuple[float, float]:
+    window, span = _quote_span(words, text, src)
+    return window[span[0]]["s"], window[span[1]]["e"]
+
+
+def quote_bounds(words: list[dict], text: str, src: str, duration: float | None = None) -> tuple[float, float]:
+    window, span = _quote_span(words, text, src)
     start = max(0.0, window[span[0]]["s"] - QUOTE_MARGIN)
     end = window[span[1]]["e"] + QUOTE_MARGIN
     if span[1] + 1 < len(window):
@@ -186,6 +197,41 @@ def _cut(source: Path, start: float, end: float, work: Path, log: Path) -> bytes
     pcm = _read_wav(out)
     out.unlink()
     return pcm
+
+
+def _quieter(pcm: np.ndarray, k: int, edge: int) -> bool:
+    power = lambda i: float(np.mean(pcm[i:i + pacing.FRAME].astype(np.float64) ** 2))
+    return power(k) * EDGE_GAIN < power(edge)
+
+
+def quiet_edges(pcm: np.ndarray, start: float, first: float, last: float) -> tuple[float, float]:
+    half, frame = pacing.FRAME // 2, pacing.FRAME
+    end = start + len(pcm) / RATE
+    head = round((first - start) * RATE)
+    tail = max(0, round((last - start) * RATE))
+    new_start, new_end = start, end
+    if head >= frame:
+        k = pacing.quietest(pcm, 0, head)
+        if _quieter(pcm, k, 0):
+            new_start = start + (k + half) / RATE
+    if len(pcm) - tail >= frame:
+        k = pacing.quietest(pcm, tail, len(pcm))
+        if _quieter(pcm, k, len(pcm) - frame):
+            new_end = start + (k + half) / RATE
+    return new_start, max(new_end, new_start)
+
+
+def _quiet_bounds(source: Path, start: float, end: float, first: float, last: float, work: Path,
+                  log: Path) -> tuple[float, float]:
+    out = work / "edges.wav"
+    common.run(
+        [_ffmpeg(), "-y", "-ss", f"{start:.3f}", "-t", f"{max(end - start, 0.0):.3f}", "-i", str(source), "-vn",
+         "-ac", "1", "-ar", str(RATE), "-c:a", "pcm_s16le", str(out)],
+        log,
+    )
+    pcm = np.frombuffer(_read_wav(out), dtype="<i2")
+    out.unlink()
+    return quiet_edges(pcm, start, first, last)
 
 
 def _gated(out_dir: Path) -> bool:
@@ -320,6 +366,8 @@ def _assemble(job: Path, n: int) -> Path:
                     source_len = _source_duration(source)
                 if kind == "quote":
                     s, e = quote_bounds(words, scene["props"]["text"], scene["src"], source_len)
+                    s, e = _quiet_bounds(source, s, e, *quote_core(words, scene["props"]["text"], scene["src"]),
+                                         work, log)
                 else:
                     s, e = sfx_bounds(sfx, scene["sfx"])
                 clip = _cut(source, s, e, work, log)

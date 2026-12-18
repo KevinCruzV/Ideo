@@ -199,6 +199,23 @@ def test_a_real_last_word_after_a_pause_is_kept():
     assert np.array_equal(pacing.drop_tail_fragment(pcm), pcm)
 
 
+def test_a_short_last_word_after_a_pause_is_kept_when_the_words_place_it_there():
+    pcm = np.concatenate([tone(1.0), quiet(0.32), tone(0.08)])
+    assert np.array_equal(pacing.drop_tail_fragment(pcm, last_word_start=0.95), pcm)
+
+
+def test_a_fragment_after_the_last_word_is_still_muted_with_word_times():
+    pcm = np.concatenate([tone(1.0), quiet(0.32), tone(0.08)])
+    out = pacing.drop_tail_fragment(pcm, last_word_start=0.6)
+    assert np.max(np.abs(out[int(1.3 * RATE):])) == 0
+
+
+def test_quietest_finds_the_silent_frame():
+    pcm = np.concatenate([tone(0.1), quiet(0.02), tone(0.1)])
+    k = pacing.quietest(pcm, 0, len(pcm))
+    assert int(0.1 * RATE) <= k <= int(0.11 * RATE)
+
+
 def test_a_short_end_without_silence_before_is_kept():
     pcm = np.concatenate([tone(1.0), quiet(0.1), tone(0.08)])
     assert np.array_equal(pacing.drop_tail_fragment(pcm), pcm)
