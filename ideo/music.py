@@ -23,6 +23,8 @@ PAUSE_RISE_DB = 6.0
 CLIP_DROP_DB = 4.0
 NONE = "aucune"
 CALM_RATIO = 0.6
+STOP_RATIO = 0.2
+SPLICE = 0.25
 LIVELY_RATIO = 0.8
 INTRO_SECONDS = 8
 MAX_START_SHARE = 0.4
@@ -90,20 +92,52 @@ def start_offset(samples: np.ndarray) -> float:
     return 0.0
 
 
+def loop_end(piece: np.ndarray) -> int:
+    rms = _seconds_rms(piece)
+    typical = float(np.median(rms))
+    if len(rms) < INTRO_SECONDS * 2 or typical <= 0:
+        return len(piece)
+    lively = np.flatnonzero(rms >= LIVELY_RATIO * typical)
+    return min(len(piece), (int(lively[-1]) + 1) * RATE) if len(lively) else len(piece)
+
+
+def _splice(a: np.ndarray, b: np.ndarray, cross: int) -> np.ndarray:
+    cross = min(cross, len(a), len(b))
+    if cross <= 0:
+        return np.concatenate([a, b])
+    fade = np.linspace(0.0, 1.0, cross, dtype=np.float32)
+    head = a[-cross:] * np.sqrt(1 - fade) + b[:cross] * np.sqrt(fade)
+    return np.concatenate([a[:-cross], head, b[cross:]])
+
+
+def without_stops(piece: np.ndarray) -> np.ndarray:
+    rms = _seconds_rms(piece)
+    typical = float(np.median(rms))
+    if len(rms) < INTRO_SECONDS * 2 or typical <= 0:
+        return piece
+    stops = np.flatnonzero(rms < STOP_RATIO * typical)
+    if not len(stops):
+        return piece
+    out, cursor = np.zeros(0, dtype=piece.dtype), 0
+    for second in stops:
+        if second * RATE > cursor:
+            out = _splice(out, piece[cursor:second * RATE], int(SPLICE * RATE))
+        cursor = (int(second) + 1) * RATE
+    if cursor < len(piece):
+        out = _splice(out, piece[cursor:], int(SPLICE * RATE))
+    return out if len(out) else piece
+
+
 def bed(samples: np.ndarray, offset: float, length: int) -> np.ndarray:
     begin = int(offset * RATE)
     piece = samples[begin:] if begin < len(samples) else samples
     if len(piece) == 0:
         return np.zeros(length, dtype=np.float32)
+    piece = without_stops(piece[:loop_end(piece)])
     cross = min(int(CROSSFADE * RATE), len(piece) // 2)
     out = piece.copy()
     while len(out) < length:
-        if cross > 0:
-            fade = np.linspace(0.0, 1.0, cross, dtype=np.float32)
-            head = out[-cross:] * np.sqrt(1 - fade) + piece[:cross] * np.sqrt(fade)
-            out = np.concatenate([out[:-cross], head, piece[cross:]])
-        else:
-            out = np.concatenate([out, piece])
+        out = _splice(out, piece, cross)
     return out[:length].astype(np.float32)
 
 
