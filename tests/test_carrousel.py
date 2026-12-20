@@ -129,3 +129,84 @@ def test_page_props_numerote(tmp_path):
     assert all(p["total"] == 3 for p in props)
     assert props[0]["photo"] == "photos/a.jpg"
     assert props[0]["type"] == "couverture"
+
+
+def _fake_node(calls):
+    def run(cmd, log):
+        calls.append(cmd)
+        if "carrousel.mjs" in " ".join(map(str, cmd)):
+            pages_json, out_dir = Path(cmd[cmd.index("scripts/carrousel.mjs") + 1]), Path(cmd[cmd.index("scripts/carrousel.mjs") + 2])
+            for page in common.load_json(pages_json):
+                (out_dir / f"page-{page['index']:02d}.png").write_bytes(b"png")
+        else:
+            Path(cmd[-1]).write_bytes(b"planche")
+    return run
+
+
+def _patched(monkeypatch, calls):
+    monkeypatch.setattr(common, "run", _fake_node(calls))
+    monkeypatch.setattr(carrousel, "_pnpm", lambda: "pnpm")
+    monkeypatch.setattr(carrousel, "_ffmpeg", lambda: "ffmpeg")
+
+
+def _node_calls(calls):
+    return [c for c in calls if "scripts/carrousel.mjs" in c]
+
+
+def test_rendu_seulement_pages_changees(tmp_path, monkeypatch):
+    calls = []
+    _patched(monkeypatch, calls)
+    folder = _write(tmp_path / "c", _ok_pages())
+    carrousel.render(folder)
+    assert len(_node_calls(calls)) == 1
+    calls.clear()
+    carrousel.render(folder)
+    assert _node_calls(calls) == []
+    pages = _ok_pages()
+    pages[1]["texte"] = "Autre texte."
+    _write(folder, pages)
+    calls.clear()
+    carrousel.render(folder)
+    node = _node_calls(calls)
+    assert len(node) == 1
+    sent = common.load_json(Path(node[0][node[0].index("scripts/carrousel.mjs") + 1]))
+    assert [p["index"] for p in sent] == [2]
+
+
+def test_pages_en_trop_supprimees(tmp_path, monkeypatch):
+    calls = []
+    _patched(monkeypatch, calls)
+    pages = [_cover(), {"type": "texte", "texte": "a"}, {"type": "texte", "texte": "b"}, _fin()]
+    folder = _write(tmp_path / "c", pages)
+    carrousel.run(folder)
+    _write(folder, [pages[0], pages[1], pages[3]])
+    out, _ = carrousel.run(folder)
+    assert not (folder / "rendu" / "page-04.png").exists()
+    assert not (out / "page-04.png").exists()
+    assert (out / "page-03.png").exists()
+
+
+def test_run_copie_dans_sorties(tmp_path, monkeypatch):
+    calls = []
+    _patched(monkeypatch, calls)
+    out, note = carrousel.run(_write(tmp_path / "c", _ok_pages()))
+    assert out == common.ROOT / "sorties-video" / "Bollore-gifle-au-tribunal-carrousel"
+    assert {p.name for p in out.iterdir()} == {"page-01.png", "page-02.png", "page-03.png", "planche.png", "legende.txt"}
+    assert "#bollore" in (out / "legende.txt").read_text(encoding="utf-8")
+    assert note == "3 pages"
+
+
+def test_cli_carrousel(tmp_path, monkeypatch, capsys):
+    from ideo import cli
+    calls = []
+    _patched(monkeypatch, calls)
+    folder = _write(tmp_path / "c", _ok_pages())
+    assert cli.main(["carrousel", str(folder)]) == 0
+    assert capsys.readouterr().out.startswith("OK carrousel : ")
+    assert (folder / "logs" / "cli.log").exists()
+
+
+def test_cli_carrousel_sans_dossier():
+    from ideo import cli
+    with pytest.raises(cli.UsageError):
+        cli.parse(["carrousel"])

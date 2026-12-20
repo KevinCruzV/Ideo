@@ -1,9 +1,11 @@
+import math
 import re
+import shutil
 import unicodedata
 from datetime import date
 from pathlib import Path
 
-from ideo import common
+from ideo import common, render as remotion
 
 TYPES = ("couverture", "bandeau", "texte", "chronologie", "portrait", "citation", "document", "chiffre", "fin")
 FIRST = ("couverture", "bandeau")
@@ -11,7 +13,7 @@ WITH_PHOTO = ("couverture", "bandeau", "portrait", "document")
 MIN_PAGES = 2
 MAX_PAGES = 10
 TITLE_MAX = 90
-RUBRIQUE_MAX = 16
+RUBRIQUE_MAX = 24
 TEXT_WORDS = 60
 DATE_WORDS = 25
 QUOTE_WORDS = 40
@@ -124,3 +126,72 @@ def legende(data: dict) -> str:
 def page_props(data: dict, folder: Path) -> list[dict]:
     pages = data["pages"]
     return [dict(page, index=n, total=len(pages)) for n, page in enumerate(pages, start=1)]
+
+
+SHEET_COLUMNS = 5
+SHEET_TILE = "432:540"
+
+
+def _pnpm() -> str:
+    return remotion._pnpm()
+
+
+def _ffmpeg() -> str:
+    path = shutil.which("ffmpeg")
+    if not path:
+        raise common.IdeoError("ffmpeg est introuvable : installez-le (brew install ffmpeg).")
+    return path
+
+
+def _fresh(png: Path, saved: Path, props: dict, since: float) -> bool:
+    return png.exists() and saved.exists() and common.load_json(saved) == props and png.stat().st_mtime >= since
+
+
+def render(folder: Path) -> list[Path]:
+    folder = Path(folder)
+    data = load(folder)
+    out = folder / "rendu"
+    out.mkdir(parents=True, exist_ok=True)
+    props = page_props(data, folder)
+    since = remotion._render_src_version()
+    todo = [p for p in props if not _fresh(out / f"page-{p['index']:02d}.png", out / f"page-{p['index']:02d}.json", p, since)]
+    for old in out.glob("page-*.*"):
+        number = re.match(r"page-(\d+)\.", old.name)
+        if number and int(number.group(1)) > len(props):
+            old.unlink()
+    log = folder / "logs" / "carrousel.log"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    if todo:
+        pages_json = out / "pages.json"
+        common.save_json(pages_json, todo)
+        for p in todo:
+            (out / f"page-{p['index']:02d}.json").unlink(missing_ok=True)
+        common.run([_pnpm(), "--dir", str(remotion.REPO / "render"), "exec", "node", "scripts/carrousel.mjs",
+                    str(pages_json.resolve()), str(out.resolve()), "--public", str(folder.resolve())], log)
+        for p in todo:
+            png = out / f"page-{p['index']:02d}.png"
+            if not png.exists():
+                raise common.IdeoError(f"la page {p['index']} n'a pas été produite : voir {log}")
+            common.save_json(out / f"page-{p['index']:02d}.json", p)
+    pages = [out / f"page-{p['index']:02d}.png" for p in props]
+    rows = math.ceil(len(pages) / SHEET_COLUMNS)
+    sheet = out / "planche.png"
+    sheet.unlink(missing_ok=True)
+    common.run([_ffmpeg(), "-y", "-loglevel", "error", "-i", str(out / "page-%02d.png"),
+                "-vf", f"scale={SHEET_TILE},tile={SHEET_COLUMNS}x{rows}:padding=12:color=0x0d0f12", "-frames:v", "1", str(sheet)], log)
+    return pages
+
+
+def run(folder: Path) -> tuple[Path, str]:
+    folder = Path(folder)
+    pages = render(folder)
+    data = load(folder)
+    caption = folder / "rendu" / "legende.txt"
+    caption.write_text(legende(data), encoding="utf-8")
+    dest = common.ROOT / "sorties-video" / output_name(data["titre"])
+    dest.mkdir(parents=True, exist_ok=True)
+    for old in dest.glob("page-*.png"):
+        old.unlink()
+    for item in pages + [folder / "rendu" / "planche.png", caption]:
+        shutil.copy2(item, dest / item.name)
+    return dest, f"{len(pages)} pages"

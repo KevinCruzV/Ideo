@@ -17,3 +17,5 @@ musique/
 voix-test.wav
 .env
 voix-test.log
+render/fixtures/carrousel/rendu/
+render/fixtures/carrousel/logs/
