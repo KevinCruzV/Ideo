@@ -31,6 +31,11 @@ describe("carrousel", () => {
     ]);
   });
 
+  it("keeps french quotes and colons glued to their words", () => {
+    const [run] = markedRuns("il lance : « Vous avez volé »");
+    expect(run.text).toBe("il lance\u00a0: «\u00a0Vous avez volé\u00a0»");
+  });
+
   it("ignores an unclosed mark", () => {
     expect(markedRuns("un **mot")).toEqual([{ text: "un mot", mark: false }]);
   });

@@ -72,7 +72,7 @@ Pour « carrousel », « post », « post d'actu » avec un sujet ou un lien d'a
 1. Crée `~/Desktop/ideo/jobs/carrousel-<sujet-court>/` et son sous-dossier `photos/`.
 2. Cherche les faits récents (WebSearch) : dates, noms, chiffres, et au moins deux sources fiables et datées. Vérifie chaque mot judiciaire contre les sources : mis en examen, réquisitions (« requis »), condamné, relaxé, appel. N'écris jamais « condamné » quand il n'y a que des réquisitions.
 3. Écris `carrousel.json` en un seul Write, 5 à 8 pages : `titre`, `date`, `pages`, `legende` (2 à 4 phrases), `hashtags` (sans `#`). Première page `couverture` (ou `bandeau` pour un sujet choc), puis contexte, faits, une `chronologie` ou un `chiffre`, une `citation` si une vraie phrase existe, et `fin` avec les `sources` (`media`, `date` AAAA-MM-JJ). Types et champs :
-   - `couverture` / `bandeau` : `rubrique` (≤ 24 caractères, ex. « Procès », « Verdict »), `titre` (≤ 90 caractères), `photo`, `credit`.
+   - `couverture` / `bandeau` : `rubrique` (≤ 24 caractères, ex. « Procès », « Verdict »), `titre` (≤ 90 caractères), `photo`, `credit`, `cadrage` facultatif (ex. « 36% 40% » pour garder la gauche d'une photo en paysage ; aussi sur `portrait`).
    - `texte` : `rubrique`, `texte` (≤ 60 mots, mots clés entre `**`).
    - `chronologie` : `rubrique`, `dates` (2 à 5 `{date, texte}`, ≤ 25 mots chacun).
    - `portrait` : `nom`, `role`, `photo`, `credit`.

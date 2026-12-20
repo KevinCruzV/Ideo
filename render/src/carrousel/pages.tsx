@@ -31,6 +31,7 @@ export type PageProps = {
   texte?: string;
   photo?: string;
   credit?: string;
+  cadrage?: string;
   nom?: string;
   role?: string;
   auteur?: string;
@@ -104,12 +105,12 @@ const Body: React.FC<{ children: React.ReactNode; center?: boolean }> = ({ child
   </div>
 );
 
-const Cover: React.FC<PageProps> = ({ rubrique, titre = "", photo }) => {
+const Cover: React.FC<PageProps> = ({ rubrique, titre = "", photo, cadrage }) => {
   const fit = coverTitleFit(titre);
   const src = pagePhoto(photo);
   return (
     <>
-      {src ? <Picture src={src} /> : null}
+      {src ? <Picture src={src} position={cadrage} /> : null}
       <AbsoluteFill style={{ background: bottomGradient(38) }} />
       <Grain />
       <div style={{ position: "absolute", left: MARGIN_X, width: TEXT_W, bottom: CAR_H - COVER_TITLE_BOTTOM }}>
@@ -124,12 +125,12 @@ const Cover: React.FC<PageProps> = ({ rubrique, titre = "", photo }) => {
   );
 };
 
-const Banner: React.FC<PageProps> = ({ titre = "", photo }) => {
+const Banner: React.FC<PageProps> = ({ titre = "", photo, cadrage }) => {
   const fit = bannerFit(titre);
   const src = pagePhoto(photo);
   return (
     <>
-      {src ? <Picture src={src} /> : null}
+      {src ? <Picture src={src} position={cadrage} /> : null}
       <AbsoluteFill style={{ background: bottomGradient(45) }} />
       <Grain />
       <div style={{ position: "absolute", left: MARGIN_X, width: TEXT_W, bottom: CAR_H - COVER_TITLE_BOTTOM, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8 }}>
@@ -168,12 +169,12 @@ const Chronology: React.FC<PageProps> = ({ rubrique, dates = [] }) => (
   </Body>
 );
 
-const Portrait: React.FC<PageProps> = ({ photo, nom = "", role }) => {
+const Portrait: React.FC<PageProps> = ({ photo, nom = "", role, cadrage }) => {
   const src = pagePhoto(photo);
   return (
     <>
       <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: CAR_H * 0.74, overflow: "hidden" }}>
-        {src ? <Picture src={src} position="50% 25%" /> : null}
+        {src ? <Picture src={src} position={cadrage ?? "50% 25%"} /> : null}
         <AbsoluteFill style={{ background: bottomGradient(60) }} />
         <Grain />
       </div>

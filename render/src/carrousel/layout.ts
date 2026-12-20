@@ -1,4 +1,4 @@
-import { Fit, fitText } from "../text/fit";
+import { Fit, fitText, glue } from "../text/fit";
 
 export const CAR_W = 1080;
 export const CAR_H = 1350;
@@ -22,7 +22,7 @@ export const bannerFit = (title: string): Fit =>
 export type Run = { text: string; mark: boolean };
 
 export const markedRuns = (text: string): Run[] => {
-  const parts = text.split("**");
+  const parts = glue(text).split("**");
   if (parts.length % 2 === 0) return [{ text: parts.join(""), mark: false }];
   return parts.map((part, i) => ({ text: part, mark: i % 2 === 1 })).filter((run) => run.text.length > 0);
 };
