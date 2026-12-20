@@ -152,7 +152,7 @@ def run(cmd: str, arg: str, part: int | None, opts: dict | None = None) -> tuple
     if cmd == "entretien":
         return _entretien(arg, opts), 0
     if cmd == "carrousel":
-        dest, note = carrousel.run(Path(arg))
+        dest, note = carrousel.run(carrousel.resolve(arg))
         return [f"OK carrousel : {dest} ({note})"], 0
     if cmd == "setup-voix":
         return [f"OK setup-voix : {setup_voix.run()}"], 0
@@ -429,7 +429,10 @@ def _illustrations_note(state: dict) -> str:
 def _log_for(cmd: str, arg: str) -> tuple[Path, Path | None]:
     job = None
     if cmd == "carrousel":
-        return Path(arg) / "logs" / "cli.log", None
+        try:
+            return carrousel.resolve(arg) / "logs" / "cli.log", None
+        except common.IdeoError:
+            return common.JOBS / "cli.log", None
     if cmd in ("learn", "entretien", "setup-voix", "setup-images", "voix-liste", "voix-test") or cmd == "musique-lien" or (cmd == "musique" and arg == ""):
         return common.JOBS / "cli.log", None
     try:

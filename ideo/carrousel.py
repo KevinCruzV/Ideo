@@ -19,6 +19,60 @@ DATE_WORDS = 25
 QUOTE_WORDS = 40
 VALUE_MAX = 12
 MIN_SOURCES = 2
+MAX_SOURCES = 5
+CHRONO_WORDS = 50
+CAPTION_WORDS = 25
+ROLE_WORDS = 20
+CONTEXT_WORDS = 15
+FIGURE_WORDS = 30
+PHOTO_NAME = re.compile(r"^[\w-]+(/[\w-]+)*\.(jpe?g|png|webp)$", re.IGNORECASE | re.ASCII)
+TEXT_W = 1080 - 2 * 96
+TITLE_FIT = {"couverture": (TEXT_W * 0.92, 3, 48, False), "bandeau": ((TEXT_W - 40) * 0.82, 4, 44, True)}
+PAD_EM = 0.6
+
+
+def _char_em(c: str) -> float:
+    if c in " \u00a0":
+        return 0.26
+    if c in "iljfrt.,:;!'\u2019|()":
+        return 0.34
+    if c in "mwMW":
+        return 0.86
+    if c.isascii() and (c.isupper() or c.isdigit()):
+        return 0.66
+    if c in "«»?%&@#":
+        return 0.62
+    return 0.56
+
+
+def _width(text: str, size: float) -> float:
+    return sum(_char_em(c) for c in text) * size
+
+
+def _glue(text: str) -> str:
+    text = re.sub(r"\s+([:;!?»%])", "\u00a0\\1", text)
+    return re.sub(r"«\s+", "«\u00a0", text)
+
+
+def title_fits(title: str, kind: str) -> bool:
+    max_width, max_lines, size, upper = TITLE_FIT[kind]
+    text = _glue((title.upper() if upper else title).strip())
+    room = max_width - PAD_EM * size
+    lines, current = 0, ""
+    for word in text.split(" "):
+        if not word:
+            continue
+        candidate = f"{current} {word}" if current else word
+        if _width(candidate, size) <= room:
+            current = candidate
+            continue
+        if current:
+            lines += 1
+        current = word
+        if _width(word, size) > room:
+            return False
+    lines += 1 if current else 0
+    return lines <= max_lines
 
 
 def _words(text) -> int:
@@ -41,6 +95,8 @@ def _check_page(n: int, page: dict, folder: Path) -> None:
             _fail(n, "titre manquant")
         if len(title) > TITLE_MAX:
             _fail(n, f"titre de plus de {TITLE_MAX} caractères ({len(title)})")
+        if not title_fits(title, kind):
+            _fail(n, "titre trop long pour tenir sur la page, raccourcis-le")
     if kind == "texte":
         if not str(page.get("texte") or "").strip():
             _fail(n, "texte manquant")
@@ -55,8 +111,15 @@ def _check_page(n: int, page: dict, folder: Path) -> None:
                 _fail(n, "chaque date a une « date » et un « texte »")
             if _words(item.get("texte")) > DATE_WORDS:
                 _fail(n, f"texte de date de plus de {DATE_WORDS} mots")
+        if sum(_words(item.get("texte")) for item in dates) > CHRONO_WORDS:
+            _fail(n, f"chronologie de plus de {CHRONO_WORDS} mots en tout")
     if kind == "portrait" and not str(page.get("nom") or "").strip():
         _fail(n, "nom manquant")
+    for field, limit in (("legende", CAPTION_WORDS), ("role", ROLE_WORDS), ("contexte", CONTEXT_WORDS)):
+        if _words(page.get(field)) > limit:
+            _fail(n, f"{field} de plus de {limit} mots")
+    if kind == "chiffre" and _words(page.get("texte")) > FIGURE_WORDS:
+        _fail(n, f"texte de plus de {FIGURE_WORDS} mots")
     if kind == "citation":
         if not str(page.get("texte") or "").strip() or not str(page.get("auteur") or "").strip():
             _fail(n, "une citation a un « texte » et un « auteur »")
@@ -70,9 +133,13 @@ def _check_page(n: int, page: dict, folder: Path) -> None:
             _fail(n, f"valeur de plus de {VALUE_MAX} caractères")
     if kind == "fin" and len(page.get("sources") or []) < MIN_SOURCES:
         _fail(n, "il faut au moins deux sources")
+    if kind == "fin" and len(page.get("sources") or []) > MAX_SOURCES:
+        _fail(n, f"{MAX_SOURCES} sources au plus")
     photo = page.get("photo")
     if kind in WITH_PHOTO and not photo:
         _fail(n, "photo manquante")
+    if photo and not PHOTO_NAME.match(str(photo)):
+        _fail(n, f"nom de photo refusé : {photo} (lettres sans accent, chiffres, - et _, dans le dossier, en .jpg, .png ou .webp)")
     if photo and not (folder / photo).is_file():
         _fail(n, f"photo introuvable : {photo}")
 
@@ -123,9 +190,21 @@ def legende(data: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _stamp(page: dict, folder: Path) -> dict:
+    photo = page.get("photo")
+    return {"stamp": (folder / photo).stat().st_mtime_ns} if photo else {}
+
+
 def page_props(data: dict, folder: Path) -> list[dict]:
     pages = data["pages"]
-    return [dict(page, index=n, total=len(pages)) for n, page in enumerate(pages, start=1)]
+    return [dict(page, index=n, total=len(pages), **_stamp(page, folder)) for n, page in enumerate(pages, start=1)]
+
+
+def resolve(arg: str) -> Path:
+    for path in (Path(arg).expanduser(), common.JOBS / arg):
+        if (path / "carrousel.json").is_file():
+            return path.resolve()
+    raise common.IdeoError(f"carrousel introuvable : {arg} (ni dossier, ni jobs/{arg} avec un carrousel.json)")
 
 
 SHEET_COLUMNS = 5

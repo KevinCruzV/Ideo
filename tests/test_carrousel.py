@@ -13,7 +13,8 @@ def _sources():
 def _write(folder: Path, pages, **extra) -> Path:
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "photos").mkdir(exist_ok=True)
-    (folder / "photos" / "a.jpg").write_bytes(b"jpg")
+    if not (folder / "photos" / "a.jpg").exists():
+        (folder / "photos" / "a.jpg").write_bytes(b"jpg")
     data = {"titre": "Bolloré giflé au tribunal", "date": "2026-12-18", "pages": pages,
             "legende": "Le procès est fini.", "hashtags": ["bollore", "justice"]}
     data.update(extra)
@@ -210,3 +211,86 @@ def test_cli_carrousel_sans_dossier():
     from ideo import cli
     with pytest.raises(cli.UsageError):
         cli.parse(["carrousel"])
+
+
+def test_titre_qui_ne_tient_pas_refuse(tmp_path):
+    long = "Le Conseil constitutionnel MAINTIENT l'inéligibilité immédiate de Marine Le Pen avant 2027"
+    assert len(long) <= 90
+    with pytest.raises(common.IdeoError, match="page 1.*titre"):
+        carrousel.load(_write(tmp_path / "c", [_cover(titre=long), _fin()]))
+
+
+def test_bandeau_qui_ne_tient_pas_refuse(tmp_path):
+    pages = [{"type": "bandeau", "titre": "Le Conseil constitutionnel maintient l'inéligibilité immédiate", "photo": "photos/a.jpg"}, _fin()]
+    with pytest.raises(common.IdeoError, match="page 1.*titre"):
+        carrousel.load(_write(tmp_path / "c", pages))
+
+
+def test_titres_courts_acceptes(tmp_path):
+    pages = [_cover(titre="Vincent Bolloré giflé à l'entrée de son procès pour corruption"),
+             {"type": "bandeau", "titre": "La gifle au tribunal", "photo": "photos/a.jpg"}, _fin()]
+    carrousel.load(_write(tmp_path / "c", pages))
+
+
+@pytest.mark.parametrize("name", ["../a.jpg", "photos/élysée.jpg", "photos/AFP 2026.jpg", "photos/img.v2.jpg", "photos/a.gif"])
+def test_nom_de_photo_refuse(tmp_path, name):
+    folder = _write(tmp_path / "c", _ok_pages())
+    target = (folder / name).resolve()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(b"x")
+    pages = _ok_pages()
+    pages[0]["photo"] = name
+    with pytest.raises(common.IdeoError, match="page 1.*nom de photo"):
+        carrousel.load(_write(folder, pages))
+
+
+@pytest.mark.parametrize("page", [
+    {"type": "chronologie", "dates": [{"date": str(y), "texte": " ".join(["mot"] * 12)} for y in range(2020, 2025)]},
+    {"type": "document", "photo": "photos/a.jpg", "legende": " ".join(["mot"] * 26)},
+    {"type": "portrait", "nom": "X", "photo": "photos/a.jpg", "role": " ".join(["mot"] * 21)},
+    {"type": "citation", "texte": "oui", "auteur": "X", "contexte": " ".join(["mot"] * 16)},
+    {"type": "chiffre", "valeur": "3", "texte": " ".join(["mot"] * 31)},
+])
+def test_textes_qui_debordent_refuses(tmp_path, page):
+    with pytest.raises(common.IdeoError, match="page 2"):
+        carrousel.load(_write(tmp_path / "c", [_cover(), page, _fin()]))
+
+
+def test_trop_de_sources_refusees(tmp_path):
+    sources = [{"media": f"m{i}", "date": "2026-12-01"} for i in range(6)]
+    with pytest.raises(common.IdeoError, match="sources"):
+        carrousel.load(_write(tmp_path / "c", [_cover(), _fin(sources)]))
+
+
+def test_photo_remplacee_refait_la_page(tmp_path, monkeypatch):
+    import os
+    calls = []
+    _patched(monkeypatch, calls)
+    folder = _write(tmp_path / "c", _ok_pages())
+    carrousel.render(folder)
+    photo = folder / "photos" / "a.jpg"
+    photo.write_bytes(b"autre")
+    os.utime(photo, (photo.stat().st_atime + 10, photo.stat().st_mtime + 10))
+    calls.clear()
+    carrousel.render(folder)
+    node = _node_calls(calls)
+    assert len(node) == 1
+    sent = common.load_json(Path(node[0][node[0].index("scripts/carrousel.mjs") + 1]))
+    assert [p["index"] for p in sent] == [1]
+
+
+def test_cli_nom_court_cherche_dans_jobs(monkeypatch, capsys):
+    from ideo import cli
+    calls = []
+    _patched(monkeypatch, calls)
+    _write(common.JOBS / "carrousel-x", _ok_pages())
+    assert cli.main(["carrousel", "carrousel-x"]) == 0
+    assert capsys.readouterr().out.startswith("OK carrousel")
+
+
+def test_cli_dossier_absent_ne_cree_rien(tmp_path, monkeypatch, capsys):
+    from ideo import cli
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(["carrousel", "faute-de-frappe"]) == 1
+    assert not (tmp_path / "faute-de-frappe").exists()
+    assert "introuvable" in capsys.readouterr().out
