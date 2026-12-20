@@ -1,6 +1,6 @@
 ---
 name: ideo
-description: Transforme une vidéo YouTube en vidéo verticale courte qui l'explique (voix off, images et textes sobres). À utiliser quand l'utilisateur donne une URL YouTube avec "short", "vidéo courte", "explique-moi cette vidéo" ou "ideo", ou demande "approfondis ce point" après une vidéo ideo.
+description: Transforme une vidéo YouTube en vidéo verticale courte qui l'explique (voix off, images et textes sobres). À utiliser quand l'utilisateur donne une URL YouTube avec "short", "vidéo courte", "explique-moi cette vidéo" ou "ideo", ou demande "approfondis ce point" après une vidéo ideo, ou demande un carrousel ou un post d'actu sur un sujet ou un lien d'article.
 model: opus
 ---
 
@@ -64,3 +64,23 @@ Ne lance jamais `finale` de toi-même. Après `finale`, une correction du texte 
 ## Reprendre un job
 
 Lance `cd ~/Desktop/ideo && .venv/bin/python -m ideo status JOB` et fais l'étape indiquée après `suivant :`.
+
+## Carrousel d'actu
+
+Pour « carrousel », « post », « post d'actu » avec un sujet ou un lien d'article. Aucune voix, aucune musique, aucun crédit ElevenLabs. Ne compte ni dans les 5 vidéos par jour, ni dans l'historique, le plan sur 30 jours ou l'entretien.
+
+1. Crée `~/Desktop/ideo/jobs/carrousel-<sujet-court>/` et son sous-dossier `photos/`.
+2. Cherche les faits récents (WebSearch) : dates, noms, chiffres, et au moins deux sources fiables et datées. Vérifie chaque mot judiciaire contre les sources : mis en examen, réquisitions (« requis »), condamné, relaxé, appel. N'écris jamais « condamné » quand il n'y a que des réquisitions.
+3. Écris `carrousel.json` en un seul Write, 5 à 8 pages : `titre`, `date`, `pages`, `legende` (2 à 4 phrases), `hashtags` (sans `#`). Première page `couverture` (ou `bandeau` pour un sujet choc), puis contexte, faits, une `chronologie` ou un `chiffre`, une `citation` si une vraie phrase existe, et `fin` avec les `sources` (`media`, `date` AAAA-MM-JJ). Types et champs :
+   - `couverture` / `bandeau` : `rubrique` (≤ 24 caractères, ex. « Procès », « Verdict »), `titre` (≤ 90 caractères), `photo`, `credit`, `cadrage` facultatif (ex. « 36% 40% » pour garder la gauche d'une photo en paysage ; aussi sur `portrait`).
+   - `texte` : `rubrique`, `texte` (≤ 60 mots, mots clés entre `**`).
+   - `chronologie` : `rubrique`, `dates` (2 à 5 `{date, texte}`, ≤ 25 mots chacun).
+   - `portrait` : `nom`, `role`, `photo`, `credit`.
+   - `citation` : `texte` (≤ 40 mots), `auteur`, `contexte`, `photo` facultative (floutée en fond).
+   - `document` : `rubrique`, `photo` (le document), `cadre` `{x, y, w, h}` en fractions de la zone image, `legende`.
+   - `chiffre` : `rubrique`, `valeur` (≤ 12 caractères), `texte`.
+4. Photos : d'abord de vraies photos. Pour une personne connue, `cd ~/Desktop/ideo && .venv/bin/python -m ideo photo DOSSIER "<nom>"`, puis mets `photo-<nom>.jpg` dans la page et l'auteur de `photo-<nom>.json` dans `credit`. Sinon, télécharge une photo de presse de l'article dans `photos/` et écris son crédit.
+5. Lance `cd ~/Desktop/ideo && .venv/bin/python -m ideo carrousel DOSSIER`. Si une `ERREUR` nomme une page, corrige-la et relance.
+6. Regarde `DOSSIER/rendu/planche.png` (Read) avant d'annoncer : texte lisible, rien de coupé, bonne photo sur chaque page, rouge seulement pour désigner. Corrige et relance si besoin : seules les pages changées sont refaites.
+7. Annonce le dossier de sortie (`OK carrousel : ...`), colle le contenu de `legende.txt`, et dis le coût en tokens (léger).
+

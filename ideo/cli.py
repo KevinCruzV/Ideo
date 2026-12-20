@@ -4,13 +4,13 @@ import sys
 import traceback
 from pathlib import Path
 
-from ideo import archive, boucles, codes, common, cost, eleven, entretien, history, illustration, instagram, learn, lexicon, music, openverse, photo, pipeline, plan_check, qc, retours, review, rythme, setup_voix, suivi
+from ideo import archive, boucles, carrousel, codes, common, cost, eleven, entretien, history, illustration, instagram, learn, lexicon, music, openverse, photo, pipeline, plan_check, qc, retours, review, rythme, setup_voix, suivi
 
 USAGE = ("usage : python -m ideo prepare <url> | cost <job> | check <job> [--sans-relecture] | produce <job> [--part N] [--payer] "
          "| qc <job> | status <job> | deepen <job> | learn \"<leçon>\" | learn --bug \"<constat>\" [job] | learn --prononciation \"mot=graphie\" [--lang fr] "
          "| photo <job> \"<nom de la personne>\" | image <job> \"<recherche en anglais>\" [\"<autre recherche>\" ...] | archive <job> \"<m:ss> <étiquette>\" [\"<m:ss> <autre étiquette>\" ...] | photo-manuel <job> \"<nom>\" <fichier> \"<source>\" | musique <job> <choix> | musique <job> --dernier | musique --liste | musique-lien \"<type>\" | voix-liste | voix-test [\"phrase\"] | setup-voix | setup-images | finale <job> | entretien [--fait \"<résumé>\" | --echec \"<raison>\"] "
-         "| rythme <job ou fichier vidéo> [--seuil 0.3] | suivi <job> | instagram <job>")
-COMMANDS = ("prepare", "cost", "check", "produce", "qc", "status", "deepen", "learn", "entretien", "photo", "image", "archive", "photo-manuel", "setup-voix", "setup-images", "musique", "voix-liste", "voix-test", "musique-lien", "finale", "rythme", "suivi", "instagram")
+         "| rythme <job ou fichier vidéo> [--seuil 0.3] | suivi <job> | instagram <job> | carrousel <dossier>")
+COMMANDS = ("prepare", "cost", "check", "produce", "qc", "status", "deepen", "learn", "entretien", "photo", "image", "archive", "photo-manuel", "setup-voix", "setup-images", "musique", "voix-liste", "voix-test", "musique-lien", "finale", "rythme", "suivi", "instagram", "carrousel")
 
 
 class UsageError(Exception):
@@ -63,6 +63,10 @@ def parse(argv: list[str]) -> tuple[str, str, int | None, dict]:
             if len(tail) != 1:
                 raise UsageError(USAGE)
             return cmd, tail[0], None, {"prononciation": True, "lang": lang}
+        if len(rest) != 1:
+            raise UsageError(USAGE)
+        return cmd, rest[0], None, opts
+    if cmd == "carrousel":
         if len(rest) != 1:
             raise UsageError(USAGE)
         return cmd, rest[0], None, opts
@@ -147,6 +151,9 @@ def run(cmd: str, arg: str, part: int | None, opts: dict | None = None) -> tuple
         return _learn(arg, opts), 0
     if cmd == "entretien":
         return _entretien(arg, opts), 0
+    if cmd == "carrousel":
+        dest, note = carrousel.run(carrousel.resolve(arg))
+        return [f"OK carrousel : {dest} ({note})"], 0
     if cmd == "setup-voix":
         return [f"OK setup-voix : {setup_voix.run()}"], 0
     if cmd == "setup-images":
@@ -421,6 +428,11 @@ def _illustrations_note(state: dict) -> str:
 
 def _log_for(cmd: str, arg: str) -> tuple[Path, Path | None]:
     job = None
+    if cmd == "carrousel":
+        try:
+            return carrousel.resolve(arg) / "logs" / "cli.log", None
+        except common.IdeoError:
+            return common.JOBS / "cli.log", None
     if cmd in ("learn", "entretien", "setup-voix", "setup-images", "voix-liste", "voix-test") or cmd == "musique-lien" or (cmd == "musique" and arg == ""):
         return common.JOBS / "cli.log", None
     try:

@@ -1,0 +1,17 @@
+{
+  "titre": "Carrousel d'essai",
+  "date": "2026-12-20",
+  "pages": [
+    {"type": "couverture", "rubrique": "Procès", "titre": "Vincent Bolloré giflé au tribunal avant son procès pour corruption", "photo": "photos/essai.jpg", "credit": "Photo d'essai"},
+    {"type": "bandeau", "titre": "La gifle au tribunal", "photo": "photos/essai.jpg"},
+    {"type": "texte", "rubrique": "Ce qui s'est passé", "texte": "Le 7 décembre, un homme gifle le milliardaire dans l'enceinte du tribunal de Paris. Le parquet a ensuite **requis** de la prison avec sursis contre lui."},
+    {"type": "chronologie", "rubrique": "Les dates", "dates": [{"date": "7 décembre", "texte": "Ouverture du procès et gifle au tribunal."}, {"date": "16 décembre", "texte": "Le parquet **requiert** du sursis et 375 000 € d'amende."}, {"date": "25 mars 2027", "texte": "Le tribunal rendra son jugement."}]},
+    {"type": "portrait", "nom": "Michel Bosio", "role": "Ancien proche de Michel Rocard, auteur de la gifle", "photo": "photos/essai.jpg", "credit": "Photo d'essai"},
+    {"type": "citation", "texte": "Je ne regrette rien.", "auteur": "Michel Bosio", "contexte": "Après la gifle, au micro de la presse", "photo": "photos/essai.jpg"},
+    {"type": "document", "rubrique": "Le document", "photo": "photos/essai.jpg", "cadre": {"x": 0.2, "y": 0.4, "w": 0.6, "h": 0.12}, "legende": "La ligne **entourée** est celle qui compte."},
+    {"type": "chiffre", "rubrique": "L'amende requise", "valeur": "375 000 €", "texte": "C'est l'amende **maximale** prévue par la loi."},
+    {"type": "fin", "sources": [{"media": "franceinfo", "date": "2026-12-17"}, {"media": "Reuters", "date": "2026-12-07"}]}
+  ],
+  "legende": "Carrousel d'essai.",
+  "hashtags": ["essai"]
+}
