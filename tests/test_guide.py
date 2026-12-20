@@ -256,3 +256,12 @@ def test_guide_says_how_to_credit_an_extract_a_witness_and_a_recording():
     assert "speaker vide pour un journal ou un reportage (étiquette « Extrait »)" in line
     assert "témoin anonyme : « Témoin anonyme »" in line
     assert "enregistrement à l'insu : « Enregistrement téléphonique »" in line
+
+
+def test_skill_explains_the_news_carousel():
+    skill = (common.REPO_ROOT / "skills" / "ideo" / "SKILL.md").read_text(encoding="utf-8")
+    section = skill.split("## Carrousel d'actu", 1)[1]
+    assert "python -m ideo carrousel" in section
+    assert "planche.png" in section
+    assert "deux sources" in section
+    assert "condamné" in section
