@@ -539,3 +539,19 @@ def test_a_track_without_credit_falls_back_to_the_licence_or_the_file_name(libra
     assert music.attribution(library / "choisis", "inconnu.mp3") == "Musique : inconnu.mp3"
     assert music.simple_name("Été Café – Mix #2.MP3") == "ete-cafe-mix-2"
     assert music.simple_name("???.mp3") == "morceau"
+
+
+def test_bed_loops_before_the_track_fades_out():
+    loud = 0.3 * np.sin(2 * np.pi * 200 * np.arange(26 * RATE) / RATE)
+    samples = np.concatenate([loud, np.zeros(4 * RATE)]).astype(np.float32)
+    out = music.bed(samples, 0.0, 70 * RATE)
+    seconds = np.sqrt((out.reshape(70, RATE) ** 2).mean(axis=1))
+    assert seconds.min() > 0.1
+
+
+def test_bed_skips_a_full_stop_inside_the_track():
+    loud = 0.3 * np.sin(2 * np.pi * 200 * np.arange(10 * RATE) / RATE)
+    samples = np.concatenate([loud, np.zeros(RATE), loud, loud]).astype(np.float32)
+    out = music.bed(samples, 0.0, 60 * RATE)
+    seconds = np.sqrt((out.reshape(60, RATE) ** 2).mean(axis=1))
+    assert seconds.min() > 0.1
