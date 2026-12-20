@@ -13,7 +13,7 @@ export const CARD_SHARE = 0.45;
 export const CARD_ROOM = 2 * (layout.safeCenterX - layout.safeLeft);
 export const CARD_LEFT = layout.safeLeft;
 export const CARD_ALIGN = "left";
-export const CARD_SIZE = 104;
+export const CARD_SIZE = 80;
 
 type ActSegment = { props?: unknown; break?: boolean };
 
@@ -39,8 +39,8 @@ export const cardParts = (kicker: string): { label: string; title: string } => {
   return { label: shown, title: rest.charAt(0).toUpperCase() + rest.slice(1) };
 };
 
-const CARD_MIN = 56;
-export const CARD_LINE = 72;
+const CARD_MIN = 48;
+export const CARD_LINE = 60;
 
 export const cardFit = (text: string) => {
   const room = CARD_ROOM;
