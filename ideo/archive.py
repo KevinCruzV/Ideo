@@ -180,6 +180,7 @@ def _download(url: str, start: float, end: float, tmp: Path, log: Path) -> Path:
         "--download-sections", f"*{start:.2f}-{end:.2f}",
         "--force-keyframes-at-cuts",
         "-o", str(tmp / "src.%(ext)s"),
+        *fetch.JS_RUNTIME,
         "--", url,
     ]
     try:

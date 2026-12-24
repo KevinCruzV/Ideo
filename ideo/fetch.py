@@ -8,6 +8,7 @@ from ideo import common
 
 INFO_FIELDS = ("id", "title", "channel", "webpage_url", "duration", "chapters", "language")
 SPONSOR_CATEGORIES = ("sponsor", "selfpromo", "interaction")
+JS_RUNTIME = ("--js-runtimes", "node")
 
 MAX_SOURCE_SECONDS = 4 * 3600
 PROBE_TIMEOUT = 180
@@ -58,11 +59,11 @@ def _ytdlp(url: str, tmp: Path, sponsorblock: bool) -> list[str]:
     ]
     if sponsorblock:
         cmd += ["--sponsorblock-mark", ",".join(SPONSOR_CATEGORIES)]
-    return cmd + ["--", url]
+    return cmd + [*JS_RUNTIME, "--", url]
 
 
 def probe(url: str, log: Path) -> dict:
-    cmd = [sys.executable, "-m", "yt_dlp", "-J", "--no-playlist", "--no-warnings", "--", url]
+    cmd = [sys.executable, "-m", "yt_dlp", "-J", "--no-playlist", "--no-warnings", *JS_RUNTIME, "--", url]
     log.parent.mkdir(parents=True, exist_ok=True)
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=PROBE_TIMEOUT)
