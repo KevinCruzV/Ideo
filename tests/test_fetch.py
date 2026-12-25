@@ -70,7 +70,7 @@ def test_fetch_success_writes_outputs_and_is_idempotent(tmp_path, monkeypatch):
     }
     assert common.read_status(job)["steps"]["fetch"]["ok"] is True
     ytdlp = calls[0]
-    assert ytdlp[-2:] == ["--", CANONICAL]
+    assert ytdlp[-4:] == ["--js-runtimes", "node", "--", CANONICAL]
     assert ytdlp[:6] == [fetch.sys.executable, "-m", "yt_dlp", "--no-playlist", "--newline", "--progress-delta"]
     assert ytdlp[6] == "10"
     assert ["-f", "bestaudio[ext=m4a]/bestaudio", "-x", "--audio-format", "m4a", "--write-info-json"] == ytdlp[7:13]
@@ -323,7 +323,7 @@ def test_real_probe_parses_json_and_passes_the_separator(tmp_path, monkeypatch):
     monkeypatch.setattr(fetch.subprocess, "run", fake_run)
     log = tmp_path / "logs" / "fetch.log"
     assert REAL_PROBE(CANONICAL, log)["id"] == "abcdefghijk"
-    assert seen[0][-2:] == ["--", CANONICAL] and "-J" in seen[0] and "--no-playlist" in seen[0]
+    assert seen[0][-4:] == ["--js-runtimes", "node", "--", CANONICAL] and "-J" in seen[0] and "--no-playlist" in seen[0]
     assert "warn" in log.read_text(encoding="utf-8")
 
 

@@ -398,3 +398,16 @@ def test_find_with_visages_takes_a_shot_full_of_faces_and_remembers_the_options(
     assert meta["options"] == ["visages"] and meta["framing"] == "carre" and seen == {"framed": "carre"}
     monkeypatch.setattr(archive, "_download", lambda *a: pytest.fail("téléchargé deux fois"))
     assert archive.find(job, "1:00 protest crowd +visages") == line
+
+
+def test_download_gives_node_to_ytdlp(tmp_path, monkeypatch):
+    commands = []
+
+    def run(cmd, log):
+        commands.append(cmd)
+        (tmp_path / "clip" / "src.mp4").write_bytes(b"video")
+
+    monkeypatch.setattr(archive, "_ffmpeg", lambda: "ffmpeg")
+    monkeypatch.setattr(common, "run", run)
+    archive._download("https://www.youtube.com/watch?v=abcdefghijk", 1, 2, tmp_path / "clip", tmp_path / "log")
+    assert commands[0][-4:] == ["--js-runtimes", "node", "--", "https://www.youtube.com/watch?v=abcdefghijk"]
