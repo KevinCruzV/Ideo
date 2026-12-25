@@ -294,3 +294,10 @@ def test_cli_dossier_absent_ne_cree_rien(tmp_path, monkeypatch, capsys):
     assert cli.main(["carrousel", "faute-de-frappe"]) == 1
     assert not (tmp_path / "faute-de-frappe").exists()
     assert "introuvable" in capsys.readouterr().out
+
+
+def test_fin_refuse_une_annonce_trop_longue(tmp_path):
+    fin = dict(_fin(), annonce=" ".join(["mot"] * 21))
+    pages = [_cover(), fin]
+    with pytest.raises(common.IdeoError, match="annonce"):
+        carrousel.load(_write(tmp_path / "c", pages))
