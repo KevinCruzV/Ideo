@@ -25,6 +25,7 @@ CAPTION_WORDS = 25
 ROLE_WORDS = 20
 CONTEXT_WORDS = 15
 FIGURE_WORDS = 30
+ANNONCE_WORDS = 20
 PHOTO_NAME = re.compile(r"^[\w-]+(/[\w-]+)*\.(jpe?g|png|webp)$", re.IGNORECASE | re.ASCII)
 TEXT_W = 1080 - 2 * 96
 TITLE_FIT = {"couverture": (TEXT_W * 0.92, 3, 48, False), "bandeau": ((TEXT_W - 40) * 0.82, 4, 44, True)}
@@ -135,6 +136,8 @@ def _check_page(n: int, page: dict, folder: Path) -> None:
         _fail(n, "il faut au moins deux sources")
     if kind == "fin" and len(page.get("sources") or []) > MAX_SOURCES:
         _fail(n, f"{MAX_SOURCES} sources au plus")
+    if kind == "fin" and _words(page.get("annonce")) > ANNONCE_WORDS:
+        _fail(n, f"annonce de plus de {ANNONCE_WORDS} mots")
     photo = page.get("photo")
     if kind in WITH_PHOTO and not photo:
         _fail(n, "photo manquante")

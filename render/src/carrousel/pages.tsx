@@ -41,6 +41,7 @@ export type PageProps = {
   cadre?: Box;
   dates?: Entry[];
   sources?: Source[];
+  annonce?: string;
 };
 
 const ink = DOCU.ink;
@@ -251,8 +252,13 @@ const formatDate = (value?: string): string => {
   return m ? `${m[3]}/${m[2]}/${m[1]}` : value;
 };
 
-const End: React.FC<PageProps> = ({ sources = [] }) => (
+const End: React.FC<PageProps> = ({ sources = [], annonce }) => (
   <Body>
+    {annonce ? (
+      <div style={{ fontFamily: fonts.serif, fontWeight: 700, fontSize: 52, color: ink, lineHeight: 1.2, marginBottom: 70 }}>
+        <Marked text={annonce} />
+      </div>
+    ) : null}
     <Rubrique text="Sources" style={{ marginBottom: 30 }} />
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
       {sources.map((s, i) => (

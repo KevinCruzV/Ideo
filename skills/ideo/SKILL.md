@@ -79,6 +79,7 @@ Pour « carrousel », « post », « post d'actu » avec un sujet ou un lien d'a
    - `citation` : `texte` (≤ 40 mots), `auteur`, `contexte`, `photo` facultative (floutée en fond).
    - `document` : `rubrique`, `photo` (le document), `cadre` `{x, y, w, h}` en fractions de la zone image, `legende`.
    - `chiffre` : `rubrique`, `valeur` (≤ 12 caractères), `texte`.
+   - `fin` : `sources`, et `annonce` facultative (≤ 20 mots) au-dessus des sources, par exemple pour dire qu'une vidéo sur le sujet arrive.
 4. Photos : d'abord de vraies photos. Pour une personne connue, `cd ~/Desktop/ideo && .venv/bin/python -m ideo photo DOSSIER "<nom>"`, puis mets `photo-<nom>.jpg` dans la page et l'auteur de `photo-<nom>.json` dans `credit`. Sinon, télécharge une photo de presse de l'article dans `photos/` et écris son crédit.
 5. Lance `cd ~/Desktop/ideo && .venv/bin/python -m ideo carrousel DOSSIER`. Si une `ERREUR` nomme une page, corrige-la et relance.
 6. Regarde `DOSSIER/rendu/planche.png` (Read) avant d'annoncer : texte lisible, rien de coupé, bonne photo sur chaque page, rouge seulement pour désigner. Corrige et relance si besoin : seules les pages changées sont refaites.
