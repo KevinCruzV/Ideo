@@ -30,13 +30,20 @@ export const Artwork: React.FC<SceneProps> = ({ props, items, from, to }) => {
       <div style={{ ...block, overflowWrap: "break-word" }}>
         <Fade
           at={titleAt}
-          style={{
-            fontFamily: fonts.text,
-            fontWeight: bare ? 700 : 600,
-            fontSize: bare ? 64 : 30,
-            lineHeight: 1.25,
-            color: bare ? DOCU.ink : DOCU.mute,
-          }}
+          style={
+            bare
+              ? { fontFamily: fonts.text, fontWeight: 700, fontSize: 64, lineHeight: 1.25, color: DOCU.ink }
+              : {
+                  display: "inline-block",
+                  background: DOCU.accent,
+                  color: DOCU.ink,
+                  padding: "12px 22px 14px",
+                  fontFamily: fonts.text,
+                  fontWeight: 700,
+                  fontSize: 40,
+                  lineHeight: 1.15,
+                }
+          }
         >
           {title}
         </Fade>
