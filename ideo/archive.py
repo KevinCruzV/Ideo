@@ -173,7 +173,6 @@ def _ffmpeg() -> str:
 def _download(url: str, start: float, end: float, tmp: Path, log: Path) -> Path:
     _ffmpeg()
     tmp.mkdir(parents=True, exist_ok=True)
-    offset = log.stat().st_size if log.exists() else 0
     cmd = [
         sys.executable, "-m", "yt_dlp", "--no-playlist", "--newline", "--progress-delta", "10",
         "-f", FORMAT,
@@ -184,10 +183,9 @@ def _download(url: str, start: float, end: float, tmp: Path, log: Path) -> Path:
         "--", url,
     ]
     try:
-        common.run(cmd, log)
+        fetch.run_ytdlp(cmd, log)
     except common.IdeoError as err:
-        tail = fetch._read_new(log, offset)
-        raise common.IdeoError(fetch.explain_ytdlp_error(tail if tail.strip() else str(err))) from err
+        raise common.IdeoError(fetch.explain_ytdlp_error(str(err))) from err
     videos = [p for p in sorted(tmp.glob("src.*")) if p.suffix not in (".part", ".ytdl")]
     if not videos:
         raise common.IdeoError(f"Le téléchargement de l'extrait n'a rien produit. Voir {log}")

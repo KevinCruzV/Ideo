@@ -411,3 +411,20 @@ def test_download_gives_node_to_ytdlp(tmp_path, monkeypatch):
     monkeypatch.setattr(common, "run", run)
     archive._download("https://www.youtube.com/watch?v=abcdefghijk", 1, 2, tmp_path / "clip", tmp_path / "log")
     assert commands[0][-4:] == ["--js-runtimes", "node", "--", "https://www.youtube.com/watch?v=abcdefghijk"]
+
+
+def test_refused_clip_is_tried_again(tmp_path, monkeypatch):
+    commands, waits = [], []
+
+    def run(cmd, log):
+        commands.append(cmd)
+        if len(commands) == 1:
+            log.write_text("[https @ 0x1] HTTP error 403 Forbidden\nERROR: ffmpeg exited with code 8\n", encoding="utf-8")
+            raise common.IdeoError("La commande a échoué (code 1)")
+        (tmp_path / "clip" / "src.mp4").write_bytes(b"video")
+
+    monkeypatch.setattr(archive, "_ffmpeg", lambda: "ffmpeg")
+    monkeypatch.setattr(common, "run", run)
+    monkeypatch.setattr(archive.fetch.time, "sleep", waits.append)
+    video = archive._download("https://www.youtube.com/watch?v=abcdefghijk", 1, 2, tmp_path / "clip", tmp_path / "log")
+    assert video.name == "src.mp4" and len(commands) == 2 and len(waits) == 1

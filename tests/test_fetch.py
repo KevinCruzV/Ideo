@@ -354,3 +354,78 @@ def test_post_live_is_refused_without_asking_to_wait_for_the_end(tmp_path, monke
         fetch.fetch(URL)
     assert "direct est terminé" in str(exc.value) and "une fois le direct terminé" not in str(exc.value)
     assert calls == []
+
+
+REFUSED = "ERROR: unable to download video data: HTTP Error 403: Forbidden\n"
+REFUSED_BY_FFMPEG = "[https @ 0x1] HTTP error 403 Forbidden\nERROR: ffmpeg exited with code 8\n"
+
+
+def fake_run_failing(calls, failures):
+    ok = fake_run_ok([])
+
+    def fake(cmd, log):
+        if "yt_dlp" not in " ".join(cmd):
+            return ok(cmd, log)
+        calls.append(cmd)
+        if len(calls) <= len(failures):
+            log.parent.mkdir(parents=True, exist_ok=True)
+            with log.open("a", encoding="utf-8") as f:
+                f.write(failures[len(calls) - 1])
+            raise common.IdeoError("La commande a échoué (code 1)")
+        return ok(cmd, log)
+    return fake
+
+
+@pytest.fixture
+def waits(tmp_path, monkeypatch):
+    monkeypatch.setenv("IDEO_HOME", str(tmp_path))
+    monkeypatch.setattr(fetch.shutil, "which", lambda name: "/usr/bin/ffmpeg")
+    seen = []
+    monkeypatch.setattr(fetch.time, "sleep", seen.append)
+    return seen
+
+
+@pytest.mark.parametrize("refusal", [REFUSED, REFUSED_BY_FFMPEG])
+def test_refused_download_is_tried_again(waits, monkeypatch, refusal):
+    calls = []
+    monkeypatch.setattr(common, "run", fake_run_failing(calls, [refusal, refusal]))
+    job = fetch.fetch(URL)
+    assert (job / "source.wav").exists() and len(calls) == 3
+    assert calls[0] == calls[1] == calls[2]
+    assert waits == list(fetch.RETRY_WAITS[:2])
+
+
+def test_download_refused_every_time_stops_with_a_clear_message(waits, monkeypatch):
+    calls = []
+    monkeypatch.setattr(common, "run", fake_run_failing(calls, [REFUSED] * 20))
+    with pytest.raises(common.IdeoError, match="erreur 403"):
+        fetch.fetch(URL)
+    assert len(calls) == len(fetch.RETRY_WAITS) + 1 and waits == list(fetch.RETRY_WAITS)
+
+
+@pytest.mark.parametrize("failure,expected", [
+    ("ERROR: No space left on device\n", "No space left"),
+    ("ERROR: [youtube] x: Private video. HTTP Error 403: Forbidden\n", "vidéo privée"),
+])
+def test_other_failures_are_not_tried_again(waits, monkeypatch, failure, expected):
+    calls = []
+    monkeypatch.setattr(common, "run", fake_run_failing(calls, [failure] * 20))
+    with pytest.raises(common.IdeoError, match=expected):
+        fetch.fetch(URL)
+    assert len(calls) == 1 and waits == []
+
+
+def test_last_failure_is_the_one_explained(waits, monkeypatch):
+    calls = []
+    monkeypatch.setattr(common, "run", fake_run_failing(calls, [REFUSED, "ERROR: No space left on device\n"]))
+    with pytest.raises(common.IdeoError, match="No space left"):
+        fetch.fetch(URL)
+    assert len(calls) == 2
+
+
+def test_sponsorblock_refusal_goes_straight_to_the_plain_download(waits, monkeypatch):
+    calls = []
+    down = "ERROR: Preprocessing: Unable to communicate with SponsorBlock API: HTTP Error 403: Forbidden\n"
+    monkeypatch.setattr(common, "run", fake_run_failing(calls, [down]))
+    fetch.fetch(URL)
+    assert len(calls) == 2 and "--sponsorblock-mark" not in calls[1] and waits == []
