@@ -2,12 +2,15 @@ import json
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from ideo import common
 
 INFO_FIELDS = ("id", "title", "channel", "webpage_url", "duration", "chapters", "language")
 SPONSOR_CATEGORIES = ("sponsor", "selfpromo", "interaction")
+JS_RUNTIME = ("--js-runtimes", "node")
+RETRY_WAITS = (2, 5, 10, 20)
 
 MAX_SOURCE_SECONDS = 4 * 3600
 PROBE_TIMEOUT = 180
@@ -15,6 +18,8 @@ LIVE_STATUSES = ("is_live", "is_upcoming")
 LIVE_MESSAGE = "Cette vidéo est en direct ou pas encore diffusée : réessayez une fois le direct terminé."
 POST_LIVE_MESSAGE = ("Ce direct est terminé mais YouTube le prépare encore : la vidéo complète n'est pas encore "
                      "disponible. Réessayez plus tard.")
+
+REFUSED_MESSAGE = "YouTube refuse le téléchargement pour l'instant (erreur 403). Réessaie dans quelques minutes."
 
 SPONSORBLOCK_FAILURES = ("sponsorblock api", "unable to communicate with sponsorblock")
 ERROR_PATTERNS = [
@@ -24,6 +29,7 @@ ERROR_PATTERNS = [
     (("live event", "premieres in", "will begin"), LIVE_MESSAGE),
     (("video unavailable", "this video is not available", "has been removed", "been terminated"),
      "Cette vidéo est indisponible (supprimée, bloquée dans votre pays ou retirée)."),
+    (("http error 403", "403 forbidden"), REFUSED_MESSAGE),
 ]
 
 
@@ -44,6 +50,25 @@ def _read_new(log: Path, offset: int) -> str:
     return log.read_bytes()[offset:].decode("utf-8", errors="replace")
 
 
+def _sponsorblock_failed(stderr: str) -> bool:
+    return any(p in stderr.lower() for p in SPONSORBLOCK_FAILURES)
+
+
+def run_ytdlp(cmd: list[str], log: Path) -> None:
+    for wait in (*RETRY_WAITS, None):
+        offset = log.stat().st_size if log.exists() else 0
+        try:
+            return common.run(cmd, log)
+        except common.IdeoError as err:
+            tail = _read_new(log, offset)
+            refused = explain_ytdlp_error(tail) == REFUSED_MESSAGE and not _sponsorblock_failed(tail)
+            if wait is None or not refused:
+                raise common.IdeoError(tail if tail.strip() else str(err)) from err
+        with log.open("a", encoding="utf-8") as f:
+            f.write(f"ideo : YouTube a refusé (403), nouvel essai dans {wait} s\n")
+        time.sleep(wait)
+
+
 def _cleanup(tmp: Path) -> None:
     shutil.rmtree(tmp, ignore_errors=True)
 
@@ -58,11 +83,11 @@ def _ytdlp(url: str, tmp: Path, sponsorblock: bool) -> list[str]:
     ]
     if sponsorblock:
         cmd += ["--sponsorblock-mark", ",".join(SPONSOR_CATEGORIES)]
-    return cmd + ["--", url]
+    return cmd + [*JS_RUNTIME, "--", url]
 
 
 def probe(url: str, log: Path) -> dict:
-    cmd = [sys.executable, "-m", "yt_dlp", "-J", "--no-playlist", "--no-warnings", "--", url]
+    cmd = [sys.executable, "-m", "yt_dlp", "-J", "--no-playlist", "--no-warnings", *JS_RUNTIME, "--", url]
     log.parent.mkdir(parents=True, exist_ok=True)
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=PROBE_TIMEOUT)
@@ -116,15 +141,13 @@ def _download(url: str, job: Path, log: Path, tmp: Path) -> None:
     for sponsorblock in (True, False):
         _cleanup(tmp)
         tmp.mkdir(parents=True)
-        offset = log.stat().st_size if log.exists() else 0
         try:
-            common.run(_ytdlp(url, tmp, sponsorblock), log)
+            run_ytdlp(_ytdlp(url, tmp, sponsorblock), log)
             break
         except common.IdeoError as e:
-            tail = _read_new(log, offset)
-            if sponsorblock and any(p in tail.lower() for p in SPONSORBLOCK_FAILURES):
+            if sponsorblock and _sponsorblock_failed(str(e)):
                 continue
-            raise common.IdeoError(explain_ytdlp_error(tail if tail.strip() else str(e))) from e
+            raise common.IdeoError(explain_ytdlp_error(str(e))) from e
     audio, info_file = tmp / "audio.m4a", tmp / "audio.info.json"
     if not audio.exists() or not info_file.exists():
         raise common.IdeoError(f"Le téléchargement n'a produit ni audio ni métadonnées. Voir {log}")
