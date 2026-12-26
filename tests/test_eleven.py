@@ -208,6 +208,7 @@ def test_http_errors_are_french_and_never_contain_the_key(server, tmp_path, stat
 
 def test_network_error_is_french(monkeypatch, tmp_path):
     monkeypatch.setattr(eleven, "API_BASE", "http://127.0.0.1:9")
+    monkeypatch.setattr(eleven, "RETRY_WAITS", ())
     monkeypatch.setenv("ELEVENLABS_API_KEY", KEY)
     configure({})
     with pytest.raises(common.IdeoError, match="connexion à ElevenLabs impossible") as err:
@@ -577,3 +578,75 @@ def test_tags_are_ignored_by_v2(eleven_job, server):
 def test_paid_voice_says_the_percent_sign_in_words():
     assert voice.spoken_for("Il en garde environ 20 %.", "fr", False, "seg_01", plain=True)[0] == "Il en garde environ 20 pour cent."
     assert voice.spoken_for("Une hausse de 3,5%", "fr", False, "seg_01", plain=True)[0] == "Une hausse de 3,5 pour cent"
+
+
+def cut_after(monkeypatch, count):
+    real = eleven._request
+    state = {"calls": 0}
+
+    def fake(method, path, key, body=None):
+        state["calls"] += 1
+        if state["calls"] > count:
+            raise common.IdeoError("connexion à ElevenLabs impossible : coupure")
+        return real(method, path, key, body)
+
+    monkeypatch.setattr(eleven, "_request", fake)
+    return real
+
+
+def test_a_dropped_connection_is_tried_again(server, tmp_path, monkeypatch):
+    configure({})
+    real = eleven.urllib.request.urlopen
+    attempts = []
+
+    def flaky(request, timeout=None):
+        attempts.append(1)
+        if len(attempts) < 3:
+            raise eleven.urllib.error.URLError("EOF")
+        return real(request, timeout=timeout)
+
+    monkeypatch.setattr(eleven.urllib.request, "urlopen", flaky)
+    monkeypatch.setattr(eleven, "RETRY_WAITS", (0, 0))
+    eleven.ElevenLabsBackend().synthesize("Bonjour.", "fr", tmp_path / "a.wav")
+    assert len(attempts) == 3 and len(server.requests) == 1
+
+
+def test_a_cut_midway_keeps_the_paid_sentences_and_buys_only_the_rest(eleven_job, server, monkeypatch, fake_backend):
+    monkeypatch.setattr(voice, "get_backend", lambda log=None: fake_backend)
+    monkeypatch.setattr(voice, "PAID_LIMIT", 1)
+    real = cut_after(monkeypatch, 3)
+    with pytest.raises(common.IdeoError, match="3 phrase.* gardée"):
+        voice.voice_part(eleven_job, 1)
+    assert fake_backend.calls == []
+    bought = [r["body"]["text"] for r in server.requests]
+    assert config.paid_characters(eleven_job) == sum(len(t) for t in bought)
+    monkeypatch.setattr(eleven, "_request", real)
+    voice.voice_part(eleven_job, 1)
+    sent = [r["body"]["text"] for r in server.requests]
+    assert len(sent) == 6 and len(set(sent)) == 6
+    info = common.load_json(eleven_job / "parts" / "01" / "voice-info.json")
+    assert info["engine"] == "elevenlabs" and info["fallback"] is None and not info.get("todo")
+    assert info["characters"] == sum(len(t) for t in sent)
+
+
+def test_after_a_full_fallback_every_sentence_is_bought(eleven_job, server, monkeypatch, fake_backend):
+    monkeypatch.setattr(voice, "get_backend", lambda log=None: fake_backend)
+    server.fail = (500, "panne")
+    voice.voice_part(eleven_job, 1)
+    server.fail = None
+    server.requests.clear()
+    assert len(voice.stale(eleven_job, 1)) == 6
+    voice.voice_part(eleven_job, 1)
+    assert len(server.requests) == 6
+    assert common.load_json(eleven_job / "parts" / "01" / "voice-info.json")["engine"] == "elevenlabs"
+
+
+def test_a_failed_correction_never_mixes_the_free_voice_into_a_paid_part(eleven_job, server, monkeypatch, fake_backend):
+    monkeypatch.setattr(voice, "get_backend", lambda log=None: fake_backend)
+    voice.voice_part(eleven_job, 1)
+    (eleven_job / "parts" / "01" / "seg_02.words.json").unlink()
+    server.fail = (500, "panne")
+    with pytest.raises(common.IdeoError, match="Relance produce"):
+        voice.voice_part(eleven_job, 1)
+    assert fake_backend.calls == []
+    assert common.load_json(eleven_job / "parts" / "01" / "voice-info.json")["engine"] == "elevenlabs"

@@ -285,7 +285,8 @@ def stale(job: Path, n: int) -> list[str]:
     out_dir = job / "parts" / f"{n:02d}"
     return [name for name, text in segments(plan, part)
             if (out_dir / f"{name}.wav").exists() and (out_dir / f"{name}.words.json").exists()
-            and _stored(out_dir, name, text) != spoken_for(text, lang, local, name, plain=paid)[0]]
+            and ((paid and _fell_back(out_dir))
+                 or _stored(out_dir, name, text) != spoken_for(text, lang, local, name, plain=paid)[0])]
 
 
 def _short(err: Exception) -> str:
@@ -485,12 +486,11 @@ def _retouch(wav: Path, words: list[dict], lang: str, name: str, log: Path) -> N
 
 
 def _settle_paid(backend, pending: list[tuple[str, str]], items: list[tuple[str, str]], lang: str, out_dir: Path,
-                 log: Path, tags: dict | None = None) -> tuple[dict, dict]:
+                 log: Path, tags: dict | None = None) -> None:
     tags = tags or {}
+    texts = dict(items)
     order = [name for name, _ in items]
     spoken = {name: spoken_for(text, lang, False, name, plain=True)[0] for name, text in items}
-    heard_by_name: dict = {}
-    scores: dict = {}
     for name, _ in pending:
         index = order.index(name)
         before = spoken[order[index - 1]] if index else None
@@ -498,10 +498,14 @@ def _settle_paid(backend, pending: list[tuple[str, str]], items: list[tuple[str,
         wav = out_dir / f"{name}.wav"
         words, score = _paid_piece(backend, name, spoken[name], lang, wav, before, after, log, tags.get(name))
         _retouch(wav, words, lang, name, log)
-        heard_by_name[name] = words
-        scores[name] = score
         (out_dir / f"{name}.spoken.txt").write_text(spoken[name], encoding="utf-8")
-    return heard_by_name, scores
+        _save_words(out_dir, name, texts[name], words, lang, "paid")
+        _write_json_merged(out_dir / "voice-quality.json", {name: score})
+
+
+def _save_words(out_dir: Path, name: str, text: str, heard: list[dict], lang: str, kind: str) -> None:
+    spoken, units = spoken_for(text, lang, kind == "local", name, plain=kind == "paid")
+    common.save_json(out_dir / f"{name}.words.json", finish_segment(out_dir / f"{name}.wav", text, heard, spoken, units))
 
 
 def _run_backend(backend, pending, items, lang, out_dir, log, key, tags=None) -> dict:
@@ -511,8 +515,7 @@ def _run_backend(backend, pending, items, lang, out_dir, log, key, tags=None) ->
         heard, scores, pitch, _, hook_info = _settle_local(backend, pending, lang, out_dir, log, key)
         result.update(heard=heard, scores=scores, pitch=pitch, hook=hook_info)
     elif kind == "paid":
-        heard, scores = _settle_paid(backend, pending, items, lang, out_dir, log, tags)
-        result.update(heard=heard, scores=scores)
+        _settle_paid(backend, pending, items, lang, out_dir, log, tags)
     else:
         for name, text in pending:
             wav = out_dir / f"{name}.wav"
@@ -529,13 +532,34 @@ PAID_LIMIT = 600
 def paid_guard(job: Path, n: int, pending: list[tuple[str, str]], lang: str, pay: bool) -> None:
     if pay or not pending or config.paid_characters(job) <= 0:
         return
+    never_bought = read_info(Path(job) / "parts" / f"{n:02d}").get("todo") or []
+    pending = [(name, text) for name, text in pending if name not in never_bought]
     total = sum(len(spoken_for(text, lang, False, name, plain=True)[0]) for name, text in pending)
     if total > PAID_LIMIT:
         raise common.IdeoError(f"la voix payante de cette vidéo est déjà faite : refaire {len(pending)} phrase(s) de la partie {n} "
                                f"coûterait environ {total} caractères ElevenLabs. Relance produce avec --payer pour confirmer.")
 
 
+def _fell_back(out_dir: Path) -> bool:
+    info = read_info(out_dir)
+    return bool(info.get("fallback")) and info.get("engine") != "elevenlabs"
+
+
+def _record_paid(job: Path, out_dir: Path, backend, lang: str, log: Path, todo: list[str]) -> None:
+    previous = read_info(out_dir)
+    before = previous.get("characters", 0) if previous.get("engine") == "elevenlabs" else 0
+    info = {"engine": "elevenlabs", "fallback": None, "local_missing": config.local_voice_missing(lang),
+            "characters": before + backend.characters}
+    if todo:
+        info["todo"] = todo
+    config.add_paid_characters(job, backend.characters)
+    _log_line(log, f"voix : ElevenLabs, {backend.characters} caractères envoyés ({info['characters']} pour la partie)")
+    common.save_json(out_dir / "voice-info.json", info)
+
+
 def _segment_done(out_dir: Path, name: str, text: str, lang: str, kind: str) -> bool:
+    if kind == "paid" and _fell_back(out_dir):
+        return False
     if not ((out_dir / f"{name}.wav").exists() and (out_dir / f"{name}.words.json").exists()):
         return False
     return _stored(out_dir, name, text) == spoken_for(text, lang, kind == "local", name, plain=kind == "paid")[0]
@@ -596,25 +620,25 @@ def voice_part(job: Path, n: int, backend: VoiceBackend | None = None, pay: bool
             except common.IdeoError as err:
                 if kind == "edge":
                     raise
+                if kind == "paid" and (backend.characters or read_info(out_dir).get("engine") == "elevenlabs"):
+                    todo = [name for name, text in pending if not _segment_done(out_dir, name, text, lang, kind)]
+                    _record_paid(job, out_dir, backend, lang, log, todo)
+                    raise common.IdeoError(f"ElevenLabs s'est arrêté : {len(items) - len(todo)} phrase(s) payée(s) gardée(s), "
+                                           f"{len(todo)} à faire. Relance produce pour finir sans racheter les autres. "
+                                           f"Cause : {_short(err)}") from err
                 fallback = _short(err)
                 _log_line(log, f"voix : repli ({err})")
                 backend = _fallback_backend(lang, log, kind)
                 result = _run_backend(backend, pending, items, lang, out_dir, log, key)
             kind = _kind(backend)
-            for name, text in pending:
-                wav = out_dir / f"{name}.wav"
-                spoken, units = spoken_for(text, lang, kind == "local", name, plain=kind == "paid")
-                common.save_json(out_dir / f"{name}.words.json",
-                                 finish_segment(wav, text, result["heard"][name], spoken, units))
-            info = {"engine": {"local": "kyutai", "paid": "elevenlabs", "edge": "edge"}[kind], "fallback": fallback,
-                    "local_missing": config.local_voice_missing(lang)}
             if kind == "paid":
-                previous = read_info(out_dir)
-                before = previous.get("characters", 0) if previous.get("engine") == "elevenlabs" else 0
-                info["characters"] = before + backend.characters
-                config.add_paid_characters(job, backend.characters)
-                _log_line(log, f"voix : ElevenLabs, {backend.characters} caractères envoyés ({info['characters']} pour la partie)")
-            common.save_json(out_dir / "voice-info.json", info)
+                _record_paid(job, out_dir, backend, lang, log, [])
+            else:
+                for name, text in pending:
+                    _save_words(out_dir, name, text, result["heard"][name], lang, kind)
+                common.save_json(out_dir / "voice-info.json",
+                                 {"engine": {"local": "kyutai", "edge": "edge"}[kind], "fallback": fallback,
+                                  "local_missing": config.local_voice_missing(lang)})
             if kind != "local":
                 _forget_local_scores(out_dir, [name for name, _ in pending])
             if result["hook"]:

@@ -2,6 +2,7 @@ import base64
 import json
 import re
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -11,6 +12,7 @@ from ideo import common, config
 
 API_BASE = "https://api.elevenlabs.io"
 TIMEOUT = 180
+RETRY_WAITS = (3, 10)
 RETRY_BELOW = 0.80
 ADDED_WORD_SCORE = 0.79
 MASK = "***"
@@ -34,6 +36,17 @@ def _require_key() -> str:
     return key
 
 
+def _open(request: urllib.request.Request):
+    for wait in RETRY_WAITS:
+        try:
+            return urllib.request.urlopen(request, timeout=TIMEOUT)
+        except urllib.error.HTTPError:
+            raise
+        except urllib.error.URLError:
+            time.sleep(wait)
+    return urllib.request.urlopen(request, timeout=TIMEOUT)
+
+
 def _request(method: str, path: str, key: str, body: dict | None = None) -> tuple[dict, dict]:
     url = API_BASE + path
     data = json.dumps(body).encode("utf-8") if body is not None else None
@@ -42,7 +55,7 @@ def _request(method: str, path: str, key: str, body: dict | None = None) -> tupl
         headers["Content-Type"] = "application/json"
     request = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+        with _open(request) as response:
             return json.loads(response.read().decode("utf-8")), dict(response.headers.items())
     except urllib.error.HTTPError as err:
         detail = ""
